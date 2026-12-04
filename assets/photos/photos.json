@@ -1,0 +1,118 @@
+[
+{
+"src": "p01.webp",
+"w": 300,
+"h": 240,
+"cut": false
+},
+{
+"src": "p02.webp",
+"w": 275,
+"h": 300,
+"cut": false
+},
+{
+"src": "p03.webp",
+"w": 237,
+"h": 300,
+"cut": false
+},
+{
+"src": "p04.webp",
+"w": 300,
+"h": 212,
+"cut": false
+},
+{
+"src": "p05.webp",
+"w": 300,
+"h": 215,
+"cut": false,
+"name": "\uc824\ub9ac"
+},
+{
+"src": "p06.webp",
+"w": 225,
+"h": 300,
+"cut": false,
+"name": "\uaf2c\ube44"
+},
+{
+"src": "p07.webp",
+"w": 225,
+"h": 300,
+"cut": false
+},
+{
+"src": "p08.webp",
+"w": 225,
+"h": 300,
+"cut": false
+},
+{
+"src": "p09.webp",
+"w": 226,
+"h": 300,
+"cut": false
+},
+{
+"src": "p10.webp",
+"w": 300,
+"h": 277,
+"cut": true
+},
+{
+"src": "p11.webp",
+"w": 300,
+"h": 262,
+"cut": true
+},
+{
+"src": "p12.webp",
+"w": 300,
+"h": 272,
+"cut": true
+},
+{
+"src": "p13.webp",
+"w": 300,
+"h": 280,
+"cut": true
+},
+{
+"src": "p14.webp",
+"w": 300,
+"h": 269,
+"cut": true
+},
+{
+"src": "p15.webp",
+"w": 300,
+"h": 261,
+"cut": true
+},
+{
+"src": "p16.webp",
+"w": 300,
+"h": 279,
+"cut": true
+},
+{
+"src": "p17.webp",
+"w": 300,
+"h": 250,
+"cut": true
+},
+{
+"src": "p18.webp",
+"w": 300,
+"h": 257,
+"cut": true
+},
+{
+"src": "p19.webp",
+"w": 300,
+"h": 272,
+"cut": true
+}
+]
