@@ -2302,8 +2302,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #start.on { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
   #startMenu { display: none; position: absolute; left: 2px; bottom: 32px; z-index: 1003; padding: 3px; background: var(--face, #ead8ff); }
   #startMenu.open { display: flex; }
-  #startMenu .band { width: 30px; display: flex; align-items: center; padding: 8px 0; background: linear-gradient(0deg, #3a2f6b, #8f7ee0); color: #fff; font: bold 18px/30px var(--ui-title); writing-mode: vertical-rl; transform: rotate(180deg); }
-  #startMenu .band b { color: #ffe27a; margin-bottom: 3px; }
+  #startMenu .band { width: 30px; display: flex; align-items: center; padding: 8px 0; background: linear-gradient(0deg, #1b2a7a, #5C7CFF); color: #fff; font: bold 18px/30px var(--ui-title); writing-mode: vertical-rl; transform: rotate(180deg); }
+  #startMenu .band b { color: #BDE3FF; margin-bottom: 3px; }
   #startMenu .items { min-width: 180px; padding: 1px 0; }
   #startMenu .it { position: relative; display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 26px 0 6px; font: 14px var(--ui-title); color: #222; cursor: default; white-space: nowrap; }
   #startMenu .it.big { height: 44px; gap: 12px; font-size: 15px; }
@@ -2316,7 +2316,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #startMenu .it.has:hover > .sm, #startMenu .it.has.tap > .sm { display: block; }
   #startMenu .sm .it { color: #222; } #startMenu .sm .it:hover { color: #fff; }
   #startMenu .band { font: bold 18px/30px Arial, sans-serif; letter-spacing: 1px; }   /* 한글은 세로 쓰기에서 글자가 서서 이상함 → 영어 (사용자) */
-  #startMenu .band b { color: #ffe27a; margin: 0; font-weight: 900; }
+  #startMenu .band b { color: #BDE3FF; margin: 0; font-weight: 900; }   /* 띠: 연보라+노랑 → 하구 파랑 + 하늘색 (사용자 2026-12-05 '푸른 쪽으로') */
   #startMenu .it.big > img { width: 32px; height: 32px; }
   #startMenu .it img { image-rendering: pixelated; }
   #startMenu .it img.orig { image-rendering: auto; }   /* 즐겨찾기 = 바탕화면 링크 아이콘을 그대로 줄인 것 (사용자: '원래 아이콘으로') */
