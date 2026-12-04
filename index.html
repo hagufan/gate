@@ -771,7 +771,7 @@ function pickDona() { if (FORCE) return DONA.find(d => d[2] === FORCE) || DONA[0
       x = tx; y = (OUT + 4) + (HIDE - OUT - 4) * u * u; k = 0;   // 사진 자세로 착지
       bump($('ffR'), u > .2 && u < .6 ? 2 : 0); bump($('fbR'), u > .2 && u < .6 ? 2 : 0);
     } else {                                       // 4. 쉼 + 진행 막대 한 칸
-      if (!counted) { counted = true; p = p >= N ? 1 : p + 1; drawBar(); if (p >= N) setTimeout(() => { if (p >= N) { p = 0; drawBar(); } }, 1400); }   // 사용자 2026-12-05: 100%인데 치즈가 한 번 더 가야 끝나 보임 → 가득 차면 1.4초 보여 주고 바로 0%로
+      if (!counted) { counted = true; p = p >= N ? 0 : p + 1; drawBar(); }   // 100% 다음 치즈에 0%로 (2026-12-05 바로 0%로 바꿔 봤다가 치즈 나는 도중에 게이지가 바뀌어 어색해서 사용자 결정으로 원래대로)
       bump($('ffR'), 0); bump($('fbR'), 0);
     }
     cz.style.backgroundPosition = `${-k * SZ}px 0`;
