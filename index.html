@@ -721,7 +721,8 @@ $('stars').innerHTML = st;
 
 /* 진행 막대: 8px 칸이 하나씩 참 */
 const N = 25; let p = 14;   // 막대 칸 수: 취소 단추가 막대 옆으로 와서 34 → 25
-function drawBar() { $('bar').innerHTML = '<i></i>'.repeat(p); const pc = Math.round(p / N * 100); $('pctT').textContent = pc; $('pctB').textContent = pc; }
+function drawBar() { const f = p >= N;   // 사용자 2026-12-05: 끝까지 차도 100% 대신 99% (완료가 안 되는 컨셉) → 마지막 칸은 반 칸
+  $('bar').innerHTML = '<i></i>'.repeat(f ? N - 1 : p) + (f ? '<i style="flex-basis:4px"></i>' : ''); const pc = f ? 99 : Math.round(p / N * 100); $('pctT').textContent = pc; $('pctB').textContent = pc; }
 drawBar();
 
 /* 파일 이름 = 도네 금액 (사용자 2026-12-04: 1,000 / 10,000 / 100,000 / 1,000,000, 확장자는 .cheese (사용자: 영어로)). 금액마다 치즈 색·장식도 다름.
@@ -750,9 +751,13 @@ function pickDona() { if (FORCE) return DONA.find(d => d[2] === FORCE) || DONA[0
   const T = [0, 420, 2120, 2420, 2650];
   const snap = v => Math.round(v / 2) * 2;
   const hump = u => 1 - Math.pow(2 * u - 1, 4);
-  let t0 = performance.now(), counted = false; setD(pickDona());
+  let t0 = performance.now(), counted = false, hold = 0, lastNow = 0; setD(pickDona());
+  function drain() {                                                   // 사용자 2026-12-05: 100% 되면 게이지·제목 %가 주루륵 줄어 0부터 다시 (완료 없이 계속 퍼 줌)
+    const iv = setInterval(() => { p = Math.max(0, p - 1); drawBar(); if (!p) { clearInterval(iv); hold = performance.now(); } }, 28); }   // 다 줄어든 뒤에야 다음 치즈
   function bump(el, v) { el.style.transform = v ? `translateY(${v}px)` : ''; }
   function frame(now) {
+    if (now < hold && lastNow) t0 += now - lastNow;                    // 100%에서 주루륵 줄어드는 동안 치즈는 쉼
+    lastNow = now;
     let t = (now - t0) % T[4];
     if (STEP_FPS) t = Math.floor(t / (1000 / STEP_FPS)) * (1000 / STEP_FPS);
     const W = A.clientWidth, sx = -6, ex = 8, tx = W - 68 - 6;   // 치즈 몸통 가운데(그림 안 34px) = 폴더 뒤판 가운데(28px) → -6 (사용자: 뾰족한 끝이 삐져나옴)
@@ -771,7 +776,7 @@ function pickDona() { if (FORCE) return DONA.find(d => d[2] === FORCE) || DONA[0
       x = tx; y = (OUT + 4) + (HIDE - OUT - 4) * u * u; k = 0;   // 사진 자세로 착지
       bump($('ffR'), u > .2 && u < .6 ? 2 : 0); bump($('fbR'), u > .2 && u < .6 ? 2 : 0);
     } else {                                       // 4. 쉼 + 진행 막대 한 칸
-      if (!counted) { counted = true; p = p >= N ? 0 : p + 1; drawBar(); }   // 100% 다음 치즈에 0%로 (2026-12-05 바로 0%로 바꿔 봤다가 치즈 나는 도중에 게이지가 바뀌어 어색해서 사용자 결정으로 원래대로)
+      if (!counted) { counted = true; p = Math.min(N, p + 1); drawBar(); if (p >= N) { hold = Infinity; setTimeout(drain, 450); } }   // 도착하면 한 칸. 끝까지 차면 0.45초 99% → 0.7초 주루륵 0% → 다음 치즈
       bump($('ffR'), 0); bump($('fbR'), 0);
     }
     cz.style.backgroundPosition = `${-k * SZ}px 0`;
