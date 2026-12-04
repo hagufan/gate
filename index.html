@@ -22,7 +22,7 @@
     --ui: "Galmuri11", "Malgun Gothic", sans-serif;   /* 사용자: 굴림 말고 도트 글꼴(갈무리) */
     --ui-title: "Galmuri14", "Galmuri11", "Malgun Gothic", sans-serif;
   }
-  body { margin: 0; background: transparent; overflow: hidden; font: 12px/1.3 var(--ui); color: var(--ink); }
+  body { margin: 0; background: transparent; overflow-x: hidden; font: 12px/1.3 var(--ui); color: var(--ink); }
   img { display: block; image-rendering: pixelated; }
   /* 사진은 부드럽게 줄임 (사용자 2026-12-05 '사진들이 우글거림': 위 도트용 pixelated가 사진에도 걸려 가장 가까운 점만 골라 줄이니 머리카락·눈이 계단·물결로 깨졌음) */
   img[src*="assets/photos/"], #shutOff img, #bin .bi img[src*="photos/"] { image-rendering: auto; }
@@ -947,7 +947,10 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
     if (!e.isTrusted || lastPT === 'touch' || lastPT === 'pen') { unpick(); return; }   // 코드가 보낸 click·터치 → 원래대로 열림
     e.preventDefault(); e.stopPropagation();
     const t = performance.now(), dbl = a.classList.contains('pick') && (e.detail >= 2 || t - lastT < 500); lastT = t;
-    if (dbl) { lastT = 0; unpick(); a.click(); return; }   // 같은 아이콘을 0.5초 안에 두 번 = 더블클릭 → 열기 (dblclick 이벤트는 안 씀: 두 번 열리지 않게)
+    if (dbl) { lastT = 0; unpick();
+      const h = a.getAttribute('href') || '';   // 바깥 링크는 직접 엶 (사용자 2026-12-05 '하이퍼링크 작동 안 함': 코드로 a.click()을 다시 부르면 브라우저가 막을 수 있음)
+      if (/^https?:/.test(h)) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); return; }
+      a.click(); return; }   // 같은 아이콘을 0.5초 안에 두 번 = 더블클릭 → 열기 (dblclick 이벤트는 안 씀: 두 번 열리지 않게)
     unpick(); a.classList.add('pick');   // 풍선 도움말은 뺌 (사용자 2026-12-05 '짜침')
   }, true);
   D.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.dicon')) e.preventDefault(); });
@@ -982,7 +985,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
     else if (k === 'mine' && window.layoutSaveMine) window.layoutSaveMine();
     else if (k === 'fresh' && window.layoutFresh) window.layoutFresh();
     else if (k === 'jor') { const J = $('jor'); if (!J.classList.contains('out')) J.click(); }   // 쭈랭이 꺼내기 (이미 나와 있으면 그대로)
-    else if (k === 'fav') { const a = D.querySelector(`.dicon[data-id="${it.dataset.id}"]`); if (a) a.click(); }
+    else if (k === 'fav') { const a = D.querySelector(`.dicon[data-id="${it.dataset.id}"]`); if (a) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); } }   // 링크 직접 열기 (a.click()은 막힐 수 있음)
   });
 })();
 
