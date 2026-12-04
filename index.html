@@ -44,8 +44,9 @@
   .dicon .pic { position: relative; display: inline-block; }
   .dicon .pic img { margin: 0 auto; }
   .dicon span.n { display: inline-block; margin-top: 4px; padding: 1px 3px; text-shadow: 1px 1px 0 #1b2148, 0 0 3px rgba(27,33,72,.6); border: 1px dotted transparent; }
-  .dicon:hover span.n, .dicon.sel span.n { background: var(--sel); text-shadow: none; border-color: #fff; }
-  .dicon:hover .pic img, .dicon.sel .pic img { filter: brightness(.82) saturate(1.25); }
+  .dicon:hover span.n, .dicon.sel span.n, .dicon.pick span.n { background: var(--sel); text-shadow: none; border-color: #fff; }
+  #iconTip { position: absolute; z-index: 2000; padding: 2px 5px; background: #ffffe1; border: 1px solid #000; font: 12px/1.3 var(--ui); color: #000; white-space: nowrap; pointer-events: none; }
+  .dicon:hover .pic img, .dicon.sel .pic img, .dicon.pick .pic img { filter: brightness(.82) saturate(1.25); }
   .dicon .lnk { position: absolute; left: -2px; bottom: -1px; }
 
   #hagu { position: absolute; left: 212px; top: 262px; width: 410px; image-rendering: auto; z-index: 1; cursor: pointer; }
@@ -154,7 +155,8 @@
   #taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 2px 2px 0; box-sizing: border-box;
     background: var(--face); box-shadow: inset 0 1px var(--lt), inset 0 2px var(--hi); }
   #start .emo { font-size: 13px; line-height: 1; display: inline-block; position: relative; top: -2px; }   /* 이모지 글꼴이 아래로 처져서 2px 올림 (사용자 '하트가 너무 밑') */   /* 시작 단추 그림: 그린 달 대신 푸른 하트 이모지 (사용자 2026-12-05 '달이 짜침') */
-  #start { height: 22px; padding: 0 6px 0 4px; display: flex; align-items: center; gap: 4px; font-weight: bold; background: var(--face); }
+  #start { height: 22px; padding: 0 6px 0 4px; display: flex; align-items: center; gap: 4px; font-weight: bold; background: var(--face); flex: none; white-space: nowrap; }   /* 사용자 2026-12-05: 창이 많이 열리면 '시작'이 세로로 꺾임 → 시작은 안 줄고 작업 단추가 줄게 */
+  #taskbar .task { flex: 0 1 160px; min-width: 44px; }
   .task { width: 160px; height: 22px; padding: 0 5px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; background: var(--face); overflow: hidden; white-space: nowrap; }
   .task > span:last-child { overflow: hidden; text-overflow: ellipsis; }
   .task > span:first-child { flex: none; }
@@ -175,13 +177,20 @@
   /* ===== 굿즈 그림 바탕 버전 (사용자 2026-12-04: '색이 아직 칙칙, 이걸 배경으로 다시 배치', '아이콘 왼쪽 여백 없음') ===== */
   #desktop { height: 1561px; background: #1d2350 url(assets/wallpaper-goods.png) 0 0 no-repeat; }
   #wall, #hagu { display: none; }
+  /* 움직이는 배경 (사용자 2026-12-05 '이걸 카페 대문 기본 배경으로'): live2d-float에서 만든 12초 반복 그림(assets/live-wall, _build_float.py가 만듦).
+     정지 그림(wallpaper-goods.png)과 같은 자리·크기(834 폭)라 다 불러올 때까지는 정지 그림이 보이고, 준비되면 부드럽게 바뀜.
+     맨 뒤에 깔리고 마우스는 통과(아이콘·창·하구 얼굴 누르기 그대로) */
+  #desktop { isolation: isolate; }
+  #liveWall { position: absolute; left: 0; top: 0; width: 834px; height: 1661px; border: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+  #liveWall.on { opacity: 1; }
+  #desktop.liveWait { background-image: none !important; }   /* 불러오는 동안은 남색 바탕만 (정지 그림은 하구 크기가 달라 바뀔 때 튐). 8초 안에 안 되면 정지 그림 */
   /* 사용자 2026-12-04: '제일 큰 아이콘 기준으로 밑에 글이랑 간격 맞추고 그 여백으로'. 그림 칸을 모두 96x96(조랭이 크기)로 고정, 그림은 칸 정가운데(사용자: 96x96 가운데에 정렬) → 이름표 높이·간격이 모두 같음 */
   .dicon .pic { width: 96px; height: 96px; display: inline-flex; align-items: center; justify-content: center; vertical-align: top; }
   .dicon .pic img { margin: 0; display: block; }
   /* 왼쪽 아이콘 5개: 마우스를 올리면 어두워지는 대신 빛줄기가 쓱 지나감 (사용자 2026-12-04).
      '도트 움직임 아니어도 됨, 프리즘 치즈처럼' → 빛은 매끄러운 그라데이션 띠(굵은 띠 + 가는 띠), 빛이 닿는 자리는 앞면 마스크(art/_make_icon_shine.py)
      올리고 0.3초 뒤 시작, 0.8초에 왼쪽 위 → 오른쪽 아래 */
-  .dicon.gloss:hover .pic img, .dicon.gloss.sel .pic img { filter: none; }
+  .dicon.gloss:hover .pic img, .dicon.gloss.sel .pic img, .dicon.gloss.pick .pic img { filter: none; }
   .dicon .pic .shine { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; pointer-events: none;
     background: linear-gradient(135deg, transparent 43%, rgba(255,255,255,.3) 46%, rgba(255,255,255,.62) 48.5%, rgba(255,255,255,.3) 51%, transparent 54%,
       transparent 57%, rgba(255,255,255,.32) 58.2%, transparent 59.4%) 0 0 / 300% 300% no-repeat;   /* 사용자: 너무 굵고 셈 → 가늘고 은은하게 */
@@ -205,6 +214,7 @@
   #noteIc:hover .ani { display: block; animation: memoWrite 3.7s steps(74) forwards; }   /* 줄은 그대로, 마지막 줄 끝 커서 깜빡 → 써짐 → 백스페이스로 후다닥 지움, 한 번 (75칸, 끝은 원래 모양) */
   @keyframes memoWrite { from { background-position: 0 0; } to { background-position: -5920px 0; } }
   /* 사진 폴더 마우스 올림 (사용자 2026-12-05): 기본은 덮개 닫힌 폴더에 사진이 껴 있음 → 덮개가 열리며 사진 두 장이 둥실 떠올라 번갈아 오르내림 → 내려앉고 닫힘. 한 번만, 끝은 원래 모양 (25칸, art/_draw_icon_photos_hover.py) */
+  #phIc .pic img, #phIc .ani { transform: translateX(6px); }   /* 폴더 그림이 36px 칸 안에서 왼쪽으로 3px(화면 6px) 치우쳐 있어서 이름 가운데에 맞춤 (사용자 2026-12-05) */
   #phIc .ani { width: 72px; height: 80px; margin: -40px 0 0 -36px; background-image: url(assets/w9x/photos-folder-hover.png?v=1205e); background-size: 1800px 80px; }
   #phIc:hover .ani { display: block; animation: phFloat 2.5s steps(24) forwards; }
   @keyframes phFloat { from { background-position: 0 0; } to { background-position: -1728px 0; } }
@@ -277,7 +287,7 @@
   #trashIc.jorOn .pic > img:first-child { visibility: hidden; }
   #trashIc.jEnter .jb, #trashIc.jEnter .jf { animation: jorEnter 1.15s steps(23) forwards; }
   #trashIc.jEnterF .jb, #trashIc.jEnterF .jf { background-image: url(assets/w9x/jor-enter-f.png?v=1205t); background-size: 2200px 288px; animation: jorEnterF 1.05s steps(21) forwards; }   /* 원래 찬 통이었으면 쌓인 종이가 솟았다 다시 쌓임 */
-  #trashIc.jSq .jb, #trashIc.jSq .jf { background-image: url(assets/w9x/jor-squirm.png?v=1205t); background-size: 1600px 288px; animation: jorSq .75s steps(15) forwards; }
+  #trashIc.jSq .jb, #trashIc.jSq .jf { background-image: url(assets/w9x/jor-squirm.png?v=1205t); background-size: 1600px 288px; animation: jorSq calc(.75s * var(--sqk, 1)) steps(15) forwards; }
   #trashIc.jExit .jb, #trashIc.jExit .jf { background-image: url(assets/w9x/jor-exit-e.png?v=1205t); background-size: 2200px 288px; animation: jorExit 1.05s steps(21) forwards; }
   #trashIc.jExitF .jb, #trashIc.jExitF .jf { background-image: url(assets/w9x/jor-exit-f.png?v=1205t); background-size: 2400px 288px; animation: jorExitF 1.15s steps(23) forwards; }   /* 원래 찬 통이면 다시 쌓임 */
   @keyframes jorEnter { from { background-position-x: 0; } to { background-position-x: -2300px; } }
@@ -286,7 +296,7 @@
   @keyframes jorExit { from { background-position-x: 0; } to { background-position-x: -2100px; } }
   @keyframes jorExitF { from { background-position-x: 0; } to { background-position-x: -2300px; } }
   #trashIc .pic { transform-origin: 50% 94%; }
-  #trashIc.jorWig .pic { animation: jorWig .7s ease-in-out; }   /* 종이 꿈틀(도트) 위에 통도 살짝 말랑 */
+  #trashIc.jorWig .pic { animation: jorWig calc(.7s * var(--sqk, 1)) ease-in-out; }   /* 종이 꿈틀(도트) 위에 통도 살짝 말랑 */
   #trashIc.jorGulp .pic { animation: jorGulp .9s ease-out; }
   #trashIc.jorOut .pic { animation: jorOut .8s forwards; }
   @keyframes jorWig {   /* 부스럭: 통 그림 전체가 좌우로 잘게 흔들림(점점 잦아듦). 도트는 안 바뀜 */
@@ -388,7 +398,7 @@
   @keyframes onairLive { from { background-position: 0 0; } to { background-position: -10752px 0; } }
   @keyframes onairHagu { from { background-position: 0 0; } to { background-position: -9600px 0; } }
   #pick .sep { display: inline-block; width: 1px; height: 14px; margin: 0 6px; background: #a98bd6; vertical-align: middle; }
-  #haguFace { position: absolute; left: 295px; top: 280px; width: 280px; height: 230px; border-radius: 50%; z-index: 1; cursor: pointer; }   /* 일러스트 속 하구 얼굴 (wallpaper-goods.png 좌표 그대로) */
+  #haguFace { position: absolute; left: 300px; top: 205px; width: 280px; height: 305px; border-radius: 50%; z-index: 1; cursor: pointer; }   /* 일러스트 속 하구 얼굴 (wallpaper-goods.png 좌표 그대로) */
   :root { --face: #eef7ff; --lt: #f6fbff; --sh: #6f8fe6; --dk: #2b3a8f; --sel: #5C7CFF; }
   .win .title { background: linear-gradient(90deg, #b7c3ea, #dfe6fa); }
   .win.act .title { background: linear-gradient(90deg, #5C7CFF, #8fb2ff 55%, #c9b4ff); }
@@ -396,7 +406,7 @@
   .btn, .cb, .tb, .pbtn, #start, .task { --face: #ead8ff; --hi: #ffffff; --lt: #f4eaff; --sh: #a98bd6; --dk: #3a2f6b; }
   .dicon span.n { text-shadow: 1px 1px 0 #10143a, 0 0 4px rgba(16,20,58,.9); }
   #taskbar { height: 34px; }
-  #don { left: 108px; top: 747px; width: 390px; }   /* 기본 자리 (사용자 2026-12-05 배치) */   /* 제목 '68% 완료 - Donating...'이 잘리지 않는 폭 */   /* 사용자: '가슴 부근은 절대 가리지 마' → 가슴 아래(치마) 쪽 */
+  #don { left: 127px; top: 712px; width: 390px; }   /* 기본 자리 (사용자 2026-12-05 배치) */   /* 제목 '68% 완료 - Donating...'이 잘리지 않는 폭 */   /* 사용자: '가슴 부근은 절대 가리지 마' → 가슴 아래(치마) 쪽 */
   /* 사용자: '이때처럼(표·체크 다시), 파일이랑 치즈 더 키우고 가운데로' → 폴더 2배(56x40), 치즈 2배, 둘 사이 170px, 창 안 가운데 */
   #don .pbtn { width: 86px; min-width: 0; padding: 0; }   /* 취소 → '못함ㅋㅋ'로 바뀌어도 단추 크기 그대로 */
   #don .pbtn.def i { min-width: 64px; text-align: center; box-sizing: border-box; border-color: transparent; }   /* 사용자: 점선이 안 사라짐 → 점선 뺌 */
@@ -409,7 +419,9 @@
   #don .left { color: var(--ink); }
   #don.no { animation: nope .32s steps(6); }   /* 취소 누르면 창이 도리도리 */
   @keyframes nope { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
-  #note { left: 433px; top: 31px; width: 250px; }   /* 사용자 2026-12-05 '지금처럼': 하구.txt 아이콘을 가리지 않게 왼쪽으로 */
+  #note { left: 503px; top: 23px; width: 250px; }
+  #note .paper { font-family: var(--ui-title); font-size: 14px; }   /* 사용자 2026-12-05 '폰트 더 키울까': 같은 갈무리의 14px판(Galmuri14)이라 도트가 안 뭉개짐 */
+  #note .caret { height: 14px; }   /* 사용자 2026-12-05 '지금처럼': 하구.txt 아이콘을 가리지 않게 왼쪽으로 */
   #video { left: 48px; top: 1035px; }   /* 도네이팅 아래 14px, 아래 여백(작업 표시줄까지) 48px = 양옆과 같게 */
   /* 가짜 재생 막대·메뉴·상태 줄 뺌 (유튜브 재생목록에 자체 재생 막대가 있음) → 창이 낮아진 만큼 아래로 */
   #video .ctl, #video .status { display: none; }
@@ -427,8 +439,8 @@
 <body>
 
 
-
 <div id="desktop">
+  <iframe id="liveWall" src="assets/live-wall/index.html" title="" aria-hidden="true" tabindex="-1" scrolling="no"></iframe>
   <!-- 바탕화면: XP 블리스 구도(하늘 + 굽은 언덕)를 달나라로. 매끄러운 벡터 그림 -->
   <svg id="wall" width="834" height="1350" viewBox="0 0 834 1350">
     <defs>
@@ -476,7 +488,7 @@
   <a class="dicon" id="onairIc" data-id="onair" style="left:690px;top:572px" href="https://chzzk.naver.com/live/c9e23f9b2d858601ac5f20f46634cce2" target="_blank"><span class="pic"><img class="off" src="assets/w9x/onair-off.png?v=1204b" alt="ON AIR"><img class="dim" src="assets/w9x/onair-dim.png?v=1204b" alt=""><img class="on" src="assets/w9x/onair-on.png?v=1204b" alt=""><i class="marq"></i></span><br><span class="n">ON AIR</span></a>
   <!-- 휴지통 (사용자 2026-12-04): 아이콘을 끌어다 놓으면 버려지고, 누르면 휴지통 창(복원·비우기·기본 배치로). 그림 art/_draw_icon_trash.py -->
   <!-- 하구 사진 폴더 (사용자 2026-12-05): 추천영상 창 뒤에 숨겨 둠. 그림 art/_draw_icon_photos.py (치즈 창 보라 폴더 + 사진 두 장) -->
-  <a class="dicon alive" id="phIc" data-id="photos" style="left:276px;top:1100px" href="#"><span class="pic"><img src="assets/w9x/photos-folder-closed.png?v=1205e" alt=""><i class="ani"></i></span><br><span class="n">하구 사진</span></a>
+  <a class="dicon alive" id="phIc" data-id="photos" style="left:276px;top:1100px" href="#"><span class="pic"><img src="assets/w9x/photos-folder-closed.png?v=1205e" alt=""><i class="ani"></i></span><br><span class="n">사진</span></a>
   <a class="dicon" id="virIc" data-id="vir" style="left:138px;top:836px" href="#"><span class="pic"><img src="assets/w9x/vir-icon.png?v=1205x" width="72" height="89" alt=""></span><br><span class="n">.</span></a>
   <a class="dicon alive" id="trashIc" data-id="trash" style="left:0px;top:836px" href="#"><span class="pic"><img src="assets/w9x/trash-empty.png?v=1205t" alt="휴지통"><i class="tp sheetY"><i class="sheet"></i></i><i class="tp heave"></i><i class="tp cr1"><i class="crI"></i></i><i class="tp cr2"><i class="crI"></i></i><i class="tp jb"></i><i class="tp jp"></i><img class="tp front" src="assets/w9x/trash-empty-front.png?v=1205t" alt=""><i class="tp jf"></i></span><br><span class="n">휴지통</span></a>
 
@@ -500,7 +512,7 @@
 
   <!-- 하구.txt 메모장 -->
   <div id="note" class="win raise">
-    <div class="title"><img class="ic" src="assets/w9x/memo-s.png?v=1204b" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">하구.txt - 메모장</span>
+    <div class="title"><img class="ic" src="assets/w9x/memo-s.png?v=1204b" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">하구.txt</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="menu"><span>파일(<u>F</u>)</span><span>편집(<u>E</u>)</span><span>찾기(<u>S</u>)</span><span>도움말(<u>H</u>)</span></div>
     <div class="paper sunk"><span id="noteTxt">오늘도 와 줘서 고마워!</span><span class="caret"></span></div>
@@ -517,7 +529,7 @@
 
   <!-- 하구 사진 폴더 창 (사용자 2026-12-05). 처음엔 닫혀 있고 '하구 사진' 아이콘으로 켬. 사진을 누르면 사진 창이 열림 -->
   <div id="phw" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><img class="ic" src="assets/w9x/photos-folder-s.png?v=1205a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">하구 사진</span>
+    <div class="title"><img class="ic" src="assets/w9x/photos-folder-s.png?v=1205a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">사진</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="phList sunk" id="phList"></div>
     <div class="binStat sunk1" id="phStat">개체 0개</div>
@@ -525,7 +537,7 @@
 
   <!-- 하구 달리기 게임 창 (사용자 2026-12-04). 처음엔 닫혀 있고 '게임' 아이콘으로 켬 -->
   <div id="game" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><img class="ic" src="assets/w9x/gamepad-s.png?v=1205j" width="25" height="16" alt="" style="image-rendering:pixelated"><span class="tt">HAGU RUN.exe</span>
+    <div class="title"><img class="ic" src="assets/w9x/gamepad-s18.png?v=1205a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">HAGU RUN.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="gscr sunk"><canvas id="gameCv" width="600" height="168"></canvas><div id="gameMsg"></div></div>
     <p class="ghelp">점프: 클릭 · 스페이스 · ↑ (길게 누르면 더 높이)</p>
@@ -565,7 +577,7 @@
       <div class="it big has"><img src="assets/w9x/sm-programs.png?v=1205s" alt=""><span>프로그램(<u>P</u>)</span><i class="arr"></i>
         <div class="sm raise">
           <div class="it" data-k="note"><img src="assets/w9x/memo-s.png?v=1204b" alt="">하구.txt</div>
-          <div class="it" data-k="photos"><img src="assets/w9x/photos-folder-s.png?v=1205a" alt="">하구 사진</div>
+          <div class="it" data-k="photos"><img src="assets/w9x/photos-folder-s.png?v=1205a" alt="">사진</div>
           <div class="it" data-k="don"><img src="assets/w9x/cheese-icon-s.png" alt="">DONATE.exe</div>
           <div class="it" data-k="game"><img src="assets/w9x/gamepad-s18.png?v=1205a" alt="">HAGU RUN.exe</div>
           <div class="it" data-k="jor"><img src="assets/w9x/joraeng-icon.png" alt="" style="width:16px;height:17px">JORAENG.exe</div>
@@ -575,7 +587,9 @@
       <div class="it big has"><img src="assets/w9x/sm-settings.png?v=1205s" alt=""><span>설정(<u>S</u>)</span><i class="arr"></i>
         <div class="sm raise">
           <div class="it" data-k="disp"><img src="assets/w9x/sm-wall.png?v=1205s" alt="">배경 화면...</div>
+          <div class="it" data-k="mine"><img src="assets/w9x/sm-arrange.png?v=1205s" alt="">지금 배치를 내 기본으로</div>
           <div class="it" data-k="icons"><img src="assets/w9x/sm-arrange.png?v=1205s" alt="">기본 배치로 정렬</div>
+          <div class="it" data-k="fresh"><img src="assets/w9x/sm-arrange.png?v=1205s" alt="">처음 배치로 (내 기본 지우기)</div>
         </div></div>
       <hr>
       <div class="it big" data-k="shut"><img src="assets/w9x/sm-shutdown.png?v=1205u" alt=""><span>시스템 종료(<u>U</u>)...</span></div>
@@ -621,7 +635,7 @@
         <div class="dside">
           <span class="pbtn btn" id="dBrowse">찾아보기(<u>B</u>)...</span>
           <label><span>표시(<u>D</u>)</span><select id="dMode"><option value="cover">화면 채우기</option><option value="center">가운데</option><option value="tile">바둑판식</option></select></label>
-          <label><span>바탕색(<u>C</u>)</span><input type="color" id="dColor" value="#1d2350"></label>
+          <label><span>바탕색(<u>C</u>)</span><span class="ccbtn btn" id="dColorBtn" tabindex="0"><i></i></span><input type="hidden" id="dColor" value="#1d2350"></label>
         </div>
       </div>
       <label class="dchk"><input type="checkbox" id="dRetro"><span>그 시절 사진 느낌(<u>O</u>)</span></label>
@@ -635,12 +649,12 @@
     <div id="start" class="btn"><span class="emo">💙</span>시작</div>
     <span class="sep" style="margin:0 2px"></span>
     <div class="task on" data-w="don"><img src="assets/w9x/cheese-icon-s.png" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span><b id="pctB" style="font-weight:inherit">57</b>% 완료 - Donating...</span></div>
-    <div class="task btn" data-w="note"><img src="assets/w9x/memo-s.png?v=1204b" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>하구.txt - 메모장</span></div>
+    <div class="task btn" data-w="note"><img src="assets/w9x/memo-s.png?v=1204b" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>하구.txt</span></div>
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1205j" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
-    <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1205a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>하구 사진</span></div>
+    <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1205a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><span data-s="moon" style="flex:none"></span><span>디스플레이 등록 정보</span></div>
-    <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s.png?v=1205j" width="25" height="16" alt="" style="flex:none;image-rendering:pixelated"><span>HAGU RUN.exe</span></div>
+    <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1205a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>HAGU RUN.exe</span></div>
     <div id="tray" class="sunk1"><span data-s="heart"></span><span data-s="spk"></span><span id="clock">오후 12:00</span></div>
   </div>
 </div>
@@ -712,8 +726,9 @@ drawBar();
 
 /* 파일 이름 = 도네 금액 (사용자 2026-12-04: 1,000 / 10,000 / 100,000 / 1,000,000, 확장자는 .cheese (사용자: 영어로)). 금액마다 치즈 색·장식도 다름.
    실제 복사 창도 파일 하나 옮길 때마다 맨 윗줄 이름이 바뀜. 큰 금액일수록 드물게. */
-const DONA = [[1000, 80, 'yellow', '엄청 배고픔'], [10000, 16, 'pink', '많이 배고픔'], [100000, 3.5, 'fire', '배고픔'], [1000000, 0.5, 'holo', '좀 배고픔']];   // 4번째: 하구 상태. 돈미새라 100만 치즈여도 배고픔 (사용자)   // 비율(%). 5,000은 뺌 (사용자). 높을수록 아주 드물게
-let FORCE = new URLSearchParams(location.search).get('cheese');   // 확인용: 주소 끝에 ?cheese=pink / fire / holo, 또는 화면 왼쪽 아래 '치즈 고르기' 버튼
+document.addEventListener('click', e => { if (e.target.id === 'pickFold') { const P = document.getElementById('pick'), f = P.classList.toggle('fold'); e.target.textContent = (f ? '▸' : '▾') + ' 치즈 고르기'; } });   // 확인용 패널 접기 (사용자 2026-12-05: 작업 표시줄을 가림)
+const DONA = [[1000, 78, 'yellow', '엄청 배고픔'], [10000, 18.5, 'pink', '많이 배고픔'], [100000, 3, 'fire', '배고픔'], [1000000, 0.5, 'holo', '좀 배고픔']];   // 치즈마다 매번 뽑음 (사용자 2026-12-05: 지갑에 여러 금액이 섞여 있는 느낌). 분홍 18.5%, 불 3%(약 88초에 한 번)   // 4번째: 하구 상태. 돈미새라 100만 치즈여도 배고픔 (사용자)   // 비율(%). 5,000은 뺌 (사용자). 높을수록 아주 드물게
+let FORCE = null;   // 확인용: 주소 끝에 ?cheese=pink / fire / holo, 또는 화면 왼쪽 아래 '치즈 고르기' 버튼
 function pickDona() { if (FORCE) return DONA.find(d => d[2] === FORCE) || DONA[0]; let r = Math.random() * 100; for (const d of DONA) { if ((r -= d[1]) < 0) return d; } return DONA[0]; }
 (function flyCheese() {
   /* XP 복사 영상(reference/xp-copy-video)을 28fps로 재서 맞춤:
@@ -735,7 +750,7 @@ function pickDona() { if (FORCE) return DONA.find(d => d[2] === FORCE) || DONA[0
   const T = [0, 420, 2120, 2420, 2650];
   const snap = v => Math.round(v / 2) * 2;
   const hump = u => 1 - Math.pow(2 * u - 1, 4);
-  let t0 = performance.now(), counted = false;
+  let t0 = performance.now(), counted = false; setD(pickDona());
   function bump(el, v) { el.style.transform = v ? `translateY(${v}px)` : ''; }
   function frame(now) {
     let t = (now - t0) % T[4];
@@ -756,7 +771,7 @@ function pickDona() { if (FORCE) return DONA.find(d => d[2] === FORCE) || DONA[0
       x = tx; y = (OUT + 4) + (HIDE - OUT - 4) * u * u; k = 0;   // 사진 자세로 착지
       bump($('ffR'), u > .2 && u < .6 ? 2 : 0); bump($('fbR'), u > .2 && u < .6 ? 2 : 0);
     } else {                                       // 4. 쉼 + 진행 막대 한 칸
-      if (!counted) { counted = true; p = p >= N ? 0 : p + 1; drawBar(); }
+      if (!counted) { counted = true; p = p >= N ? 1 : p + 1; drawBar(); if (p >= N) setTimeout(() => { if (p >= N) { p = 0; drawBar(); } }, 1400); }   // 사용자 2026-12-05: 100%인데 치즈가 한 번 더 가야 끝나 보임 → 가득 차면 1.4초 보여 주고 바로 0%로
       bump($('ffR'), 0); bump($('fbR'), 0);
     }
     cz.style.backgroundPosition = `${-k * SZ}px 0`;
@@ -850,21 +865,21 @@ function closeWin(w, id) { minimize(w, iconRect(id)); delete w.dataset.min; w.da
 $('donIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('don'); if (flying) return;
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect()); }
-  else if (w.dataset.min) restore(w);
+  else if (w.dataset.min) restore(w); else activate(w);
 });
 $('don').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin($('don')); });
 /* 하구 달리기 창도 같은 방식: '게임' 아이콘으로 켜고, X로 끄면 아이콘으로 날아감 */
 $('gameIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('game'); if (flying) return;
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('gameIc')); }
-  else if (w.dataset.min) restore(w);
+  else if (w.dataset.min) restore(w); else activate(w);
 });
 $('game').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('game'), 'gameIc'); window.haguRunReset && haguRunReset(); } });
 /* 하구 사진 폴더도 같은 방식 */
 $('phIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('phw'); if (flying) return;
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('phIc')); }
-  else if (w.dataset.min) restore(w);
+  else if (w.dataset.min) restore(w); else activate(w);
 });
 /* 쪼하구 상황판 메뉴: 누른 항목의 화면으로 바꿈 */
 $('vMenu').addEventListener('click', e => { const m = e.target.closest('span[data-t]'); if (!m) return;
@@ -874,10 +889,23 @@ $('phw').querySelector('.cb[data-s=close]').addEventListener('click', () => { if
 $('noteIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('note'); if (flying) return;
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('noteIc')); }
-  else if (w.dataset.min) restore(w);
+  else if (w.dataset.min) restore(w); else activate(w);
 });
 $('note').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin($('note'), 'noteIc'); });
-document.querySelectorAll('.win .cb[data-s=min]').forEach(b => b.addEventListener('click', () => { const w = b.closest('.win'); if (w.id === 'video') return; if (!flying) minimize(w); }));   // 쪼하구 상황판은 항상 켜져 있음 (사용자 2026-12-05)
+document.querySelectorAll('.win .cb[data-s=min]').forEach(b => b.addEventListener('click', () => { const w = b.closest('.win'); if (!flying) minimize(w); }));   // 상황판도 최소화됨 (사용자 2026-12-05 '왜 최소화 안 됨'. 전엔 항상 켜져 있게 했음). 작업 표시줄 단추로 다시 켬
+/* 쪼하구 상황판: □ 단추(또는 제목 줄 두 번 누르기)로 원래 자리로 미끄러져 돌아감 (사용자 2026-12-05) */
+(function videoHome() {
+  const w = $('video'), go = () => {
+    const x0 = w.offsetLeft, y0 = w.offsetTop, my = window.haguMyWin && window.haguMyWin.video; w.style.left = w.style.top = '';
+    const x1 = my ? my[0] : w.offsetLeft, y1 = my ? my[1] : w.offsetTop; w.style.left = x0 + 'px'; w.style.top = y0 + 'px';
+    const t0 = performance.now(), D = 260, step = n => { const k = Math.min(1, (n - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      w.style.left = Math.round(x0 + (x1 - x0) * e) + 'px'; w.style.top = Math.round(y0 + (y1 - y0) * e) + 'px';
+      if (k < 1) requestAnimationFrame(step); else if (!my) w.style.left = w.style.top = ''; };
+    requestAnimationFrame(step);
+  };
+  const mx = w.querySelector('.cb[data-s=max]'); mx.title = '원래 자리로'; mx.addEventListener('click', go);
+  w.querySelector('.title').addEventListener('dblclick', e => { if (!e.target.closest('.cb')) go(); });
+})();
 document.querySelectorAll('.win').forEach(w => {
   w.addEventListener('pointerdown', () => activate(w));
   const t = w.querySelector('.title');
@@ -891,9 +919,34 @@ document.querySelectorAll('.win').forEach(w => {
 });
 document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () => {
   const w = $(t.dataset.w); if (flying) return;
-  if (w.dataset.min) restore(w); else if (w.classList.contains('act') && w.id !== 'video') minimize(w); else activate(w);   // 상황판은 내리지 않음
+  if (w.dataset.min) restore(w); else if (w.classList.contains('act')) minimize(w); else activate(w);
 }));
 
+/* 바탕화면 아이콘: 진짜 윈도우 95처럼 한 번 클릭 = 선택(+ '더블클릭해서 여세요' 풍선 도움말), 더블클릭 = 열기 (사용자 2026-12-05 '컨셉이면 더블클릭', '알아서').
+   마우스로 누른 click은 여기서 막고, dblclick 때 click을 다시 보내서 원래 열기 동작(링크·창·게임·쭈랭이)을 그대로 씀.
+   터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
+(function iconDbl() {
+  const D = $('desktop'); let lastPT = 'mouse', tip = null, tipT = 0, lastT = 0;
+  D.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; }, true);
+  const unpick = () => { D.querySelectorAll('.dicon.pick').forEach(a => a.classList.remove('pick')); if (tip) { tip.remove(); tip = null; } };
+  function showTip(a) {
+    clearTimeout(tipT); if (tip) tip.remove();
+    tip = document.createElement('div'); tip.id = 'iconTip'; tip.textContent = '더블클릭해서 여세요'; D.append(tip);
+    const x = Math.min(D.clientWidth - tip.offsetWidth - 4, a.offsetLeft + a.offsetWidth / 2 - tip.offsetWidth / 2);
+    tip.style.left = Math.max(4, x) + 'px'; tip.style.top = (a.offsetTop + a.offsetHeight - 6) + 'px';
+    tipT = setTimeout(() => { if (tip) { tip.remove(); tip = null; } }, 2200);
+  }
+  D.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('.dicon');
+    if (!a || !D.contains(a)) { if (e.isTrusted && !e.target.closest('.win, #taskbar, #startMenu')) unpick(); return; }
+    if (!e.isTrusted || lastPT === 'touch' || lastPT === 'pen') { unpick(); return; }   // 코드가 보낸 click·터치 → 원래대로 열림
+    e.preventDefault(); e.stopPropagation();
+    const t = performance.now(), dbl = a.classList.contains('pick') && (e.detail >= 2 || t - lastT < 500); lastT = t;
+    if (dbl) { lastT = 0; unpick(); a.click(); return; }   // 같은 아이콘을 0.5초 안에 두 번 = 더블클릭 → 열기 (dblclick 이벤트는 안 씀: 두 번 열리지 않게)
+    unpick(); a.classList.add('pick');   // 풍선 도움말은 뺌 (사용자 2026-12-05 '짜침')
+  }, true);
+  D.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.dicon')) e.preventDefault(); });
+})();
 /* 시작 메뉴 (사용자 2026-12-05): 창 열기 + 배경 화면 바꾸기 + 아이콘 기본 배치 */
 (function startMenu() {
   const S = $('start'), M = $('startMenu'), D = $('desktop');
@@ -902,6 +955,10 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
   M.querySelectorAll('.it.has').forEach(h => h.addEventListener('mouseenter', () => {   // 하위 메뉴가 작업 표시줄 밑으로 잘리면 위로 올림 (98도 화면 끝에선 위로 붙음)
     const sm = h.querySelector('.sm'); sm.style.top = '-3px'; const lim = $('taskbar').getBoundingClientRect().top, r = sm.getBoundingClientRect();
     if (r.bottom > lim) sm.style.top = (-3 - (r.bottom - lim) - 2) + 'px';
+  }));
+  // 클릭으로 연 하위 메뉴(.tap)는 다른 항목에 마우스를 올리면 닫음 (안 그러면 두 하위 메뉴가 겹쳐 보임)
+  M.querySelectorAll('.it').forEach(it => it.addEventListener('mouseenter', () => {
+    M.querySelectorAll('.it.has.tap').forEach(o => { if (o !== it && !o.contains(it)) o.classList.remove('tap'); });
   }));
   // 휴대폰(마우스 올림 없음): ▸ 항목을 누르면 하위 메뉴가 열림
   M.querySelectorAll('.it.has').forEach(h => h.addEventListener('click', e => { if (e.target.closest('.sm')) return; h.dispatchEvent(new MouseEvent('mouseenter')); M.querySelectorAll('.it.has').forEach(o => o.classList.toggle('tap', o === h && !o.classList.contains('tap'))); }));   // 즐겨찾기 = 바탕화면 링크 아이콘들 (치지직·유튜브·트위터·팬심·일정표)
@@ -917,7 +974,9 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
     else if (k === 'video') open($('video'), fromStart());
     else if (k === 'disp') window.dispShow(fromStart());
     else if (k === 'icons' && window.iconReset) window.iconReset();
-    else if (k === 'jor') { const J = $('jor'); if (!J.classList.contains('out')) J.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }   // 쭈랭이 꺼내기 (이미 나와 있으면 그대로)
+    else if (k === 'mine' && window.layoutSaveMine) window.layoutSaveMine();
+    else if (k === 'fresh' && window.layoutFresh) window.layoutFresh();
+    else if (k === 'jor') { const J = $('jor'); if (!J.classList.contains('out')) J.click(); }   // 쭈랭이 꺼내기 (이미 나와 있으면 그대로)
     else if (k === 'fav') { const a = D.querySelector(`.dicon[data-id="${it.dataset.id}"]`); if (a) a.click(); }
   });
 })();
@@ -944,7 +1003,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    확인용: 주소 끝 ?yeorin=1 (계속 여린시) 또는 콘솔 yeorinTest(초) — 실제 대문 전에 지울 것 */
 (function yeorin() {
   const D = $('desktop'), M = $('yeorinMsg'), W = $('yeorinW'), cv = $('confetti');
-  let on = false, fake = /[?&]yeorin=1/.test(location.search) ? Infinity : 0;
+  let on = false, fake = 0;
   const isTime = () => { const d = new Date(); return Date.now() < fake || (d.getMinutes() === 6 && d.getHours() % 12 === 5); };
   function view() { const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width; return { k, top: Math.max(0, -dr.top * k), h: Math.min(innerHeight * k, D.offsetHeight) }; }
   function place(w, dx, dy) {                                           // 지금 보이는 화면 가운데 기준
@@ -962,7 +1021,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
   $('yeorinOk').addEventListener('click', () => M.style.display = 'none');
   W.querySelector('.cb').addEventListener('click', () => W.style.display = 'none');
   setInterval(() => { const t = isTime(); if (t && !on) start(); if (!t && on) stop(); on = t; }, 1000);
-  window.yeorinTest = (sec = 20) => { fake = Date.now() + sec * 1000; };
+  const yeorinTest = (sec = 20) => { fake = Date.now() + sec * 1000; };
   // 폭죽: 아래 양쪽 구석에서 터져 올라갔다 떨어지는 종이 조각 + 위에서 조금. 도트 대문이라 조각은 3px 단위 네모(돌면 폭이 줄었다 늘었다)
   function boom() {
     const w = cv.width = D.offsetWidth, h = cv.height = D.offsetHeight, g = cv.getContext('2d'), v = view();
@@ -989,6 +1048,9 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
   }
 })();
 /* 배경 화면 (디스플레이 등록 정보): 굿즈 그림(기본) / (없음)=단색 / 내 사진. 내 사진은 줄여서(긴 변 1600px, JPEG) 이 브라우저 localStorage에만 저장 */
+window.__liveState = 'wait';
+window.addEventListener('message', e => { if (e.data === 'hagu-wall-ready' && e.source === document.getElementById('liveWall').contentWindow) { window.__liveState = 'ready'; document.getElementById('liveWall').classList.add('on'); } });
+setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fail'; document.getElementById('desktop').classList.remove('liveWait'); } }, 8000);
 (function display() {
   const D = $('desktop'), W = $('dispw'), KEY = 'hagu.wall.v1';
   const DEF = { kind: 'goods', mode: 'cover', color: '#1d2350', src: '', name: '', retro: false };
@@ -1039,7 +1101,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
   function apply(c) {
     if (c.kind === 'photo' && c.retro && !c.rsrc) { const s0 = c.src; retroOf(s0).then(r => { if (c.src === s0) { c.rsrc = r; apply(c); } }); }
     D.style.imageRendering = c.kind === 'photo' && c.retro ? 'pixelated' : '';
-    const b = bgOf(c, 1); D.style.background = b || ''; $('haguFace').style.display = c.kind === 'goods' ? '' : 'none';   // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
+    const b = bgOf(c, 1); D.style.background = b || ''; $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
   }
   function preview() {
     const P = $('dPrev'), k = 152 / D.offsetWidth;
@@ -1051,14 +1113,81 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
   function list() {
     const L = $('dList'), items = [['none', '(없음)'], ['goods', '하구 굿즈 그림 (기본)']]; if (photo) items.push(['photo', photo.name || '내 사진']);
     L.innerHTML = items.map(([k, n]) => `<div data-k="${k}" class="${edit.kind === k ? 'on' : ''}">${n.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</div>`).join('');
-    $('dMode').value = edit.mode; $('dColor').value = edit.color; $('dMode').disabled = edit.kind !== 'photo'; $('dRetro').checked = !!edit.retro; $('dRetro').disabled = edit.kind !== 'photo';
+    $('dMode').value = edit.mode; $('dColor').value = edit.color; $('dColorBtn').firstChild.style.background = edit.color; $('dMode').disabled = edit.kind !== 'photo'; $('dRetro').checked = !!edit.retro; $('dRetro').disabled = edit.kind !== 'photo';
     preview();
   }
   window.dispOpen = () => { edit = { ...cur }; $('dNote').textContent = '권장 크기 834 × 1561px (세로로 긴 약 8:15). 내 사진은 이 브라우저에만 저장돼요.'; list(); };
   $('dList').addEventListener('click', e => { const d = e.target.closest('div[data-k]'); if (!d) return; edit.kind = d.dataset.k; if (edit.kind === 'photo') { edit.src = photo.src; edit.name = photo.name; edit.rsrc = ''; } list(); });
   $('dRetro').addEventListener('change', () => { edit.retro = $('dRetro').checked; preview(); });
   $('dMode').addEventListener('change', () => { edit.mode = $('dMode').value; preview(); });
-  $('dColor').addEventListener('input', () => { edit.color = $('dColor').value; preview(); });
+  $('dColor').addEventListener('input', () => { edit.color = $('dColor').value; $('dColorBtn').firstChild.style.background = edit.color; preview(); });
+  { // 95식 '색' 창: 기본 색 48칸 + 대문에 어울리는 색 8칸. 칸 누르면 고름, 두 번 누르면 바로 확인. Enter = 확인, Esc = 취소
+    const BASIC = ['#ff8080','#ffff80','#80ff80','#00ff80','#80ffff','#0080ff','#ff80c0','#ff80ff', '#ff0000','#ffff00','#80ff00','#00ff40','#00ffff','#0080c0','#8080c0','#ff00ff',
+      '#804040','#ff8040','#00ff00','#008080','#004080','#8080ff','#800040','#ff0080', '#800000','#ff8000','#008000','#008040','#0000ff','#0000a0','#800080','#8000ff',
+      '#400000','#804000','#004000','#004040','#000080','#000040','#400040','#400080', '#000000','#808000','#808040','#808080','#408080','#c0c0c0','#2a2a2a','#ffffff'];
+    const MINE = ['#1d2350','#2a3050','#0b0f2a','#3a2f6b','#5c7cff','#6f8fe6','#ead8ff','#cfe8f7'];
+    const P = document.createElement('div'); P.id = 'colorPop'; P.className = 'raise'; P.style.display = 'none';
+    const cells = a => a.map(c => `<span data-c="${c}" style="background:${c}"></span>`).join('');
+    P.innerHTML = `<div class="title">색</div><div class="cbody"><div class="clab">기본 색</div><div class="cgrid">${cells(BASIC)}</div>`
+      + `<div class="clab">대문 색</div><div class="cgrid">${cells(MINE)}</div>`
+      + `<span class="pbtn btn cmorebtn" data-b="more">사용자 지정 색 만들기 &gt;&gt;</span>`
+      + `<div class="cmore" style="display:none"><div class="cspec"><canvas class="chs sunk" width="160" height="100"></canvas><canvas class="clum sunk" width="12" height="100"></canvas><i class="chs-c"></i><i class="clum-c"></i></div>`
+      + `<div class="crow"><span class="cnow sunk"><i></i></span><label>빨강<input type="number" min="0" max="255" data-ch="0"></label><label>초록<input type="number" min="0" max="255" data-ch="1"></label><label>파랑<input type="number" min="0" max="255" data-ch="2"></label></div>`
+      + `<span class="pbtn btn" data-b="drop">스포이드로 화면에서 고르기</span></div>`
+      + `<div class="cbtns"><span class="pbtn btn" data-b="ok">확인</span><span class="pbtn btn" data-b="no">취소</span></div></div>`;
+    W.appendChild(P); let sel = null;
+    // 사용자 지정 색 (사용자 2026-12-05 '팔레트 골라서 스포이드로'): 95처럼 가로 = 색상, 세로 = 진하기 판 + 오른쪽 밝기 막대 + 빨강·초록·파랑 숫자 + 스포이드
+    const HS = P.querySelector('.chs'), LU = P.querySelector('.clum'), HC = P.querySelector('.chs-c'), LC = P.querySelector('.clum-c');
+    let hsl = [240, .5, .2];
+    const hex = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const toRgb = ([h, s, l]) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; };
+    const toHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+      if (!d) return [hsl[0], 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return [h, s, l]; };
+    const fromHex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    (() => { const g = HS.getContext('2d'); for (let x = 0; x < 160; x++) for (let y = 0; y < 100; y++) { g.fillStyle = hex(toRgb([x / 160 * 360, 1 - y / 100, .5])); g.fillRect(x, y, 1, 1); } })();
+    function paintLum() { const g = LU.getContext('2d'); for (let y = 0; y < 100; y++) { g.fillStyle = hex(toRgb([hsl[0], hsl[1], 1 - y / 100])); g.fillRect(0, y, 12, 1); } }
+    function showMore(rgbFixed) { const rgb = rgbFixed || toRgb(hsl); paintLum();
+      HC.style.left = (HS.offsetLeft + 2 + hsl[0] / 360 * 160 - 5) + 'px'; HC.style.top = (HS.offsetTop + 2 + (1 - hsl[1]) * 100 - 5) + 'px';
+      LC.style.top = (LU.offsetTop + 2 + (1 - hsl[2]) * 100 - 4) + 'px'; LC.style.left = (LU.offsetLeft + 17) + 'px';
+      P.querySelector('.cnow i').style.background = hex(rgb);
+      P.querySelectorAll('.crow input').forEach(i => { if (document.activeElement !== i) i.value = Math.round(rgb[i.dataset.ch]); }); }
+    function setCustom(rgb) { sel = hex(rgb); P.querySelectorAll('.cgrid span').forEach(x => x.classList.toggle('on', x.dataset.c === sel)); }
+    const fromHsl = () => { const rgb = toRgb(hsl); setCustom(rgb); showMore(rgb); };
+    const dragOn = (el, f) => el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const mv = ev => { const r = el.getBoundingClientRect(); f(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))); };
+      mv(e); el.onpointermove = mv; el.onpointerup = () => { el.onpointermove = null; }; });
+    dragOn(HS, (x, y) => { hsl = [x * 359.9, 1 - y, hsl[2]]; fromHsl(); });
+    dragOn(LU, (x, y) => { hsl = [hsl[0], hsl[1], 1 - y]; fromHsl(); });
+    P.querySelectorAll('.crow input').forEach(i => i.addEventListener('input', () => { const rgb = [...P.querySelectorAll('.crow input')].map(x => Math.max(0, Math.min(255, +x.value || 0))); hsl = toHsl(rgb); setCustom(rgb); showMore(rgb); }));
+    if (!window.EyeDropper) P.querySelector('[data-b=drop]').style.display = 'none';   // 스포이드는 크롬·엣지에서만 됨 → 안 되는 브라우저에선 단추를 숨김
+    const mark = c => { sel = c; P.querySelectorAll('.cgrid span').forEach(x => x.classList.toggle('on', x.dataset.c === c)); if (/^#[0-9a-f]{6}$/i.test(c)) { hsl = toHsl(fromHex(c)); if (P.querySelector('.cmore').style.display !== 'none') showMore(fromHex(c)); } };
+    const close = () => { P.style.display = 'none'; removeEventListener('keydown', key, true); $('dColorBtn').focus(); };
+    const ok = () => { if (sel) { $('dColor').value = sel; $('dColor').dispatchEvent(new Event('input')); } close(); };
+    function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter') ok(); else return; e.preventDefault(); e.stopImmediatePropagation(); }
+    $('dColorBtn').addEventListener('click', e => { e.preventDefault(); if (P.style.display !== 'none') return close();
+      P.style.display = ''; P.querySelector('.cmore').style.display = 'none'; P.querySelector('.cmorebtn').style.display = ''; mark($('dColor').value.toLowerCase());
+      place(); addEventListener('keydown', key, true); });
+    function place() { const b = $('dColorBtn'), wr = W.getBoundingClientRect(), br = b.getBoundingClientRect(), k = W.offsetWidth / wr.width;   // 대화상자 밖으로 안 넘치게 (카페 칸에서 잘림 방지)
+      P.style.left = Math.max(4, Math.min(W.offsetWidth - P.offsetWidth - 4, (br.right - wr.left) * k - P.offsetWidth)) + 'px';
+      P.style.top = Math.max(30, Math.min(W.offsetHeight - P.offsetHeight - 6, (br.bottom - wr.top) * k + 4)) + 'px'; }   // 대화상자 밖으로 안 넘치게 (카페 칸에서 잘림 방지)
+    $('dColorBtn').addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); $('dColorBtn').click(); } });
+    P.addEventListener('click', e => { const c = e.target.closest('.cgrid span'); if (c) return mark(c.dataset.c);
+      const b = e.target.closest('[data-b]'); if (!b) return;
+      if (b.dataset.b === 'more') { const m = P.querySelector('.cmore'); m.style.display = ''; b.style.display = 'none'; showMore(sel ? fromHex(sel) : null); place(); return; }
+      if (b.dataset.b === 'drop') { new EyeDropper().open().then(r => { const rgb = fromHex(r.sRGBHex.length === 7 ? r.sRGBHex : '#000000'); hsl = toHsl(rgb); setCustom(rgb); showMore(rgb); }).catch(() => {}); return; }
+      b.dataset.b === 'ok' ? ok() : close(); });
+    P.addEventListener('dblclick', e => { const c = e.target.closest('.cgrid span'); if (c) { mark(c.dataset.c); ok(); } });
+    W.addEventListener('pointerdown', e => { if (P.style.display !== 'none' && !P.contains(e.target) && !e.target.closest('#dColorBtn')) close(); });
+    window.dispColorClose = () => { if (P.style.display !== 'none') close(); };
+  }
+  { // '그 시절 사진 느낌' 설명 (사용자 2026-12-05): 마우스를 올리거나 단축키로 고르면 아래 안내 줄이 설명으로 바뀜, 벗어나면 원래 글로
+    const lab = $('dRetro').closest('label'); let keep = null;
+    const tell = () => { if (keep === null) keep = $('dNote').textContent;
+      $('dNote').textContent = '내 사진을 옛날 디카·옛 모니터로 본 것처럼 바꿔요. 점이 굵어지고, 색이 점무늬로 거칠어지고, 살짝 바랜 색에 가장자리가 어두워져요.' + ($('dRetro').disabled ? ' (내 사진을 고르면 켤 수 있어요)' : ''); };
+    const back = () => { if (keep !== null && document.activeElement !== $('dRetro') && !lab.matches(':hover')) { $('dNote').textContent = keep; keep = null; } };
+    lab.addEventListener('mouseenter', tell); lab.addEventListener('mouseleave', back);
+    $('dRetro').addEventListener('focus', tell); $('dRetro').addEventListener('blur', back);
+    W.addEventListener('pointerdown', e => { if (!lab.contains(e.target)) setTimeout(back); });
+  }
   $('dBrowse').addEventListener('click', () => $('dFile').click());
   $('dFile').addEventListener('change', () => {
     const f = $('dFile').files[0]; $('dFile').value = ''; if (!f || !/^image\//.test(f.type)) return;
@@ -1077,7 +1206,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
     try { const { rsrc, ...keep } = cur; localStorage.setItem(KEY, JSON.stringify(keep)); } catch (_) { $('dNote').textContent = '사진이 너무 커서 저장은 못 했어요. 지금 화면에만 적용돼요.'; return false; }
     return true;
   };
-  const shut = () => { if (!flying) minimizeTo(); };
+  const shut = () => { if (!flying) { window.dispColorClose && dispColorClose(); minimizeTo(); } };
   function minimizeTo() { const r = $('start').getBoundingClientRect(); minimize(W, { left: r.left, top: r.top, width: r.width, height: r.height }); delete W.dataset.min; W.dataset.closed = '1'; taskOf(W).style.display = 'none'; }
   $('dApply').addEventListener('click', save);
   $('dOk').addEventListener('click', () => { if (save()) shut(); });
@@ -1099,13 +1228,14 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
   function flash(el) { el.classList.add('kbd'); setTimeout(() => el.classList.remove('kbd'), 160); }
   function hit(el) {                                                    // 밑줄이 든 항목을 눌러 줌
     const lab = el.closest('label');
+    if (lab && lab.querySelector('#dColorBtn')) { const b = lab.querySelector('#dColorBtn'); b.focus(); b.click(); return; }
     if (lab) { const c = lab.querySelector('select, input'); if (c) { c.focus(); if (c.type === 'color' || c.type === 'radio' || c.type === 'checkbox') c.click(); } return; }
     if (el.id === 'dList' || el.classList.contains('dlab')) { const L = $('dList'); L.tabIndex = -1; L.focus(); flash(L); return; }
     flash(el); el.click();
   }
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey) return;
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
+    const ae = document.activeElement, typing = !!ae && (ae.tagName === 'TEXTAREA' || ae.isContentEditable || (ae.tagName === 'INPUT' && !/^(checkbox|radio|color|button|submit|range|file)$/.test(ae.type)));   // 사용자 2026-12-05: 체크박스·선택칸을 누른 뒤엔 단축키가 안 먹음 → 글 치는 칸일 때만 막음
     const m = /^Key([A-Z])$/.exec(e.code), key = m && m[1];
     const W = SM.classList.contains('open') ? SM : front(); if (!W) return;
     if (e.key === 'Escape') {
@@ -1228,6 +1358,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const x = Math.round(pet.x - ox - PW() / 2), y = Math.round(pet.y - oy - PH() + (pet.cancelLift ? lift * SC : 0)), Y = inPic ? y : y - y % 2;
     const k = pet.k || 1, sx = (pet.sx || 1) * k, sy = (pet.sy || 1) * k, sq = Math.abs(sx - 1) > .004 || Math.abs(sy - 1) > .004;
     e.style.transform = `translate(${inPic ? x : x - x % 2}px, ${Y}px)` + (sq ? ` scale(${sx.toFixed(3)}, ${sy.toFixed(3)})` : '');   // 좌우 반전 안 함 (사용자: 눈썹이 뒤집힘). 늘이기·누르기·작아지기는 발 기준
+    if (!inPic) e.classList.toggle('atHome', pet.surf === 'home' && !(pet.act && ['air', 'thrown', 'held', 'fall'].includes(pet.act.type)));   // 사용자 2026-12-05: 집(아이콘)에 있을 땐 아이콘처럼 창 뒤로
   }
 
   // 동작: 칸 목록을 시간대로 넘김. 끝나면 next()
@@ -1297,12 +1428,20 @@ let noT; $('donCancel').addEventListener('click', e => {
     T.setAttribute('data-full', '');                                   // 높이 계산은 찬 통 기준 (통 그림은 숨기고 .jb/.jf가 그림)
     void T.offsetWidth; T.classList.add('jorGulp'); jPlay(REALF() ? 'jEnterF' : 'jEnter', 1250);
   }
-  function binSquirm() { T.classList.remove('jorWig'); void T.offsetWidth; T.classList.add('jorWig'); jPlay('jSq', 800); }   // 종이 뭉치가 밑에서 밀려 차례로 들썩(도트) + 통 살짝 말랑
+  function binSquirm(k = 1) { T.style.setProperty('--sqk', k); T.classList.remove('jorWig'); void T.offsetWidth; T.classList.add('jorWig'); jPlay('jSq', Math.round(800 * k)); }
+  /* 꿈틀 묶음 (사용자 2026-12-05: '한 번만 딱이 아니라 어쩔 땐 한 번, 어쩔 땐 연속 두 번, 속도도 빠르고 느리게'):
+     한 번(55%, 빠르기 0.8~1.25배) / 두 번(30%, 빠르게 한 번 + 조금 쉬고 느리게 한 번) / 세 번(15%, 빠르게 빠르게 느리게). k = 길이 배수(작을수록 빠름). 끝나는 데 걸리는 ms를 돌려줌 */
+  function squirmSeq() {
+    const r = Math.random(), seq = r < .55 ? [rnd(.8, 1.25)] : r < .85 ? [rnd(.6, .78), rnd(.95, 1.3)] : [rnd(.55, .7), rnd(.55, .75), rnd(1, 1.35)];
+    let at = 0;
+    seq.forEach((k, i) => { setTimeout(() => { if (pet && pet.act && pet.act.type === 'inbin') binSquirm(k); }, at); at += 800 * k * (i < seq.length - 1 ? rnd(.75, 1.05) : 1) + (i < seq.length - 1 ? rnd(60, 260) : 0); });
+    return at;
+  }   // 종이 뭉치가 밑에서 밀려 차례로 들썩(도트) + 통 살짝 말랑
   function inBin() {
     if (!pet.inPic) { if (!binGeo()) { pet.k = 1; if (pet.binned) binIcon(false); return fall(); } enterBin(); }
     setTimeout(() => T.classList.remove('jorGulp'), 950);
     pet.cancelLift = false; pet.f = REST;
-    pet.act = { type: 'inbin', t0: now(), next: now() + rnd(900, 1400), peek: null, g: binGeo(), rest: 0, sq: now() + rnd(4000, 6000) };   // 첫 꿈틀은 들어가고 4~6초
+    pet.act = { type: 'inbin', t0: now(), next: now() + rnd(900, 1400), peek: null, g: binGeo(), rest: 0, sq: now() + rnd(2500, 4000) };   // 첫 꿈틀은 들어가고 2.5~4초 (전 4~6초)
   }
   function binEscape() {                                               // 덜덜 → 꾹 → 펑: 쭈랭이가 종이 더미를 뚫고 튀어나오고, 종이는 솟았다가 통 안으로 다시 떨어짐
     const a = pet.act, g = binGeo() || (a && a.g); if (!g) { pet.inPic = false; pet.k = 1; clearBin(); if (pet.binned) binIcon(false); return fall(); }
@@ -1319,6 +1458,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   /* 사용자 2026-12-05: '쭈랭이를 끌어다 휴지통에 넣는 건 왜 안 되냐, 휴지통에 넣었다가 빠져나오면 아이콘 이름도 다시 생겨나야'
      쭈랭이(돌아다니는 쪽)를 끌어 휴지통 위에서 놓거나, 바탕화면의 JORAENG.exe 아이콘을 휴지통에 끌어 놓으면 → 그 자리에서 살짝 떴다가 통 입구로 쏙.
      끌어서 넣은 동안은 JORAENG.exe 아이콘(이름 포함)이 바탕화면에서 사라짐(휴지통에 든 것) → 펑 튀어나오는 순간 다시 생김. 혼자 뛰어든 때는 그대로. */
+  function overHome(cx, cy) { if (J.classList.contains('binned') || J.classList.contains('drag')) return false; const r = J.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6; }
   function overBin(cx, cy) { if (!T || !T.offsetParent || T.classList.contains('drag')) return false; const r = T.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10; }
   function binIcon(on) { if (pet) pet.binned = on; J.classList.toggle('binned', on); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: on })); if (!on) { J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); } }
   function dropIn() {                                                  // 도움닫기 없이: 놓은 자리에서 살짝 떴다가 하나의 포물선으로 통 입구에 쏙 (dive와 같은 'air' 동작)
@@ -1337,7 +1477,11 @@ let noT; $('donCancel').addEventListener('click', e => {
      닿을 수 있는 창 중 집에 더 가까운 곳으로 점프해 올라가고, 길이 없으면 가장자리에서 떨어짐 → 집 위쪽에서 다시 떨어져 내려와 집에 쏙 */
   const IDLE_HOME_MS = 5 * 60 * 1000;   // 5분 (사용자: 20초는 너무 짧음)
   function homeStep(cur) {
-    if (cur.id === 'home') return idle(() => goHome());                // 집 도착: 한 번 꼼지락하고 쏙
+    if (cur.id === 'home') {                                            // 집 도착
+      if (pet.lockAfter) { const v = pet.lockAfter; pet.lockAfter = null; pet.homing = false; setLock(v); pet.mode = v; pet.surf = 'home'; pet.cancelLift = false; return decide(); }   // '집에 고정하기': 걸어 돌아와서 그 자리에 고정
+      if (pet.fastHome) return goHome();                                // 메뉴 '집에 돌아가서 쉬기': 도착하면 바로 쏙 (사용자 2026-12-05 '왜 안 꺼지냐')
+      return idle(() => goHome());                                      // 5분 심심해서 돌아갈 때: 한 번 꼼지락하고 쏙
+    }
     const [hx, hy] = homeXY(), cl = (v, s2) => Math.max(s2.l + 40, Math.min(s2.r - 40, v));
     const tx = s2 => { const t0 = cl(hx, s2); return s2.id === 'home' || Math.abs(t0 - pet.x) < 340 ? t0 : cl(pet.x + Math.sign(t0 - pet.x) * 340, s2); };   // 멀면 그 창의 가까운 쪽에 내려앉음 (빙 돌아 걷지 않게)
     const score = s2 => Math.hypot(tx(s2) - hx, s2.y - hy);
@@ -1347,15 +1491,16 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (best && (best.id === 'home' || cost(best) < score(cur) - 10)) {
       pet.exitDir = null;
       const up = pet.y - best.y, x2 = tx(best); pet.dir = x2 < pet.x ? -1 : 1;
-      return hop(x2, best.y, 36 + Math.abs(x2 - pet.x) * .08, 0, best.id, () => land(decide));
+      return hop(x2, best.y, 36 + Math.abs(x2 - pet.x) * .08, 0, best.id, () => land(decide, false, !!pet.fastHome), false, pet.fastHome ? { quick: 1 } : undefined);
     }
     // 더 가까운 곳이 없으면: 집 쪽으로 걸어가되, 집 바로 밑인데 못 올라가면 가까운 가장자리로 가서 떨어짐
     // 길이 없으면 가까운 가장자리로 정해서 끝까지 감 (전에는 집 밑에서 왔다 갔다 맴돌았음) → 떨어지면 위에서 집으로 곧장
     if (pet.exitDir == null || pet.exitSurf !== cur.id) { pet.exitSurf = cur.id; pet.exitDir = pet.x - Math.max(cur.l, 0) < Math.min(cur.r, D.clientWidth) - pet.x ? -1 : 1; }
     pet.dir = pet.exitDir;
     const nx = pet.x + pet.dir * rnd(30, 44);
-    if (nx < cur.l + 20 || nx > cur.r - 20) return hop(nx, pet.y, 20, 360, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
-    hop(nx, pet.y, 20, 360, cur.id, () => land(decide));
+    if (nx < cur.l + 20 || nx > cur.r - 20) return hop(nx, pet.y, 28, 410, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
+    if (pet.fastHome) { const nx2 = pet.x + pet.dir * rnd(60, 90); if (nx2 > cur.l + 20 && nx2 < cur.r - 20) return hop(nx2, pet.y, 28, 0, cur.id, () => land(decide, false, true), false, { quick: 1 }); }   // 메뉴로 부르면 큰 걸음으로 서둘러
+    hop(nx, pet.y, 28, 410, cur.id, () => land(decide));   // 걷기 점프 높이 20 → 28, 체공 360 → 410ms (사용자 2026-12-05 "점프 약간 높게")
   }
   /* 박치기 (사용자 2026-12-04: 점프해서 창을 머리로 꽝 치면 창이 던져진 듯 날아가고, 화면도 지진. 아주 가끔. 게임 중에도 함 → 그게 더 웃김)
      조건: 조랭이 바로 위에 창 아랫변이 있고(머리 위 260px 안), 마지막 박치기에서 70초 지남, 그때 12% 확률.
@@ -1502,10 +1647,11 @@ let noT; $('donCancel').addEventListener('click', e => {
   /* 사진 창 (사용자 2026-12-05): 쭈랭이가 가끔 화면 밖에서 하구 사진 창을 끌고 옴. 세 가지:
      위 = 화면 위에 걸린 창을 위에서 엉덩방아로 몇 번 찧어 끌어내림 / 옆 = 옆으로 나갔다가 창을 몸통 박치기로 밀고 들어옴 / 밑 = 밑에서 박치기로 밀어 올림.
      사진: assets/photos (art/_make_photos.py). 사진 창은 최대 3개, 더 오면 오래된 것부터 사라짐. X로 닫음. */
-  const PHOTOS = []; fetch('assets/photos/photos.json?v=1205c').then(r => r.json()).then(a => { PHOTOS.push(...a); fillFolder(); }).catch(() => {});
+  const PV = '1205g';   // 사진을 바꿀 때마다 올림: 파일 이름(p01…)이 같아서 브라우저가 예전 그림을 보여 주지 않게 (사용자 2026-12-05 '젤리·꼬비 이름이 이상')
+  const PHOTOS = []; fetch('assets/photos/photos.json?v=' + PV).then(r => r.json()).then(a => { PHOTOS.push(...a); fillFolder(); }).catch(() => {});
   function fillFolder() {                                               // '하구 사진' 폴더 창: 사진 목록. 누르면 그 사진 창이 썸네일에서 날아 나옴
     const L = document.getElementById('phList'); if (!L) return;
-    L.innerHTML = PHOTOS.map((p, i) => `<a href="#" data-i="${i}"><span class="th"><img src="assets/photos/${p.src}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
+    L.innerHTML = PHOTOS.map((p, i) => `<a href="#" data-i="${i}"><span class="th"><img src="assets/photos/${p.src}?v=${PV}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
     document.getElementById('phStat').textContent = `개체 ${PHOTOS.length}개`;
     L.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (flying) return;
       const F = document.getElementById('phw'), w = photoWin(PHOTOS[+a.dataset.i]), dw = D.offsetWidth;
@@ -1524,7 +1670,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const w = document.createElement('div'), k = .85, n = PHOTOS.indexOf(p) + 1;
     w.className = 'win raise photo'; w.id = 'photo' + (++photoSeq); w.style.width = Math.round(p.w * k) + 10 + 'px';   // 창 폭 = 사진 폭 (사용자: 여백 없이 딱). 제목이 길면 … 로 줄임
     w.innerHTML = `<div class="title"><img class="ic" src="assets/w9x/photo-s.png?v=1205w" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">${pname(p)}</span></div>`
-      + `<div class="pv sunk"><img src="assets/photos/${p.src}" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k)}" alt="" draggable="false"></div>`;
+      + `<div class="pv sunk"><img src="assets/photos/${p.src}?v=${PV}" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k)}" alt="" draggable="false"></div>`;
     const cb = document.querySelector('#note .cb[data-s=close]').cloneNode(true); w.querySelector('.title').append(cb);
     cb.addEventListener('click', () => w.remove());                     // 창이 없어지면 위에 탄 쭈랭이는 알아서 떨어짐
     w.style.left = '-2000px'; w.style.top = '0px'; D.insertBefore(w, TB);
@@ -1696,8 +1842,8 @@ let noT; $('donCancel').addEventListener('click', e => {
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 조랭이를 꺼내서 알맞은 창 옆에 데려다 놓고 바로 함
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 순간이동 없이 '하고 싶음'만 걸어 둠 → 조랭이가 돌아다니다 할 수 있는 자리가 되면 바로 함 (30초 안)
   // (사용자: 버튼 누르면 순간이동함 → 원래 움직임대로 가서 하게)
-  window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape });   // 개발 확인용
-  window.joraengTest = kind => {
+  const __joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape });   // 개발 확인용
+  const joraengTest = kind => {
     if (!pet) { if (locked) return; spawn(); if (!pet) return; }
     pet.homing = false; pet.mode = 'roam'; pet.want = { kind, until: now() + 30000 };
     if (pet.act && pet.act.type === 'wait' && pet.act.until === Infinity) decide();
@@ -1709,6 +1855,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (pet.homing) return homeStep(cur);
     if (pet.mode === 'idle') return idle(decide);                       // 우클릭 '제자리에서 꼼지락': 그 자리에서 대기 동작만 반복
     if (pet.mode === 'still') { pet.act = { type: 'wait', until: Infinity }; pet.f = REST; pet.cancelLift = false; return; }   // '가만히 있기': 완전히 멈춤
+    if (pet.party) { if (now() < pet.party.until) return partyStep(cur); pet.party = null; }   // 뱅온 축하 중
     if (pet.want && now() > pet.want.until) pet.want = null;
     if (pet.want && pet.want.kind === 'trash') {                         // '휴지통' 버튼: 닿을 수 있으면 바로 뛰어듦
       const g = binTarget(true); if (g) { pet.want = null; return dive(g); }
@@ -1728,7 +1875,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     }
     const r = pet.want ? Math.random() * .3 + .24 : Math.random();     // 부탁받은 동안엔 주로 다른 창으로 옮겨 다니며 자리를 찾음
     // 사용자 2026-12-05 '너무 많이 움직인다, 보통은 idle로 있다가 좀 움직이고 다시 idle': 꼼지락 14%·쉬기 10% → 대부분(62%)은 4~12초 동안 꼼지락만, 움직임은 가끔
-    if (!pet.want && r < .62) { const until = now() + rnd(4000, 12000); const loop = () => now() < until ? idle(loop) : decide(); return idle(loop); }
+    if (!pet.want && r < .62) { const until = now() + rnd(4000, 12000); const loop = () => now() < until && !pet.party ? idle(loop) : decide(); return idle(loop); }
     if (r < .74) {                                                      // 다른 창 위로 점프
       const c = surfaces().filter(s => s.id !== cur.id && s.r - s.l > 90 && Math.abs(s.y - pet.y) > 20 && pet.y - s.y < 340)
         .map(s => { const tx = Math.max(s.l + 40, Math.min(s.r - 40, pet.x + rnd(-60, 60))); return { s, tx, d: Math.abs(tx - pet.x) }; })
@@ -1744,23 +1891,59 @@ let noT; $('donCancel').addEventListener('click', e => {
     let n = 3 + Math.floor(Math.random() * 4);                          // 걷기 3~6번 (한 걸음이 64~88px로 길어져서 5~10번이면 너무 많이 돌아다님, 사용자 2026-12-05)
     const step = () => {
       const s = surfById(pet.surf); if (!s) return fall();
-      if (n-- <= 0) return decide();
+      if (n-- <= 0 || pet.party) return decide();
       let nx = pet.x + pet.dir * rnd(64, 88);                         // 사용자 2026-12-05 '한 걸음이 너무 짧다': 36~52 → 64~88px
       if (nx < s.l + 20 || nx > s.r - 20) {                            // 가장자리: 창이면 40%, 작업 표시줄(화면 끝)이면 50% 확률로 걸어 나가 떨어짐
-        if (Math.random() < (s.edge ? .5 : .4)) return hop(nx, pet.y, 20, 360, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
+        if (Math.random() < (s.edge ? .5 : .4)) return hop(nx, pet.y, 28, 410, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
         pet.dir = -pet.dir; nx = pet.x + pet.dir * rnd(64, 88);
       }
-      hop(nx, pet.y, 20, 360, pet.surf, () => land(step), Math.random() < .15);
+      hop(nx, pet.y, 28, 410, pet.surf, () => land(step), Math.random() < .15);
     };
     step();
   }
 
+  /* 뱅온 (사용자 2026-12-05: '하구 방송 켜서 신나게 뛰어 댕기는 거'): ON AIR가 켜지면(대문에 들어왔을 때 이미 방송 중이어도) 한 번만,
+     쭈랭이가 아이콘·휴지통에서 튀어나와 20초 동안 높게 콩콩 뛰어다니며 외침. 고정(집에서 꼼지락·가만히)해 둔 사람은 그 자리에서 말풍선만. */
+  const PARTY = ['속보!!! 하구 방송킴!!!', '하구 방송 켰다!!!', '하구 방송 보러 가자!!', '하구 왔다!! 다들 착석!!!'];   // '뱅온'은 안 씀 (사용자 2026-12-05)
+  function partyStep(cur) {
+    const P = pet.party; P.n++;
+    if (P.n % 4 === 0) say(PARTY[1 + Math.floor(Math.random() * (PARTY.length - 1))]);
+    if (Math.random() < .18) {                                          // 가끔 다른 창 위로 힘껏
+      const c = surfaces().filter(s2 => s2.id !== cur.id && s2.r - s2.l > 90 && Math.abs(s2.y - pet.y) > 20 && pet.y - s2.y < 340)
+        .map(s2 => ({ s2, tx: Math.max(s2.l + 40, Math.min(s2.r - 40, pet.x + rnd(-80, 80))) })).filter(o => Math.abs(o.tx - pet.x) < 360);
+      if (c.length) { const o = c[Math.floor(Math.random() * c.length)]; pet.dir = o.tx < pet.x ? -1 : 1;
+        return hop(o.tx, o.s2.y, 70 + Math.abs(o.tx - pet.x) * .08, 0, o.s2.id, () => land(decide, false, true), false, { quick: 1 }); }
+    }
+    const W = D.clientWidth, lo = Math.max(cur.l + 20, 30), hi = Math.min(cur.r - 20, W - 30);
+    if (Math.random() < .25) pet.dir = -pet.dir;
+    let nx = Math.random() < .2 ? pet.x : pet.x + pet.dir * rnd(60, 120);   // 가끔 제자리에서 방방
+    if (nx < lo || nx > hi) { pet.dir = -pet.dir; nx = Math.max(lo, Math.min(hi, pet.x + pet.dir * rnd(60, 120))); }
+    const H = Math.random() < .3 ? rnd(85, 120) : rnd(45, 70);           // 평소 걷기(28)보다 훨씬 높게
+    hop(nx, pet.y, H, 0, pet.surf, () => land(decide, false, true), Math.random() < .3, { quick: 1 });
+  }
+  let bangonDone = false;
+  window.jorBangOn = () => {
+    if (bangonDone) return; bangonDone = true;
+    const go = () => {
+      if (!M) return setTimeout(go, 100);
+      if (locked) { if (!pet) spawn(locked); if (pet) say(PARTY[0]); return; }
+      if (pet && pet.act && pet.act.type === 'inbin') binEscape();
+      const fresh = !pet;
+      if (!pet) spawn(undefined, 999); if (!pet) return;                // 999 = 아이콘 속 꼼지락 건너뜀
+      pet.homing = false; pet.lockAfter = null; pet.mode = 'roam'; pet.want = null; pet.lastAct = now(); pet.party = { until: now() + 20000, n: 0 };
+      say(PARTY[0]);
+      // 사용자 2026-12-05 '속보 하구 뱅온이면 바로 뛰어다녀야지 말하면서': 꼼지락·대기 없이 외치는 순간 바로 뜀
+      if (fresh) { pet.dir = -1; return hop(pet.x - rnd(90, 150), pet.y, rnd(70, 100), 0, null, () => fall(-rnd(3, 4.5)), false, { quick: 1 }); }   // 아이콘에서 힘껏 튀어나옴 (아이콘이 오른쪽 끝이라 왼쪽으로)
+      if (pet.surf && pet.act && ['clip', 'wait'].includes(pet.act.type)) { pet.cancelLift = false; decide(); }   // 서 있으면 바로 (날고 있으면 착지하자마자)
+    };
+    setTimeout(go, 500);                                                // 대문이 뜨자마자
+  };
   function tick() {
     if (!pet) return;
     const t = now(), a = pet.act;
     // 올라탄 창이 움직이면 같이, 사라지면 떨어짐
     if (pet.mode === 'roam' && !pet.homing && !locked && t - pet.lastAct > IDLE_HOME_MS && pet.surf && (a.type === 'clip' || a.type === 'wait')) {
-      pet.homing = true; say(Math.random() < .5 ? '심심해… 집 갈래 쮸' : '졸려 쮸… 들어가서 잘래'); pet.cancelLift = false; decide();
+      pet.homing = true; say(Math.random() < .5 ? '심심해… 집 갈래' : '졸려… 들어가서 잘래'); pet.cancelLift = false; decide();
       if (!pet) return;
     }
     if (pet.surf && a.type !== 'air') {
@@ -1813,7 +1996,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (b.type === 'inbin') {                                    // 통 안: 종이 뭉치 밑에 숨어 있음. 5~8초에 한 번 꿈틀(뭉치들이 들썩), 5초 뒤부터 가끔 펑 탈출
       // 사용자 2026-12-05: '귀 빼꼼 나오는 거 티도 안 난다, 없애' → 빼꼼 없앰
       const g = binGeo() || b.g; b.g = g; pet.x = g.cx; pet.k = K_IN; pet.f = REST;
-      if (t >= b.sq) { binSquirm(); b.sq = t + rnd(20000, 50000); b.next = Math.max(b.next, t + 700); }   // 사용자 2026-12-05: 30~60초 → '20~50초로 줄여': 그다음은 20~50초마다 (평균 2분 머무는 동안 3~5번)
+      if (t >= b.sq) { const len = squirmSeq(); b.sq = t + len + rnd(8000, 18000);   // 사용자 2026-12-05 '좀 더 자주': 20~50초 → 8~18초
+      b.next = Math.max(b.next, t + 700); }   // 사용자 2026-12-05: 30~60초 → '20~50초로 줄여': 그다음은 20~50초마다 (평균 2분 머무는 동안 3~5번)
       else if (t >= b.next) {
         const age = t - b.t0;
         if ((age > 20000 && Math.random() < .1) || age > 240000) binEscape(); else b.next = t + rnd(9000, 11000);   // 탈출 (사용자 2026-12-05 '10초마다 10%'): 20초 뒤부터 약 10초마다 10%(평균 약 2분), 4분이면 반드시. 혼자 들어갔든 끌어 넣었든 같음
@@ -1902,7 +2086,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     }); }   // 꼼지락 후 아이콘 자리에서 출발
     // 누르고 끌면 잡기, 놓으면 끈 속도대로 던짐 (사용자: 던지는 세기에 따라). 그냥 누르면 말하고 제자리 점프
     e.addEventListener('pointerdown', ev => {
-      pet.lastAct = now(); pet.homing = false;                           // 건드리면 집 가던 것 취소
+      pet.lastAct = now(); pet.homing = false; pet.lockAfter = null; pet.fastHome = false;     // 건드리면 집 가던 것(고정하러 가던 것도) 취소
       if (ev.button !== 0) return;                                       // 우클릭은 메뉴
       ev.stopPropagation(); menu.style.display = 'none';
       if (pet.act && ['inbin', 'burst'].includes(pet.act.type)) { ev.preventDefault(); if (pet.act.type === 'inbin') binEscape(); return; }   // 통 안에서 누르면 펑 튀어나옴
@@ -1916,11 +2100,13 @@ let noT; $('donCancel').addEventListener('click', e => {
         if (!dragging) return;
         pet.x = px + ox; pet.y = py + oy; hist.push([px, py, now()]); if (hist.length > 6) hist.shift();
         if (T) T.classList.toggle('sel', overBin(q.clientX, q.clientY));   // 휴지통 위 = 휴지통 이름 파랗게 (아이콘 끌 때와 같음)
+        J.classList.toggle('sel', overHome(q.clientX, q.clientY));       // 집(JORAENG.exe 자리) 위 = 이름 파랗게
       };
       const up = q => {
-        e.removeEventListener('pointermove', mv); e.style.cursor = ''; if (T) T.classList.remove('sel');
+        e.removeEventListener('pointermove', mv); e.style.cursor = ''; if (T) T.classList.remove('sel'); J.classList.remove('sel');
         if (!dragging) return talk();
         if (q && overBin(q.clientX, q.clientY) && dropIn()) return;      // 휴지통 위에서 놓음 → 쏙
+        if (q && overHome(q.clientX, q.clientY)) return goHome();         // 집 위에서 놓음 → '집에 돌아가서 쉬기'처럼 아이콘 속으로 (사용자 2026-12-05)
         const a0 = hist[0], a1 = hist[hist.length - 1], dt = Math.max(16, a1[2] - a0[2]) / 16.7;
         const cap = 38, vx = Math.max(-cap, Math.min(cap, (a1[0] - a0[0]) / dt)), vy = Math.max(-cap, Math.min(cap, (a1[1] - a0[1]) / dt));
         pet.act = { type: 'thrown', vx, vy, t: now() };
@@ -1932,7 +2118,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     raf = requestAnimationFrame(tick);
   }
   /* 누르면 말함 (전 시안처럼: 혼잣말, 3번째마다 쓰담 횟수) */
-  const LINES_J = ['쮸?', '쓰담쓰담 감지됨', '치즈 냄새 난다…', '하구 보러 가자!', '달에서 왔다 쮸', '던지지 마 쮸!!'];
+  const LINES_J = ['응?', '쓰담쓰담 감지됨', '햄버거 냄새 난다…', '하구 보러 가자!', '달에서 왔다', '던지지 마!!'];
   let pats = 50, lastJ = -1, popT = 0;
   const pop = document.createElement('div'); pop.id = 'jorPop'; pop.className = 'win raise act';
   pop.innerHTML = '<div class="title"><img class="ic" src="assets/w9x/joraeng-icon.png" alt=""><span class="tt">JORAENG.exe</span></div><div class="msg"></div>';
@@ -1974,7 +2160,15 @@ let noT; $('donCancel').addEventListener('click', e => {
     setLock(v);
     if (!v) { if (pet) { pet.mode = 'roam'; pet.surf = 'tb'; pet.act = null; fall(); } return; }   // 풀면 아이콘 자리에서 툭 떨어져 다시 돌아다님
     if (pet && pet.surf === 'home') { pet.mode = v; pet.cancelLift = false; decide(); return; }
-    goHome(); spawn(v);                                                   // 밖에 있었으면 집으로 들어와서 고정
+    if (!pet) { spawn(v); return; }                                       // 아이콘 속에 있었으면 그 자리에서 나와 고정
+    // 밖에 있으면 순간이동 말고 걸어서 집으로 (사용자 2026-12-05) → 도착하면 고정 (homeStep)
+    setLock(''); walkHome(v);
+  }
+  function walkHome(lockV) {
+    if (!pet) return;
+    if (pet.act && pet.act.type === 'inbin') binEscape();
+    pet.party = null; pet.want = null; pet.mode = 'roam'; pet.homing = true; pet.lockAfter = lockV || null; pet.fastHome = true; pet.lastAct = now();
+    if (pet.surf && pet.act && !['air', 'thrown', 'held', 'fall', 'gone', 'inbin', 'burst'].includes(pet.act.type)) { pet.cancelLift = false; decide(); }   // 땅에 있으면 바로 출발 (날고 있으면 착지 후)
   }
   function openMenu(ev, items) {
     ev.preventDefault(); ev.stopPropagation();
@@ -1985,11 +2179,11 @@ let noT; $('donCancel').addEventListener('click', e => {
     menu.style.top = Math.min(D.clientHeight - menu.offsetHeight - 4, (ev.clientY - dr.top) * k) + 'px';
   }
   const menuItems = () => locked
-    ? [['lockIdle', '집에서 꼼지락', locked === 'idle'], ['lockStill', '완전히 멈추기', locked === 'still'], ['-'], ['unlock', '고정 풀기']]
-    : pet ? [['roam', '돌아다니기', pet.mode === 'roam'], ['idle', '제자리에서 꼼지락', pet.mode === 'idle'], ['still', '가만히 있기', pet.mode === 'still'], ['-'], ['lockIdle', '집에 고정하기']]
+    ? [['lockIdle', '집에서 꼼지락', locked === 'idle'], ['lockStill', '완전히 멈추기', locked === 'still'], ['-'], ['unlock', '고정 풀고 돌아다니기'], ['goin', '아이콘 속에서 쉬기']]
+    : pet ? [['roam', '돌아다니기', pet.mode === 'roam' && !pet.homing], ['idle', '제자리에서 꼼지락', pet.mode === 'idle'], ['still', '가만히 있기', pet.mode === 'still'], ...(pet.surf === 'home' ? [] : [['-'], ['home', '집에 돌아가서 쉬기', pet.homing && !pet.lockAfter], ['lockIdle', '집에 고정하기', !!pet.lockAfter]])]   // 이미 집이면 '돌아가기'류는 안 보임 (사용자 2026-12-05)
           : [['run', '꺼내기'], ['lockIdle', '집에 고정하기']];
   const petMenu = ev => openMenu(ev, menuItems());
-  J.addEventListener('contextmenu', ev => openMenu(ev, menuItems()));
+  J.addEventListener('contextmenu', ev => { if (!pet) return; openMenu(ev, menuItems()); });   // 쭈랭이가 나와 있을 때만 쭈랭이 메뉴. 아이콘 속이면 다른 아이콘과 같은 메뉴(열기·휴지통으로 보내기)   // 쭈랭이를 실행(더블클릭)해서 나와 있을 때만 메뉴 (사용자 2026-12-05)
   menu.addEventListener('pointerdown', ev => ev.stopPropagation());
   menu.addEventListener('click', ev => {
     const it = ev.target.closest('[data-k]'); if (!it) return; menu.style.display = 'none';
@@ -1998,8 +2192,10 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (k === 'lockStill') return lockTo('still');
     if (k === 'unlock') return lockTo('');
     if (k === 'run') return spawn();
+    if (k === 'home') return walkHome();                                  // 집에 돌아가기 (사용자 2026-12-05): 걸어서 집에 가서 아이콘 속으로 (원래 상태)
+    if (k === 'goin') { setLock(''); return goHome(); }                    // 고정돼 있을 때: 그 자리(집)에서 아이콘 속으로
     if (!pet) return;
-    pet.mode = k;
+    pet.homing = false; pet.lockAfter = null; pet.fastHome = false; pet.mode = k;
     if (pet.surf && pet.act && !['air', 'thrown', 'held', 'fall'].includes(pet.act.type)) { pet.cancelLift = false; decide(); }   // 땅에 있으면 바로 바꿈 (날고 있으면 착지 후)
   });
   document.addEventListener('pointerdown', () => { menu.style.display = 'none'; });
@@ -2017,6 +2213,13 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (hov) hoverEnd();
     if (!pet) spawn(); if (!pet) return;
     const g = binGeo(); if (!g) return;
+    if (ev.detail.instant) {                                            // 아이콘을 휴지통에 보냄(끌기·메뉴): 다른 아이콘처럼 순간이동으로 통 속에 (사용자 2026-12-05). 뛰어드는 건 쭈랭이가 놀다가 스스로 할 때만
+      lastBin = now(); binIcon(true); pet.mode = 'roam'; pet.homing = false; pet.party = null;
+      const gf = binGeo(true); pet.x = gf.cx; pet.y = hideY(gf); pet.sx = pet.sy = 1;
+      pet.surf = null; hidePop(); pet.inPic = true; pet.jpHide = false;
+      T.classList.remove(...JCLS); T.classList.add('jorOn'); T.setAttribute('data-full', '');   // 종이 날림 없이 바로 쌓인 모습
+      inBin(); draw(); return;
+    }
     pet.el.style.visibility = ''; pet.k = 1; pet.sx = pet.sy = 1;
     pet.x = Math.max(g.cx - 40, Math.min(g.cx + 40, ev.detail.x)); pet.y = Math.min(ev.detail.y + 30, g.rim - 6);   // 아이콘을 놓은 자리(그림 발치)에서
     dropIn(); draw();
@@ -2045,14 +2248,15 @@ let noT; $('donCancel').addEventListener('click', e => {
   function hoverEnd() { if (!hov) return; cancelAnimationFrame(hov.raf); hov.el.remove(); hov = null; if (!pet) J.classList.remove('out'); }
   J.addEventListener('mouseenter', hoverStart);
   J.addEventListener('mouseleave', hoverEnd);
-  J.addEventListener('dblclick', e => { e.preventDefault(); if (locked) return; if (pet) goHome(); else { const i = hov ? hov.i : 0; hoverEnd(); spawn(undefined, i); } });
+  // 사용자 2026-12-05: 다른 아이콘처럼 한 번 클릭으로 꺼냄/집으로 (끌어서 옮긴 뒤의 클릭은 아이콘 끌기 쪽에서 막음). 시작 메뉴는 그대로 dblclick 이벤트를 보내므로 둘 다 받음
+  const jorToggle = e => { e.preventDefault(); if (locked) return; if (pet) goHome(); else { const i = hov ? hov.i : 0; hoverEnd(); spawn(undefined, i); } };
+  J.addEventListener('click', jorToggle);   // 마우스는 더블클릭 → (바탕화면 아이콘 규칙이 click을 다시 보냄), 터치는 한 번
   setLock(locked);
   (function waitM() { if (!M) return setTimeout(waitM, 50); if (locked) spawn(locked); })();   // 고정돼 있으면 처음부터 아이콘 자리에서 꼼지락
 })();
 </script>
 <style>
-  #jorMenu { display: none; position: absolute; z-index: 1002; min-width: 150px; padding: 3px; background: var(--face, #e2c8ff); font: 14px/1 var(--ui-title); color: #222;
-    --face: #ead8ff; --hi: #ffffff; --lt: #f4eaff; --sh: #a98bd6; --dk: #3a2f6b; }
+  #jorMenu { display: none; position: absolute; z-index: 1002; min-width: 150px; padding: 3px; background: var(--face, #e2c8ff); font: 14px/1 var(--ui-title); color: #222; }   /* 면 색은 창과 같게 (사용자 2026-12-05 색 통일) */
   #jorMenu div { padding: 5px 16px 5px 4px; cursor: default; white-space: nowrap; }
   #jorMenu div i { display: inline-block; width: 18px; font-style: normal; text-align: center; }
   #jorMenu div:hover { background: #5C7CFF; color: #fff; }
@@ -2067,6 +2271,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   .win.photo .pv img { display: block; pointer-events: none; }
   .win.photo { box-sizing: border-box; }
   .win.photo .title .tt { text-overflow: ellipsis; }
+  #pet.atHome { z-index: 3; }   /* 아이콘(2) 바로 위, 창(5~) 아래 */
   #pet { transform-origin: 50% 100%; position: absolute; left: 0; top: 0; z-index: 1000; touch-action: none; background: url(assets/w9x/joraeng-pet.png) 0 0 no-repeat; image-rendering: pixelated; cursor: pointer; will-change: transform; }
   #jor.binned { visibility: hidden; }   /* 끌어서 휴지통에 넣은 동안 = 아이콘이 휴지통 속 (사용자 2026-12-05) */
   #jor.back .pic, #jor.back .n { animation: jorBack .35s steps(4) both; }   /* 쭈랭이가 튀어나오는 순간 아이콘이 다시 생김: 톡 */
@@ -2093,7 +2298,7 @@ function setLive(v) {
   ic.classList.toggle('live', v); document.getElementById('onair').classList.toggle('live', v);
   const b = document.getElementById('liveBtn'); b.textContent = v ? '방송 끄기' : '방송 켜기'; b.classList.toggle('on', v);
   if (!v) { clearTimeout(glowT); ic.classList.remove('glow'); }
-  if (v && !was) onairFlick(seqStart());
+  if (v && !was) { onairFlick(seqStart()); window.jorBangOn && window.jorBangOn(); }   // 쭈랭이 뱅온 축하 (한 번만)
   else if (!v && was) onairFlick([['dim', R(60, 100)], ['off', 0]]);   // 끌 때는 잔불 한 번
   else if (!v) ic.dataset.s = 'off';
 }
@@ -2103,12 +2308,12 @@ let glowT = 0;
 (function chzzkLive() {
   const RELAY = 'https://hagu-onair.sch1015.workers.dev/';                                                    // Cloudflare Worker 주소 (web/onair-worker/worker.js). 비어 있으면 아무것도 안 물음
   const URL_ = RELAY;
-  if (/[?&]live=/.test(location.search)) return;                        // 확인용 주소면 손으로 켠 상태 유지
+                          // 확인용 주소면 손으로 켠 상태 유지
   if (!URL_) return;
   // 1분마다(사용자 2026-12-05). 탭을 안 보고 있으면 3분마다(아예 멈추면 창이 '숨김'으로 잡히는 환경에서 안 꺼진 채 남았음, 사용자 '손대니까 꺼졌어'),
   // 다시 보거나 누르면 20초 넘었을 때 바로 한 번. 브라우저 캐시는 안 씀(no-store) — 늦어질 수 있는 건 Worker 캐시 60초 + 치지직 쪽 반영뿐
   let fails = 0, last = 0, busy = false;
-  const log = window.__onairLog = [];                                  // 확인용 기록 (실제 대문 전에 지울 것)
+  const log = [];                                  // 확인용 기록 (실제 대문 전에 지울 것)
   const ask = () => {
     if (busy) return; busy = true; last = Date.now();
     fetch(URL_, { credentials: 'omit', cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -2132,11 +2337,13 @@ document.getElementById('onairIc').addEventListener('mouseenter', (e) => {
   glowT = setTimeout(() => ic.classList.remove('glow'), m === 'hagu' ? 1450 : 1700);   // 글 흐름(2.2 / 2.46초)과 같이 끝나게 0.8초 앞서 꺼지기 시작
 });
 document.getElementById('onairIc').addEventListener('mouseleave', (e) => { clearTimeout(glowT); e.currentTarget.classList.remove('glow'); });
-setLive(false); if (new URLSearchParams(location.search).get('live') === '1') setTimeout(() => setLive(true), 600);
+setLive(false);
 </script>
 <style>
   #pick { position: fixed; left: 10px; bottom: 10px; z-index: 9999; background: #fff; border: 2px solid #7a5cc8; border-radius: 8px; padding: 6px 8px; font: 13px sans-serif; color: #333; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
   #pick button { margin-left: 4px; padding: 3px 8px; border: 1px solid #b9a3ee; background: #f4efff; border-radius: 5px; cursor: pointer; font: inherit; }
+  body:has(#pick) { padding-bottom: 110px; }   /* 확인용 패널(#pick)이 작업 표시줄을 가려도 더 내려서 볼 수 있게 (대문용에서는 패널이 빠짐) */
+  #pick.fold > :not(#pickFold) { display: none; }
   #pick button.on { background: #7a5cc8; color: #fff; border-color: #7a5cc8; }
 
   /* ===== 하구 달리기 (사용자 2026-12-04: 크롬 공룡겜처럼 간단한 회색 그래픽, 땅은 달 표면) ===== */
@@ -2207,7 +2414,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const release = () => { held = false; };
   function spawn() {
     const x = W + 4 + Math.round(bgX), r = Math.random();   // 세계 좌표 (사용자: 장애물이 땅보다 늦게 따라오는 것 같음 → 땅 무늬와 같은 기준으로 묶음)
-    if (score > 150 && r < .25) { const high = Math.random() < .45; obs.push({ k: 'met', x, y: high ? GY - 24 : GY - 9, w: 11, h: 5 }); }
+    if (score > 150 && r < .25) { const high = Math.random() < .45; obs.push({ k: 'met', x, y: high ? GY - 24 : GY - 14, w: 11, h: 5 }); }   // 사용자 2026-12-05: 별똥별이 땅에 붙어 보임 → 낮은 것도 땅에서 5칸 떠서 날아옴 (여전히 점프해야 피함)
     else if (r < .55) { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) obs.push({ k: 'rockS', x: x + i * 7, y: GY - 6, w: 6, h: 7 }); }
     else { obs.push({ k: 'rockL', x, y: GY - 10, w: 9, h: 11 }); if (Math.random() < .35) obs.push({ k: 'rockS', x: x + 10, y: GY - 6, w: 6, h: 7 }); }
     if (Math.random() < .14) obs.push({ k: 'cheese', x: x + 40 + Math.random() * 30, y: GY - 30, w: 9, h: 7 });
@@ -2362,6 +2569,29 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #dispw .dside label { display: flex; flex-direction: column; gap: 2px; }
   #dispw .dside select { font: 13px var(--ui-title); }
   #dispw .dside input[type=color] { width: 100%; height: 22px; padding: 0; border: 0; }
+  /* 바탕색 단추 + 95식 '색' 창 (사용자 2026-12-05: 브라우저 색 고르기 창이 95 UI가 아님) */
+  #dColorBtn { display: block; height: 24px; padding: 4px 5px; box-sizing: border-box; cursor: default; }
+  #dColorBtn i { display: block; height: 100%; box-shadow: 0 0 0 1px #3a2f6b; }
+  #dColorBtn:focus { outline: 1px dotted #222; outline-offset: -3px; }
+  #colorPop { position: absolute; z-index: 50; padding: 3px; background: var(--face); font: 14px var(--ui-title); color: #222; }
+  #colorPop .title { height: 24px; display: flex; align-items: center; padding: 0 4px; color: #fff; font: bold 14px/1 var(--ui-title);
+    background: linear-gradient(90deg, #5C7CFF, #8fb2ff 55%, #c9b4ff); text-shadow: 1px 1px 0 #2b3a8f; }
+  #colorPop .cbody { padding: 8px 10px 10px; }
+  #colorPop .clab { margin: 2px 0 5px; }
+  #colorPop .cgrid { display: grid; grid-template-columns: repeat(8, 22px); gap: 5px; margin-bottom: 9px; }
+  #colorPop .cgrid span { width: 22px; height: 17px; box-sizing: border-box; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi), inset 2px 2px var(--dk); cursor: default; }
+  #colorPop .cgrid span.on { outline: 2px solid #222; outline-offset: 1px; }
+  #colorPop .cbtns { display: flex; gap: 6px; justify-content: flex-end; }
+  #colorPop .cmorebtn, #colorPop [data-b=drop] { display: block; text-align: center; margin: 0 0 9px; }
+  #colorPop .cspec { position: relative; display: flex; gap: 8px; margin-bottom: 8px; }
+  #colorPop .cspec canvas { padding: 2px; cursor: crosshair; touch-action: none; }
+  #colorPop .chs-c { position: absolute; width: 8px; height: 8px; border: 1px solid #000; box-shadow: 0 0 0 1px #fff; pointer-events: none; }
+  #colorPop .clum-c { position: absolute; width: 0; height: 0; border: 4px solid transparent; border-right: 6px solid #222; border-left: 0; pointer-events: none; }
+  #colorPop .crow { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 8px; }
+  #colorPop .cnow { width: 34px; height: 34px; padding: 2px; box-sizing: border-box; flex: none; } #colorPop .cnow i { display: block; height: 100%; }
+  #colorPop .crow label { display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
+  #colorPop .crow input { width: 46px; box-sizing: border-box; font: 13px var(--ui-title); padding: 2px; border: 0; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi), inset 2px 2px var(--dk); background: #fff; }
+  #colorPop .cbtns .pbtn { min-width: 64px; text-align: center; }
   #dispw .dchk { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
   #dispw .dchk input { appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0; background: #fff; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi), inset 2px 2px var(--dk), inset -2px -2px var(--lt); flex: none; }
   #dispw .dchk input:checked { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath d='M3 5h1v1h1v1h1v-1h1v-1h1v-1h1v-1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z' fill='%23222'/%3E%3C/svg%3E") no-repeat; }
@@ -2385,7 +2615,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #bin .binBtns .pbtn { min-width: 0; padding: 0 10px; cursor: pointer; }
   #bin .binBtns .pbtn.dis { color: #9b92b5; text-shadow: 1px 1px #fff; cursor: default; }
   #bin .binStat { padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
-  #deskMenu { display: none; position: absolute; z-index: 1002; min-width: 170px; padding: 3px; background: var(--face, #e2c8ff); font: 14px/1 var(--ui-title); color: #222; }
+  #deskMenu { display: none; position: absolute; z-index: 1002; min-width: 170px; padding: 3px; background: var(--face, #e2c8ff); font: 14px/1 var(--ui-title); color: #222; }   /* 면 색은 창·시작 메뉴와 같게 (사용자 2026-12-05 색 통일: 창·메뉴·작은 창 = 연하늘, 단추 = 보라) */
   #deskMenu div { padding: 5px 16px 5px 22px; cursor: default; white-space: nowrap; }
   #deskMenu div:hover { background: #5C7CFF; color: #fff; }
   #deskMenu hr { border: 0; border-top: 1px solid var(--sh); border-bottom: 1px solid var(--hi); margin: 3px 2px; }
@@ -2510,7 +2740,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const D = $('desktop'), KEY = 'hagu.icons.v1';
   const CW = 138, RH = 132, X0 = 0, Y0 = 44, COLS = 6, ROWS = 11;
   const DEF = { chzzk: [0, 0], yt: [0, 1], x: [0, 2], fansim: [0, 3], cal: [0, 4],      // 기본 배치 (사용자 2026-12-05 '지금 같은 위치로'): 왼쪽 = 바깥 링크, 오른쪽 = 우리 프로그램
-                note: [5, 0], onair: [5, 1], jor: [5, 2], game: [5, 3], don: [5, 4], trash: [5, 5], vir: [1, 6], photos: [2, 8] };   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
+                note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8] };   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
   const NOTRASH = new Set(['trash', 'jor']);
   const icons = {}; D.querySelectorAll(':scope > .dicon[data-id]').forEach(a => { icons[a.dataset.id] = a; a.draggable = false; a.querySelectorAll('img').forEach(i => i.draggable = false); });
   const ok = c => Array.isArray(c) && c.length === 2 && c.every(Number.isInteger) && c[0] >= 0 && c[0] < COLS && c[1] >= 0 && c[1] < ROWS;
@@ -2583,7 +2813,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     g.a.classList.remove('drag'); icons.trash.classList.remove('sel');
     if (g.id === 'jor' && overTrash(e)) {                 // JORAENG.exe를 휴지통에 → 쭈랭이가 그 자리에서 통 속으로 쏙 (아이콘은 휴지통 목록에 안 넣음, 쭈랭이가 나오면 다시 생김)
       const r = g.a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
-      layout(); D.dispatchEvent(new CustomEvent('jorbin', { detail: { x: (r.left + r.width / 2 - dr.left) * k, y: (r.top + r.height / 2 - dr.top) * k } })); return;
+      layout(); D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * k, y: (r.top + r.height / 2 - dr.top) * k } })); return;
     }
     if (g.id !== 'trash' && overTrash(e) && !NOTRASH.has(g.id)) {   // 휴지통에 버림
       delete S.pos[g.id]; S.bin.push(g.id); save(); layout(); return;
@@ -2619,9 +2849,28 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function restoreSel() { const ks = selId ? [selId] : [...binItems()]; S.bin = S.bin.filter(k => !ks.includes(k)); selId = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
   $('binRestore').addEventListener('click', () => { if (binItems().length) restoreSel(); });
   $('binEmpty').addEventListener('click', () => { if (!S.bin.length) return; S.gone.push(...S.bin); S.bin = []; save(); layout(); });
-  function resetAll() { S = FRESH(); save(); layout(); jorOut();
-    ['note', 'don', 'video'].forEach(id => { const w = $(id); if (w && !w.dataset.min) { w.style.left = ''; w.style.top = ''; } });   // 창도 기본 자리로 (사용자 2026-12-05 '이 배치 그대로 정렬하는 버튼')
-  }
+  /* 내 기본 배치 (사용자 2026-12-05 '자기가 지금 배치를 기본으로 설정하는 버튼'): 시작 → 설정 → '지금 배치를 내 기본으로'.
+     아이콘 자리·휴지통 속·창(메모장·도네·상황판) 자리를 이 브라우저에 따로 저장. '기본 배치로 정렬'·휴지통 '기본 배치로'·상황판 □는 이 자리로.
+     '처음 배치로'는 내 기본을 지우고 대문이 정한 기본으로. */
+  const MYKEY = 'hagu.mylayout.v1', WINS = ['note', 'don', 'video'];
+  let MY = null;
+  try { const v = JSON.parse(localStorage.getItem(MYKEY) || 'null'); if (v && typeof v === 'object' && v.pos) MY = v; } catch (_) {}
+  const placeWins = () => WINS.forEach(id => { const w = $(id), c = MY && MY.wins && MY.wins[id]; if (!w || w.dataset.min) return;
+    if (Array.isArray(c) && c.length === 2 && c.every(Number.isFinite)) { w.style.left = c[0] + 'px'; w.style.top = c[1] + 'px'; } else { w.style.left = ''; w.style.top = ''; } });
+  window.haguMyWin = MY && MY.wins;
+  if (MY) placeWins();
+  function fromMine() { const s = FRESH();
+    for (const [k, c] of Object.entries(MY.pos || {})) if (icons[k] && ok(c)) s.pos[k] = c;
+    s.bin = (MY.bin || []).filter(k => icons[k] && !NOTRASH.has(k)); s.gone = (MY.gone || []).filter(k => icons[k] && !NOTRASH.has(k) && !s.bin.includes(k)); s.seen = [...S.seen]; return s; }
+  function toast(t) { const d = document.createElement('div'); d.className = 'raise'; d.textContent = t;
+    d.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 14px;background:#ead8ff;z-index:99999;font-size:12px;white-space:nowrap';
+    D.append(d); setTimeout(() => d.remove(), 1800); }
+  function resetAll() { S = MY ? fromMine() : FRESH(); save(); layout(); jorOut(); placeWins(); }
+  window.layoutSaveMine = () => {
+    const wins = {}; WINS.forEach(id => { const w = $(id); if (w) wins[id] = [w.offsetLeft, w.offsetTop]; });
+    MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins }; window.haguMyWin = wins;
+    try { localStorage.setItem(MYKEY, JSON.stringify(MY)); toast('지금 배치를 내 기본으로 저장했어요'); } catch (_) { toast('저장하지 못했어요'); } };
+  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = FRESH(); save(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
   window.iconReset = resetAll;   // 시작 메뉴 '아이콘 기본 배치'   // 기본 배치 = '.'도 다시 휴지통 속
   $('binReset').addEventListener('click', resetAll);
   /* 휴지통 창에서 끌어 꺼내기 (사용자 2026-12-05: '휴지통 안에서 드래그해서 꺼내는 기능이 없다'): 목록의 아이콘을 끌면 반투명 그림이 따라오고,
@@ -2698,6 +2947,29 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   M.addEventListener('pointerdown', e => e.stopPropagation());
   M.addEventListener('click', e => { const k = e.target.dataset.k; M.style.display = 'none'; if (k === 'reset') resetAll(); else if (k === 'bin') openBin(); else if (k === 'wall' && window.dispShow) window.dispShow({ left: +M.dataset.x, top: +M.dataset.y, width: 120, height: 20 }); });   // 우클릭한 자리에서 창이 날아 나옴
   document.addEventListener('pointerdown', () => M.style.display = 'none');
+
+  /* 아이콘 오른쪽 클릭 = 윈도우 95 메뉴 (사용자 2026-12-05): 브라우저 기본 메뉴 대신 '열기'(굵게) / '휴지통으로 보내기'(휴지통 아이콘만 빼고).
+     JORAENG.exe를 보내면 끌어다 넣을 때처럼 쭈랭이가 통 속으로 쏙. */
+  let menuIc = null;
+  D.addEventListener('contextmenu', e => {
+    const a = e.target.closest && e.target.closest('.dicon'); if (!a || !D.contains(a) || !a.dataset.id) return;
+    e.preventDefault(); menuIc = a;
+    D.querySelectorAll('.dicon.pick').forEach(o => o.classList.remove('pick')); a.classList.add('pick');
+    M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>' + (a.dataset.id === 'trash' ? '' : '<hr><div data-k="tobin">휴지통으로 보내기</div>');
+    const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+    M.style.display = 'block';
+    M.style.left = Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k) + 'px';
+    M.style.top = Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k) + 'px';
+  });
+  M.addEventListener('click', e => {
+    const k = e.target.dataset.k, a = menuIc; if (!a || (k !== 'open' && k !== 'tobin')) return; menuIc = null; a.classList.remove('pick');
+    if (k === 'open') return a.click();
+    const id = a.dataset.id;
+    if (id === 'jor') { const r = a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), kk = D.offsetWidth / dr.width;
+      return D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
+    if (NOTRASH.has(id) || out(id)) return;
+    delete S.pos[id]; S.bin.push(id); save(); layout();
+  });
 
   layout();
 })();
