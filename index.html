@@ -153,6 +153,7 @@
   /* ===== 작업 표시줄 ===== */
   #taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 2px 2px 0; box-sizing: border-box;
     background: var(--face); box-shadow: inset 0 1px var(--lt), inset 0 2px var(--hi); }
+  #start .emo { font-size: 13px; line-height: 1; }   /* 시작 단추 그림: 그린 달 대신 푸른 하트 이모지 (사용자 2026-12-05 '달이 짜침') */
   #start { height: 22px; padding: 0 6px 0 4px; display: flex; align-items: center; gap: 4px; font-weight: bold; background: var(--face); }
   .task { width: 160px; height: 22px; padding: 0 5px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; background: var(--face); overflow: hidden; white-space: nowrap; }
   .task > span:last-child { overflow: hidden; text-overflow: ellipsis; }
@@ -631,7 +632,7 @@
   </div>
   <!-- 작업 표시줄 -->
   <div id="taskbar">
-    <div id="start" class="btn"><span data-s="moon"></span>시작</div>
+    <div id="start" class="btn"><span class="emo">💙</span>시작</div>
     <span class="sep" style="margin:0 2px"></span>
     <div class="task on" data-w="don"><img src="assets/w9x/cheese-icon-s.png" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span><b id="pctB" style="font-weight:inherit">57</b>% 완료 - Donating...</span></div>
     <div class="task btn" data-w="note"><img src="assets/w9x/memo-s.png?v=1204b" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>하구.txt - 메모장</span></div>
