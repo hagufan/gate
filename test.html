@@ -2272,10 +2272,10 @@ let noT; $('donCancel').addEventListener('click', e => {
   J.addEventListener('click', e => e.preventDefault());
   /* 아이콘에 마우스를 올리면 아이콘 자리에서 조랭이가 꼼지락(대기 동작)을 반복하고, 그때 더블클릭하면 그 칸에서 그대로 이어서 나옴 (사용자 2026-12-04) */
   let hov = null;
-  function hoverStart() {
+  function hoverStart() {   // 마우스 올림 꼼지락 그림은 아이콘처럼 창 뒤 (z 3, 집에 있는 쭈랭이와 같음). 사용자 2026-12-05: 창 뒤 아이콘에 올리면 꼼지락이 창 위로 보임
     if (pet || locked || !M || hov) return;
     const e = document.createElement('div'), c = M.clips.idle;
-    e.style.cssText = `position:absolute;left:0;top:0;z-index:1000;pointer-events:none;image-rendering:pixelated;background:url(assets/w9x/joraeng-pet.png) 0 0 no-repeat;width:${PW()}px;height:${PH()}px;background-size:${M.cols * PW()}px auto`;
+    e.style.cssText = `position:absolute;left:0;top:0;z-index:3;pointer-events:none;image-rendering:pixelated;background:url(assets/w9x/joraeng-pet.png) 0 0 no-repeat;width:${PW()}px;height:${PH()}px;background-size:${M.cols * PW()}px auto`;
     D.appendChild(e); J.classList.add('out');
     const [x, y] = homeXY(), X = Math.round(x - PW() / 2), Y = Math.round(y - PH());
     e.style.transform = `translate(${X - X % 2}px, ${Y - Y % 2}px)`;     // 조랭이가 나올 때와 같은 자리·같은 계산
