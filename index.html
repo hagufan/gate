@@ -62,6 +62,8 @@
   .cb + .cb.gap { margin-left: 2px; }
   .cb:active, .pbtn:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
   .cb:active svg { transform: translate(1px, 1px); }
+  #video .cb[data-s=close] { pointer-events: none; }   /* 상황판은 못 닫는 창 (사용자 2026-12-05: 돌아갈 아이콘이 없어서 닫으면 다시 못 엶) → 95의 비활성 단추처럼 흐린 X + 흰 음각, 눌리지 않음 */
+  #video .cb[data-s=close] svg { filter: grayscale(1) opacity(.45) drop-shadow(1px 1px 0 #fff); }
   .menu { display: flex; height: 19px; align-items: center; padding: 1px 0; }
   .menu span { padding: 2px 7px 1px; }
   .menu span:hover { background: var(--sel); color: #fff; }
