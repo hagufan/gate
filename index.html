@@ -62,8 +62,6 @@
   .cb + .cb.gap { margin-left: 2px; }
   .cb:active, .pbtn:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
   .cb:active svg { transform: translate(1px, 1px); }
-  #video .cb[data-s=close] { pointer-events: none; }   /* 상황판은 못 닫는 창 (사용자 2026-12-05: 돌아갈 아이콘이 없어서 닫으면 다시 못 엶) → 95의 비활성 단추처럼 흐린 X + 흰 음각, 눌리지 않음 */
-  #video .cb[data-s=close] svg { filter: grayscale(1) opacity(.45) drop-shadow(1px 1px 0 #fff); }
   .menu { display: flex; height: 19px; align-items: center; padding: 1px 0; }
   .menu span { padding: 2px 7px 1px; }
   .menu span:hover { background: var(--sel); color: #fff; }
@@ -868,6 +866,11 @@ function restore(w, fromRect) {
   activate(w);
   fly(w, from, to, () => { w.style.visibility = ''; delete w.dataset.min; });
 }
+function flyAway(w, toEl) {                                            // 알림 상자 닫기: 온 곳(시작 단추·시계)으로 날아감 (사용자 2026-12-05 'X 누르면 그냥 사라지는 창도 통일')
+  if (!w || w.style.display === 'none') return;
+  const t = w.querySelector('.title'), from = t && rectOf(t); w.style.display = 'none';
+  if (from && from.width && toEl && !flying) fly(w, from, rectOf(toEl));
+}
 function closeWin(w, id) { minimize(w, iconRect(id)); delete w.dataset.min; w.dataset.closed = '1'; taskOf(w).style.display = 'none'; }
 $('donIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('don'); if (flying) return;
@@ -1001,7 +1004,7 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-fold
 /* 시스템 종료 (사용자 2026-12-05) */
 (function shutdown() {
   const W = $('shutw'), dim = $('shutDim'), off = $('shutOff'), D = $('desktop');
-  const hide = () => { W.style.display = 'none'; dim.style.display = 'none'; };
+  const hide = () => { flyAway(W, $('start')); dim.style.display = 'none'; };
   window.shutOpen = () => {
     dim.style.display = 'block'; center(W);
   };
@@ -1013,7 +1016,7 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-fold
     W.style.display = 'none'; center(off);                             // 그늘은 그대로, 가운데에 '어디가 쭈랭아' 창
     off.querySelectorAll('p, img').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
   });
-  const offClose = () => { off.style.display = 'none'; dim.style.display = 'none'; };   // 절대 안 꺼짐: 닫으면 그냥 바탕화면
+  const offClose = () => { flyAway(off, $('start')); dim.style.display = 'none'; };   // 절대 안 꺼짐: 닫으면 그냥 바탕화면
   $('offOk').addEventListener('click', offClose); off.querySelector('.cb[data-s=close]').addEventListener('click', offClose);
 })();
 /* 하구시(처음 이름 여린시): 시계가 5:06(오전·오후 둘 다, 작업 표시줄 시계가 12시간제라)인 1분 동안만. 들어설 때 한 번 알림창+폭죽+꼬깔모자 창, 5:07이 되면 둘 다 닫힘.
@@ -1034,9 +1037,9 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-fold
     boom();
   }
   function stop() { M.style.display = 'none'; W.style.display = 'none'; }
-  M.querySelector('.cb').addEventListener('click', () => M.style.display = 'none');
-  $('yeorinOk').addEventListener('click', () => M.style.display = 'none');
-  W.querySelector('.cb').addEventListener('click', () => W.style.display = 'none');
+  M.querySelector('.cb').addEventListener('click', () => flyAway(M, $('clock')));   // 하구시는 시계가 05:06이 돼서 뜬 거라 시계로 날아감
+  $('yeorinOk').addEventListener('click', () => flyAway(M, $('clock')));
+  W.querySelector('.cb').addEventListener('click', () => flyAway(W, $('clock')));
   setInterval(() => { const t = isTime(); if (t && !on) start(); if (!t && on) stop(); on = t; }, 1000);
   const yeorinTest = (sec = 20) => { fake = Date.now() + sec * 1000; };
   // 폭죽: 아래 양쪽 구석에서 터져 올라갔다 떨어지는 종이 조각 + 위에서 조금. 도트 대문이라 조각은 3px 단위 네모(돌면 폭이 줄었다 늘었다)
