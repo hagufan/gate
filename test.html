@@ -580,7 +580,7 @@
       <div class="it big has"><img src="assets/w9x/sm-programs.png?v=1206d" alt=""><span>프로그램(<u>P</u>)</span><i class="arr"></i>
         <div class="sm raise">
           <div class="it" data-k="note"><img src="assets/w9x/memo-s.png?v=1206d" alt="">하구.txt</div>
-          <div class="it" data-k="photos"><img src="assets/w9x/photos-folder-s.png?v=1206d" alt="">사진</div>
+          <div class="it" data-k="photos" id="smPhotos" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" alt="">사진</div>
           <div class="it" data-k="don"><img src="assets/w9x/cheese-icon-s.png" alt="">DONATE.exe</div>
           <div class="it" data-k="game"><img src="assets/w9x/gamepad-s18.png?v=1206d" alt="">HAGU RUN.exe</div>
           <div class="it" data-k="jor"><img src="assets/w9x/joraeng-icon.png" alt="" style="width:16px;height:17px">JORAENG.exe</div>
@@ -907,8 +907,12 @@ $('gameIc').addEventListener('click', e => {
 });
 $('game').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('game'), 'gameIc'); window.haguRunReset && haguRunReset(); } });
 /* 하구 사진 폴더도 같은 방식 */
+/* 숨겨 둔 사진 폴더는 처음 찾아서 연 뒤에야 시작 메뉴 '프로그램'에도 보임 (사용자 2026-12-06 '숨겨진 요소인데 메뉴에 있으면 안 됨') */
+const PHKEY = 'hagu.found.photos', phFound = () => { $('smPhotos').style.display = ''; };
+try { if (localStorage.getItem(PHKEY)) phFound(); } catch (_) {}
 $('phIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('phw'); if (flying) return;
+  try { localStorage.setItem(PHKEY, '1'); } catch (_) {} phFound();
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('phIc')); }
   else if (w.dataset.min) restore(w); else activate(w);
 });
@@ -3208,7 +3212,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   D.addEventListener('contextmenu', e => {
     if (e.target.closest('.dicon, .win, #taskbar, #pet, #jorMenu, #deskMenu, #pick')) return;
     e.preventDefault();
-    M.innerHTML = '<div data-k="wall">배경 화면 바꾸기...</div><hr><div data-k="reset">기본 배치로 정렬</div><hr><div data-k="bin">휴지통 열기</div>';
+    M.innerHTML = '<div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
     M.dataset.x = e.clientX; M.dataset.y = e.clientY;
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
@@ -3216,7 +3220,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     M.style.top = Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k) + 'px';
   });
   M.addEventListener('pointerdown', e => e.stopPropagation());
-  M.addEventListener('click', e => { const k = e.target.dataset.k; M.style.display = 'none'; if (k === 'reset') resetAll(); else if (k === 'bin') openBin(); else if (k === 'wall' && window.dispShow) window.dispShow({ left: +M.dataset.x, top: +M.dataset.y, width: 120, height: 20 }); });   // 우클릭한 자리에서 창이 날아 나옴
+  M.addEventListener('click', e => { const k = e.target.dataset.k; M.style.display = 'none'; if (k === 'reset') resetAll(); else if (k === 'mine') window.layoutSaveMine(); else if (k === 'fresh') window.layoutFresh(); else if (k === 'bin') openBin(); else if (k === 'wall' && window.dispShow) window.dispShow({ left: +M.dataset.x, top: +M.dataset.y, width: 120, height: 20 }); });   // 우클릭한 자리에서 창이 날아 나옴
   document.addEventListener('pointerdown', () => M.style.display = 'none');
 
   /* 아이콘 오른쪽 클릭 = 윈도우 95 메뉴 (사용자 2026-12-05): 브라우저 기본 메뉴 대신 '열기'(굵게) / '휴지통으로 보내기'(휴지통 아이콘만 빼고).
