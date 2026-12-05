@@ -1139,16 +1139,16 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     flashTitle();
     const sub = '나는 ' + colorTxt(game.mine) + (game.mine === 1 ? ' · 내가 먼저 둬요' : ' · 상대가 먼저 둬요');
     const go = () => { if (!game || game.id !== id || over) return; msg(null); ready = true; turnText(); draw(); if (myTurn()) flashTitle(); };
-    if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요\n' + sub + '\n' + n), go);
+    if (G.rm) ticker(3, () => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub), go);
     else { msg('매칭 완료!', '동전으로 흑·백을 정해요…', null, true);
-      tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(2, n => msg('매칭 완료!', sub + '\n' + n, null, true), go); }); }
+      tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); msg('매칭 완료!', sub, null, true); ticker(2, () => {}, go); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (!over && !moves.length) {   // 한 수도 안 뒀는데 상대가 떠남 → 알려 주고 다시 찾기
         off(gsubs); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); over = 'gone';
         ticker(2, () => msg('상대가 매칭을 떠났어요', '다른 상대를 다시 찾을게요'), () => { msg(null); game = null; show(); match(); }); return; }
       clearInterval(tTimer);
-      if (over) { over = 'gone'; turnText(); msg('상대가 떠났어요', '재대결은 할 수 없어요', [['새 상대 찾기', again], ['나가기', leave]]); return; }
+      if (over) { over = 'gone'; turnText(); msg('상대가 떠났어요', '', [['새 상대 찾기', again], ['나가기', leave]]); return; }
       over = 'left'; turnText(); draw(); show(); msg('상대가 나갔어요', '이 판은 내 승리!', [['새 상대 찾기', again], ['나가기', leave]]); };
     gsubs.push(F.onValue(ref('games/' + id), s => { if (!s.exists()) gone(); }));
     gsubs.push(F.onValue(ref('on/' + opp), s => { if (!s.exists()) gone(); }));
@@ -1275,7 +1275,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     try { await F.set(ref('games/' + game.id + '/m/' + i), c); } catch (_) {}   // 둔 수는 서버를 거쳐 양쪽 다 onChildAdded로 그림
   });
   /* 판 그림: 도트 느낌 (연분홍 판, 연보라 줄). 돌 = 쭈랭이 얼굴 16x17 (사용자 2026-12-06 '두 번째 쭈랭이를 흑돌·백돌로, 흑은 어두운 회색'): art/_draw_omok_stones.py.
-     방금 둔 수는 칸 귀퉁이 보라 꺾쇠 */
+     방금 둔 수 표시 없음 */
   const ST = {}, stLoad = Promise.all([[1, 'b'], [2, 'w']].map(([k, n]) => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = 'assets/w9x/omok-st-' + n + '.png?v=1206b'; ST[k] = im; })));
   function stone(cx, cy, who, alpha, c = g, sc = 2) {
     const im = ST[who]; if (!im || !im.complete || !im.naturalWidth) return;
@@ -1287,13 +1287,10 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     for (let i = 0; i < N; i++) { const p = i * CS + CS / 2 - 1; g.fillRect(CS / 2 - 1, p, CS * (N - 1) + 2, 2); g.fillRect(p, CS / 2 - 1, 2, CS * (N - 1) + 2); }
     for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { g.fillStyle = '#b48ee0'; g.fillRect(x * CS + CS / 2 - 3, y * CS + CS / 2 - 3, 6, 6); }
     if (board) for (let i = 0; i < N * N; i++) if (board[i]) stone((i % N) * CS + CS / 2, Math.floor(i / N) * CS + CS / 2, board[i]);
-    if (moves.length) {   // 방금 둔 수: 칸 네 귀퉁이에 보라 꺾쇠 (사용자 2026-12-06 '빨간 점 이상함')
-      const v = moves[moves.length - 1], x = (v % N) * CS, y = Math.floor(v / N) * CS, L = 10, T = 3, E = CS - 1; g.fillStyle = '#7a4fd0';   // L 길이·T 두께
-      for (const [ax, ay, sx, sy] of [[x, y, 1, 1], [x + E, y, -1, 1], [x, y + E, 1, -1], [x + E, y + E, -1, -1]]) {
-        g.fillRect(sx > 0 ? ax : ax - L + 1, sy > 0 ? ay : ay - T + 1, L, T); g.fillRect(sx > 0 ? ax : ax - T + 1, sy > 0 ? ay : ay - L + 1, T, L); } }
+    // 방금 둔 수 표시는 뺌 (사용자 2026-12-06 '빨간 점 이상함' → 꺾쇠 → '없애는 게 나음')
     const bad = badCells();   // 흑 차례면 금수 자리에 작은 빨간 ✕ (도트)
-    g.fillStyle = '#e8507a';
-    for (const i of bad) { const cx = (i % N) * CS + CS / 2, cy = Math.floor(i / N) * CS + CS / 2; for (let k = -3; k <= 2; k += 1) { g.fillRect(cx + 2 * k, cy + 2 * k, 2, 2); g.fillRect(cx + 2 * k, cy - 2 * k - 2, 2, 2); } }
+    g.fillStyle = '#e03a6a';
+    for (const i of bad) { const cx = (i % N) * CS + CS / 2, cy = Math.floor(i / N) * CS + CS / 2; for (let k = -4; k <= 4; k++) { g.fillRect(cx + 2 * k - 1, cy + 2 * k - 1, 3, 3); g.fillRect(cx + 2 * k - 1, cy - 2 * k - 1, 3, 3); }   // 굵은 ✕ (사용자 2026-12-06 '규칙 때문에 안 되는 곳 X로') }
     let gh = hover; if (ready && myTurn() && game.mine === 1 && !moves.length) gh = CENTER;   // 흑 첫 수: 가운데에 미리보기
     if (gh >= 0 && board && !board[gh] && !bad.includes(gh)) stone((gh % N) * CS + CS / 2, Math.floor(gh / N) * CS + CS / 2, game.mine, .45);
   }
