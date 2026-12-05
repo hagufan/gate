@@ -485,6 +485,8 @@
   <a class="dicon gloss" data-id="cal" style="left:0px;top:552px" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top"><span class="pic"><img src="assets/w9x/i-cal-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-cal-face.png?v=1204t)"></i></span><br><span class="n">일정표</span></a>
   <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime.png" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
   <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1205j" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
+  <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
+  <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">OMOK.exe</span></a>
   <a class="dicon alive" id="donIc" data-id="don" style="left:690px;top:440px" href="#"><span class="pic"><img src="assets/w9x/cheese-app.png" alt="치즈"></span><br><span class="n">DONATE.exe</span></a>
   <a class="dicon alive" id="noteIc" data-id="note" style="left:0px;top:684px" href="#"><span class="pic"><img src="assets/w9x/memo-hagu.png?v=1204b" alt=""><i class="ani"></i></span><br><span class="n">하구.txt</span></a>
   <!-- ON AIR LED 간판 (사용자 2026-12-04). 방송 중(.live)이면 깜빡이며 켜지고 빛이 숨쉼. 방송 안 할 때 커서를 올리면 지직거리다 꺼짐. 누르면 치지직 -->
@@ -545,6 +547,22 @@
     <div class="gscr sunk"><canvas id="gameCv" width="600" height="168"></canvas><div id="gameMsg"></div></div>
     <p class="ghelp">점프: 클릭 · 스페이스 · ↑ (길게 누르면 더 높이)</p>
   </div>
+  <!-- 오목 창 (사용자 2026-12-06): 이 창을 연 사람끼리 대기실에서 만나 한 판. 닉네임은 들어올 때마다 랜덤, 글 쓰는 칸 없음(친목·악용 방지) -->
+  <div id="omok" class="win raise" data-closed="1" style="display:none">
+    <div class="title"><img class="ic" src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">OMOK.exe</span>
+      <span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="omTop sunk1" id="omTop">연결하는 중…</div>
+    <div class="omLobby" id="omLobby">
+      <div class="omHead">대기실 <b id="omCount">0</b>명 · 이름을 누르면 한 판 하자고 해요</div>
+      <div class="omList sunk" id="omList"></div>
+    </div>
+    <div class="omGame" id="omGame" style="display:none">
+      <div class="omPlayers"><span id="omB"></span><span id="omTurn"></span><span id="omW"></span></div>
+      <div class="omBoard sunk"><canvas id="omCv" width="330" height="330"></canvas></div>
+    </div>
+    <div class="omAsk raise" id="omAsk" style="display:none"><p id="omAskT"></p><div class="omBtns"><span class="pbtn btn" id="omYes">할래요</span><span class="pbtn btn" id="omNo">다음에</span></div></div>
+    <div class="omBtns omBar"><span class="pbtn btn" id="omLeave" style="display:none">대기실로</span><span class="pbtn btn" id="omCancel" style="display:none">신청 취소</span></div>
+  </div>
 
   <!-- 추천영상: 미디어 플레이어 창 -->
   <div id="video" class="win raise">
@@ -582,6 +600,7 @@
           <div class="it" data-k="note"><img src="assets/w9x/memo-s.png?v=1206d" alt="">하구.txt</div>
           <div class="it" data-k="don"><img src="assets/w9x/cheese-icon-s.png" alt="">DONATE.exe</div>
           <div class="it" data-k="game"><img src="assets/w9x/gamepad-s18.png?v=1206d" alt="">GAME.exe</div>
+          <div class="it" data-k="omok"><img src="assets/w9x/omok-s.png?v=1206a" alt="" style="image-rendering:pixelated">OMOK.exe</div>
           <div class="it" data-k="jor"><img src="assets/w9x/joraeng-icon.png" alt="" style="width:16px;height:17px">JORAENG.exe</div>
           <div class="it" data-k="bin"><img src="assets/w9x/trash-s.png?v=1206i" alt="">휴지통</div>
         </div></div>
@@ -662,6 +681,7 @@
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206i" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
+    <div class="task btn" data-w="omok" style="display:none"><img src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>OMOK.exe</span></div>
     <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>GAME.exe</span></div>
     <div id="tray" class="sunk1"><span data-s="heart"></span><span data-s="spk"></span><span id="clock">오후 12:00</span></div>
   </div>
@@ -987,6 +1007,149 @@ $('phIc').addEventListener('click', e => {
 $('vMenu').addEventListener('click', e => { const m = e.target.closest('span[data-t]'); if (!m) return;
   for (const el of $('video').querySelectorAll('#vMenu span, .screen > .pane')) el.classList.toggle('on', el.dataset.t === m.dataset.t); });
 $('phw').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin($('phw'), 'phIc'); });
+/* 오목 (사용자 2026-12-06 '대문에서 접속한 사람끼리 오목, 무료로'): Firebase 실시간 DB(hagu-gate, 싱가포르, 무료 Spark 요금제 — 동시 접속 100명까지).
+   창을 열 때만 연결하고 닫으면 끊음. 로그인 없음: 들어올 때마다 랜덤 닉네임, 글 쓰는 칸 없음(친목·연락처 교환·욕설 방지).
+   자리: lobby/<내 번호> = {n 이름, t 시각, g 대국 번호} · inv/<받는 사람>/<보낸 사람> = {n, t} · games/<보낸_받은> = {b 흑, w 백, nb, nw, t, m: {0: 칸, 1: 칸 …}}
+   연결이 끊기면(창 닫기·탭 닫기) 서버가 내 대기실 자리·받은 신청·하던 판을 지움 → 상대에겐 '상대가 나갔어요'. 5개 이상 이으면 이김(금수 없음).
+   보안 규칙은 Firebase 콘솔에 있음 (README 참고: 정해진 칸·길이만 쓸 수 있고, 둔 수는 고칠 수 없음) */
+$('omokIc').addEventListener('click', e => {
+  e.preventDefault(); const w = $('omok'); if (flying) return;
+  if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('omokIc')); window.omokOpen && omokOpen(); }
+  else if (w.dataset.min) restore(w); else activate(w);
+});
+$('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('omok'), 'omokIc'); window.omokClose && omokClose(); } });
+(function omok() {
+  const URL0 = 'https://hagu-gate-default-rtdb.asia-southeast1.firebasedatabase.app', SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const N = 15, CS = 22, cv = $('omCv'), g = cv.getContext('2d');
+  const ADJ = ['말랑한', '졸린', '배고픈', '수줍은', '신난', '느긋한', '반짝이는', '동글동글한', '씩씩한', '조용한', '포근한', '새침한'];
+  const NOUN = ['치즈', '쭈랭이', '젤리', '꼬비', '슬라임', '푸딩', '마카롱', '별사탕', '도토리', '모찌', '구름', '감자'];
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  let F = null, db = null, me = '', nick = '', subs = [], lobby = {}, asking = null, waitFor = null, game = null, gsubs = [], board = null, moves = [], over = '', hover = -1;
+  const top = t => { $('omTop').textContent = t; };
+  const ref = p => F.ref(db, p);
+  const off = a => { a.forEach(f => { try { f(); } catch (_) {} }); a.length = 0; };
+  async function load() {
+    if (F) return F;
+    const [A, B] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')]);
+    const app = A.initializeApp({ databaseURL: URL0, projectId: 'hagu-gate' }, 'omok');
+    db = B.getDatabase(app); F = B; return F;
+  }
+  window.omokOpen = async () => {
+    top('연결하는 중…'); show('lobby');
+    try { await load(); } catch (_) { top('연결하지 못했어요. 잠시 뒤에 다시 열어 주세요.'); return; }
+    F.goOnline(db);
+    me = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+    nick = rnd(ADJ) + ' ' + rnd(NOUN) + String(Math.floor(Math.random() * 90) + 10);
+    const mine = ref('lobby/' + me);
+    await F.onDisconnect(mine).remove();   // 받은 신청은 보낸 사람이 나갈 때 지움 (내가 나가면 보낸 사람이 대기실에서 나를 못 찾아 스스로 지움)
+    await F.set(mine, { n: nick, t: F.serverTimestamp(), g: '' });
+    top('내 이름: ' + nick);
+    subs.push(F.onValue(ref('lobby'), s => { lobby = s.val() || {}; drawLobby(); if (waitFor && !lobby[waitFor]) { stopWait(); top('상대가 대기실을 나갔어요.'); } }));
+    subs.push(F.onChildAdded(ref('inv/' + me), s => invited(s.key, s.val())));
+    subs.push(F.onChildRemoved(ref('inv/' + me), s => { if (asking === s.key) hideAsk(); }));
+  };
+  window.omokClose = () => {
+    if (!F) return; off(subs); off(gsubs);
+    if (game) F.remove(ref('games/' + game.id)); if (waitFor) F.remove(ref('inv/' + waitFor + '/' + me));
+    F.remove(ref('lobby/' + me));
+    game = null; waitFor = null; asking = null; hideAsk(); F.goOffline(db);
+  };
+  function show(v) { $('omLobby').style.display = v === 'lobby' ? '' : 'none'; $('omGame').style.display = v === 'game' ? '' : 'none';
+    $('omLeave').style.display = v === 'game' ? '' : 'none'; $('omCancel').style.display = waitFor && v === 'lobby' ? '' : 'none'; }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function drawLobby() {
+    const ids = Object.keys(lobby).sort((a, b) => (lobby[a].t || 0) - (lobby[b].t || 0));
+    $('omCount').textContent = ids.length;
+    const L = $('omList');
+    if (ids.length <= 1) { L.innerHTML = '<div class="empty">아직 아무도 없어요. 창을 열어 두면 누가 오면 여기에 떠요.</div>'; return; }
+    L.innerHTML = ids.map(id => { const p = lobby[id], my = id === me, busy = !!p.g;
+      return `<div data-id="${esc(id)}" class="${my ? 'me' : busy ? 'busy' : ''}"><span>${esc(p.n)}${my ? ' (나)' : ''}</span><i>${my ? '' : busy ? '대국 중' : waitFor === id ? '기다리는 중…' : '한 판 하기'}</i></div>`; }).join('');
+  }
+  $('omList').addEventListener('click', e => {
+    const d = e.target.closest('[data-id]'); if (!d || !F || game || waitFor) return; const id = d.dataset.id;
+    if (id === me || !lobby[id] || lobby[id].g) return;
+    waitFor = id; const r = ref('inv/' + id + '/' + me); F.onDisconnect(r).remove(); F.set(r, { n: nick, t: F.serverTimestamp() });
+    const gid = me + '_' + id; top(lobby[id].n + '님에게 신청했어요. 기다리는 중…'); show('lobby'); drawLobby();
+    const u1 = F.onValue(ref('games/' + gid), s => { if (s.exists() && waitFor === id) { stopWait(); startGame(gid, s.val()); } });
+    const u2 = F.onValue(r, s => { if (!s.exists() && waitFor === id) setTimeout(() => { if (waitFor === id) { stopWait(); top('지금은 어렵대요. 다른 사람과 해 보세요.'); } }, 800); });
+    stopWait.u = [u1, u2];
+  });
+  function stopWait() { if (stopWait.u) off(stopWait.u); if (waitFor && F) F.remove(ref('inv/' + waitFor + '/' + me)); waitFor = null; show(game ? 'game' : 'lobby'); drawLobby(); }
+  $('omCancel').addEventListener('click', () => { stopWait(); top('신청을 취소했어요.'); });
+  function invited(from, v) {
+    if (game || waitFor || asking) { F.remove(ref('inv/' + me + '/' + from)); return; }   // 바쁘면 조용히 거절
+    asking = from; $('omAskT').textContent = (v && v.n ? v.n : '누군가') + '님이 오목 한 판 하재요!'; $('omAsk').style.display = '';
+    const w = $('omok'); if (w.dataset.min) restore(w); else activate(w);
+  }
+  function hideAsk() { asking = null; $('omAsk').style.display = 'none'; }
+  $('omNo').addEventListener('click', () => { if (asking) F.remove(ref('inv/' + me + '/' + asking)); hideAsk(); });
+  $('omYes').addEventListener('click', async () => {
+    const from = asking; hideAsk(); if (!from || !lobby[from] || lobby[from].g) { top('상대가 이미 나갔어요.'); if (from) F.remove(ref('inv/' + me + '/' + from)); return; }
+    const gid = from + '_' + me, blackMe = Math.random() < .5;
+    const G = { b: blackMe ? me : from, w: blackMe ? from : me, nb: blackMe ? nick : lobby[from].n, nw: blackMe ? lobby[from].n : nick, t: F.serverTimestamp() };
+    try { await F.set(ref('games/' + gid), G); } catch (_) { top('판을 만들지 못했어요.'); return; }
+    F.remove(ref('inv/' + me + '/' + from)); startGame(gid, G);
+  });
+  function startGame(id, G) {
+    game = { id, ...G, mine: G.b === me ? 1 : 2 }; board = new Array(N * N).fill(0); moves = []; over = ''; hover = -1;
+    F.onDisconnect(ref('games/' + id)).remove(); F.update(ref('lobby/' + me), { g: id });
+    show('game'); $('omB').textContent = '● 흑 ' + G.nb + (game.mine === 1 ? ' (나)' : ''); $('omW').textContent = '○ 백 ' + G.nw + (game.mine === 2 ? ' (나)' : '');
+    top('대국 시작! 흑이 먼저 둬요.'); turnText(); draw();
+    gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
+    gsubs.push(F.onValue(ref('games/' + id), s => { if (!s.exists() && game && game.id === id && !over) { over = 'left'; top('상대가 나갔어요. 이 판은 내가 이긴 걸로!'); turnText(); draw(); } }));
+  }
+  function place(v) {
+    const who = moves.length % 2 ? 2 : 1; board[v] = who; moves.push(v);
+    if (win(v, who)) { over = who === game.mine ? 'win' : 'lose'; top(over === 'win' ? '이겼어요! 🎉' : '졌어요. 한 판 더?'); }
+    else if (moves.length === N * N) { over = 'draw'; top('무승부예요.'); }
+    turnText(); draw();
+  }
+  function win(v, who) {
+    const x0 = v % N, y0 = Math.floor(v / N);
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      let c = 1;
+      for (const s of [1, -1]) { let x = x0 + dx * s, y = y0 + dy * s; while (x >= 0 && y >= 0 && x < N && y < N && board[y * N + x] === who) { c++; x += dx * s; y += dy * s; } }
+      if (c >= 5) return true;
+    }
+    return false;
+  }
+  const myTurn = () => game && !over && (moves.length % 2 ? 2 : 1) === game.mine;
+  function turnText() { $('omTurn').textContent = over ? ({ win: '승리', lose: '패배', draw: '무승부', left: '상대 나감' })[over] : myTurn() ? '내 차례' : '상대 차례'; }
+  function leave() {
+    off(gsubs); if (game && F) { F.remove(ref('games/' + game.id)); F.onDisconnect(ref('games/' + game.id)).cancel(); F.update(ref('lobby/' + me), { g: '' }); }
+    game = null; show('lobby'); top('내 이름: ' + nick); drawLobby();
+  }
+  $('omLeave').addEventListener('click', leave);
+  const cellAt = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width, x = Math.floor(((e.clientX - r.left) * k - 0) / CS), y = Math.floor(((e.clientY - r.top) * k) / CS); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
+  cv.addEventListener('pointermove', e => { const c = myTurn() ? cellAt(e) : -1; if (c !== hover) { hover = c; draw(); } });
+  cv.addEventListener('pointerleave', () => { if (hover !== -1) { hover = -1; draw(); } });
+  cv.addEventListener('click', async e => {
+    if (!myTurn()) return; const c = cellAt(e); if (c < 0 || board[c]) return;
+    const i = moves.length; hover = -1;
+    try { await F.set(ref('games/' + game.id + '/m/' + i), c); } catch (_) {}   // 둔 수는 서버를 거쳐 양쪽 다 onChildAdded로 그림
+  });
+  /* 판 그림: 도트 느낌 (연분홍 판, 연보라 줄, 남색·흰 돌, 마지막 수에 분홍 점) */
+  const DOT = [[0, 0, 1, 1, 1, 1, 0, 0], [0, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0, 0]];
+  function stone(cx, cy, who, alpha) {
+    const P = 2, x0 = cx - 8, y0 = cy - 8; g.globalAlpha = alpha || 1;
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { if (!DOT[y][x]) continue;
+      const edge = !DOT[y - 1]?.[x] || !DOT[y + 1]?.[x] || !DOT[y][x - 1] || !DOT[y][x + 1], d = x + y;
+      g.fillStyle = who === 1 ? (d <= 4 && !edge ? '#6e84ec' : d >= 10 ? '#1e2464' : '#343e96') : (edge ? (d >= 7 ? '#7898d8' : '#c6def8') : d >= 9 ? '#c6def8' : '#ffffff');
+      if (who === 1 && x === 2 && y === 2) g.fillStyle = '#9fb2ff';
+      g.fillRect(x0 + x * P, y0 + y * P, P, P); }
+    g.globalAlpha = 1;
+  }
+  function draw() {
+    g.fillStyle = '#ffecf6'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#d6b2f0';
+    for (let i = 0; i < N; i++) { const p = i * CS + CS / 2 - 1; g.fillRect(CS / 2 - 1, p, CS * (N - 1) + 2, 2); g.fillRect(p, CS / 2 - 1, 2, CS * (N - 1) + 2); }
+    for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { g.fillStyle = '#b48ee0'; g.fillRect(x * CS + CS / 2 - 3, y * CS + CS / 2 - 3, 6, 6); }
+    if (board) for (let i = 0; i < N * N; i++) if (board[i]) stone((i % N) * CS + CS / 2, Math.floor(i / N) * CS + CS / 2, board[i]);
+    if (moves.length) { const v = moves[moves.length - 1]; g.fillStyle = '#ff5ca8'; g.fillRect((v % N) * CS + CS / 2 - 2, Math.floor(v / N) * CS + CS / 2 - 2, 4, 4); }
+    if (hover >= 0 && board && !board[hover]) stone((hover % N) * CS + CS / 2, Math.floor(hover / N) * CS + CS / 2, game.mine, .45);
+  }
+  draw();
+})();
 /* 하구.txt 메모장도: X로 끄면 '하구.txt' 아이콘으로 날아가고, 아이콘으로 다시 켬 (사용자 2026-12-04 메모장 아이콘) */
 $('noteIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('note'); if (flying) return;
@@ -1078,6 +1241,7 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-fold
     else if (k === 'icons' && window.iconReset) window.iconReset();
     else if (k === 'mine' && window.layoutSaveMine) window.layoutSaveMine();
     else if (k === 'fresh' && window.layoutFresh) window.layoutFresh();
+    else if (k === 'omok') $('omokIc').click();
     else if (k === 'jor') { const J = $('jor'); if (!J.classList.contains('out')) J.click(); }   // 쭈랭이 꺼내기 (이미 나와 있으면 그대로)
     else if (k === 'fav') { const a = D.querySelector(`.dicon[data-id="${it.dataset.id}"]`); if (a) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); } }   // 링크 직접 열기 (a.click()은 막힐 수 있음)
   });
@@ -2935,6 +3099,20 @@ setLive(false);
   #dispw .dbtns { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 6px 4px; }
   #bin { left: 250px; top: 330px; width: 344px; }
   #phw { left: 150px; top: 520px; width: 520px; }
+  #omok { left: 300px; top: 860px; width: 362px; }
+  #omok .omTop { margin-top: 3px; padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
+  #omok .omHead { margin: 6px 2px 3px; font: 12px var(--ui-title); color: #3a2f6b; }
+  #omok .omList { height: 330px; overflow: auto; background: #fff; padding: 3px; box-sizing: border-box; }
+  #omok .omList div { display: flex; justify-content: space-between; padding: 3px 6px; font: 13px var(--ui-title); color: #222; cursor: pointer; }
+  #omok .omList div:hover { background: #5C7CFF; color: #fff; } #omok .omList div.me, #omok .omList div.busy { cursor: default; background: none; color: #222; }
+  #omok .omList div i { font-style: normal; color: #8a80a8; } #omok .omList div:hover i { color: #e8ecff; } #omok .omList div.me i, #omok .omList div.busy i { color: #8a80a8; }
+  #omok .omList .empty { color: #8a80a8; cursor: default; justify-content: center; padding-top: 120px; } #omok .omList .empty:hover { background: none; color: #8a80a8; }
+  #omok .omPlayers { display: flex; justify-content: space-between; align-items: center; margin: 6px 2px 3px; font: 12px var(--ui-title); color: #222; }
+  #omok .omPlayers #omTurn { color: #3a2f6b; font-weight: bold; }
+  #omok .omBoard { line-height: 0; } #omok #omCv { display: block; width: 100%; image-rendering: pixelated; cursor: pointer; }
+  #omok .omBtns { display: flex; gap: 6px; justify-content: flex-end; margin: 6px 2px 4px; } #omok .omBtns .pbtn { cursor: pointer; padding: 0 10px; }
+  #omok .omAsk { position: absolute; left: 30px; right: 30px; top: 150px; padding: 12px; background: var(--face); z-index: 5; font: 13px/1.5 var(--ui-title); color: #222; text-align: center; }
+  #omok .omAsk p { margin: 0 0 6px; } #omok .omAsk .omBtns { justify-content: center; }
   #phw .phList { height: 330px; margin-top: 3px; padding: 8px; box-sizing: border-box; background: #fff; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; align-content: start; overflow: auto; }
   #phw .phList a { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 13px/1.1 var(--ui-title); color: #222; text-decoration: none; cursor: pointer; }
   #phw .phList a span.th { width: 80px; height: 80px; display: grid; place-items: center; background: #fff; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); }
@@ -3079,7 +3257,7 @@ setLive(false);
   const D = $('desktop'), KEY = 'hagu.icons.v1';
   const CW = 138, RH = 132, X0 = 0, Y0 = 44, COLS = 6, ROWS = 11;
   const DEF = { chzzk: [0, 0], yt: [0, 1], x: [0, 2], fansim: [0, 3], cal: [0, 4],      // 기본 배치 (사용자 2026-12-05 '지금 같은 위치로'): 왼쪽 = 바깥 링크, 오른쪽 = 우리 프로그램
-                note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8] };   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
+                note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8], omok: [5, 7] };   // 오목: 휴지통 밑   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
   const NOTRASH = new Set(['trash', 'jor']);
   const icons = {}; D.querySelectorAll(':scope > .dicon[data-id]').forEach(a => { icons[a.dataset.id] = a; a.draggable = false; a.querySelectorAll('img').forEach(i => i.draggable = false); });
   const ok = c => Array.isArray(c) && c.length === 2 && c.every(Number.isInteger) && c[0] >= 0 && c[0] < COLS && c[1] >= 0 && c[1] < ROWS;
