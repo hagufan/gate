@@ -1333,10 +1333,10 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     function open() {
       tmp = rpOf(edit); tst = { on: false, text: todayStamp(), size: 3, ...(edit.st || {}) }; pan = { x: 0, y: 0 }; zf = 1; zsel.value = '1'; vals();
       if (imgSrc !== edit.src) { imgSrc = edit.src; img = new Image(); img.onload = redraw; img.src = edit.src; }
-      P.style.display = ''; P.style.left = Math.max(4, (W.offsetWidth - P.offsetWidth) / 2) + 'px'; P.style.top = '30px';
+      W.classList.add('modal'); P.style.display = ''; P.style.left = Math.max(4, (W.offsetWidth - P.offsetWidth) / 2) + 'px'; P.style.top = '30px';
       addEventListener('keydown', key, true); redraw();
     }
-    const close = () => { P.style.display = 'none'; removeEventListener('keydown', key, true); };
+    const close = () => { W.classList.remove('modal'); P.style.display = 'none'; removeEventListener('keydown', key, true); };
     const ok = () => { tst.text = stampText(dt.value); edit.rp = { ...tmp }; edit.st = { ...tst }; edit.rsrc = ''; close(); preview(); };
     function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter') ok(); else return; e.preventDefault(); e.stopImmediatePropagation(); }
     $('dRetroSet').addEventListener('click', () => { if (!$('dRetroSet').classList.contains('dis')) { window.dispColorClose && dispColorClose(); open(); } });
@@ -2828,7 +2828,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     background: linear-gradient(90deg, #5C7CFF, #8fb2ff 55%, #c9b4ff); text-shadow: 1px 1px 0 #2b3a8f; }
   #retroPop .rbody { padding: 8px 10px 10px; }
   #retroPop .title .tt { flex: 1; } #retroPop .title .cb { text-shadow: none; }
-  #retroPop .title.off { background: linear-gradient(90deg, #b7c3ea, #dfe6fa); }   /* 깜빡일 때 = 비활성 제목줄 색 */
+  .win:not(.act) #retroPop .title, #retroPop .title.off { background: linear-gradient(90deg, #b7c3ea, #dfe6fa); }   /* 디스플레이 창이 비활성이면 설정 창 제목줄도 비활성 색 (사용자 2026-12-06 '글자색만 바뀜') */
+  #dispw.modal > .title { background: linear-gradient(90deg, #b7c3ea, #dfe6fa); } #dispw.modal > .title .tt { color: #4d5aa8; text-shadow: none; }   /* 95처럼 설정 창이 떠 있으면 활성은 설정 창, 뒤 디스플레이 창 제목줄은 비활성 색 */
+  #retroPop .title.off .tt { color: #4d5aa8; text-shadow: none; }
   #retroPop .rpv { display: flex; gap: 8px; justify-content: center; }
   #retroPop .rpv figure { margin: 0; text-align: center; font-size: 12px; color: #6a5f8a; }
   #retroPop .rpv canvas { display: block; padding: 2px; margin-bottom: 3px; background: #000; image-rendering: pixelated; touch-action: none; }
