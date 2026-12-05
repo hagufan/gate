@@ -552,8 +552,8 @@
     <div class="title"><img class="ic" src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">5MOK.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="omLobby" id="omLobby">
-      <div class="omIdle sunk"><canvas id="omIdleCv" width="96" height="96"></canvas><div class="omCnt">접속자: <b id="omCount">0</b></div><p id="omIdle"></p>
-        <span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div>
+      <div class="omIdle sunk" id="omIdleBox"><canvas id="omIdleCv" width="96" height="96"></canvas><div class="omRingBox"><canvas id="omRing" width="96" height="96"></canvas><b id="omRingN"></b><span class="rs">곧 시작해요</span></div><div class="omCnt">접속자: <b id="omCount">0</b></div><p id="omIdle"></p>
+        <div class="omRow"><span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div></div>
     </div>
     <div class="omGame" id="omGame" style="display:none">
       <div class="omPlayers"><span id="omB" class="omP"></span><span id="omTurn"></span><span id="omW" class="omP"></span></div>
@@ -1055,7 +1055,8 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     const inGame = !!game && !game.pre, pre = !!(game && game.pre);
     $('omLobby').style.display = inGame ? 'none' : ''; $('omGame').style.display = inGame ? '' : 'none';
     $('omMatch').style.display = !game && !waiting ? '' : 'none';
-    $('omCancel').style.display = waiting || pre ? '' : 'none';
+    $('omCancel').style.display = waiting && !pre ? '' : 'none';
+    $('omIdleBox').classList.toggle('pre', pre);
     $('omLeave').style.display = inGame ? '' : 'none'; $('omBar').style.display = inGame ? '' : 'none';
     $('omLobby').classList.toggle('wait', waiting || pre);
   }
@@ -1130,6 +1131,23 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   }
   let tTimer = 0;   // 초 세기는 알림 상자 타이머(mTimer)와 따로 (상자 글을 바꿀 때마다 세기가 끊기던 것)
   const ticker = (sec, each, done) => { let n = sec; clearInterval(tTimer); each(n); tTimer = setInterval(() => { n--; if (n <= 0) { clearInterval(tTimer); done(); } else each(n); }, 1000); };
+  function ringRun(id, D) {
+    const c = $('omRing'), x = c.getContext('2d'), t0 = performance.now();
+    const step = now => {
+      if (!game || game.id !== id || !game.pre) return;
+      const left = Math.max(0, 1 - (now - t0) / D), img = x.createImageData(96, 96), d = img.data;
+      for (let py = 0; py < 96; py++) for (let px = 0; px < 96; px++) {
+        const dx = px - 47.5, dy = py - 47.5, r = Math.hypot(dx, dy); let col = null;
+        if (r >= 44 && r < 46) col = [214, 178, 240];                                          // 바깥 가는 테
+        else if (r >= 35 && r < 41) { const a = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1;   // 위에서 시계 방향 0~1
+          col = a < left ? [255, 140, 198] : [236, 220, 248]; }                                // 남은 시간 = 분홍, 지난 = 옅은 보라
+        if (col) { const i = (py * 96 + px) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; }
+      }
+      x.putImageData(img, 0, 0);
+      if (left > 0) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   const colorTxt = c => c === 1 ? '● 흑' : '○ 백';
   function startGame(id, G, opp) {
     off(gsubs); game = { id, ...G, opp, mine: G.b === me ? 1 : 2 }; board = new Array(N * N).fill(0); moves = []; over = ''; res = ''; hover = -1; ready = false; rm = null;
@@ -1144,7 +1162,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     const go = () => { if (!game || game.id !== id || over) return; msg(null); ready = true; turnText(); draw(); if (myTurn()) flashTitle(); };
     if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub, null, false, n), go);
     else { idle('');
-      ticker(3, n => { idle('매칭이 잡혔어요! ' + n, true); }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
+      ringRun(id, 3000); ticker(3, n => { idle('매칭이 잡혔어요!', true); $('omRingN').textContent = n; }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
       msg('매칭 완료!', '동전으로 흑·백을 정해요…', null, true, '');
       tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, n => msg('매칭 완료!', sub, null, true, n), go); }); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
@@ -3284,7 +3302,16 @@ setLive(false);
   #omok .omIdle { margin-top: 6px; height: 536px; background: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   #omok .omIdle canvas { width: 192px; height: 192px; image-rendering: pixelated; }
   #omok .omIdle p { margin: -6px 0 0; font: 13px/34px var(--ui-title); color: #3a2f6b; height: 34px; }   /* 높이 고정: 큰 글씨로 바뀌어도 그림이 안 움직임 */
-  #omok .omIdle p.big { font: bold 26px/34px var(--ui-title); }   /* 매칭이 잡혔어요 (사용자 2026-12-06 '매칭 완료면 폰트 크게') */
+  #omok .omIdle p.big { font: bold 26px/34px var(--ui-title); }
+  #omok .omIdle .omRow { height: 40px; display: flex; align-items: center; justify-content: center; }   /* 단추 자리 = 매칭 잡힘 땐 초 세기 숫자 자리 (높이 같아서 안 움직임) */
+  /* 매칭 잡힘 화면 (사용자 2026-12-06 참고 그림: 큰 '찾았습니다' 글 + 가운데 원 안의 큰 숫자, 취소 단추 없음): 대기실 그림·접속자·단추 대신 도트 원 + 숫자 */
+  #omok .omRingBox { display: none; position: relative; width: 192px; height: 192px; }
+  #omok .omRingBox canvas { width: 192px; height: 192px; image-rendering: pixelated; }
+  #omok .omRingBox b { position: absolute; left: 0; right: 0; top: 54px; text-align: center; font: bold 56px/60px var(--ui-title); color: #3a2f6b; }
+  #omok .omRingBox .rs { position: absolute; left: 0; right: 0; top: 116px; text-align: center; font: 13px var(--ui-title); color: #6a5a9a; }
+  #omok .omIdle.pre #omIdleCv, #omok .omIdle.pre .omCnt, #omok .omIdle.pre .omRow { display: none; }
+  #omok .omIdle.pre .omRingBox { display: block; }
+  #omok .omIdle.pre p { order: -1; margin: 0; }   /* 매칭이 잡혔어요 (사용자 2026-12-06 '매칭 완료면 폰트 크게') */
   #omok .omIdle .omCnt { font: 14px var(--ui-title); color: #3a2f6b; } #omok .omIdle .pbtn { cursor: pointer; padding: 2px 18px; }
   #omok .omLobby.wait .omIdle canvas { animation: omBob 1s steps(2) infinite; }
   @keyframes omBob { 50% { transform: translateY(-4px); } }
