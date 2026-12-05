@@ -1023,7 +1023,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   const N = 15, CS = 34, cv = $('omCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;   // 칸 34px, 돌은 쭈랭이 2배 (사용자 2026-12-06 '돌이 너무 작음, 창을 크게')
   let F = null, db = null, me = '', subs = [], waiting = false, wsubs = [], game = null, gsubs = [], board = null, moves = [], over = '', hover = -1;
   const top = () => {};   // 창 위 설명 줄은 뺌 (사용자 2026-12-06 '설명 다 빼'). 승패는 판 위 줄(omTurn)에
-  const idle = t => { $('omIdle').textContent = t; };
+  const idle = (t, big) => { const P = $('omIdle'); P.textContent = t; P.classList.toggle('big', !!big); };
   const ref = p => F.ref(db, p);
   const off = a => { a.forEach(f => { try { f(); } catch (_) {} }); a.length = 0; };
   async function load() {
@@ -1144,7 +1144,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     const go = () => { if (!game || game.id !== id || over) return; msg(null); ready = true; turnText(); draw(); if (myTurn()) flashTitle(); };
     if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub, null, false, n), go);
     else { idle('');
-      ticker(3, n => { idle('매칭이 잡혔어요! ' + n); }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
+      ticker(3, n => { idle('매칭이 잡혔어요! ' + n, true); }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
       msg('매칭 완료!', '동전으로 흑·백을 정해요…', null, true, '');
       tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, n => msg('매칭 완료!', sub, null, true, n), go); }); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
@@ -3290,7 +3290,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok { left: 150px; top: 760px; width: 542px; }
   #omok .omIdle { margin-top: 6px; height: 536px; background: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   #omok .omIdle canvas { width: 192px; height: 192px; image-rendering: pixelated; }
-  #omok .omIdle p { margin: -6px 0 0; font: 13px var(--ui-title); color: #3a2f6b; min-height: 1.4em; }
+  #omok .omIdle p { margin: -6px 0 0; font: 13px/34px var(--ui-title); color: #3a2f6b; height: 34px; }   /* 높이 고정: 큰 글씨로 바뀌어도 그림이 안 움직임 */
+  #omok .omIdle p.big { font: bold 26px/34px var(--ui-title); }   /* 매칭이 잡혔어요 (사용자 2026-12-06 '매칭 완료면 폰트 크게') */
   #omok .omIdle .omCnt { font: 14px var(--ui-title); color: #3a2f6b; } #omok .omIdle .pbtn { cursor: pointer; padding: 2px 18px; }
   #omok .omLobby.wait .omIdle canvas { animation: omBob 1s steps(2) infinite; }
   @keyframes omBob { 50% { transform: translateY(-4px); } }
