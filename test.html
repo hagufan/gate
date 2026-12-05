@@ -1429,7 +1429,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function binTarget(big) {
     const g = binGeo(); if (!g || !pet) return null;
     const up = pet.y - g.rim, dx = Math.abs(g.cx - pet.x);
-    return up > -40 && up < (big ? 1000 : 700) && dx < (big ? 2000 : 560) ? g : null;
+    return up > (big ? -1600 : -40) && up < (big ? 1000 : 700) && dx < (big ? 2000 : 560) ? g : null;   // big(단추로 부탁): 통보다 높은 창 위에 있어도 바로 뛰어내려 쏙 (사용자 2026-12-05: 한참 통 쪽으로 뛰다가 점프함)
   }
   const HK = () => headAt(REST) * K_IN;                                  // 통 안 크기일 때 발부터 머리 꼭대기까지
   const hideY = g => g.vtop + HK() + 4;                                  // 이 높이에 발이 있으면 앞 가림에 완전히 숨음
@@ -1446,6 +1446,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     clearTimeout(jPlay.t); if (ms) jPlay.t = setTimeout(() => T.classList.remove(cls), ms); }
   function enterBin() {   // 사용자 2026-12-05: '쭈랭이가 들어가면 안에 있던 쓰레기들이 풍압에 의해 올라와서 쭈랭이 위로 쌓인 것처럼'
     pet.surf = null; hidePop(); pet.inPic = true; pet.jpHide = false;
+    if (!pet.binned) binIcon(true);   // 혼자 뛰어든 때도 휴지통 목록에 '쭈랭이'가 보이고 아이콘 이름이 사라짐 (사용자 2026-12-05: 다이빙했는데 휴지통을 열면 없다고 뜸). 튀어나오면 다시 생김
     T.classList.remove(...JCLS); T.classList.add('jorOn');
     T.setAttribute('data-full', '');                                   // 높이 계산은 찬 통 기준 (통 그림은 숨기고 .jb/.jf가 그림)
     void T.offsetWidth; T.classList.add('jorGulp'); jPlay(REALF() ? 'jEnterF' : 'jEnter', 1250);
@@ -1492,8 +1493,11 @@ let noT; $('donCancel').addEventListener('click', e => {
     pet.cancelLift = true; return true;
   }
   // 사용자 2026-12-05: '들어갈 때 쭈랭이가 깜빡거림' → 통 안 그림(반 크기 쭈랭이·종이 시트)이 처음 쓰일 때 그제야 불러와서 한순간 비었음 → 미리 불러 둠
-  ['joraeng-pet-half.png', 'jor-enter-e.png?v=1205t', 'jor-enter-f.png?v=1205t', 'jor-squirm.png?v=1205t', 'jor-exit-e.png?v=1205t', 'jor-exit-f.png?v=1205t']
-    .forEach(n => { const im = new Image(); im.src = 'assets/w9x/' + n; im.decode && im.decode().catch(() => {}); });
+  // 사용자 2026-12-05 '다이빙할 때 아이콘이 살짝 없어짐': new Image()로만 불러 두면 브라우저가 풀어 둔 그림을 버려서 처음 쓸 때 또 비었음 → 화면 구석 1px 칸에 계속 그려 둬서 늘 준비된 상태로
+  (() => { const N = ['joraeng-pet-half.png', 'jor-enter-e.png?v=1205t', 'jor-enter-f.png?v=1205t', 'jor-squirm.png?v=1205t', 'jor-exit-e.png?v=1205t', 'jor-exit-f.png?v=1205t', 'trash-full.png?v=1205t', 'trash-empty.png?v=1205t'];
+    const k = document.createElement('div'); k.setAttribute('aria-hidden', 'true');
+    k.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1;background-repeat:no-repeat;background-size:1px 1px;background-image:' + N.map(n => `url(assets/w9x/${n})`).join(',');
+    document.body.appendChild(k); })();
 
   /* 한동안(5분) 아무도 안 건드리면 알아서 집(아이콘)으로 돌아감 (사용자 2026-12-04):
      닿을 수 있는 창 중 집에 더 가까운 곳으로 점프해 올라가고, 길이 없으면 가장자리에서 떨어짐 → 집 위쪽에서 다시 떨어져 내려와 집에 쏙 */
