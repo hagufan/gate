@@ -524,7 +524,7 @@
 
   <!-- 휴지통 창 (사용자 2026-12-04). 처음엔 닫혀 있고 휴지통 아이콘으로 켬 -->
   <div id="bin" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><img class="ic" id="binIc" src="assets/w9x/trash-s.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">휴지통</span>
+    <div class="title"><img class="ic" id="binIc" src="assets/w9x/trash-s.png?v=1206e" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">휴지통</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="binList sunk" id="binList"></div>
     <div class="binBtns"><span class="pbtn btn" id="binRestore">복원</span><span class="pbtn btn" id="binEmpty">휴지통 비우기</span><span class="pbtn btn" id="binReset">기본 배치로</span></div>
@@ -585,7 +585,7 @@
           <div class="it" data-k="don"><img src="assets/w9x/cheese-icon-s.png" alt="">DONATE.exe</div>
           <div class="it" data-k="game"><img src="assets/w9x/gamepad-s18.png?v=1206d" alt="">HAGU RUN.exe</div>
           <div class="it" data-k="jor"><img src="assets/w9x/joraeng-icon.png" alt="" style="width:16px;height:17px">JORAENG.exe</div>
-          <div class="it" data-k="bin"><img src="assets/w9x/trash-s.png?v=1206d" alt="">휴지통</div>
+          <div class="it" data-k="bin"><img src="assets/w9x/trash-s.png?v=1206e" alt="">휴지통</div>
         </div></div>
       <div class="it big has"><img src="assets/w9x/sm-favorites.png?v=1206d" alt=""><span>즐겨찾기(<u>A</u>)</span><i class="arr"></i><div class="sm raise" id="smFav"></div></div>
       <div class="it big has"><img src="assets/w9x/sm-settings.png?v=1206d" alt=""><span>설정(<u>S</u>)</span><i class="arr"></i>
@@ -596,7 +596,7 @@
           <div class="it" data-k="fresh"><img src="assets/w9x/sm-fresh.png?v=1206d" alt="">처음 배치로 (내 기본 지우기)</div>
         </div></div>
       <hr>
-      <div class="it big" data-k="shut"><img src="assets/w9x/sm-shutdown.png?v=1206d" alt=""><span>시스템 종료(<u>U</u>)...</span></div>
+      <div class="it big" data-k="shut"><img src="assets/w9x/sm-shutdown.png?v=1206e" alt=""><span>시스템 종료(<u>U</u>)...</span></div>
     </div>
   </div>
 
@@ -604,7 +604,7 @@
   <div id="shutDim"></div>
   <div id="shutw" class="win raise act" style="display:none">
     <div class="title"><span class="tt">JO AGAIN 종료</span><span class="cb btn gap" data-s="close"></span></div>
-    <div class="sbody"><img src="assets/w9x/sm-shutdown.png?v=1206d" alt="">
+    <div class="sbody"><img src="assets/w9x/sm-shutdown.png?v=1206e" alt="">
       <div><p>진짜 JO AGAIN을 종료하시겠습니까?</p></div></div>
     <div class="dbtns"><span class="pbtn btn" id="sdYes">종료(<u>Y</u>)</span><span class="pbtn btn" id="sdNo">취소(<u>N</u>)</span></div>
   </div>
@@ -655,7 +655,7 @@
     <div class="task on" data-w="don"><img src="assets/w9x/cheese-icon-s.png" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span><b id="pctB" style="font-weight:inherit">57</b>% 완료 - Donating...</span></div>
     <div class="task btn" data-w="note"><img src="assets/w9x/memo-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>하구.txt</span></div>
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
-    <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
+    <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206e" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
     <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>HAGU RUN.exe</span></div>
@@ -2830,7 +2830,7 @@ setLive(false);
     icons.trash.dataset.realFull = real ? '1' : '';
     icons.trash.querySelector('img').src = `assets/w9x/trash-${full ? 'full' : 'empty'}.png?v=1205t`;
     icons.trash.toggleAttribute('data-full', full);
-    $('binIc').src = $('bin').querySelector('img').src = `assets/w9x/trash-${full ? 'full-' : ''}s.png?v=1206d`;
+    $('binIc').src = $('bin').querySelector('img').src = `assets/w9x/trash-${full ? 'full-' : ''}s.png?v=1206e`;
     document.querySelector('.task[data-w=bin] img').src = $('binIc').src;
     drawBin();
   }
