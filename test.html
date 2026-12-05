@@ -528,7 +528,7 @@
     <div class="title"><img class="ic" id="binIc" src="assets/w9x/trash-s.png?v=1206i" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">휴지통</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="binList sunk" id="binList"></div>
-    <div class="binBtns"><span class="pbtn btn" id="binRestore">복원</span><span class="pbtn btn" id="binEmpty">휴지통 비우기</span><span class="pbtn btn" id="binReset">기본 배치로</span></div>
+    <div class="binBtns"><span class="pbtn btn" id="binRestore">복원</span><span class="pbtn btn" id="binDel">삭제</span><span class="pbtn btn" id="binEmpty">휴지통 비우기</span><span class="pbtn btn" id="binReset">기본 배치로</span></div>
     <div class="binStat sunk1" id="binStat">개체 0개</div>
   </div>
 
@@ -967,6 +967,28 @@ const PHS = (() => {
     if (n) emit();
     return { n, msg };
   }
+  function del(ids) {
+    ids = ids.filter(i => st.bin.includes(i)); if (!ids.length) return;
+    const own = ids.filter(i => mine.some(p => p.id === i));
+    st.bin = st.bin.filter(i => !ids.includes(i)); st.gone.push(...ids.filter(i => !own.includes(i)));
+    if (own.length) { mine.filter(p => own.includes(p.id)).forEach(p => URL.revokeObjectURL(p.url)); mine = mine.filter(p => !own.includes(p.id)); tx('readwrite', s => { own.forEach(i => s.delete(i)); }).catch(() => {}); }
+    save(); emit();
+  }
+  /* 움짤 썸네일 (사용자 2026-12-06 '클릭해서 켜기 전엔 안 움직여야'): 폴더·휴지통에선 첫 장을 멈춘 그림으로, 사진 창으로 열어야 움직임.
+     img 에 data-still="<id>" 를 달면 멈춘 그림이 만들어지는 대로 바뀜 */
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const making = {};
+  function thumb(p) {
+    if (!p || !p.gif) return p ? p.url : BLANK;
+    if (p.still) return p.still;
+    if (!making[p.id]) making[p.id] = new Promise(ok => { const im = new Image();
+      im.onload = () => { try { const k = Math.min(1, 300 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); p.still = c.toDataURL(); }
+        catch (_) { p.still = p.url; }
+        document.querySelectorAll(`img[data-still="${CSS.escape(p.id)}"]`).forEach(i => { i.src = p.still; }); ok(); };
+      im.onerror = () => ok(); im.src = p.url; });
+    return BLANK;
+  }
   return {
     ready, all, name, add, on: f => subs.push(f), get: id => all().find(p => p.id === id),
     list: () => all().filter(p => !out(p)),                            // 지금 폴더에 있는 사진 (쭈랭이도 여기서만 고름)
@@ -974,10 +996,9 @@ const PHS = (() => {
     goneN: () => st.gone.length,
     trash: id => { if (!st.bin.includes(id)) { st.bin.push(id); save(); emit(); } },
     restore: ids => { st.bin = st.bin.filter(i => !ids.includes(i)); save(); emit(); },
-    empty: () => { const own = st.bin.filter(i => mine.some(p => p.id === i));
-      st.gone.push(...st.bin.filter(i => !own.includes(i))); st.bin = [];
-      if (own.length) { mine.filter(p => own.includes(p.id)).forEach(p => URL.revokeObjectURL(p.url)); mine = mine.filter(p => !own.includes(p.id)); tx('readwrite', s => { own.forEach(i => s.delete(i)); }).catch(() => {}); }
-      save(); emit(); },
+    empty: () => del([...st.bin]),
+    del,                                                                // 휴지통에서 골라 지우기: 하구 사진은 '비운 것'(기본 배치로가 되살림), 내 사진은 영영 지움
+    thumb,
     reset: () => { st.bin = []; st.gone = []; save(); emit(); }      // 기본 배치로·처음 배치로: 하구 사진 되살림, 휴지통 속 내 사진도 폴더로. 내 사진은 안 지움
   };
 })();
@@ -1146,8 +1167,8 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub, null, false, n), go);
     else { idle('');
       ticker(3, n => { idle('매칭이 잡혔어요!', true); $('omRingN').textContent = n; }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
-      msg('매칭 완료!', '동전으로 흑·백을 정해요…', null, true, '');
-      tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, n => msg('매칭 완료!', sub, null, true, n), go); }); }); }
+      msg('동전으로 흑·백을 정해요', '', null, true, '');   // '매칭 완료!' 제목은 뺌 (사용자 2026-12-06 '이미 매칭 잡힌 건 앎')
+      tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, n => msg('나는 ' + colorTxt(game.mine), game.mine === 1 ? '내가 먼저 둬요' : '상대가 먼저 둬요', null, true, n), go); }); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (game.pre) {   // 판에 들어가기 전에 상대가 끔 → 매칭만 풀리고 다시 찾기
@@ -2274,7 +2295,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function fillFolder() {                                               // '사진' 폴더 창: 사진 목록 (하구 사진 + 내가 넣은 사진). 누르면 그 사진 창이 썸네일에서 날아 나옴
     const L = document.getElementById('phList'); if (!L) return;
     const items = PHS.list().sort((a, b) => pname(a).localeCompare(pname(b), 'ko'));   // 95 탐색기처럼 이름순 (사용자 '사진 정렬')
-    L.innerHTML = items.map(p => `<a href="#" data-id="${p.id}"><span class="th"><img src="${p.url}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
+    L.innerHTML = items.map(p => `<a href="#" data-id="${p.id}"><span class="th"><img src="${PHS.thumb(p)}" data-still="${p.id}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
     document.getElementById('phStat').textContent = `개체 ${items.length}개`;
   }
   PHS.on(fillFolder);
@@ -3559,27 +3580,43 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   window.addEventListener('pointercancel', () => { if (drag) { drag.a.classList.remove('drag'); drag = null; layout(); } });
 
   /* 휴지통 창 */
-  const W = $('bin'); let selId = null, jorIn = false;
+  const W = $('bin'); let sel = new Set(), last = null, jorIn = false;   // 고른 것 여러 개 (사용자 2026-12-06 '하나씩이나 몇 개만 골라서 지우기')
   const binItems = () => [...S.bin, ...PHS.binned().map(p => 'ph:' + p.id), ...(jorIn ? ['jor'] : [])];   // 사진 폴더에서 버린 사진도 (ph:아이디)            // 끌어서 넣은 쭈랭이(JORAENG.exe)도 휴지통 목록에 (저장은 안 함)
-  D.addEventListener('jorbinstate', e => { jorIn = e.detail; if (!jorIn && selId === 'jor') selId = null; drawBin(); });
+  D.addEventListener('jorbinstate', e => { jorIn = e.detail; if (!jorIn) sel.delete('jor'); drawBin(); });
   const jorOut = () => { if (jorIn) D.dispatchEvent(new CustomEvent('jorrestore')); };   // 복원 = 쭈랭이가 통 속에서 펑 튀어나옴 (나오는 순간 아이콘이 다시 생김)
   const phOf = k => k.startsWith('ph:') ? PHS.get(k.slice(3)) : null;
   const nameOf = k => { const p = phOf(k); return p ? PHS.name(p) : icons[k].querySelector('.n').textContent; };
-  const picOf = k => { const p = phOf(k); return p ? p.url : icons[k].querySelector('img').getAttribute('src'); };
+  const picOf = k => { const p = phOf(k); return p ? PHS.thumb(p) : icons[k].querySelector('img').getAttribute('src'); };
   function drawBin() {
     const L = $('binList');
     const items = binItems();
-    if (selId && !items.includes(selId)) selId = null;
-    L.innerHTML = items.length ? items.map(k => `<div class="bi${k === selId ? ' on' : ''}" data-k="${k}"><img src="${picOf(k)}" alt=""><span>${nameOf(k)}</span></div>`).join('')
+    sel = new Set([...sel].filter(k => items.includes(k)));
+    L.innerHTML = items.length ? items.map(k => `<div class="bi${sel.has(k) ? ' on' : ''}" data-k="${k}"><img src="${picOf(k)}"${k.startsWith('ph:') ? ` data-still="${k.slice(3)}"` : ''} alt=""><span>${nameOf(k)}</span></div>`).join('')
                                : '<div class="binEmptyMsg">휴지통이 비어 있습니다.</div>';
     const gn = S.gone.length + PHS.goneN(), own = PHS.binned().some(p => p.own);
     $('binStat').textContent = `개체 ${items.length}개` + (gn ? ` · 비운 것 ${gn}개 ('기본 배치로'로 되살림)` : '') + (own ? ' · 내 사진은 비우면 되살릴 수 없어요' : '');
     $('binRestore').classList.toggle('dis', !items.length); $('binEmpty').classList.toggle('dis', !S.bin.length && !PHS.binned().length);
-    $('binRestore').textContent = selId ? '복원' : '모두 복원';
+    $('binRestore').textContent = sel.size ? '복원' : '모두 복원';
+    $('binDel').classList.toggle('dis', !delKeys().length);
   }
-  $('binList').addEventListener('click', e => { const b = e.target.closest('.bi'); selId = b ? (selId === b.dataset.k ? null : b.dataset.k) : null; drawBin(); });
-  $('binList').addEventListener('dblclick', e => { const b = e.target.closest('.bi'); if (b) { selId = b.dataset.k; restoreSel(); } });
-  function restoreSel() { const ks = selId ? [selId] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); selId = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
+  const delKeys = () => [...sel].filter(k => k !== 'jor');   // 쭈랭이(캐릭터)는 지울 수 없음 — 복원만
+  /* 고르기: 누르면 하나, Ctrl+누르기 = 더하기·빼기, Shift+누르기 = 마지막으로 고른 것부터 여기까지. 빈 곳 누르면 다 풀림 (95 탐색기처럼) */
+  $('binList').addEventListener('click', e => {
+    const b = e.target.closest('.bi'), items = binItems();
+    if (!b) { sel.clear(); last = null; }
+    else { const k = b.dataset.k;
+      if (e.shiftKey && last && items.includes(last)) { const i = items.indexOf(last), j = items.indexOf(k); if (!e.ctrlKey) sel.clear(); items.slice(Math.min(i, j), Math.max(i, j) + 1).forEach(x => sel.add(x)); }
+      else if (e.ctrlKey || e.metaKey) { sel.has(k) ? sel.delete(k) : sel.add(k); last = k; }
+      else { sel = new Set([k]); last = k; } }
+    drawBin(); });
+  $('binList').addEventListener('dblclick', e => { const b = e.target.closest('.bi'); if (b) { sel = new Set([b.dataset.k]); restoreSel(); } });
+  function delSel() { const ks = delKeys(); if (!ks.length) return;
+    const phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)), ic = ks.filter(k => !k.startsWith('ph:'));
+    S.gone.push(...ic.filter(k => S.bin.includes(k))); S.bin = S.bin.filter(k => !ic.includes(k)); sel.clear(); last = null; save();
+    if (phs.length) PHS.del(phs); layout(); }
+  $('binDel').addEventListener('click', delSel);
+  document.addEventListener('keydown', e => { if (e.key === 'Delete' && W.classList.contains('act') && !W.dataset.closed && !W.dataset.min && delKeys().length) { e.preventDefault(); delSel(); } });   // 휴지통 창이 앞에 있을 때 Delete 키
+  function restoreSel() { const ks = sel.size ? [...sel] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); sel.clear(); last = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
   $('binRestore').addEventListener('click', () => { if (binItems().length) restoreSel(); });
   $('binEmpty').addEventListener('click', () => { if (!S.bin.length && !PHS.binned().length) return; S.gone.push(...S.bin); S.bin = []; save(); PHS.empty(); layout(); });
   PHS.on(layout);
