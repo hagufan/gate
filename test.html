@@ -124,7 +124,6 @@
   #don .bar { height: 16px; margin: 7px 0 9px; padding: 2px 3px; box-sizing: border-box; display: flex; gap: 2px; background: var(--face); }
   #don .bar i { flex: 1 1 0; background: var(--sel); }   /* 칸 25개가 막대 폭을 딱 채움 */
   #don .bar i.e { visibility: hidden; }
-  #don .bar i.half { background: linear-gradient(90deg, var(--sel) 50%, transparent 50%); }
   #don table { border-spacing: 0; margin-bottom: 8px; }
   #don td { padding: 0 0 3px; } #don td:first-child { width: 96px; }
   .chk { display: inline-flex; align-items: center; gap: 6px; }
@@ -725,9 +724,9 @@ $('stars').innerHTML = st;
 
 /* 진행 막대: 8px 칸이 하나씩 참 */
 const N = 25; let p = 14;   // 막대 칸 수: 취소 단추가 막대 옆으로 와서 34 → 25
-function drawBar() { const f = p >= N;   // 사용자 2026-12-05: 끝까지 차도 100% 대신 99% (완료가 안 되는 컨셉) → 마지막 칸은 반 칸
-  // 사용자 2026-12-05 '99면 거의 꽉 차야 하는데 한 칸이 남음': 칸 25개를 늘 깔아 막대 폭을 꽉 채우고(빈 칸은 안 보이게), 99%는 마지막 칸 반만 칠함
-  $('bar').innerHTML = Array.from({ length: N }, (_, i) => i < (f ? N - 1 : p) ? '<i></i>' : f && i === N - 1 ? '<i class="half"></i>' : '<i class="e"></i>').join(''); const pc = f ? 99 : Math.round(p / N * 100); $('pctT').textContent = pc; $('pctB').textContent = pc; }
+function drawBar() { const f = p >= N;   // 사용자 2026-12-05: 끝까지 차도 100% 대신 99% (완료가 안 되는 컨셉). 막대는 꽉 참
+  // 사용자 2026-12-05: 칸 25개를 늘 깔아 막대 폭을 꽉 채우고(빈 칸은 안 보이게), 끝까지 차면 막대는 꽉 찼는데 글자는 99% → '꽉 찼는데 99%? 어 뒤로 가?' 하는 맛
+  $('bar').innerHTML = Array.from({ length: N }, (_, i) => i < p ? '<i></i>' : '<i class="e"></i>').join(''); const pc = f ? 99 : Math.round(p / N * 100); $('pctT').textContent = pc; $('pctB').textContent = pc; }
 drawBar();
 
 /* 파일 이름 = 도네 금액 (사용자 2026-12-04: 1,000 / 10,000 / 100,000 / 1,000,000, 확장자는 .cheese (사용자: 영어로)). 금액마다 치즈 색·장식도 다름.
