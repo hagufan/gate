@@ -165,7 +165,7 @@
   .task > span:first-child { flex: none; }
   .task.on { font-weight: bold; padding-top: 1px; background: repeating-conic-gradient(var(--hi) 0 25%, var(--face) 0 50%) 0 0/2px 2px;
     box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
-  #tray { margin-left: auto; height: 22px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 7px; }
+  #tray { margin-left: auto; height: 22px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 7px; flex: none; white-space: nowrap; }   /* 작업 표시줄 단추가 많아도 시계 칸은 안 줄어듦 → '오후 12:00'이 두 줄로 안 갈림 (사용자 2026-12-06) */
 
   /* ===== 사용자 2026-12-04 수정: 단추는 연보라, 제목 줄 크게, 아이콘 2배 ===== */
   .btn, .cb, .tb, .pbtn, #start, .task { --face: #e2c8ff; --hi: #f6ecff; --lt: #ecdcff; --sh: #a493be; --dk: #3a3550; }
