@@ -2023,7 +2023,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (b.type === 'inbin') {                                    // 통 안: 종이 뭉치 밑에 숨어 있음. 5~8초에 한 번 꿈틀(뭉치들이 들썩), 5초 뒤부터 가끔 펑 탈출
       // 사용자 2026-12-05: '귀 빼꼼 나오는 거 티도 안 난다, 없애' → 빼꼼 없앰
       const g = binGeo() || b.g; b.g = g; pet.x = g.cx; pet.k = K_IN; pet.f = REST;
-      if (t >= b.sq) { const len = squirmSeq(); b.sq = t + len + rnd(8000, 18000);   // 사용자 2026-12-05 '좀 더 자주': 20~50초 → 8~18초
+      if (t >= b.sq) { const len = squirmSeq(); b.sq = t + len + rnd(5000, 12000);   // 사용자 2026-12-05 '좀 더 자주': 20~50초 → 8~18초 → '텀 조금만 더 줄여': 5~12초
       b.next = Math.max(b.next, t + 700); }   // 사용자 2026-12-05: 30~60초 → '20~50초로 줄여': 그다음은 20~50초마다 (평균 2분 머무는 동안 3~5번)
       else if (t >= b.next) {
         const age = t - b.t0;
@@ -2233,7 +2233,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   let hoverSq = -1e9;
   if (T) T.addEventListener('mouseenter', () => {
     const b = pet && pet.act; if (!b || b.type !== 'inbin' || T.classList.contains('jSq') || now() - hoverSq < 3000) return;
-    hoverSq = now(); binSquirm(); b.next = Math.max(b.next, now() + 700); b.sq = Math.max(b.sq, now() + 8000);   // 바로 뒤에 저절로 또 꿈틀하지 않게
+    hoverSq = now(); binSquirm(); b.next = Math.max(b.next, now() + 700); b.sq = Math.max(b.sq, now() + 5000);   // 바로 뒤에 저절로 또 꿈틀하지 않게
   });
   D.addEventListener('jorbin', ev => {                                 // 아이콘을 휴지통에 놓음 (놓은 자리 = ev.detail, 바탕화면 좌표)
     if (locked || !M || (pet && (pet.inPic || (pet.act && ['inbin', 'burst'].includes(pet.act.type))))) return;
