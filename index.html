@@ -854,6 +854,17 @@ function fly(w, from, to, done) {
   step();
 }
 const rectOf = el => el.getBoundingClientRect();
+/* 창 제목 줄 끌기 (모든 창 공통). 위치는 대문 기준으로 매번 새로 잼 → 끄는 중에 휠로 화면이 움직여도 창이 포인터에 붙어 있음 (사용자 2026-12-05) */
+function winDrag(w, t, e) {
+  const D = document.getElementById('desktop'), at = q => { const r = D.getBoundingClientRect(); return [q.clientX - r.left, q.clientY - r.top]; };
+  const [px, py] = at(e), sx = px - w.offsetLeft, sy = py - w.offsetTop; let last = { clientX: e.clientX, clientY: e.clientY }; t.setPointerCapture(e.pointerId);
+  const mv = ev => { last = { clientX: ev.clientX, clientY: ev.clientY }; const [x, y] = at(ev);
+    w.style.left = Math.max(-w.offsetWidth + 60, Math.min(800, x - sx)) + 'px'; w.style.top = Math.max(0, Math.min(1300, y - sy)) + 'px'; };
+  const sc = () => mv(last);
+  t.addEventListener('pointermove', mv); addEventListener('scroll', sc, true);
+  const end = () => { t.removeEventListener('pointermove', mv); removeEventListener('scroll', sc, true); };
+  t.addEventListener('pointerup', end, { once: true }); t.addEventListener('lostpointercapture', end, { once: true });   // 놓으면 휠 따라가기 끝
+}
 const iconRect = (id = 'donIc') => { if (!$(id).offsetParent) id = 'trashIc';   /* 휴지통에 버린 아이콘이면 휴지통으로 날아감 */ const r = rectOf($(id).querySelector('.pic')); return { left: r.left, top: r.top + r.height / 2 - 10, width: r.width, height: 20 }; };
 function minimize(w, target) {
   const from = rectOf(w.querySelector('.title')), t = taskOf(w);
@@ -923,10 +934,7 @@ document.querySelectorAll('.win').forEach(w => {
   const t = w.querySelector('.title');
   t.addEventListener('pointerdown', e => {
     if (e.target.closest('.cb')) return;
-    const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop; t.setPointerCapture(e.pointerId);
-    const mv = ev => { w.style.left = Math.max(-w.offsetWidth + 60, Math.min(800, ev.clientX - sx)) + 'px'; w.style.top = Math.max(0, Math.min(1300, ev.clientY - sy)) + 'px'; };
-    t.addEventListener('pointermove', mv);
-    t.addEventListener('pointerup', () => t.removeEventListener('pointermove', mv), { once: true });
+    winDrag(w, t, e);
   });
 });
 document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () => {
@@ -1705,9 +1713,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const t = w.querySelector('.title');
     t.addEventListener('pointerdown', e => {                            // 다른 창과 같은 끌기
       if (e.target.closest('.cb') || w.dataset.bonk) return;
-      const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop; t.setPointerCapture(e.pointerId);
-      const mv = ev => { w.style.left = Math.max(-w.offsetWidth + 60, Math.min(800, ev.clientX - sx)) + 'px'; w.style.top = Math.max(0, Math.min(1300, ev.clientY - sy)) + 'px'; };
-      t.addEventListener('pointermove', mv); t.addEventListener('pointerup', () => t.removeEventListener('pointermove', mv), { once: true });
+      winDrag(w, t, e);
     });
     activate(w); return w;
   }
@@ -2826,18 +2832,22 @@ setLive(false);
   D.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.dicon')) e.preventDefault(); });
   D.addEventListener('pointerdown', e => {
     const a = e.target.closest('.dicon[data-id]'); if (!a || e.button !== 0 || a.parentNode !== D) return;
-    const k = scale();
-    drag = { a, id: a.dataset.id, sx: e.clientX, sy: e.clientY, ox: a.offsetLeft, oy: a.offsetTop, k, on: false, pid: e.pointerId };
+    const k = scale(), dr = D.getBoundingClientRect();
+    drag = { a, id: a.dataset.id, sx: e.clientX - dr.left, sy: e.clientY - dr.top, ox: a.offsetLeft, oy: a.offsetTop, k, on: false, pid: e.pointerId };
   });
-  window.addEventListener('pointermove', e => {
+  // 위치는 대문 기준으로 매번 새로 잼 → 끄는 중에 휠로 화면이 움직여도 아이콘이 포인터에 붙어 있음 (사용자 2026-12-05)
+  addEventListener('scroll', () => { if (drag && drag.on && drag.last) moveIcon(drag.last); }, true);
+  window.addEventListener('pointermove', e => moveIcon(e));
+  function moveIcon(e) {
     if (!drag || e.pointerId !== drag.pid) return;
-    const dx = (e.clientX - drag.sx) * drag.k, dy = (e.clientY - drag.sy) * drag.k;
+    drag.last = { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId };
+    const dr = D.getBoundingClientRect(), dx = (e.clientX - dr.left - drag.sx) * drag.k, dy = (e.clientY - dr.top - drag.sy) * drag.k;
     if (!drag.on) { if (dx * dx + dy * dy < 25) return; drag.on = true; drag.a.classList.add('drag'); if (drag.id === 'jor') drag.a.dispatchEvent(new MouseEvent('mouseleave')); }
     drag.a.style.left = Math.max(-40, Math.min(D.offsetWidth - 100, drag.ox + dx)) + 'px';
     drag.a.style.top = Math.max(-20, Math.min(D.offsetHeight - 160, drag.oy + dy)) + 'px';
     const t = icons.trash, over = drag.id !== 'trash' && overTrash(e);
     t.classList.toggle('sel', over && (!NOTRASH.has(drag.id) || drag.id === 'jor'));
-  });
+  }
   function overTrash(e) { if (out('trash')) return false; const r = icons.trash.querySelector('.pic').getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; }
   window.addEventListener('pointerup', e => {
     if (!drag || e.pointerId !== drag.pid) return;
