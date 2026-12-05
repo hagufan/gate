@@ -2994,6 +2994,42 @@ setLive(false);
     delete S.pos[id]; S.bin.push(id); save(); layout();
   });
 
+  /* 창 오른쪽 클릭 = 95의 시스템 메뉴 (사용자 2026-12-05): 제목 막대 우클릭·제목 아이콘 클릭·작업 표시줄 단추 우클릭.
+     실제로 되는 것만 넣음(최대화 없음, 이동·크기 조정 없음). 최소화된 창은 '원래 크기로'. 상황판은 못 닫으니 '닫기' 없음, 대신 '원래 자리로'. */
+  let menuWin = null;
+  const sysMenu = (w, x, y) => {
+    const has = s => { const b = w.querySelector('.title .cb[data-s=' + s + ']'); return b && getComputedStyle(b).pointerEvents !== 'none' ? b : null; };
+    const it = [];
+    if (w.dataset.min) it.push('<div data-k="wrest">원래 크기로</div>'); else if (has('min')) it.push('<div data-k="wmin">최소화</div>');
+    if (w.id === 'video') it.push('<div data-k="whome">원래 자리로</div>');
+    if (has('close')) it.push('<hr><div data-k="wclose" style="font-weight:bold">닫기</div>');
+    if (!it.length) return false;
+    menuWin = w; M.innerHTML = it.join('').replace(/^<hr>/, '');
+    const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+    M.style.display = 'block'; M.style.zIndex = 100000;
+    M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (x - dr.left) * k)) + 'px';
+    M.style.top = Math.max(2, Math.min(D.clientHeight - M.offsetHeight - 4, (y - dr.top) * k)) + 'px';
+    return true;
+  };
+  document.addEventListener('contextmenu', e => {
+    const t = e.target.closest && e.target.closest('.win > .title, #taskbar .task'); if (!t) return;
+    const w = t.classList.contains('task') ? $(t.dataset.w) : t.parentElement;
+    if (!w || flying) return e.preventDefault();
+    e.preventDefault(); if (!t.classList.contains('task') && !w.dataset.min) activate(w);
+    sysMenu(w, e.clientX, e.clientY);
+  });
+  document.addEventListener('click', e => {   // 제목 막대 왼쪽 아이콘을 누르면 아이콘 바로 밑에서 메뉴
+    const tl = e.target.closest && e.target.closest('.win > .title'), ic = tl && tl.querySelector(':scope > .ic'); if (!ic || flying) return;
+    const r = ic.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    e.stopPropagation(); setTimeout(() => sysMenu(ic.closest('.win'), r.left, r.bottom + 2));   // 제목 막대를 끌 때 포인터를 잡아서 click 대상이 제목 막대가 됨 → 누른 자리로 판단
+  });
+  M.addEventListener('click', e => {
+    const k = e.target.dataset.k, w = menuWin; if (!w || !k || k[0] !== 'w') return; menuWin = null; M.style.zIndex = '';
+    const b = s => w.querySelector('.title .cb[data-s=' + s + ']');
+    if (k === 'wmin') b('min').click(); else if (k === 'whome') b('max').click(); else if (k === 'wclose') { if (w.dataset.min) { w.style.display = ''; delete w.dataset.min; } b('close').click(); }   // 최소화된 창을 닫으면 제자리에서 아이콘으로 날아감(숨은 창은 위치가 0이라)
+    else if (k === 'wrest' && !flying) restore(w);
+  });
+
   layout();
 })();
 </script>
