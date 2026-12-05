@@ -2301,7 +2301,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   @keyframes jorBack { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
   #jor.out .pic img { visibility: hidden; }   /* 조랭이가 밖에 나가 있는 동안 아이콘 그림은 비움 (사용자: 흐린 잔상 없애기). 이름은 남아서 더블클릭으로 불러들일 수 있음 */
 </style>
-<!-- 확인용 (대문에 넣을 때는 이 판을 지움): 치즈 등급 고르기 -->
+<!-- 기능 테스트 판 (대문용 index.html에서는 빠짐, test.html에만) -->
 <button id="liveBtn" style="display:none"></button>
 <script>
 /* ON AIR 확인용: 실제 방송 상태 연결 전까지는 주소 끝 ?live=1 이나 '방송 켜기' 버튼으로 켜고 끔 */
@@ -2363,10 +2363,13 @@ document.getElementById('onairIc').addEventListener('mouseleave', (e) => { clear
 setLive(false);
 </script>
 <style>
-  #pick { position: fixed; left: 10px; bottom: 10px; z-index: 9999; background: #fff; border: 2px solid #7a5cc8; border-radius: 8px; padding: 6px 8px; font: 13px sans-serif; color: #333; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-  #pick button { margin-left: 4px; padding: 3px 8px; border: 1px solid #b9a3ee; background: #f4efff; border-radius: 5px; cursor: pointer; font: inherit; }
-  body:has(#pick) { padding-bottom: 110px; }   /* 확인용 패널(#pick)이 작업 표시줄을 가려도 더 내려서 볼 수 있게 (대문용에서는 패널이 빠짐) */
-  #pick.fold > :not(#pickFold) { display: none; }
+  #pick { width: 834px; box-sizing: border-box; margin: 12px auto 40px; background: #fff; border: 2px solid #7a5cc8; border-radius: 8px; padding: 8px 12px; font: 13px sans-serif; color: #333; }   /* 기능 테스트 판: 대문 아래에 접힌 채로 (사용자 2026-12-05 '기능 테스트(스포주의)'). 대문용 index.html에서는 빠지고 test.html에만 남음 */
+  #pick summary { cursor: pointer; font-weight: bold; color: #5a3fb0; user-select: none; }
+  #pick .pnote { margin: 8px 0 4px; color: #777; }
+  #pick .prow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 0; border-top: 1px dashed #d9ccf5; }
+  #pick .prow b { width: 110px; flex: none; }
+  #pick .prow span { width: 170px; flex: none; color: #777; }
+  #pick button { padding: 3px 8px; border: 1px solid #b9a3ee; background: #f4efff; border-radius: 5px; cursor: pointer; font: inherit; }
   #pick button.on { background: #7a5cc8; color: #fff; border-color: #7a5cc8; }
 
   /* ===== 하구 달리기 (사용자 2026-12-04: 크롬 공룡겜처럼 간단한 회색 그래픽, 땅은 달 표면) ===== */
