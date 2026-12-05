@@ -1484,9 +1484,9 @@ let noT; $('donCancel').addEventListener('click', e => {
   function overHome(cx, cy) { if (J.classList.contains('binned') || J.classList.contains('drag')) return false; const r = J.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6; }
   function overBin(cx, cy) { if (!T || !T.offsetParent || T.classList.contains('drag')) return false; const r = T.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10; }
   function binIcon(on, listOnly) { const was = J.classList.contains('binned'); if (pet) pet.binned = on; J.classList.toggle('binned', on && !listOnly); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: on })); if (!on && was) { J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); } }   // listOnly = 혼자 뛰어듦: 휴지통 목록에만 넣고 아이콘 이름은 그대로
-  function dropIn() {                                                  // 도움닫기 없이: 놓은 자리에서 살짝 떴다가 하나의 포물선으로 통 입구에 쏙 (dive와 같은 'air' 동작)
+  function dropIn() {                                                  // 도움닫기 없이: 놓은 자리에서 살짝 떴다가 하나의 포물선으로 통 입구에 쏙 (dive와 같은 'air' 동작)   // 쭈랭이(캐릭터)를 잡아 넣으면 혼자 뛰어든 것처럼 휴지통 목록에만, JORAENG.exe 이름은 그대로. 이름이 사라지는 건 아이콘(파일)을 넣었을 때만 (사용자 2026-12-05)
     const g = binGeo(); if (!g || !pet) return false;
-    lastBin = now(); pet.dir = g.cx < pet.x ? -1 : 1; pet.surf = null; pet.sl = null; hidePop(); binIcon(true);
+    lastBin = now(); pet.dir = g.cx < pet.x ? -1 : 1; pet.surf = null; pet.sl = null; hidePop(); binIcon(true, true);
     const gf = binGeo(true), ty = hideY(gf), G = .0016, peak = Math.min(pet.y, g.rim) - 24, rimY = g.top + 10;
     const t1 = Math.sqrt(2 * Math.max(0, pet.y - peak) / G), t2 = Math.sqrt(2 * (ty - peak) / G), tr = t1 + Math.sqrt(2 * Math.max(0, rimY - peak) / G);
     pet.act = { type: 'air', s: HOP(), x0: pet.x, y0: pet.y, tx: g.cx, ty, peak, G, t1, t2, t: now(), surfId: null, next: inBin, bin: true, rimY, tRim: tr, tx_t: tr + (t1 + t2 - tr) * .4 };
@@ -2300,7 +2300,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   .win.photo .title .tt { text-overflow: ellipsis; }
   #pet.atHome { z-index: 3; }   /* 아이콘(2) 바로 위, 창(5~) 아래 */
   #pet { transform-origin: 50% 100%; position: absolute; left: 0; top: 0; z-index: 1000; touch-action: none; background: url(assets/w9x/joraeng-pet.png) 0 0 no-repeat; image-rendering: pixelated; cursor: pointer; will-change: transform; }
-  #jor.binned { visibility: hidden; }   /* 끌어서 휴지통에 넣은 동안 = 아이콘이 휴지통 속 (사용자 2026-12-05) */
+  #jor.binned { visibility: hidden; }   /* JORAENG.exe 아이콘(파일)을 휴지통에 넣은 동안만 = 아이콘이 휴지통 속. 쭈랭이를 잡아 넣거나 혼자 뛰어든 때는 이름 그대로 (사용자 2026-12-05) */
   #jor.back .pic, #jor.back .n { animation: jorBack .35s steps(4) both; }   /* 쭈랭이가 튀어나오는 순간 아이콘이 다시 생김: 톡 */
   @keyframes jorBack { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
   #jor.out .pic img { visibility: hidden; }   /* 조랭이가 밖에 나가 있는 동안 아이콘 그림은 비움 (사용자: 흐린 잔상 없애기). 이름은 남아서 더블클릭으로 불러들일 수 있음 */
