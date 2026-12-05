@@ -1282,7 +1282,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   { // 그 시절 사진 설정 창 (사용자 2026-12-06 '필터값을 조절하는 창 + 미리보기 + 날짜'): 막대를 움직이면 바로 미리보기, 확인해야 디스플레이 창에 반영
     const ROWS = [['dot', '점 크기', 1, 4], ['rough', '거칠기', 0, 100], ['fade', '빛바램', 0, 100], ['tint', '색 기운', 0, 100], ['grain', '알갱이', 0, 100], ['vig', '가장자리 어둡게', 0, 100], ['glow', '빛 번짐', 0, 100]];
     const P = document.createElement('div'); P.id = 'retroPop'; P.className = 'raise'; P.style.display = 'none';
-    P.innerHTML = `<div class="title">그 시절 사진 설정</div><div class="rbody"><div class="rpv"><figure><canvas class="rall sunk" width="120" height="225"></canvas>전체 · 눌러서 고르기</figure><figure><canvas class="rzoom sunk" width="180" height="225"></canvas><span class="rzf">돋보기 <select data-z><option value="0.5">50%</option><option value="1" selected>100% (실제)</option><option value="2">200%</option></select></span></figure></div>`
+    P.innerHTML = `<div class="title"><span class="tt">그 시절 사진 설정</span><span class="cb btn" data-s="close" title="닫기">${G.close}</span></div><div class="rbody"><div class="rpv"><figure><canvas class="rall sunk" width="120" height="225"></canvas>전체 · 눌러서 고르기</figure><figure><canvas class="rzoom sunk" width="180" height="225"></canvas><span class="rzf">돋보기 <select data-z><option value="0.5">50%</option><option value="1" selected>100% (실제)</option><option value="2">200%</option></select></span></figure></div>`
       + ROWS.map(([k, n, a, b]) => `<label class="rrow"><span>${n}</span><input type="range" min="${a}" max="${b}" step="1" data-k="${k}"><i data-v="${k}"></i></label>`).join('')
       + `<div class="rdrow"><label><input type="checkbox" data-st="on"><span>날짜 넣기</span></label><input class="rdate" type="text" maxlength="14" spellcheck="false"><select class="rdsize" data-size><option value="2">작게</option><option value="3">보통</option><option value="4">크게</option></select></div>`
       + `<div class="cbtns"><span class="pbtn btn" data-b="def">기본값</span><span class="pbtn btn" data-b="ok">확인</span><span class="pbtn btn" data-b="no">취소</span></div></div>`;
@@ -1357,7 +1357,8 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     const block = e => { if (P.style.display === 'none' || P.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') { activate(W); blink(); } };
     ['pointerdown', 'mousedown', 'click', 'dblclick'].forEach(t => W.addEventListener(t, block, true));
     // 제목줄을 잡고 끌기 (사용자 '이동도 안 됨'): 대문 밖으로 다 나가지는 않게
-    PT.addEventListener('pointerdown', e => { e.preventDefault(); PT.setPointerCapture(e.pointerId);
+    PT.querySelector('.cb').addEventListener('click', close);   // 95 대화 상자처럼 제목줄 X = 취소 (사용자 2026-12-06 '우측 상단 X 없나?')
+    PT.addEventListener('pointerdown', e => { if (e.target.closest('.cb')) return; e.preventDefault(); PT.setPointerCapture(e.pointerId);
       const k = W.offsetWidth / W.getBoundingClientRect().width, x0 = e.clientX, y0 = e.clientY, l0 = P.offsetLeft, t0 = P.offsetTop;
       PT.onpointermove = ev => { P.style.left = Math.round(Math.max(60 - W.offsetLeft - P.offsetWidth, Math.min(D.offsetWidth - W.offsetLeft - 60, l0 + (ev.clientX - x0) * k))) + 'px';
         P.style.top = Math.round(Math.max(-W.offsetTop, Math.min(D.offsetHeight - W.offsetTop - 60, t0 + (ev.clientY - y0) * k))) + 'px'; };
@@ -2826,6 +2827,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #retroPop .title { height: 24px; display: flex; align-items: center; padding: 0 4px; color: #fff; font: bold 14px/1 var(--ui-title);
     background: linear-gradient(90deg, #5C7CFF, #8fb2ff 55%, #c9b4ff); text-shadow: 1px 1px 0 #2b3a8f; }
   #retroPop .rbody { padding: 8px 10px 10px; }
+  #retroPop .title .tt { flex: 1; } #retroPop .title .cb { text-shadow: none; }
   #retroPop .title.off { background: linear-gradient(90deg, #b7c3ea, #dfe6fa); }   /* 깜빡일 때 = 비활성 제목줄 색 */
   #retroPop .rpv { display: flex; gap: 8px; justify-content: center; }
   #retroPop .rpv figure { margin: 0; text-align: center; font-size: 12px; color: #6a5f8a; }
