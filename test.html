@@ -1994,6 +1994,12 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (b.type === 'wait') { if (t >= b.until) b.next(); }
     else if (b.type === 'air') {
       const e = Math.min(b.t1 + b.t2, t - b.t), u = e / (b.t1 + b.t2);
+      // 사용자 2026-12-05 '공중에서 창을 끄니까 수직으로 떨어짐': 뛰어가던 창이 닫히거나 최소화되면, 그 순간의 속도(가로·세로) 그대로 이어서 떨어짐 (전엔 없는 창 자리까지 날아가 멈췄다가 뚝)
+      const tw = b.surfId && b.surfId !== 'tb' && b.surfId !== 'home' ? document.getElementById(b.surfId) : null;
+      if (b.surfId && b.surfId !== 'tb' && b.surfId !== 'home' && (!tw || tw.style.display === 'none') && !b.bin) {   // 사진 창은 닫으면 아예 지워짐(!tw)
+        const T_ = b.t1 + b.t2, vx = b.tRim ? 0 : (b.tx - b.x0) / T_, vy = b.G * (e - b.t1);   // px/ms
+        fall(vx * 16.7); pet.act.vy = vy * 16.7; draw(); raf = requestAnimationFrame(tick); return;
+      }
       // 휴지통: 사용자 2026-12-05 '쏙 들어가는 게 아니라 옆으로 사선으로 삐져나가며 들어감' → 가로는 입구에 닿는 순간 딱 통 한가운데에서 멈추게 점점 줄이고(휘어 들어감), 그 뒤로는 곧게 쏙
       pet.x = b.tRim ? b.x0 + (b.tx - b.x0) * (1 - (1 - Math.min(1, e / b.tRim)) ** 1.6) : b.x0 + (b.tx - b.x0) * u;
       pet.y = b.peak + .5 * b.G * (e - b.t1) ** 2;                     // 꼭대기에서 위아래로 중력 포물선
