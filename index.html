@@ -45,6 +45,7 @@
   .dicon .pic img { margin: 0 auto; }
   .dicon span.n { display: inline-block; margin-top: 4px; padding: 1px 3px; text-shadow: 1px 1px 0 #1b2148, 0 0 3px rgba(27,33,72,.6); border: 1px dotted transparent; }
   .dicon:hover span.n, .dicon.sel span.n, .dicon.pick span.n { background: var(--sel); text-shadow: none; border-color: #fff; }
+  .dtip { position: absolute; z-index: 100001; width: 230px; padding: 3px 6px; background: #ffffe1; border: 1px solid #000; font: 12px/1.35 var(--ui); color: #000; pointer-events: none; box-shadow: 1px 1px 0 rgba(0,0,0,.25); }
   #iconTip { position: absolute; z-index: 2000; padding: 2px 5px; background: #ffffe1; border: 1px solid #000; font: 12px/1.3 var(--ui); color: #000; white-space: nowrap; pointer-events: none; }
   .dicon:hover .pic img, .dicon.sel .pic img, .dicon.pick .pic img { filter: brightness(.82) saturate(1.25); }
   .dicon .lnk { position: absolute; left: -2px; bottom: -1px; }
@@ -628,7 +629,7 @@
 
   <!-- 디스플레이 등록 정보 (사용자 2026-12-05): 배경을 기본 굿즈 그림 / 단색 / 내 사진(찾아보기)으로. 이 브라우저에만 저장 -->
   <div id="dispw" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><span class="tt">디스플레이 등록 정보</span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="title"><img class="ic" src="assets/w9x/disp-s.png?v=1206a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">디스플레이 등록 정보</span><span class="cb btn gap" data-s="close"></span></div>
     <div class="dtabs"><span class="on">배경</span></div>
     <div class="dpanel">
       <div class="mon"><div class="scr" id="dPrev"></div><div class="stand"></div></div>
@@ -656,7 +657,7 @@
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1205j" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1205a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
-    <div class="task btn" data-w="dispw" style="display:none"><span data-s="moon" style="flex:none"></span><span>디스플레이 등록 정보</span></div>
+    <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
     <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1205a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>HAGU RUN.exe</span></div>
     <div id="tray" class="sunk1"><span data-s="heart"></span><span data-s="spk"></span><span id="clock">오후 12:00</span></div>
   </div>
@@ -1211,15 +1212,17 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     W.addEventListener('pointerdown', e => { if (P.style.display !== 'none' && !P.contains(e.target) && !e.target.closest('#dColorBtn')) close(); });
     window.dispColorClose = () => { if (P.style.display !== 'none') close(); };
   }
-  { // '그 시절 사진 느낌' 설명 (사용자 2026-12-05): 마우스를 올리거나 단축키로 고르면 아래 안내 줄이 설명으로 바뀜, 벗어나면 원래 글로
-    const lab = $('dRetro').closest('label'); let keep = null;
-    const tell = () => { if (keep === null) keep = $('dNote').textContent;
-      $('dNote').textContent = '내 사진을 옛날 디카·옛 모니터로 본 것처럼 바꿔요. 점이 굵어지고, 색이 점무늬로 거칠어지고, 살짝 바랜 색에 가장자리가 어두워져요.' + ($('dRetro').disabled ? ' (내 사진을 고르면 켤 수 있어요)' : ''); };
-    const back = () => { if (keep !== null && document.activeElement !== $('dRetro') && !lab.matches(':hover')) { $('dNote').textContent = keep; keep = null; } };
-    lab.addEventListener('mouseenter', tell); lab.addEventListener('mouseleave', back);
-    $('dRetro').addEventListener('focus', tell); $('dRetro').addEventListener('blur', back);
-    W.addEventListener('pointerdown', e => { if (!lab.contains(e.target)) setTimeout(back); });
+  { // '그 시절 사진 느낌' 설명 (사용자 2026-12-06): 아래 안내 줄을 바꾸지 않고, 마우스를 잠깐 올려 두면 노란 풍선 도움말로 보여 줌
+    const lab = $('dRetro').closest('label'); let tip = null, tm = 0;
+    const hide = () => { clearTimeout(tm); if (tip) { tip.remove(); tip = null; } };
+    const show = () => { hide(); tm = setTimeout(() => { const r = lab.getBoundingClientRect(), dr = D.getBoundingClientRect();
+      tip = document.createElement('div'); tip.className = 'dtip';
+      tip.textContent = '내 사진을 옛날 디카·옛 모니터로 본 것처럼 바꿔요. 점이 굵어지고, 색이 점무늬로 거칠어지고, 살짝 바랜 색에 가장자리가 어두워져요.' + ($('dRetro').disabled ? ' (내 사진을 고르면 켤 수 있어요)' : '');
+      D.appendChild(tip); tip.style.left = (r.left - dr.left + 18) + 'px'; tip.style.top = (r.bottom - dr.top + 4) + 'px'; }, 600); };
+    lab.addEventListener('mouseenter', show); lab.addEventListener('mouseleave', hide);
+    lab.addEventListener('pointerdown', hide); W.addEventListener('pointerdown', hide);
   }
+
   $('dBrowse').addEventListener('click', () => $('dFile').click());
   $('dFile').addEventListener('change', () => {
     const f = $('dFile').files[0]; $('dFile').value = ''; if (!f || !/^image\//.test(f.type)) return;
