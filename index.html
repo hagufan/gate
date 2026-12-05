@@ -2363,12 +2363,13 @@ document.getElementById('onairIc').addEventListener('mouseleave', (e) => { clear
 setLive(false);
 </script>
 <style>
-  #pick { width: 834px; box-sizing: border-box; margin: 12px auto 40px; background: #fff; border: 2px solid #7a5cc8; border-radius: 8px; padding: 8px 12px; font: 13px sans-serif; color: #333; }   /* 기능 테스트 판: 대문 아래에 접힌 채로 (사용자 2026-12-05 '기능 테스트(스포주의)'). 대문용 index.html에서는 빠지고 test.html에만 남음 */
+  #pick { position: fixed; right: 12px; top: 12px; z-index: 99998; width: 270px; max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box; background: #fff; border: 2px solid #7a5cc8; border-radius: 8px; padding: 8px 12px; font: 13px sans-serif; color: #333; box-shadow: 0 2px 8px rgba(0,0,0,.25); }   /* 기능 테스트 판: 대문 오른쪽 옆에 떠 있음 (사용자 2026-12-05: 아래에 있으면 스크롤해야 해서 위에서 일어나는 걸 못 봄). 대문용 index.html에서는 빠지고 test.html에만 */
+  @media (max-width: 1440px) { body:has(#pick) #desktop { margin-left: 12px; } #pick { left: 858px; right: auto; } }   /* 화면이 좁으면 대문을 왼쪽으로 붙여서 판과 안 겹치게 */
   #pick summary { cursor: pointer; font-weight: bold; color: #5a3fb0; user-select: none; }
   #pick .pnote { margin: 8px 0 4px; color: #777; }
   #pick .prow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 0; border-top: 1px dashed #d9ccf5; }
-  #pick .prow b { width: 110px; flex: none; }
-  #pick .prow span { width: 170px; flex: none; color: #777; }
+  #pick .prow b { width: 100%; }
+  #pick .prow span { width: 100%; color: #777; margin-bottom: 2px; }
   #pick button { padding: 3px 8px; border: 1px solid #b9a3ee; background: #f4efff; border-radius: 5px; cursor: pointer; font: inherit; }
   #pick button.on { background: #7a5cc8; color: #fff; border-color: #7a5cc8; }
 
