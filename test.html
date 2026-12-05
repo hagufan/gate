@@ -547,21 +547,20 @@
     <div class="gscr sunk"><canvas id="gameCv" width="600" height="168"></canvas><div id="gameMsg"></div></div>
     <p class="ghelp">점프: 클릭 · 스페이스 · ↑ (길게 누르면 더 높이)</p>
   </div>
-  <!-- 오목 창 (사용자 2026-12-06): 이 창을 연 사람끼리 대기실에서 만나 한 판. 닉네임은 들어올 때마다 랜덤, 글 쓰는 칸 없음(친목·악용 방지) -->
+  <!-- 오목 창 (사용자 2026-12-06): 접속자 수 + 매칭 잡기·취소·나가기만. 매칭 돌리는 사람끼리 붙음, 닉네임 없음(나만 표시), 글 쓰는 칸 없음 -->
   <div id="omok" class="win raise" data-closed="1" style="display:none">
     <div class="title"><img class="ic" src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">OMOK.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="omTop sunk1" id="omTop">연결하는 중…</div>
     <div class="omLobby" id="omLobby">
-      <div class="omHead">대기실 <b id="omCount">0</b>명 · 이름을 누르면 한 판 하자고 해요</div>
-      <div class="omList sunk" id="omList"></div>
+      <div class="omHead">지금 OMOK 창을 연 사람 <b id="omCount">0</b>명</div>
+      <div class="omIdle sunk"><canvas id="omIdleCv" width="96" height="96"></canvas><p id="omIdle"></p></div>
     </div>
     <div class="omGame" id="omGame" style="display:none">
       <div class="omPlayers"><span id="omB"></span><span id="omTurn"></span><span id="omW"></span></div>
       <div class="omBoard sunk"><canvas id="omCv" width="330" height="330"></canvas></div>
     </div>
-    <div class="omAsk raise" id="omAsk" style="display:none"><p id="omAskT"></p><div class="omBtns"><span class="pbtn btn" id="omYes">할래요</span><span class="pbtn btn" id="omNo">다음에</span></div></div>
-    <div class="omBtns omBar"><span class="pbtn btn" id="omLeave" style="display:none">대기실로</span><span class="pbtn btn" id="omCancel" style="display:none">신청 취소</span></div>
+    <div class="omBtns omBar"><span class="pbtn btn" id="omMatch">매칭 잡기</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span><span class="pbtn btn" id="omAgain" style="display:none">다시 매칭</span><span class="pbtn btn" id="omLeave" style="display:none">나가기</span></div>
   </div>
 
   <!-- 추천영상: 미디어 플레이어 창 -->
@@ -1007,10 +1006,11 @@ $('phIc').addEventListener('click', e => {
 $('vMenu').addEventListener('click', e => { const m = e.target.closest('span[data-t]'); if (!m) return;
   for (const el of $('video').querySelectorAll('#vMenu span, .screen > .pane')) el.classList.toggle('on', el.dataset.t === m.dataset.t); });
 $('phw').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin($('phw'), 'phIc'); });
-/* 오목 (사용자 2026-12-06 '대문에서 접속한 사람끼리 오목, 무료로'): Firebase 실시간 DB(hagu-gate, 싱가포르, 무료 Spark 요금제 — 동시 접속 100명까지).
-   창을 열 때만 연결하고 닫으면 끊음. 로그인 없음: 들어올 때마다 랜덤 닉네임, 글 쓰는 칸 없음(친목·연락처 교환·욕설 방지).
-   자리: lobby/<내 번호> = {n 이름, t 시각, g 대국 번호} · inv/<받는 사람>/<보낸 사람> = {n, t} · games/<보낸_받은> = {b 흑, w 백, nb, nw, t, m: {0: 칸, 1: 칸 …}}
-   연결이 끊기면(창 닫기·탭 닫기) 서버가 내 대기실 자리·받은 신청·하던 판을 지움 → 상대에겐 '상대가 나갔어요'. 5개 이상 이으면 이김(금수 없음).
+/* 오목 (사용자 2026-12-06 '대문에서 접속한 사람끼리 오목, 무료로' → 같은 날 '접속자 수만, 매칭 잡기·나가기만, 매칭 돌리는 사람끼리만, 닉네임 없이 (나)만').
+   Firebase 실시간 DB(무료 Spark 요금제 — 동시 접속 100명까지). 하구 구글 계정 프로젝트. 창을 열 때만 연결하고 닫으면 끊음.
+   로그인·닉네임·글 쓰는 칸 없음. 자리: on/<내 번호> = true (접속자 수) · wait/<번호> = 줄 선 시각 (매칭 줄) · mt/<번호> = 잡힌 판 번호 (기다리던 사람에게 알림)
+   · games/<기다린_잡은> = {b 흑 번호, w 백 번호, t, m: {0: 칸, 1: 칸 …}}. 매칭: wait 전체를 트랜잭션으로 → 기다리는 사람이 있으면 가장 먼저 온 사람과 판을 만들고, 없으면 내가 줄에 섬.
+   연결이 끊기면(창 닫기·탭 닫기) 서버가 내 접속·줄·하던 판을 지움 → 상대에겐 '상대가 나갔어요'. 5개 이상 이으면 이김(금수 없음).
    보안 규칙은 Firebase 콘솔에 있음 (README 참고: 정해진 칸·길이만 쓸 수 있고, 둔 수는 고칠 수 없음) */
 $('omokIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('omok'); if (flying) return;
@@ -1019,90 +1019,100 @@ $('omokIc').addEventListener('click', e => {
 });
 $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('omok'), 'omokIc'); window.omokClose && omokClose(); } });
 (function omok() {
-  const URL0 = 'https://hagu-gate-default-rtdb.asia-southeast1.firebasedatabase.app', SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const CFG = { databaseURL: 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'hagu-omok' }, SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const N = 15, CS = 22, cv = $('omCv'), g = cv.getContext('2d');
-  const ADJ = ['말랑한', '졸린', '배고픈', '수줍은', '신난', '느긋한', '반짝이는', '동글동글한', '씩씩한', '조용한', '포근한', '새침한'];
-  const NOUN = ['치즈', '쭈랭이', '젤리', '꼬비', '슬라임', '푸딩', '마카롱', '별사탕', '도토리', '모찌', '구름', '감자'];
-  const rnd = a => a[Math.floor(Math.random() * a.length)];
-  let F = null, db = null, me = '', nick = '', subs = [], lobby = {}, asking = null, waitFor = null, game = null, gsubs = [], board = null, moves = [], over = '', hover = -1;
+  let F = null, db = null, me = '', subs = [], waiting = false, wsubs = [], game = null, gsubs = [], board = null, moves = [], over = '', hover = -1;
   const top = t => { $('omTop').textContent = t; };
+  const idle = t => { $('omIdle').textContent = t; };
   const ref = p => F.ref(db, p);
   const off = a => { a.forEach(f => { try { f(); } catch (_) {} }); a.length = 0; };
   async function load() {
     if (F) return F;
     const [A, B] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')]);
-    const app = A.initializeApp({ databaseURL: URL0, projectId: 'hagu-gate' }, 'omok');
+    const app = A.initializeApp(CFG, 'omok');
     db = B.getDatabase(app); F = B; return F;
   }
   window.omokOpen = async () => {
-    top('연결하는 중…'); show('lobby');
+    game = null; waiting = false; show();
+    top('연결하는 중…'); idle('');
     try { await load(); } catch (_) { top('연결하지 못했어요. 잠시 뒤에 다시 열어 주세요.'); return; }
     F.goOnline(db);
     me = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-    nick = rnd(ADJ) + ' ' + rnd(NOUN) + String(Math.floor(Math.random() * 90) + 10);
-    const mine = ref('lobby/' + me);
-    await F.onDisconnect(mine).remove();   // 받은 신청은 보낸 사람이 나갈 때 지움 (내가 나가면 보낸 사람이 대기실에서 나를 못 찾아 스스로 지움)
-    await F.set(mine, { n: nick, t: F.serverTimestamp(), g: '' });
-    top('내 이름: ' + nick);
-    subs.push(F.onValue(ref('lobby'), s => { lobby = s.val() || {}; drawLobby(); if (waitFor && !lobby[waitFor]) { stopWait(); top('상대가 대기실을 나갔어요.'); } }));
-    subs.push(F.onChildAdded(ref('inv/' + me), s => invited(s.key, s.val())));
-    subs.push(F.onChildRemoved(ref('inv/' + me), s => { if (asking === s.key) hideAsk(); }));
+    const mine = ref('on/' + me);
+    try { await F.onDisconnect(mine).remove(); await F.set(mine, true); } catch (_) { top('연결하지 못했어요. 잠시 뒤에 다시 열어 주세요.'); return; }
+    top('매칭 잡기를 누르면 기다리는 사람과 바로 붙어요.'); idle('대기 중이 아니에요'); show();
+    subs.push(F.onValue(ref('on'), s => { $('omCount').textContent = s.size || 0; }));
   };
   window.omokClose = () => {
-    if (!F) return; off(subs); off(gsubs);
-    if (game) F.remove(ref('games/' + game.id)); if (waitFor) F.remove(ref('inv/' + waitFor + '/' + me));
-    F.remove(ref('lobby/' + me));
-    game = null; waitFor = null; asking = null; hideAsk(); F.goOffline(db);
+    if (!F) return; off(subs); off(wsubs); off(gsubs);
+    if (game) F.remove(ref('games/' + game.id)); if (waiting) F.remove(ref('wait/' + me));
+    F.remove(ref('mt/' + me)); F.remove(ref('on/' + me));
+    game = null; waiting = false; show(); F.goOffline(db);
   };
-  function show(v) { $('omLobby').style.display = v === 'lobby' ? '' : 'none'; $('omGame').style.display = v === 'game' ? '' : 'none';
-    $('omLeave').style.display = v === 'game' ? '' : 'none'; $('omCancel').style.display = waitFor && v === 'lobby' ? '' : 'none'; }
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  function drawLobby() {
-    const ids = Object.keys(lobby).sort((a, b) => (lobby[a].t || 0) - (lobby[b].t || 0));
-    $('omCount').textContent = ids.length;
-    const L = $('omList');
-    if (ids.length <= 1) { L.innerHTML = '<div class="empty">아직 아무도 없어요. 창을 열어 두면 누가 오면 여기에 떠요.</div>'; return; }
-    L.innerHTML = ids.map(id => { const p = lobby[id], my = id === me, busy = !!p.g;
-      return `<div data-id="${esc(id)}" class="${my ? 'me' : busy ? 'busy' : ''}"><span>${esc(p.n)}${my ? ' (나)' : ''}</span><i>${my ? '' : busy ? '대국 중' : waitFor === id ? '기다리는 중…' : '한 판 하기'}</i></div>`; }).join('');
+  function show() {
+    const inGame = !!game;
+    $('omLobby').style.display = inGame ? 'none' : ''; $('omGame').style.display = inGame ? '' : 'none';
+    $('omMatch').style.display = !inGame && !waiting ? '' : 'none';
+    $('omCancel').style.display = !inGame && waiting ? '' : 'none';
+    $('omAgain').style.display = inGame && over ? '' : 'none';
+    $('omLeave').style.display = inGame ? '' : 'none';
+    $('omLobby').classList.toggle('wait', waiting);
   }
-  $('omList').addEventListener('click', e => {
-    const d = e.target.closest('[data-id]'); if (!d || !F || game || waitFor) return; const id = d.dataset.id;
-    if (id === me || !lobby[id] || lobby[id].g) return;
-    waitFor = id; const r = ref('inv/' + id + '/' + me); F.onDisconnect(r).remove(); F.set(r, { n: nick, t: F.serverTimestamp() });
-    const gid = me + '_' + id; top(lobby[id].n + '님에게 신청했어요. 기다리는 중…'); show('lobby'); drawLobby();
-    const u1 = F.onValue(ref('games/' + gid), s => { if (s.exists() && waitFor === id) { stopWait(); startGame(gid, s.val()); } });
-    const u2 = F.onValue(r, s => { if (!s.exists() && waitFor === id) setTimeout(() => { if (waitFor === id) { stopWait(); top('지금은 어렵대요. 다른 사람과 해 보세요.'); } }, 800); });
-    stopWait.u = [u1, u2];
-  });
-  function stopWait() { if (stopWait.u) off(stopWait.u); if (waitFor && F) F.remove(ref('inv/' + waitFor + '/' + me)); waitFor = null; show(game ? 'game' : 'lobby'); drawLobby(); }
-  $('omCancel').addEventListener('click', () => { stopWait(); top('신청을 취소했어요.'); });
-  function invited(from, v) {
-    if (game || waitFor || asking) { F.remove(ref('inv/' + me + '/' + from)); return; }   // 바쁘면 조용히 거절
-    asking = from; $('omAskT').textContent = (v && v.n ? v.n : '누군가') + '님이 오목 한 판 하재요!'; $('omAsk').style.display = '';
+  /* 매칭: 줄(wait) 전체를 한 번에 고쳐서 두 사람이 같은 사람을 동시에 잡지 않게 함 */
+  async function match() {
+    if (!F || game || waiting) return;
+    let partner = null; waiting = true; show(); top('상대를 찾는 중…'); idle('상대를 찾는 중…');
+    try {
+      await F.onDisconnect(ref('wait/' + me)).remove();
+      await F.runTransaction(ref('wait'), cur => {
+        cur = cur || {}; partner = null;
+        const others = Object.keys(cur).filter(k => k !== me).sort((a, b) => cur[a] - cur[b]);
+        if (others.length) { partner = others[0]; delete cur[partner]; delete cur[me]; }
+        else cur[me] = Date.now();
+        return cur;
+      });
+    } catch (_) { waiting = false; show(); top('매칭하지 못했어요. 다시 눌러 주세요.'); idle('대기 중이 아니에요'); return; }
+    if (!waiting) return;   // 그 사이 취소·창 닫음
+    if (partner) {   // 기다리던 사람을 잡음 → 판을 만들고 알려 줌 (흑·백은 랜덤)
+      const gid = partner + '_' + me, blackMe = Math.random() < .5, G = { b: blackMe ? me : partner, w: blackMe ? partner : me, t: F.serverTimestamp() };
+      try { await F.set(ref('games/' + gid), G); await F.set(ref('mt/' + partner), gid); }
+      catch (_) { waiting = false; show(); top('판을 만들지 못했어요. 다시 눌러 주세요.'); idle('대기 중이 아니에요'); return; }
+      waiting = false; startGame(gid, G, partner);
+    } else {   // 내가 줄에 섬 → 누가 잡아 주면 mt/<나>에 판 번호가 옴
+      top('기다리는 사람이 없어서 줄을 섰어요. 누가 오면 바로 시작해요.'); idle('상대를 기다리는 중…');
+      await F.onDisconnect(ref('mt/' + me)).remove();
+      wsubs.push(F.onValue(ref('mt/' + me), async s => {
+        const gid = s.val(); if (!gid || !waiting) return;
+        off(wsubs); F.remove(ref('mt/' + me));
+        const gs = await F.get(ref('games/' + gid)).catch(() => null);
+        if (!gs || !gs.exists()) { waiting = false; match(); return; }   // 잡아 준 사람이 그새 나감 → 다시 줄 서기
+        const G = gs.val(); waiting = false; startGame(gid, G, G.b === me ? G.w : G.b);
+      }));
+    }
+  }
+  function cancel() {
+    if (!waiting) return; waiting = false; off(wsubs);
+    F.remove(ref('wait/' + me)); F.remove(ref('mt/' + me));
+    show(); top('매칭을 취소했어요.'); idle('대기 중이 아니에요');
+  }
+  $('omMatch').addEventListener('click', match);
+  $('omCancel').addEventListener('click', cancel);
+  function startGame(id, G, opp) {
+    game = { id, ...G, opp, mine: G.b === me ? 1 : 2 }; board = new Array(N * N).fill(0); moves = []; over = ''; hover = -1;
+    F.onDisconnect(ref('games/' + id)).remove();
+    show(); $('omB').textContent = '● 흑' + (game.mine === 1 ? ' (나)' : ''); $('omW').textContent = '○ 백' + (game.mine === 2 ? ' (나)' : '');
+    top(game.mine === 1 ? '매칭됐어요! 나는 흑, 내가 먼저 둬요.' : '매칭됐어요! 나는 백, 상대가 먼저 둬요.'); turnText(); draw();
     const w = $('omok'); if (w.dataset.min) restore(w); else activate(w);
-  }
-  function hideAsk() { asking = null; $('omAsk').style.display = 'none'; }
-  $('omNo').addEventListener('click', () => { if (asking) F.remove(ref('inv/' + me + '/' + asking)); hideAsk(); });
-  $('omYes').addEventListener('click', async () => {
-    const from = asking; hideAsk(); if (!from || !lobby[from] || lobby[from].g) { top('상대가 이미 나갔어요.'); if (from) F.remove(ref('inv/' + me + '/' + from)); return; }
-    const gid = from + '_' + me, blackMe = Math.random() < .5;
-    const G = { b: blackMe ? me : from, w: blackMe ? from : me, nb: blackMe ? nick : lobby[from].n, nw: blackMe ? lobby[from].n : nick, t: F.serverTimestamp() };
-    try { await F.set(ref('games/' + gid), G); } catch (_) { top('판을 만들지 못했어요.'); return; }
-    F.remove(ref('inv/' + me + '/' + from)); startGame(gid, G);
-  });
-  function startGame(id, G) {
-    game = { id, ...G, mine: G.b === me ? 1 : 2 }; board = new Array(N * N).fill(0); moves = []; over = ''; hover = -1;
-    F.onDisconnect(ref('games/' + id)).remove(); F.update(ref('lobby/' + me), { g: id });
-    show('game'); $('omB').textContent = '● 흑 ' + G.nb + (game.mine === 1 ? ' (나)' : ''); $('omW').textContent = '○ 백 ' + G.nw + (game.mine === 2 ? ' (나)' : '');
-    top('대국 시작! 흑이 먼저 둬요.'); turnText(); draw();
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
-    gsubs.push(F.onValue(ref('games/' + id), s => { if (!s.exists() && game && game.id === id && !over) { over = 'left'; top('상대가 나갔어요. 이 판은 내가 이긴 걸로!'); turnText(); draw(); } }));
+    const gone = () => { if (game && game.id === id && !over) { over = 'left'; top('상대가 나갔어요. 이 판은 내가 이긴 걸로!'); turnText(); draw(); show(); } };
+    gsubs.push(F.onValue(ref('games/' + id), s => { if (!s.exists()) gone(); }));
+    gsubs.push(F.onValue(ref('on/' + opp), s => { if (!s.exists()) gone(); }));
   }
   function place(v) {
     const who = moves.length % 2 ? 2 : 1; board[v] = who; moves.push(v);
     if (win(v, who)) { over = who === game.mine ? 'win' : 'lose'; top(over === 'win' ? '이겼어요! 🎉' : '졌어요. 한 판 더?'); }
     else if (moves.length === N * N) { over = 'draw'; top('무승부예요.'); }
-    turnText(); draw();
+    turnText(); draw(); show();
   }
   function win(v, who) {
     const x0 = v % N, y0 = Math.floor(v / N);
@@ -1116,10 +1126,11 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   const myTurn = () => game && !over && (moves.length % 2 ? 2 : 1) === game.mine;
   function turnText() { $('omTurn').textContent = over ? ({ win: '승리', lose: '패배', draw: '무승부', left: '상대 나감' })[over] : myTurn() ? '내 차례' : '상대 차례'; }
   function leave() {
-    off(gsubs); if (game && F) { F.remove(ref('games/' + game.id)); F.onDisconnect(ref('games/' + game.id)).cancel(); F.update(ref('lobby/' + me), { g: '' }); }
-    game = null; show('lobby'); top('내 이름: ' + nick); drawLobby();
+    off(gsubs); if (game && F) { F.remove(ref('games/' + game.id)); F.onDisconnect(ref('games/' + game.id)).cancel(); }
+    game = null; show(); top('매칭 잡기를 누르면 기다리는 사람과 바로 붙어요.'); idle('대기 중이 아니에요');
   }
   $('omLeave').addEventListener('click', leave);
+  $('omAgain').addEventListener('click', () => { leave(); match(); });
   const cellAt = e => { const r = cv.getBoundingClientRect(), k = cv.width / r.width, x = Math.floor(((e.clientX - r.left) * k - 0) / CS), y = Math.floor(((e.clientY - r.top) * k) / CS); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
   cv.addEventListener('pointermove', e => { const c = myTurn() ? cellAt(e) : -1; if (c !== hover) { hover = c; draw(); } });
   cv.addEventListener('pointerleave', () => { if (hover !== -1) { hover = -1; draw(); } });
@@ -1130,14 +1141,14 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   });
   /* 판 그림: 도트 느낌 (연분홍 판, 연보라 줄, 남색·흰 돌, 마지막 수에 분홍 점) */
   const DOT = [[0, 0, 1, 1, 1, 1, 0, 0], [0, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0, 0]];
-  function stone(cx, cy, who, alpha) {
-    const P = 2, x0 = cx - 8, y0 = cy - 8; g.globalAlpha = alpha || 1;
+  function stone(cx, cy, who, alpha, c = g) {
+    const P = 2, x0 = cx - 8, y0 = cy - 8; c.globalAlpha = alpha || 1;
     for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { if (!DOT[y][x]) continue;
       const edge = !DOT[y - 1]?.[x] || !DOT[y + 1]?.[x] || !DOT[y][x - 1] || !DOT[y][x + 1], d = x + y;
-      g.fillStyle = who === 1 ? (d <= 4 && !edge ? '#6e84ec' : d >= 10 ? '#1e2464' : '#343e96') : (edge ? (d >= 7 ? '#7898d8' : '#c6def8') : d >= 9 ? '#c6def8' : '#ffffff');
-      if (who === 1 && x === 2 && y === 2) g.fillStyle = '#9fb2ff';
-      g.fillRect(x0 + x * P, y0 + y * P, P, P); }
-    g.globalAlpha = 1;
+      c.fillStyle = who === 1 ? (d <= 4 && !edge ? '#6e84ec' : d >= 10 ? '#1e2464' : '#343e96') : (edge ? (d >= 7 ? '#7898d8' : '#c6def8') : d >= 9 ? '#c6def8' : '#ffffff');
+      if (who === 1 && x === 2 && y === 2) c.fillStyle = '#9fb2ff';
+      c.fillRect(x0 + x * P, y0 + y * P, P, P); }
+    c.globalAlpha = 1;
   }
   function draw() {
     g.fillStyle = '#ffecf6'; g.fillRect(0, 0, cv.width, cv.height);
@@ -1149,6 +1160,11 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     if (hover >= 0 && board && !board[hover]) stone((hover % N) * CS + CS / 2, Math.floor(hover / N) * CS + CS / 2, game.mine, .45);
   }
   draw();
+  (() => {   // 대기 화면: 작은 판 조각 위에 흑·백 돌
+    const ic = $('omIdleCv').getContext('2d'); ic.fillStyle = '#ffecf6'; ic.fillRect(0, 0, 96, 96); ic.fillStyle = '#d6b2f0';
+    for (const p of [24, 48, 72]) { ic.fillRect(8, p - 1, 80, 2); ic.fillRect(p - 1, 8, 2, 80); }
+    stone(24, 24, 1, 1, ic); stone(48, 48, 2, 1, ic); stone(72, 24, 1, 1, ic); stone(24, 72, 2, 1, ic); stone(72, 72, 1, 1, ic);
+  })();
 })();
 /* 하구.txt 메모장도: X로 끄면 '하구.txt' 아이콘으로 날아가고, 아이콘으로 다시 켬 (사용자 2026-12-04 메모장 아이콘) */
 $('noteIc').addEventListener('click', e => {
@@ -3109,18 +3125,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok { left: 300px; top: 860px; width: 362px; }
   #omok .omTop { margin-top: 3px; padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
   #omok .omHead { margin: 6px 2px 3px; font: 12px var(--ui-title); color: #3a2f6b; }
-  #omok .omList { height: 330px; overflow: auto; background: #fff; padding: 3px; box-sizing: border-box; }
-  #omok .omList div { display: flex; justify-content: space-between; padding: 3px 6px; font: 13px var(--ui-title); color: #222; cursor: pointer; }
-  #omok .omList div:hover { background: #5C7CFF; color: #fff; } #omok .omList div.me, #omok .omList div.busy { cursor: default; background: none; color: #222; }
-  #omok .omList div i { font-style: normal; color: #8a80a8; } #omok .omList div:hover i { color: #e8ecff; } #omok .omList div.me i, #omok .omList div.busy i { color: #8a80a8; }
-  #omok .omList .empty { color: #8a80a8; cursor: default; justify-content: center; padding-top: 120px; } #omok .omList .empty:hover { background: none; color: #8a80a8; }
+  #omok .omIdle { height: 330px; background: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  #omok .omIdle canvas { width: 96px; height: 96px; image-rendering: pixelated; }
+  #omok .omIdle p { margin: 0; font: 13px var(--ui-title); color: #3a2f6b; min-height: 1.4em; }
+  #omok .omLobby.wait .omIdle canvas { animation: omBob 1s steps(2) infinite; }
+  @keyframes omBob { 50% { transform: translateY(-4px); } }
   #omok .omPlayers { display: flex; justify-content: space-between; align-items: center; margin: 6px 2px 3px; font: 12px var(--ui-title); color: #222; }
   #omok .omPlayers #omTurn { color: #3a2f6b; font-weight: bold; }
   #omok .omBoard { line-height: 0; } #omok #omCv { display: block; width: 100%; image-rendering: pixelated; cursor: pointer; }
   #omok .omBtns { display: flex; gap: 6px; justify-content: flex-end; margin: 6px 2px 4px; } #omok .omBtns .pbtn { cursor: pointer; padding: 0 10px; }
-  #omok .omAsk { position: absolute; left: 30px; right: 30px; top: 150px; padding: 12px; background: var(--face); z-index: 5; font: 13px/1.5 var(--ui-title); color: #222; text-align: center; }
-  #omok .omAsk p { margin: 0 0 6px; } #omok .omAsk .omBtns { justify-content: center; }
-  #phw .phList { height: 330px; margin-top: 3px; padding: 8px; box-sizing: border-box; background: #fff; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; align-content: start; overflow: auto; }
+    #phw .phList { height: 330px; margin-top: 3px; padding: 8px; box-sizing: border-box; background: #fff; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; align-content: start; overflow: auto; }
   #phw .phList a { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 13px/1.1 var(--ui-title); color: #222; text-decoration: none; cursor: pointer; }
   #phw .phList a span.th { width: 80px; height: 80px; display: grid; place-items: center; background: #fff; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); }
   #phw .phList a img { max-width: 76px; max-height: 76px; display: block; }
