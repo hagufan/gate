@@ -906,6 +906,77 @@ $('gameIc').addEventListener('click', e => {
 });
 $('game').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('game'), 'gameIc'); window.haguRunReset && haguRunReset(); } });
 /* 하구 사진 폴더도 같은 방식 */
+/* 사진 폴더 저장소 (사용자 2026-12-06 '밖에서 사진 끌어다 넣기, 움짤도, 쭈랭이는 사진 폴더 사진만, 하구 사진도 지울 수 있게'):
+   하구 사진(assets/photos/photos.json) + 내가 끌어다 넣은 사진·움짤(이 브라우저의 IndexedDB에만, 다른 사람은 못 봄).
+   지우면 휴지통으로 → '복원'으로 되살림. '휴지통 비우기'를 하면 하구 사진은 '기본 배치로'·'처음 배치로'에서 되살아나고, 내 사진은 영영 지워짐.
+   기본 배치로·처음 배치로를 해도 내 사진은 남음 (초기화가 아님). 쭈랭이는 지금 폴더에 있는 사진만 들고 옴 */
+const PHS = (() => {
+  const PV = '1206a', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
+  let base = [], mine = [], st = { bin: [], gone: [] };
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; } } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
+  const subs = [], emit = () => subs.forEach(f => { try { f(); } catch (_) {} });
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('hagu-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const tx = (mode, f) => db().then(d => new Promise((ok, no) => { const t = d.transaction('p', mode), q = f(t.objectStore('p')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
+  const mk = r => ({ id: r.id, own: true, who: '내사진', w: r.w, h: r.h, t: r.t, gif: !!r.gif, url: URL.createObjectURL(r.blob) });
+  const all = () => [...base, ...mine];
+  const grp = p => p.name || p.who || '하구';
+  const name = p => { const g = all().filter(q => grp(q) === grp(p)); return grp(p) + '_' + String(g.indexOf(p) + 1).padStart(2, '0') + (p.gif ? '.gif' : '.jpg'); };   // 하구_01·여린_01·젤리_01·내사진_01 (번호는 지워도 안 밀림, 내 사진을 영영 지울 때만)
+  const out = p => st.bin.includes(p.id) || st.gone.includes(p.id);
+  const ready = Promise.all([
+    fetch('assets/photos/photos.json?v=' + PV).then(r => r.json()).then(a => { base = a.map(p => ({ ...p, id: p.src, url: `assets/photos/${p.src}?v=${PV}` })); }).catch(() => {}),
+    tx('readonly', s => s.getAll()).then(rs => { mine = (rs || []).sort((a, b) => a.t - b.t).map(mk); }).catch(() => {})
+  ]).then(() => { if (base.length) { const ids = new Set(all().map(p => p.id)); st.bin = st.bin.filter(i => ids.has(i)); st.gone = st.gone.filter(i => ids.has(i)); } emit(); });
+  const loadImg = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => ok(im); im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; });
+  async function add(files) {                                           // 끌어다 놓은 파일들 → 내 사진. 움짤(GIF)·작은 파일은 그대로, 큰 사진은 긴 변 900px로 줄여서
+    let n = 0, msg = '';
+    for (const f of files) {
+      if (!/^image\//.test(f.type)) { msg = '그림 파일만 넣을 수 있어요.'; continue; }
+      if (mine.length >= MAXN) { msg = `내 사진은 ${MAXN}장까지 넣을 수 있어요.`; break; }
+      const gif = f.type === 'image/gif';
+      if (gif && f.size > MAXGIF) { msg = '움짤은 5MB까지 넣을 수 있어요.'; continue; }
+      try {
+        const im = await loadImg(f), W = im.naturalWidth, H = im.naturalHeight; URL.revokeObjectURL(im.src);
+        let blob = f;
+        if (!gif && f.size > KEEP) { const k = Math.min(1, 900 / Math.max(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, 'image/webp', .86)); if (!blob) throw 0; }
+        const k2 = Math.min(1, 300 / Math.max(W, H)), r = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), blob, gif, w: Math.max(40, Math.round(W * k2)), h: Math.max(30, Math.round(H * k2)) };
+        await tx('readwrite', s => s.put(r)); mine.push(mk(r)); n++;
+      } catch (_) { msg = '이 그림은 열 수 없어요.'; }
+    }
+    if (n) emit();
+    return { n, msg };
+  }
+  return {
+    ready, all, name, add, on: f => subs.push(f), get: id => all().find(p => p.id === id),
+    list: () => all().filter(p => !out(p)),                            // 지금 폴더에 있는 사진 (쭈랭이도 여기서만 고름)
+    binned: () => st.bin.map(i => all().find(p => p.id === i)).filter(Boolean),
+    goneN: () => st.gone.length,
+    trash: id => { if (!st.bin.includes(id)) { st.bin.push(id); save(); emit(); } },
+    restore: ids => { st.bin = st.bin.filter(i => !ids.includes(i)); save(); emit(); },
+    empty: () => { const own = st.bin.filter(i => mine.some(p => p.id === i));
+      st.gone.push(...st.bin.filter(i => !own.includes(i))); st.bin = [];
+      if (own.length) { mine.filter(p => own.includes(p.id)).forEach(p => URL.revokeObjectURL(p.url)); mine = mine.filter(p => !own.includes(p.id)); tx('readwrite', s => { own.forEach(i => s.delete(i)); }).catch(() => {}); }
+      save(); emit(); },
+    reset: () => { st.bin = []; st.gone = []; save(); emit(); }      // 기본 배치로·처음 배치로: 하구 사진 되살림, 휴지통 속 내 사진도 폴더로. 내 사진은 안 지움
+  };
+})();
+/* 밖에서 사진·움짤 끌어다 넣기: 사진 폴더 창 또는 바탕화면 '사진' 아이콘에 놓기. 다른 곳에 놓으면 아무 일 없음(브라우저가 그림을 열어 대문을 벗어나지 않게) */
+{
+  const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  const phNote = t => { const s = $('phStat'); if (!s || !t) return; s.textContent = t; clearTimeout(phNote.t); phNote.t = setTimeout(() => { s.textContent = `개체 ${PHS.list().length}개`; }, 3500); };
+  const target = (el, hi, after) => {
+    el.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; hi.classList.add('drop'); });
+    el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) hi.classList.remove('drop'); });
+    el.addEventListener('drop', async e => { if (!hasFiles(e)) return; e.preventDefault(); hi.classList.remove('drop');
+      const r = await PHS.add([...e.dataTransfer.files]); after && after(r); phNote((r.n ? `${r.n}장 넣었어요. ` : '') + r.msg); });
+  };
+  target($('phw'), $('phw'));
+  target($('phIc'), $('phIc'), r => { if (r.n) $('phIc').click(); });   // 아이콘에 놓으면 폴더 창이 열려서 들어간 걸 보여 줌
+  addEventListener('dragover', e => { if (hasFiles(e) && !e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } });
+  addEventListener('drop', e => { if (hasFiles(e)) e.preventDefault(); });
+}
 /* 숨겨 둔 사진 폴더는 시작 메뉴 '프로그램'에 넣지 않음 (사용자 2026-12-06 '숨겨진 요소인데 빼야', 찾은 뒤 보이게 했던 것도 '빼라') */
 $('phIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('phw'); if (flying) return;
@@ -1852,15 +1923,19 @@ let noT; $('donCancel').addEventListener('click', e => {
   /* 사진 창 (사용자 2026-12-05): 쭈랭이가 가끔 화면 밖에서 하구 사진 창을 끌고 옴. 세 가지:
      위 = 화면 위에 걸린 창을 위에서 엉덩방아로 몇 번 찧어 끌어내림 / 옆 = 옆으로 나갔다가 창을 몸통 박치기로 밀고 들어옴 / 밑 = 밑에서 박치기로 밀어 올림.
      사진: assets/photos (art/_make_photos.py). 사진 창은 최대 3개, 더 오면 오래된 것부터 사라짐. X로 닫음. */
-  const PV = '1206a';   // 사진을 바꿀 때마다 올림: 파일 이름(p01…)이 같아서 브라우저가 예전 그림을 보여 주지 않게 (사용자 2026-12-05 '젤리·꼬비 이름이 이상')
-  const PHOTOS = []; fetch('assets/photos/photos.json?v=' + PV).then(r => r.json()).then(a => { PHOTOS.push(...a); fillFolder(); }).catch(() => {});
-  function fillFolder() {                                               // '하구 사진' 폴더 창: 사진 목록. 누르면 그 사진 창이 썸네일에서 날아 나옴
+  // 사진 판 번호(PV)는 위 PHS 저장소에 있음
+  const pname = p => PHS.name(p);
+  function fillFolder() {                                               // '사진' 폴더 창: 사진 목록 (하구 사진 + 내가 넣은 사진). 누르면 그 사진 창이 썸네일에서 날아 나옴
     const L = document.getElementById('phList'); if (!L) return;
-    const order = PHOTOS.map((p, i) => [p, i]).sort((a, b) => pname(a[0]).localeCompare(pname(b[0]), 'ko'));   // 95 탐색기처럼 이름순 (사용자 '사진 정렬')
-    L.innerHTML = order.map(([p, i]) => `<a href="#" data-i="${i}"><span class="th"><img src="assets/photos/${p.src}?v=${PV}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
-    document.getElementById('phStat').textContent = `개체 ${PHOTOS.length}개`;
-    L.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (flying) return;
-      const F = document.getElementById('phw'), w = photoWin(PHOTOS[+a.dataset.i]), dw = D.offsetWidth;
+    const items = PHS.list().sort((a, b) => pname(a).localeCompare(pname(b), 'ko'));   // 95 탐색기처럼 이름순 (사용자 '사진 정렬')
+    L.innerHTML = items.map(p => `<a href="#" data-id="${p.id}"><span class="th"><img src="${p.url}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
+    document.getElementById('phStat').textContent = `개체 ${items.length}개`;
+  }
+  PHS.on(fillFolder);
+  {
+    document.getElementById('phList').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (flying) return;
+      const p = PHS.get(a.dataset.id); if (!p) return;
+      const F = document.getElementById('phw'), w = photoWin(p), dw = D.offsetWidth;
       const x = Math.max(0, Math.min(dw - w.offsetWidth, F.offsetLeft + 40 + Math.round(rnd(-30, 60)))), y = Math.max(0, F.offsetTop - 60 + Math.round(rnd(-20, 40)));
       w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.visibility = 'hidden';
       const r = a.querySelector('.th').getBoundingClientRect();         // 다른 창처럼 제목줄 높이 띠로 날아감 (썸네일 높이 그대로면 큰 제목줄이 줄어드는 것처럼 보였음, 사용자)
@@ -1868,16 +1943,14 @@ let noT; $('donCancel').addEventListener('click', e => {
     });
   }
   let lastPhoto = now(), photoSeq = 0, lastSrc = '';
-  const pbase = p => p.name || p.who || '하구';   // 고양이도 젤리_01·꼬비_01처럼 번호 (사용자 2026-12-06 '통일성')
-  const pname = p => pbase(p) + '_' + String(PHOTOS.filter(q => pbase(q) === pbase(p)).indexOf(p) + 1).padStart(2, '0') + '.jpg';   // 여린_01…·하구_01… 따로 번호 (사용자 2026-12-06)   // 고양이는 이름으로: 젤리(치즈)·꼬비(검정·흰)
   const FLOOR = () => D.clientHeight - TB.offsetHeight;
   function photoWin(p) {
-    if (!p) { const pool = PHOTOS.filter(q => q.src !== lastSrc); p = pick(pool.length ? pool : PHOTOS); } lastSrc = p.src;
+    if (!p) { const vis = PHS.list(), src = vis.length ? vis : PHS.all(), pool = src.filter(q => q.id !== lastSrc); p = pick(pool.length ? pool : src); } lastSrc = p.id;   // 쭈랭이는 폴더에 있는 사진만 (사용자 2026-12-06)
     const old = [...D.querySelectorAll('.win.photo')]; if (old.length >= 3) old[0].remove();
-    const w = document.createElement('div'), k = .85, n = PHOTOS.indexOf(p) + 1;
+    const w = document.createElement('div'), k = .85;
     w.className = 'win raise photo'; w.id = 'photo' + (++photoSeq); w.style.width = Math.round(p.w * k) + 10 + 'px';   // 창 폭 = 사진 폭 (사용자: 여백 없이 딱). 제목이 길면 … 로 줄임
     w.innerHTML = `<div class="title"><img class="ic" src="assets/w9x/photo-s.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">${pname(p)}</span></div>`
-      + `<div class="pv sunk"><img src="assets/photos/${p.src}?v=${PV}" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k)}" alt="" draggable="false"></div>`;
+      + `<div class="pv sunk"><img src="${p.url}" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k)}" alt="" draggable="false"></div>`;
     const cb = document.querySelector('#note .cb[data-s=close]').cloneNode(true); w.querySelector('.title').append(cb);
     cb.addEventListener('click', () => { if (flying) return;            // 사용자 2026-12-05 'X 누르면 어떤 건 그냥 사라지고 어떤 건 아이콘으로' → 사진 창도 '사진' 아이콘으로 날아 들어감
       const from = rectOf(w.querySelector('.title')); w.style.display = 'none'; fly(w, from, iconRect('phIc')); w.remove(); });   // 창이 없어지면 위에 탄 쭈랭이는 알아서 떨어짐
@@ -1931,7 +2004,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (pet.y >= floor) { pet.y = floor; pet.surf = 'tb'; pet.sl = null; land(next); } } };
   }
   function fetchPhoto(mode) {
-    if (!PHOTOS.length) return idle(decide);
+    if (!PHS.list().length) return idle(decide);
     mode = mode || pick(['top', 'tackle', 'push', 'bottom']); lastPhoto = now(); lastBonk = now(); hidePop();
     const DW = D.clientWidth;
     if (mode === 'tackle' || mode === 'push') {                          // 가까운 옆으로 뛰어나감 → 그쪽에서 창을 쾅쾅 박아서 / 영차영차 밀어서 들어옴
@@ -2072,7 +2145,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
     } else if (now() - lastBin > 240000 && Math.random() < .004 && binTarget()) {   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
       return dive(binTarget());
-    } else if (PHOTOS.length && now() - lastPhoto > 420000 && now() - lastBonk > 90000 && Math.random() < .01) {   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
+    } else if (PHS.list().length && now() - lastPhoto > 420000 && now() - lastBonk > 90000 && Math.random() < .01) {   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
     } else if (now() - lastBonk > 240000 && Math.random() < .03) {     // 박치기·엉덩방아도 드물게 (사용자 2026-12-05): 70초·12% → 4분 지난 뒤 3% (평균 약 5분에 한 번)      // 박치기(위로 날림) 또는 엉덩방아(아래로 쿵), 할 수 있는 것 중 하나
       const o = bonkTarget(), sw = slamTarget();
@@ -2877,6 +2950,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #bin .binList { height: 150px; margin-top: 3px; padding: 6px; box-sizing: border-box; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow: auto; }
   #bin .bi { width: 74px; text-align: center; font: 13px/1.2 var(--ui-title); color: #222; cursor: default; padding: 2px 0; }
   #bin .bi img { display: block; margin: 0 auto 3px; width: 48px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+  #bin .bi img[src^="blob:"], #bin .bi img[src*="photos/"] { image-rendering: auto; }
+  img[src^="blob:"] { image-rendering: auto; }   /* 내가 넣은 사진·움짤 */
+  #phw.drop .phList { outline: 2px dashed #5C7CFF; outline-offset: -5px; background: #f3f6ff; }   /* 밖에서 사진을 끌고 들어오면 */
+  #phIc.drop .pic { filter: drop-shadow(0 0 6px #8fb2ff) brightness(1.12); }
   #bin .bi.on span { background: #5C7CFF; color: #fff; }
   #bin .bi.on img { filter: brightness(.8) saturate(1.3); }
   #bin .binEmptyMsg { width: 100%; margin-top: 52px; text-align: center; font: 13px var(--ui-title); color: #888; }
@@ -3044,7 +3121,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (out(k)) { a.style.display = 'none'; continue; }
       a.style.display = ''; a.style.left = X0 + at[k][0] * CW + 'px'; a.style.top = Y0 + at[k][1] * RH + 'px';
     }
-    const real = S.bin.length > 0, full = real || icons.trash.classList.contains('jorOn');   // 쭈랭이가 들어 있는 동안은 종이로 찬 통 (사용자)
+    const real = S.bin.length > 0 || PHS.binned().length > 0, full = real || icons.trash.classList.contains('jorOn');   // 쭈랭이가 들어 있는 동안은 종이로 찬 통 (사용자)
     icons.trash.dataset.realFull = real ? '1' : '';
     icons.trash.querySelector('img').src = `assets/w9x/trash-${full ? 'full' : 'empty'}.png?v=1205t`;
     icons.trash.toggleAttribute('data-full', full);
@@ -3102,26 +3179,29 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
   /* 휴지통 창 */
   const W = $('bin'); let selId = null, jorIn = false;
-  const binItems = () => jorIn ? [...S.bin, 'jor'] : S.bin;            // 끌어서 넣은 쭈랭이(JORAENG.exe)도 휴지통 목록에 (저장은 안 함)
+  const binItems = () => [...S.bin, ...PHS.binned().map(p => 'ph:' + p.id), ...(jorIn ? ['jor'] : [])];   // 사진 폴더에서 버린 사진도 (ph:아이디)            // 끌어서 넣은 쭈랭이(JORAENG.exe)도 휴지통 목록에 (저장은 안 함)
   D.addEventListener('jorbinstate', e => { jorIn = e.detail; if (!jorIn && selId === 'jor') selId = null; drawBin(); });
   const jorOut = () => { if (jorIn) D.dispatchEvent(new CustomEvent('jorrestore')); };   // 복원 = 쭈랭이가 통 속에서 펑 튀어나옴 (나오는 순간 아이콘이 다시 생김)
-  const nameOf = k => icons[k].querySelector('.n').textContent;
-  const picOf = k => icons[k].querySelector('img').getAttribute('src');
+  const phOf = k => k.startsWith('ph:') ? PHS.get(k.slice(3)) : null;
+  const nameOf = k => { const p = phOf(k); return p ? PHS.name(p) : icons[k].querySelector('.n').textContent; };
+  const picOf = k => { const p = phOf(k); return p ? p.url : icons[k].querySelector('img').getAttribute('src'); };
   function drawBin() {
     const L = $('binList');
     const items = binItems();
     if (selId && !items.includes(selId)) selId = null;
     L.innerHTML = items.length ? items.map(k => `<div class="bi${k === selId ? ' on' : ''}" data-k="${k}"><img src="${picOf(k)}" alt=""><span>${nameOf(k)}</span></div>`).join('')
                                : '<div class="binEmptyMsg">휴지통이 비어 있습니다.</div>';
-    $('binStat').textContent = `개체 ${items.length}개` + (S.gone.length ? ` · 비운 아이콘 ${S.gone.length}개 ('기본 배치로'로 되살림)` : '');
-    $('binRestore').classList.toggle('dis', !items.length); $('binEmpty').classList.toggle('dis', !S.bin.length);
+    const gn = S.gone.length + PHS.goneN(), own = PHS.binned().some(p => p.own);
+    $('binStat').textContent = `개체 ${items.length}개` + (gn ? ` · 비운 것 ${gn}개 ('기본 배치로'로 되살림)` : '') + (own ? ' · 내 사진은 비우면 되살릴 수 없어요' : '');
+    $('binRestore').classList.toggle('dis', !items.length); $('binEmpty').classList.toggle('dis', !S.bin.length && !PHS.binned().length);
     $('binRestore').textContent = selId ? '복원' : '모두 복원';
   }
   $('binList').addEventListener('click', e => { const b = e.target.closest('.bi'); selId = b ? (selId === b.dataset.k ? null : b.dataset.k) : null; drawBin(); });
   $('binList').addEventListener('dblclick', e => { const b = e.target.closest('.bi'); if (b) { selId = b.dataset.k; restoreSel(); } });
-  function restoreSel() { const ks = selId ? [selId] : [...binItems()]; S.bin = S.bin.filter(k => !ks.includes(k)); selId = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
+  function restoreSel() { const ks = selId ? [selId] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); selId = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
   $('binRestore').addEventListener('click', () => { if (binItems().length) restoreSel(); });
-  $('binEmpty').addEventListener('click', () => { if (!S.bin.length) return; S.gone.push(...S.bin); S.bin = []; save(); layout(); });
+  $('binEmpty').addEventListener('click', () => { if (!S.bin.length && !PHS.binned().length) return; S.gone.push(...S.bin); S.bin = []; save(); PHS.empty(); layout(); });
+  PHS.on(layout);
   /* 내 기본 배치 (사용자 2026-12-05 '자기가 지금 배치를 기본으로 설정하는 버튼'): 시작 → 설정 → '지금 배치를 내 기본으로'.
      아이콘 자리·휴지통 속·창(메모장·도네·상황판) 자리를 이 브라우저에 따로 저장. '기본 배치로 정렬'·휴지통 '기본 배치로'·상황판 □는 이 자리로.
      '처음 배치로'는 내 기본을 지우고 대문이 정한 기본으로. */
@@ -3138,12 +3218,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function toast(t) { const d = document.createElement('div'); d.className = 'raise'; d.textContent = t;
     d.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 14px;background:#ead8ff;z-index:99999;font-size:12px;white-space:nowrap';
     D.append(d); setTimeout(() => d.remove(), 1800); }
-  function resetAll() { S = MY ? fromMine() : FRESH(); save(); layout(); jorOut(); placeWins(); }
+  function resetAll() { S = MY ? fromMine() : FRESH(); save(); PHS.reset(); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
   window.layoutSaveMine = () => {
     const wins = {}; WINS.forEach(id => { const w = $(id); if (w) wins[id] = [w.offsetLeft, w.offsetTop]; });
     MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins }; window.haguMyWin = wins;
     try { localStorage.setItem(MYKEY, JSON.stringify(MY)); toast('지금 배치를 내 기본으로 저장했어요'); } catch (_) { toast('저장하지 못했어요'); } };
-  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = FRESH(); save(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
+  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = FRESH(); save(); PHS.reset(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
   window.iconReset = resetAll;   // 시작 메뉴 '아이콘 기본 배치'   // 기본 배치 = '.'도 다시 휴지통 속
   $('binReset').addEventListener('click', resetAll);
   /* 휴지통 창에서 끌어 꺼내기 (사용자 2026-12-05: '휴지통 안에서 드래그해서 꺼내는 기능이 없다'): 목록의 아이콘을 끌면 반투명 그림이 따라오고,
@@ -3171,6 +3251,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const inWin = e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom;
     const onDesk = e.clientX >= dr.left && e.clientX <= dr.right && e.clientY >= dr.top && e.clientY <= dr.bottom;
     if (inWin || !onDesk || !binItems().includes(g.k)) return;
+    if (g.k.startsWith('ph:')) { if (selId === g.k) selId = null; PHS.restore([g.k.slice(3)]); return; }   // 사진은 사진 폴더로 돌아감
     const k = D.offsetWidth / dr.width, x = (e.clientX - dr.left) * k - 50, y = (e.clientY - dr.top) * k - 40;
     const used = new Set(Object.keys(icons).filter(i => i !== g.k && !out(i)).map(i => cellKey(cellOf(icons[i]))));
     const want = [Math.max(0, Math.min(COLS - 1, Math.round((x - X0) / CW))), Math.max(0, Math.min(ROWS - 1, Math.round((y - Y0) / RH)))];
@@ -3182,6 +3263,25 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   window.addEventListener('pointercancel', () => { if (bdrag) { if (bdrag.ghost) bdrag.ghost.remove(); bdrag = null; } });
   function openBin() { if (flying) return; if (W.dataset.closed) { delete W.dataset.closed; restore(W, iconRect('trashIc')); } else if (W.dataset.min) restore(W); else activate(W); }
   icons.trash.addEventListener('click', e => { e.preventDefault(); openBin(); });
+  /* 사진 폴더의 사진 버리기 (사용자 2026-12-06 '하구 사진도 삭제 가능'): 썸네일을 바탕화면 휴지통에 끌어다 놓기 */
+  let pdrag = null, pswallow = false;
+  const PL = $('phList');
+  PL.addEventListener('click', e => { if (pswallow) { e.preventDefault(); e.stopImmediatePropagation(); pswallow = false; } }, true);
+  PL.addEventListener('dragstart', e => e.preventDefault());
+  PL.addEventListener('pointerdown', e => { const a = e.target.closest('a[data-id]'); if (!a || e.button !== 0) return; pdrag = { id: a.dataset.id, src: a.querySelector('img').src, sx: e.clientX, sy: e.clientY, pid: e.pointerId, ghost: null }; });
+  window.addEventListener('pointermove', e => {
+    if (!pdrag || e.pointerId !== pdrag.pid) return;
+    if (!pdrag.ghost) { if (Math.hypot(e.clientX - pdrag.sx, e.clientY - pdrag.sy) < 6) return;
+      const gh = pdrag.ghost = document.createElement('img'); gh.src = pdrag.src; gh.alt = ''; gh.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;width:56px;height:56px;object-fit:contain;opacity:.7;'; document.body.appendChild(gh); }
+    pdrag.ghost.style.left = e.clientX - 28 + 'px'; pdrag.ghost.style.top = e.clientY - 28 + 'px';
+    icons.trash.classList.toggle('sel', overTrash(e));
+  });
+  window.addEventListener('pointerup', e => {
+    if (!pdrag || e.pointerId !== pdrag.pid) return;
+    const g = pdrag; pdrag = null; if (!g.ghost) return; g.ghost.remove(); pswallow = true; setTimeout(() => pswallow = false, 0);
+    icons.trash.classList.remove('sel'); if (overTrash(e)) PHS.trash(g.id);
+  });
+  window.addEventListener('pointercancel', () => { if (pdrag) { if (pdrag.ghost) pdrag.ghost.remove(); pdrag = null; icons.trash.classList.remove('sel'); } });
   icons.vir.addEventListener('click', e => { e.preventDefault(); if (window.virusRun) window.virusRun(); });
   /* '.' 숨기 (사용자 2026-12-05): 터진 얼굴 자국이 화면을 덮어 아이콘이 가려진 사이(사라지기 시작할 때)에 아이콘이 몰래 자리를 옮김 — 켜진 창 뒤에 통째로 가려지는 빈칸이 있으면 거기(여러 개면 랜덤),
      창이 없으면 눈에 잘 안 띄는 오른쪽 맨 아래 구석(차 있으면 왼쪽 맨 아래, 그것도 차 있으면 가까운 빈칸). 자리는 저장됨 */
@@ -3242,6 +3342,21 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       return D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
     if (NOTRASH.has(id) || out(id)) return;
     delete S.pos[id]; S.bin.push(id); save(); layout();
+  });
+
+  /* 사진 폴더 속 사진 오른쪽 클릭 = '열기'(굵게) / '휴지통으로 보내기' (아이콘 메뉴와 같은 모양) */
+  let menuPh = null;
+  $('phList').addEventListener('contextmenu', e => {
+    const a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); e.stopPropagation(); menuPh = a;
+    M.innerHTML = '<div data-k="phopen" style="font-weight:bold">열기</div><hr><div data-k="phdel">휴지통으로 보내기</div>';
+    const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+    M.style.display = 'block'; M.style.zIndex = 100000;
+    M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
+    M.style.top = Math.max(2, Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k)) + 'px';
+  });
+  M.addEventListener('click', e => {
+    const k = e.target.dataset.k, a = menuPh; if (!a || (k !== 'phopen' && k !== 'phdel')) return; menuPh = null; M.style.display = 'none'; M.style.zIndex = '';
+    if (k === 'phopen') a.click(); else PHS.trash(a.dataset.id);
   });
 
   /* 창 오른쪽 클릭 = 95의 시스템 메뉴 (사용자 2026-12-05): 제목 막대 우클릭·제목 아이콘 클릭·작업 표시줄 단추 우클릭.
