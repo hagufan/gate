@@ -1104,14 +1104,16 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     let glow = null;
     if (rp.glow > 0) {                                                  // 빛 번짐: 밝은 곳만 뽑아 크게 흐려서(작게 줄였다 키움) 붉은 주황으로 더함
       const m = document.createElement('canvas'); m.width = lw; m.height = lh; const mg = m.getContext('2d'), md = mg.createImageData(lw, lh);
-      for (let i = 0; i < p.length; i += 4) { const L = (p[i] + p[i + 1] + p[i + 2]) / 3, k = Math.max(0, (L - 165) / 90); md.data[i] = 255 * k; md.data[i + 1] = 110 * k; md.data[i + 2] = 60 * k; md.data[i + 3] = 255; }
+      const hist = new Uint32Array(256); for (let i = 0; i < p.length; i += 4) hist[((p[i] + p[i + 1] + p[i + 2]) / 3) | 0]++;   // 사진마다 밝은 쪽 15%부터 번지게 (어두운 사진도 번짐이 보이게, 사용자 2026-12-06 '코 주변만 됨')
+      let acc = 0, thr = 255; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= lw * lh * .15) { thr = v; break; } } thr = Math.max(90, Math.min(200, thr));
+      for (let i = 0; i < p.length; i += 4) { const L = (p[i] + p[i + 1] + p[i + 2]) / 3, k = Math.max(0, (L - thr) / (255 - thr)); md.data[i] = 255 * k; md.data[i + 1] = 110 * k; md.data[i + 2] = 60 * k; md.data[i + 3] = 255; }
       mg.putImageData(md, 0, 0);
-      const sm = document.createElement('canvas'), f = Math.max(4, Math.round(Math.min(lw, lh) / 40)); sm.width = Math.max(1, Math.round(lw / f)); sm.height = Math.max(1, Math.round(lh / f));
+      const sm = document.createElement('canvas'), f = Math.max(4, Math.round(Math.min(lw, lh) / 22)); sm.width = Math.max(1, Math.round(lw / f)); sm.height = Math.max(1, Math.round(lh / f));
       const sg = sm.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(m, 0, 0, sm.width, sm.height);
       mg.clearRect(0, 0, lw, lh); mg.imageSmoothingQuality = 'high'; mg.drawImage(sm, 0, 0, lw, lh);
       glow = mg.getImageData(0, 0, lw, lh).data;
     }
-    const q = 6 + rp.rough * .14, f = rp.fade / 50, tn = rp.tint / 50, gn = rp.grain / 50 * 12, vg = rp.vig / 50 * .35, gw = rp.glow / 100 * 1.1;
+    const q = 6 + rp.rough * .14, f = rp.fade / 50, tn = rp.tint / 50, gn = rp.grain / 50 * 12, vg = rp.vig / 50 * .35, gw = rp.glow / 100 * 1.4;
     for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
       const i = (y * lw + x) * 4, gx = Math.floor(sx / Z) + x, gy = Math.floor(sy / Z) + y, t = (BAY[(gy & 3) * 4 + (gx & 3)] + .5) / 16 - .5;
       const L = (p[i] + p[i + 1] + p[i + 2]) / 3, n = ((gx * 73856093 ^ gy * 19349663) >>> 0) % 1000 / 1000 - .5;   // n: 고정된 약한 결(필름 알갱이)
@@ -1274,34 +1276,36 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   function showStamp(c) {
     const on = c.kind === 'photo' && c.retro && c.st && c.st.on && stampText(c.st.text);
     if (!on) { ST.style.display = 'none'; return; }
-    stampCanvas(c.st.text, 2, ST); ST.style.display = 'block';
+    stampCanvas(c.st.text, c.st.size || 3, ST); ST.style.display = 'block';
     const tb = $('taskbar'); ST.style.top = (tb.offsetTop - ST.height - 10) + 'px';
   }
   { // 그 시절 사진 설정 창 (사용자 2026-12-06 '필터값을 조절하는 창 + 미리보기 + 날짜'): 막대를 움직이면 바로 미리보기, 확인해야 디스플레이 창에 반영
     const ROWS = [['dot', '점 크기', 1, 4], ['rough', '거칠기', 0, 100], ['fade', '빛바램', 0, 100], ['tint', '색 기운', 0, 100], ['grain', '알갱이', 0, 100], ['vig', '가장자리 어둡게', 0, 100], ['glow', '빛 번짐', 0, 100]];
     const P = document.createElement('div'); P.id = 'retroPop'; P.className = 'raise'; P.style.display = 'none';
-    P.innerHTML = `<div class="title">그 시절 사진 설정</div><div class="rbody"><div class="rpv"><figure><canvas class="rall sunk" width="120" height="225"></canvas>전체 · 눌러서 고르기</figure><figure><canvas class="rzoom sunk" width="180" height="225"></canvas>실제 크기 · 끌어서 옮기기</figure></div>`
+    P.innerHTML = `<div class="title">그 시절 사진 설정</div><div class="rbody"><div class="rpv"><figure><canvas class="rall sunk" width="120" height="225"></canvas>전체 · 눌러서 고르기</figure><figure><canvas class="rzoom sunk" width="180" height="225"></canvas><span class="rzf">돋보기 <select data-z><option value="0.5">50%</option><option value="1" selected>100% (실제)</option><option value="2">200%</option></select></span></figure></div>`
       + ROWS.map(([k, n, a, b]) => `<label class="rrow"><span>${n}</span><input type="range" min="${a}" max="${b}" step="1" data-k="${k}"><i data-v="${k}"></i></label>`).join('')
-      + `<div class="rdrow"><label><input type="checkbox" data-st="on"><span>날짜 넣기</span></label><input class="rdate" type="text" maxlength="14" spellcheck="false"></div>`
+      + `<div class="rdrow"><label><input type="checkbox" data-st="on"><span>날짜 넣기</span></label><input class="rdate" type="text" maxlength="14" spellcheck="false"><select class="rdsize" data-size><option value="2">작게</option><option value="3">보통</option><option value="4">크게</option></select></div>`
       + `<div class="cbtns"><span class="pbtn btn" data-b="def">기본값</span><span class="pbtn btn" data-b="ok">확인</span><span class="pbtn btn" data-b="no">취소</span></div></div>`;
     W.appendChild(P);
-    const cv = P.querySelector('.rzoom'), ctx = cv.getContext('2d'), AV = P.querySelector('.rall'), actx = AV.getContext('2d'), chk = P.querySelector('[data-st=on]'), dt = P.querySelector('.rdate');
-    let tmp = null, tst = null, img = null, imgSrc = '', raf = 0, pan = { x: 0, y: 0 };
+    const cv = P.querySelector('.rzoom'), ctx = cv.getContext('2d'), AV = P.querySelector('.rall'), actx = AV.getContext('2d'), chk = P.querySelector('[data-st=on]'), dt = P.querySelector('.rdate'), dsz = P.querySelector('[data-size]'), zsel = P.querySelector('[data-z]');
+    let tmp = null, tst = null, img = null, imgSrc = '', raf = 0, pan = { x: 0, y: 0 }, zf = 1;
     const vals = () => { for (const r of P.querySelectorAll('input[type=range]')) { r.value = tmp[r.dataset.k]; P.querySelector(`[data-v=${r.dataset.k}]`).textContent = r.dataset.k === 'dot' ? tmp.dot + '배' : tmp[r.dataset.k]; }
-      chk.checked = !!tst.on; dt.value = tst.text; dt.disabled = !tst.on; };
+      chk.checked = !!tst.on; dt.value = tst.text; dt.disabled = dsz.disabled = !tst.on; dsz.value = tst.size || 3; };
     // 사진이 바탕화면에 놓이는 방식 (화면 채우기 = 가득 차게 키움, 가운데·바둑판식 = 원래 크기): 배율 s, 왼쪽 위 자리 ox·oy (바탕화면 좌표)
     const layOf = (w, h) => { const Dw = D.offsetWidth, Dh = D.offsetHeight, s = edit.mode === 'cover' ? Math.max(Dw / w, Dh / h) : 1; return { Dw, Dh, s, ox: edit.mode === 'tile' ? 0 : (Dw - w * s) / 2, oy: edit.mode === 'tile' ? 0 : (Dh - h * s) / 2 }; };
-    const stampAt = (g, f, Dw, Dh) => { if (!(tst.on && stampText(tst.text))) return; const sc = stampCanvas(tst.text, 2), tb = $('taskbar');
-      g.imageSmoothingEnabled = true; g.drawImage(sc, (Dw - 18 - sc.width) * f, (tb.offsetTop - 10 - sc.height) * f, sc.width * f, sc.height * f); };
+    const stampAt = (g, f, Dw, x0, y0, ox) => { if (!(tst.on && stampText(tst.text))) return; const sc = stampCanvas(tst.text, tst.size || 3), tb = $('taskbar');   // 도장의 바탕화면 자리에서 (x0,y0)를 뺀 곳에 f배로
+      g.imageSmoothingEnabled = f < 1; g.drawImage(sc, (ox || 0) + (Dw - 18 - sc.width - x0) * f, (tb.offsetTop - 10 - sc.height - y0) * f, sc.width * f, sc.height * f); };
     function draw() {
       raf = 0; if (!(img && img.complete && img.naturalWidth)) return;
       const w = img.naturalWidth, h = img.naturalHeight, L = layOf(w, h), Z = tmp.dot;
       // 돋보기 = 실제 크기 그대로
-      const s = L.s, sw = Math.min(w, Math.ceil(cv.width / s)), sh = Math.min(h, Math.ceil(cv.height / s));
+      const s = L.s * zf, sw = Math.min(w, Math.ceil(cv.width / s)), sh = Math.min(h, Math.ceil(cv.height / s));   // zf = 보기 배율 (1 = 실제 크기)
       pan.x = Math.max(-(w - sw) / 2, Math.min((w - sw) / 2, pan.x)); pan.y = Math.max(-(h - sh) / 2, Math.min((h - sh) / 2, pan.y));
-      const sx = Math.floor(((w - sw) / 2 + pan.x) / Z) * Z, sy = Math.floor(((h - sh) / 2 + pan.y) / Z) * Z; draw.s = s;
-      ctx.fillStyle = edit.color || '#1d2350'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(retroPaint(img, sx, sy, sw, sh, tmp, w, h), Math.round((cv.width - sw * s) / 2), Math.round((cv.height - sh * s) / 2), sw * s, sh * s);
+      const sx = Math.floor(((w - sw) / 2 + pan.x) / Z) * Z, sy = Math.floor(((h - sh) / 2 + pan.y) / Z) * Z; draw.s = L.s;
+      ctx.fillStyle = edit.color || '#1d2350'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = zf < 1;
+      const zx = Math.round((cv.width - sw * s) / 2), zy = Math.round((cv.height - sh * s) / 2);
+      ctx.drawImage(retroPaint(img, sx, sy, sw, sh, tmp, w, h), zx, zy, sw * s, sh * s);
+      stampAt(ctx, zf, L.Dw, L.ox + sx * L.s - zx / zf, L.oy + sy * L.s - zy / zf);   // 돋보기 안에 들어오면 날짜도 (사용자 '자세히 보기에서 날짜 안 보임')
       // 전체 = 바탕화면 전체를 줄여서 (점이 너무 작아지니 점 크기 1로, 색·바램·가장자리·번짐·날짜를 봄)
       const f = AV.height / L.Dh, tw = Math.round(L.Dw * f), th = AV.height, t = document.createElement('canvas'); t.width = tw; t.height = th;
       const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
@@ -1311,19 +1315,23 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
       actx.fillStyle = edit.color || '#1d2350'; actx.fillRect(0, 0, AV.width, AV.height);
       const img2 = document.createElement('canvas'); img2.width = tw; img2.height = th; const g2 = img2.getContext('2d');   // 사진이 없는 칸은 바탕색으로 (가운데 모드)
       g2.drawImage(tr, 0, 0); g2.globalCompositeOperation = 'destination-in'; g2.drawImage(t, 0, 0);
-      actx.drawImage(img2, (AV.width - tw) / 2, 0); stampAt(actx, f, L.Dw, L.Dh);
+      actx.drawImage(img2, (AV.width - tw) / 2, 0); stampAt(actx, f, L.Dw, 0, 0, (AV.width - tw) / 2);
       actx.strokeStyle = '#ff5ca8'; actx.lineWidth = 1;                // 돋보기가 보는 자리
-      actx.strokeRect(Math.round((AV.width - tw) / 2 + (L.ox + sx * s) * f) + .5, Math.round((L.oy + sy * s) * f) + .5, Math.max(2, Math.round(cv.width * f)), Math.max(2, Math.round(cv.height * f)));
+      actx.strokeRect(Math.round((AV.width - tw) / 2 + (L.ox + sx * L.s) * f) + .5, Math.round((L.oy + sy * L.s) * f) + .5, Math.max(2, Math.round(cv.width / zf * f)), Math.max(2, Math.round(cv.height / zf * f)));
     }
+    function toStamp() {                                                // 날짜를 켜거나 고치면 돋보기를 도장 자리로 (도장이 오른쪽 아래에 오게)
+      if (!img || !img.naturalWidth) return; const L = layOf(img.naturalWidth, img.naturalHeight), tb = $('taskbar');
+      const vw = cv.width / zf, vh = cv.height / zf, cx = L.Dw - 8 - vw / 2, cy = tb.offsetTop - vh / 2;   // 돋보기 오른쪽 아래 = 도장 오른쪽 아래 조금 바깥
+      pan.x = (cx - L.ox) / L.s - img.naturalWidth / 2; pan.y = (cy - L.oy) / L.s - img.naturalHeight / 2; }
     AV.addEventListener('pointerdown', e => { if (!img || !img.naturalWidth) return; const r = AV.getBoundingClientRect(), k = AV.width / r.width, L = layOf(img.naturalWidth, img.naturalHeight), f = AV.height / L.Dh;
       const dx = ((e.clientX - r.left) * k - 2 - (AV.width - Math.round(L.Dw * f)) / 2) / f, dy = ((e.clientY - r.top) * k - 2) / f;   // 누른 자리 → 바탕화면 좌표 → 사진 좌표
       pan.x = (dx - L.ox) / L.s - img.naturalWidth / 2; pan.y = (dy - L.oy) / L.s - img.naturalHeight / 2; redraw(); });
     const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
     cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); let lx = e.clientX, ly = e.clientY; cv.style.cursor = 'grabbing';
-      cv.onpointermove = ev => { const k = cv.width / cv.getBoundingClientRect().width / (draw.s || 1); pan.x -= (ev.clientX - lx) * k; pan.y -= (ev.clientY - ly) * k; lx = ev.clientX; ly = ev.clientY; redraw(); };
+      cv.onpointermove = ev => { const k = cv.width / cv.getBoundingClientRect().width / ((draw.s || 1) * zf); pan.x -= (ev.clientX - lx) * k; pan.y -= (ev.clientY - ly) * k; lx = ev.clientX; ly = ev.clientY; redraw(); };
       cv.onpointerup = cv.onlostpointercapture = () => { cv.onpointermove = null; cv.style.cursor = ''; }; });
     function open() {
-      tmp = rpOf(edit); tst = { on: false, text: todayStamp(), ...(edit.st || {}) }; pan = { x: 0, y: 0 }; vals();
+      tmp = rpOf(edit); tst = { on: false, text: todayStamp(), size: 3, ...(edit.st || {}) }; pan = { x: 0, y: 0 }; zf = 1; zsel.value = '1'; vals();
       if (imgSrc !== edit.src) { imgSrc = edit.src; img = new Image(); img.onload = redraw; img.src = edit.src; }
       P.style.display = ''; P.style.left = Math.max(4, (W.offsetWidth - P.offsetWidth) / 2) + 'px'; P.style.top = '30px';
       addEventListener('keydown', key, true); redraw();
@@ -1335,8 +1343,10 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     P.addEventListener('input', e => {
       if (!tmp) return;
       if (e.target.type === 'range') { tmp[e.target.dataset.k] = +e.target.value; vals(); redraw(); }
-      else if (e.target === chk) { tst.on = chk.checked; dt.disabled = !tst.on; redraw(); }
-      else if (e.target === dt) { tst.text = dt.value; redraw(); }
+      else if (e.target === chk) { tst.on = chk.checked; dt.disabled = dsz.disabled = !tst.on; if (tst.on) toStamp(); redraw(); }
+      else if (e.target === dt) { tst.text = dt.value; toStamp(); redraw(); }
+      else if (e.target === dsz) { tst.size = +dsz.value; toStamp(); redraw(); }
+      else if (e.target === zsel) { zf = +zsel.value; redraw(); }
     });
     P.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return;
       if (b.dataset.b === 'def') { tmp = { ...RP0 }; vals(); redraw(); return; }
@@ -2818,6 +2828,8 @@ setLive(false);
   #retroPop .rdrow input[type=checkbox]:checked { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath d='M3 5h1v1h1v1h1v-1h1v-1h1v-1h1v-1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z' fill='%23222'/%3E%3C/svg%3E"); }
   #retroPop .rdate { flex: 1; min-width: 0; font: 13px var(--ui-title); padding: 3px 4px; border: 0; background: #fff; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi), inset 2px 2px var(--dk); }
   #retroPop .rdate:disabled { background: var(--face); color: #9b92b5; }
+  #retroPop select { font: 12px var(--ui-title); }
+  #retroPop .rzf { display: inline-flex; align-items: center; gap: 4px; }
   #retroPop .cbtns { display: flex; gap: 6px; justify-content: flex-end; }
   #retroPop .cbtns .pbtn { min-width: 64px; text-align: center; }
   #retroPop .cbtns .pbtn[data-b=def] { margin-right: auto; }
