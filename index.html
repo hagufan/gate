@@ -232,7 +232,7 @@
   #trashIc .crI { position: absolute; inset: 0; image-rendering: pixelated; background: url(assets/w9x/trash-crumple-spin.png?v=1205x) 0 0 / 672px 28px no-repeat; }
   #trashIc .heave { left: 14px; top: -18px; width: 68px; height: 108px; opacity: 1; z-index: 1; transform-origin: 50% 100%; background: url(assets/w9x/trash-full-heave.png?v=1205t) 0 0 / 2720px 108px no-repeat; }   /* 더미에 그려진 구겨진 종이 덩어리가 차례로 들썩 → 다 같이 펑 튀었다 내려앉음(40칸 2초, 통 도트는 그대로). 쓰레기는 이 뒤(z 0)에서 솟아 나옴 */
   :is(#trashIc[data-full]:not(.drag):not(.jorOn):hover, #trashIc[data-full].spill) .heave { display: block; animation: heave 2s steps(39) forwards, binRumble 2s forwards; }
-  :is(#trashIc[data-full]:not(.drag):not(.jorOn):hover, #trashIc[data-full].spill) .pic > img:first-child { visibility: hidden; }
+  html.hovReady :is(#trashIc[data-full]:not(.drag):not(.jorOn):hover, #trashIc[data-full].spill) .pic > img:first-child { visibility: hidden; }
   @keyframes heave { from { background-position: 0 0; } to { background-position: -2652px 0; } }
   @keyframes crSpin { from { background-position: 0 0; } to { background-position: -672px 0; } }
   #trashIc .pic > img:first-child { transform-origin: 50% 100%; }
@@ -366,7 +366,7 @@
     74% { transform: translate(6px, -22px) rotate(10deg); animation-timing-function: ease-in-out; }
     86% { opacity: 1; transform: translate(-3px, -12px) rotate(-6deg); animation-timing-function: ease-in; }
     96%, 100% { opacity: 0; z-index: 3; transform: translate(0, -4px) rotate(0); } }
-  #gameIc:hover .pic img, #noteIc:hover .pic img, #phIc:hover .pic img { visibility: hidden; }
+  html.hovReady #gameIc:hover .pic img, html.hovReady #noteIc:hover .pic img, html.hovReady #phIc:hover .pic img { visibility: hidden; }   /* 시트를 다 불러온 뒤에만 원래 그림을 숨김 (사용자 2026-12-05: 처음 올릴 때 아이콘이 잠깐 투명) */
   #donIc .pic img { transform-origin: 50% 100%; }
   #donIc:hover .pic img { animation: cheeseHop .9s ease-out; }
   @keyframes cheeseHop { 0% { transform: none; } 18% { transform: translateY(-14px) scale(.96, 1.05); } 36% { transform: translateY(0) scale(1.08, .9); }
@@ -930,6 +930,13 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
 /* 바탕화면 아이콘: 진짜 윈도우 95처럼 한 번 클릭 = 선택(+ '더블클릭해서 여세요' 풍선 도움말), 더블클릭 = 열기 (사용자 2026-12-05 '컨셉이면 더블클릭', '알아서').
    마우스로 누른 click은 여기서 막고, dblclick 때 click을 다시 보내서 원래 열기 동작(링크·창·게임·쭈랭이)을 그대로 씀.
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
+/* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
+   다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-folder-hover.png?v=1205e', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+  'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
+  'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
+  .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
+  .then(() => document.documentElement.classList.add('hovReady'));
 (function iconDbl() {
   const D = $('desktop'); let lastPT = 'mouse', tip = null, tipT = 0, lastT = 0;
   D.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; }, true);
