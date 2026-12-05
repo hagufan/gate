@@ -1351,7 +1351,17 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     P.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return;
       if (b.dataset.b === 'def') { tmp = { ...RP0 }; vals(); redraw(); return; }
       b.dataset.b === 'ok' ? ok() : close(); });
-    W.addEventListener('pointerdown', e => { if (P.style.display !== 'none' && !P.contains(e.target) && !e.target.closest('#dRetroSet')) close(); });
+    // 95처럼 이 창이 떠 있는 동안 뒤의 디스플레이 창은 못 누름 → 누르면 닫히지 않고 이 창 제목줄이 깜빡임 (사용자 2026-12-06 '다른 창 누르니 없어짐')
+    let bk = 0; const PT = P.querySelector('.title');
+    const blink = () => { clearInterval(bk); let n = 6; bk = setInterval(() => { PT.classList.toggle('off'); if (--n <= 0) { clearInterval(bk); PT.classList.remove('off'); } }, 80); };
+    const block = e => { if (P.style.display === 'none' || P.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') { activate(W); blink(); } };
+    ['pointerdown', 'mousedown', 'click', 'dblclick'].forEach(t => W.addEventListener(t, block, true));
+    // 제목줄을 잡고 끌기 (사용자 '이동도 안 됨'): 대문 밖으로 다 나가지는 않게
+    PT.addEventListener('pointerdown', e => { e.preventDefault(); PT.setPointerCapture(e.pointerId);
+      const k = W.offsetWidth / W.getBoundingClientRect().width, x0 = e.clientX, y0 = e.clientY, l0 = P.offsetLeft, t0 = P.offsetTop;
+      PT.onpointermove = ev => { P.style.left = Math.round(Math.max(60 - W.offsetLeft - P.offsetWidth, Math.min(D.offsetWidth - W.offsetLeft - 60, l0 + (ev.clientX - x0) * k))) + 'px';
+        P.style.top = Math.round(Math.max(-W.offsetTop, Math.min(D.offsetHeight - W.offsetTop - 60, t0 + (ev.clientY - y0) * k))) + 'px'; };
+      PT.onpointerup = PT.onlostpointercapture = () => { PT.onpointermove = null; }; });
     window.dispRetroClose = () => { if (P.style.display !== 'none') close(); };
   }
   /* 설정 유지 확인 (사용자 2026-12-06 '95처럼 모니터 설정 바꾸면 15초 안에 안 누르면 원래대로'): 배경·표시·바탕색·그 시절 설정 무엇이든 바뀐 채로 확인·적용하면 뜸 */
@@ -2809,6 +2819,7 @@ setLive(false);
   #retroPop .title { height: 24px; display: flex; align-items: center; padding: 0 4px; color: #fff; font: bold 14px/1 var(--ui-title);
     background: linear-gradient(90deg, #5C7CFF, #8fb2ff 55%, #c9b4ff); text-shadow: 1px 1px 0 #2b3a8f; }
   #retroPop .rbody { padding: 8px 10px 10px; }
+  #retroPop .title.off { background: linear-gradient(90deg, #b7c3ea, #dfe6fa); }   /* 깜빡일 때 = 비활성 제목줄 색 */
   #retroPop .rpv { display: flex; gap: 8px; justify-content: center; }
   #retroPop .rpv figure { margin: 0; text-align: center; font-size: 12px; color: #6a5f8a; }
   #retroPop .rpv canvas { display: block; padding: 2px; margin-bottom: 3px; background: #000; image-rendering: pixelated; touch-action: none; }
