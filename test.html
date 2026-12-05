@@ -2118,10 +2118,10 @@ let noT; $('donCancel').addEventListener('click', e => {
       ev.stopPropagation(); menu.style.display = 'none';
       if (pet.act && ['inbin', 'burst'].includes(pet.act.type)) { ev.preventDefault(); if (pet.act.type === 'inbin') binEscape(); return; }   // 통 안에서 누르면 펑 튀어나옴
       ev.preventDefault(); e.setPointerCapture(ev.pointerId);
-      const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, P = q => [(q.clientX - dr.left) * k, (q.clientY - dr.top) * k];
-      const [sx, sy] = P(ev), ox = pet.x - sx, oy = pet.y - sy; let dragging = false, hist = [[sx, sy, now()]];
+      const P = q => { const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width; return [(q.clientX - dr.left) * k, (q.clientY - dr.top) * k]; };   // 위치는 매번 새로 잼: 잡은 채로 휠을 굴려 화면이 움직여도 포인터에 붙어 있게 (사용자 2026-12-05)
+      const [sx, sy] = P(ev), ox = pet.x - sx, oy = pet.y - sy; let dragging = false, hist = [[sx, sy, now()]], lastQ = ev;
       const mv = q => {
-        const [px, py] = P(q);
+        lastQ = { clientX: q.clientX, clientY: q.clientY }; const [px, py] = P(q);
         if (locked) return;                                              // 고정돼 있으면 못 끌어냄
         if (!dragging && Math.hypot(px - sx, py - sy) > 5) { dragging = true; pet.surf = null; pet.act = { type: 'held' }; pet.cancelLift = true; e.style.cursor = 'grabbing'; }
         if (!dragging) return;
@@ -2129,8 +2129,10 @@ let noT; $('donCancel').addEventListener('click', e => {
         if (T) T.classList.toggle('sel', overBin(q.clientX, q.clientY));   // 휴지통 위 = 휴지통 이름 파랗게 (아이콘 끌 때와 같음)
         J.classList.toggle('sel', overHome(q.clientX, q.clientY));       // 집(JORAENG.exe 자리) 위 = 이름 파랗게
       };
+      const onScroll = () => { if (!dragging || pet.act?.type !== 'held') return; mv(lastQ); hist = [hist[hist.length - 1]]; };   // 휠로 움직인 거리는 던지는 세기에 안 넣음
+      addEventListener('scroll', onScroll, true);
       const up = q => {
-        e.removeEventListener('pointermove', mv); e.style.cursor = ''; if (T) T.classList.remove('sel'); J.classList.remove('sel');
+        removeEventListener('scroll', onScroll, true); e.removeEventListener('pointermove', mv); e.style.cursor = ''; if (T) T.classList.remove('sel'); J.classList.remove('sel');
         if (!dragging) return talk();
         if (q && overBin(q.clientX, q.clientY) && dropIn()) return;      // 휴지통 위에서 놓음 → 쏙
         if (q && overHome(q.clientX, q.clientY)) return goHome();         // 집 위에서 놓음 → '집에 돌아가서 쉬기'처럼 아이콘 속으로 (사용자 2026-12-05)
@@ -2139,6 +2141,7 @@ let noT; $('donCancel').addEventListener('click', e => {
         pet.act = { type: 'thrown', vx, vy, t: now() };
       };
       e.addEventListener('pointermove', mv); e.addEventListener('pointerup', up, { once: true });
+      e.addEventListener('lostpointercapture', () => removeEventListener('scroll', onScroll, true), { once: true });   // 어떤 식으로 놓쳐도 휠 따라가기는 끝
     });
     e.addEventListener('contextmenu', ev => { pet.lastAct = now(); pet.homing = false; petMenu(ev); });
     e.addEventListener('dblclick', e2 => { e2.stopPropagation(); if (!locked) goHome(); });
