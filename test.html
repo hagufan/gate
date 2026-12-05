@@ -1310,7 +1310,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
       const f = AV.height / L.Dh, tw = Math.round(L.Dw * f), th = AV.height, t = document.createElement('canvas'); t.width = tw; t.height = th;
       const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
       if (edit.mode === 'tile') { for (let y = 0; y < L.Dh; y += h) for (let x = 0; x < L.Dw; x += w) tg.drawImage(img, x * f, y * f, w * f, h * f); }
-      else tg.drawImage(img, L.ox * f, L.oy * f, w * s * f, h * s * f);
+      else tg.drawImage(img, L.ox * f, L.oy * f, w * L.s * f, h * L.s * f);   // 전체 그림은 돋보기 배율과 상관없이 (사용자 2026-12-06 '배율 바꾸니 왼쪽이 바뀜')
       const tr = retroPaint(t, 0, 0, tw, th, { ...tmp, dot: 1 }, tw, th);
       actx.fillStyle = edit.color || '#1d2350'; actx.fillRect(0, 0, AV.width, AV.height);
       const img2 = document.createElement('canvas'); img2.width = tw; img2.height = th; const g2 = img2.getContext('2d');   // 사진이 없는 칸은 바탕색으로 (가운데 모드)
