@@ -1687,7 +1687,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     w.innerHTML = `<div class="title"><img class="ic" src="assets/w9x/photo-s.png?v=1205w" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">${pname(p)}</span></div>`
       + `<div class="pv sunk"><img src="assets/photos/${p.src}?v=${PV}" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k)}" alt="" draggable="false"></div>`;
     const cb = document.querySelector('#note .cb[data-s=close]').cloneNode(true); w.querySelector('.title').append(cb);
-    cb.addEventListener('click', () => w.remove());                     // 창이 없어지면 위에 탄 쭈랭이는 알아서 떨어짐
+    cb.addEventListener('click', () => { if (flying) return;            // 사용자 2026-12-05 'X 누르면 어떤 건 그냥 사라지고 어떤 건 아이콘으로' → 사진 창도 '사진' 아이콘으로 날아 들어감
+      const from = rectOf(w.querySelector('.title')); w.style.display = 'none'; fly(w, from, iconRect('phIc')); w.remove(); });   // 창이 없어지면 위에 탄 쭈랭이는 알아서 떨어짐
     w.style.left = '-2000px'; w.style.top = '0px'; D.insertBefore(w, TB);
     w.addEventListener('pointerdown', () => activate(w));
     const t = w.querySelector('.title');
