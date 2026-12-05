@@ -580,7 +580,6 @@
       <div class="it big has"><img src="assets/w9x/sm-programs.png?v=1206d" alt=""><span>프로그램(<u>P</u>)</span><i class="arr"></i>
         <div class="sm raise">
           <div class="it" data-k="note"><img src="assets/w9x/memo-s.png?v=1206d" alt="">하구.txt</div>
-          <div class="it" data-k="photos" id="smPhotos" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" alt="">사진</div>
           <div class="it" data-k="don"><img src="assets/w9x/cheese-icon-s.png" alt="">DONATE.exe</div>
           <div class="it" data-k="game"><img src="assets/w9x/gamepad-s18.png?v=1206d" alt="">GAME.exe</div>
           <div class="it" data-k="jor"><img src="assets/w9x/joraeng-icon.png" alt="" style="width:16px;height:17px">JORAENG.exe</div>
@@ -907,12 +906,9 @@ $('gameIc').addEventListener('click', e => {
 });
 $('game').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('game'), 'gameIc'); window.haguRunReset && haguRunReset(); } });
 /* 하구 사진 폴더도 같은 방식 */
-/* 숨겨 둔 사진 폴더는 처음 찾아서 연 뒤에야 시작 메뉴 '프로그램'에도 보임 (사용자 2026-12-06 '숨겨진 요소인데 메뉴에 있으면 안 됨') */
-const PHKEY = 'hagu.found.photos', phFound = () => { $('smPhotos').style.display = ''; };
-try { if (localStorage.getItem(PHKEY)) phFound(); } catch (_) {}
+/* 숨겨 둔 사진 폴더는 시작 메뉴 '프로그램'에 넣지 않음 (사용자 2026-12-06 '숨겨진 요소인데 빼야', 찾은 뒤 보이게 했던 것도 '빼라') */
 $('phIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('phw'); if (flying) return;
-  try { localStorage.setItem(PHKEY, '1'); } catch (_) {} phFound();
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('phIc')); }
   else if (w.dataset.min) restore(w); else activate(w);
 });
