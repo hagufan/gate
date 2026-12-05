@@ -1042,6 +1042,8 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     try { await F.onDisconnect(mine).remove(); await F.set(mine, true); } catch (_) { top('연결하지 못했어요. 잠시 뒤에 다시 열어 주세요.'); return; }
     top('매칭 잡기를 누르면 기다리는 사람과 바로 붙어요.'); idle('대기 중이 아니에요'); show();
     subs.push(F.onValue(ref('on'), s => { $('omCount').textContent = s.size || 0; }));
+    subs.push(F.onValue(ref('wait/' + me), s => { if (s.exists() && !waiting) F.remove(ref('wait/' + me)); }));   // 줄에 안 서 있는데 내 자리가 남아 있으면 지움 (남은 자리 때문에 남이 빈 판에 잡히지 않게)
+    subs.push(F.onValue(ref('mt/' + me), s => { const gid = s.val(); if (gid && !waiting) { F.remove(ref('mt/' + me)); F.remove(ref('games/' + gid)); } }));   // 줄을 이미 떠났는데 잡힘 → 그 판을 지워 상대가 다시 찾게
   };
   window.omokClose = () => {
     if (!F) return; off(subs); off(wsubs); off(gsubs);
@@ -1074,6 +1076,8 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     } catch (_) { waiting = false; show(); top('매칭하지 못했어요. 다시 눌러 주세요.'); idle('대기 중이 아니에요'); return; }
     if (!waiting) return;   // 그 사이 취소·창 닫음
     if (partner) {   // 기다리던 사람을 잡음 → 판을 만들고 알려 줌 (흑·백은 랜덤)
+      const alive = await F.get(ref('on/' + partner)).then(s => s.exists()).catch(() => true);
+      if (!alive) { waiting = false; return match(); }   // 창을 닫고 남은 줄 자리 → 건너뛰고 다시
       const gid = partner + '_' + me, blackMe = Math.random() < .5, G = { b: blackMe ? me : partner, w: blackMe ? partner : me, t: F.serverTimestamp() };
       try { await F.set(ref('games/' + gid), G); await F.set(ref('mt/' + partner), gid); }
       catch (_) { waiting = false; show(); top('판을 만들지 못했어요. 다시 눌러 주세요.'); idle('대기 중이 아니에요'); return; }
@@ -1104,7 +1108,9 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     top(game.mine === 1 ? '매칭됐어요! 나는 흑, 내가 먼저 둬요.' : '매칭됐어요! 나는 백, 상대가 먼저 둬요.'); turnText(); draw();
     const w = $('omok'); if (w.dataset.min) restore(w); else activate(w);
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
-    const gone = () => { if (game && game.id === id && !over) { over = 'left'; top('상대가 나갔어요. 이 판은 내가 이긴 걸로!'); turnText(); draw(); show(); } };
+    const gone = () => { if (!game || game.id !== id || over) return;
+      if (!moves.length) { off(gsubs); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; show(); match(); return; }   // 한 수도 안 뒀는데 상대가 없어짐 → 조용히 다시 찾기
+      over = 'left'; top('상대가 나갔어요. 이 판은 내가 이긴 걸로!'); turnText(); draw(); show(); };
     gsubs.push(F.onValue(ref('games/' + id), s => { if (!s.exists()) gone(); }));
     gsubs.push(F.onValue(ref('on/' + opp), s => { if (!s.exists()) gone(); }));
   }
