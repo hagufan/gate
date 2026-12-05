@@ -2361,7 +2361,7 @@ let glowT = 0;
   const URL_ = RELAY;
   if (/[?&]live=/.test(location.search)) return;                        // 확인용 주소면 손으로 켠 상태 유지
   if (!URL_) return;
-  // 1분마다(사용자 2026-12-05). 탭을 안 보고 있으면 3분마다(아예 멈추면 창이 '숨김'으로 잡히는 환경에서 안 꺼진 채 남았음, 사용자 '손대니까 꺼졌어'),
+  // 20초마다(사용자 2026-12-06, 전엔 1분). 탭을 안 보고 있으면 3분마다(아예 멈추면 창이 '숨김'으로 잡히는 환경에서 안 꺼진 채 남았음, 사용자 '손대니까 꺼졌어'),
   // 다시 보거나 누르면 20초 넘었을 때 바로 한 번. 브라우저 캐시는 안 씀(no-store) — 늦어질 수 있는 건 Worker 캐시 60초 + 치지직 쪽 반영뿐
   let fails = 0, last = 0, busy = false;
   const log = window.__onairLog = [];                                  // 확인용 기록 (실제 대문 전에 지울 것)
@@ -2373,9 +2373,9 @@ let glowT = 0;
       .catch(e => { fails++; log.push([new Date().toTimeString().slice(0, 8), 'fail', String(e)]); if (fails === 1) console.info('[ON AIR] 방송 상태를 못 읽음:', e); })
       .finally(() => { busy = false; });
   };
-  const gap = () => (document.hidden ? 180000 : 60000) * Math.min(4, 1 + fails);   // 실패가 이어지면 천천히 (멈추지는 않음)
+  const gap = () => (document.hidden ? 180000 : 20000) * Math.min(4, 1 + fails);   // 보고 있으면 20초마다 (사용자 2026-12-06 '키자마자 바로') · 실패가 이어지면 천천히 (멈추지는 않음)
   setInterval(() => { if (Date.now() - last >= gap()) ask(); }, 5000);
-  const poke = () => { if (!document.hidden && Date.now() - last >= 20000) ask(); };
+  const poke = () => { if (!document.hidden && Date.now() - last >= 10000) ask(); };
   document.addEventListener('visibilitychange', poke); addEventListener('focus', poke); document.addEventListener('pointerdown', poke, true);
   ask();
 })();
