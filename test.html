@@ -1446,7 +1446,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     clearTimeout(jPlay.t); if (ms) jPlay.t = setTimeout(() => T.classList.remove(cls), ms); }
   function enterBin() {   // 사용자 2026-12-05: '쭈랭이가 들어가면 안에 있던 쓰레기들이 풍압에 의해 올라와서 쭈랭이 위로 쌓인 것처럼'
     pet.surf = null; hidePop(); pet.inPic = true; pet.jpHide = false;
-    if (!pet.binned) binIcon(true);   // 혼자 뛰어든 때도 휴지통 목록에 '쭈랭이'가 보이고 아이콘 이름이 사라짐 (사용자 2026-12-05: 다이빙했는데 휴지통을 열면 없다고 뜸). 튀어나오면 다시 생김
+    if (!pet.binned) binIcon(true, true);   // 혼자 뛰어든 때도 휴지통 목록에는 '쭈랭이'가 보임. JORAENG.exe 이름은 끌어다 넣었을 때만 사라짐 (사용자 2026-12-05)
     T.classList.remove(...JCLS); T.classList.add('jorOn');
     T.setAttribute('data-full', '');                                   // 높이 계산은 찬 통 기준 (통 그림은 숨기고 .jb/.jf가 그림)
     void T.offsetWidth; T.classList.add('jorGulp'); jPlay(REALF() ? 'jEnterF' : 'jEnter', 1250);
@@ -1483,7 +1483,7 @@ let noT; $('donCancel').addEventListener('click', e => {
      끌어서 넣은 동안은 JORAENG.exe 아이콘(이름 포함)이 바탕화면에서 사라짐(휴지통에 든 것) → 펑 튀어나오는 순간 다시 생김. 혼자 뛰어든 때는 그대로. */
   function overHome(cx, cy) { if (J.classList.contains('binned') || J.classList.contains('drag')) return false; const r = J.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6; }
   function overBin(cx, cy) { if (!T || !T.offsetParent || T.classList.contains('drag')) return false; const r = T.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10; }
-  function binIcon(on) { if (pet) pet.binned = on; J.classList.toggle('binned', on); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: on })); if (!on) { J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); } }
+  function binIcon(on, listOnly) { const was = J.classList.contains('binned'); if (pet) pet.binned = on; J.classList.toggle('binned', on && !listOnly); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: on })); if (!on && was) { J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); } }   // listOnly = 혼자 뛰어듦: 휴지통 목록에만 넣고 아이콘 이름은 그대로
   function dropIn() {                                                  // 도움닫기 없이: 놓은 자리에서 살짝 떴다가 하나의 포물선으로 통 입구에 쏙 (dive와 같은 'air' 동작)
     const g = binGeo(); if (!g || !pet) return false;
     lastBin = now(); pet.dir = g.cx < pet.x ? -1 : 1; pet.surf = null; pet.sl = null; hidePop(); binIcon(true);
@@ -2251,7 +2251,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     pet.x = Math.max(g.cx - 40, Math.min(g.cx + 40, ev.detail.x)); pet.y = Math.min(ev.detail.y + 30, g.rim - 6);   // 아이콘을 놓은 자리(그림 발치)에서
     dropIn(); draw();
   });   // 휴지통을 눌러도 튀어나옴
-  function goHome() { hidePop(); menu.style.display = 'none'; clearBin(); if (!pet) return; cancelAnimationFrame(raf); pet.el.remove(); pet = null; J.classList.remove('out', 'binned'); }
+  function goHome() { hidePop(); menu.style.display = 'none'; clearBin(); if (!pet) return; cancelAnimationFrame(raf); pet.el.remove(); pet = null; J.classList.remove('out', 'binned'); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: false })); }
   J.addEventListener('click', e => e.preventDefault());
   /* 아이콘에 마우스를 올리면 아이콘 자리에서 조랭이가 꼼지락(대기 동작)을 반복하고, 그때 더블클릭하면 그 칸에서 그대로 이어서 나옴 (사용자 2026-12-04) */
   let hov = null;
