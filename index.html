@@ -1860,7 +1860,8 @@ let noT; $('donCancel').addEventListener('click', e => {
   const PHOTOS = []; fetch('assets/photos/photos.json?v=' + PV).then(r => r.json()).then(a => { PHOTOS.push(...a); fillFolder(); }).catch(() => {});
   function fillFolder() {                                               // '하구 사진' 폴더 창: 사진 목록. 누르면 그 사진 창이 썸네일에서 날아 나옴
     const L = document.getElementById('phList'); if (!L) return;
-    L.innerHTML = PHOTOS.map((p, i) => `<a href="#" data-i="${i}"><span class="th"><img src="assets/photos/${p.src}?v=${PV}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
+    const order = PHOTOS.map((p, i) => [p, i]).sort((a, b) => pname(a[0]).localeCompare(pname(b[0]), 'ko'));   // 95 탐색기처럼 이름순 (사용자 '사진 정렬')
+    L.innerHTML = order.map(([p, i]) => `<a href="#" data-i="${i}"><span class="th"><img src="assets/photos/${p.src}?v=${PV}" alt="" draggable="false"></span><span class="n">${pname(p)}</span></a>`).join('');
     document.getElementById('phStat').textContent = `개체 ${PHOTOS.length}개`;
     L.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (flying) return;
       const F = document.getElementById('phw'), w = photoWin(PHOTOS[+a.dataset.i]), dw = D.offsetWidth;
@@ -1871,7 +1872,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     });
   }
   let lastPhoto = now(), photoSeq = 0, lastSrc = '';
-  const pname = p => (p.name || (p.who || '하구') + '_' + String(PHOTOS.filter(q => !q.name && (q.who || '하구') === (p.who || '하구')).indexOf(p) + 1).padStart(2, '0')) + '.jpg';   // 여린_01…·하구_01… 따로 번호 (사용자 2026-12-06)   // 고양이는 이름으로: 젤리(치즈)·꼬비(검정·흰)
+  const pbase = p => p.name || p.who || '하구';   // 고양이도 젤리_01·꼬비_01처럼 번호 (사용자 2026-12-06 '통일성')
+  const pname = p => pbase(p) + '_' + String(PHOTOS.filter(q => pbase(q) === pbase(p)).indexOf(p) + 1).padStart(2, '0') + '.jpg';   // 여린_01…·하구_01… 따로 번호 (사용자 2026-12-06)   // 고양이는 이름으로: 젤리(치즈)·꼬비(검정·흰)
   const FLOOR = () => D.clientHeight - TB.offsetHeight;
   function photoWin(p) {
     if (!p) { const pool = PHOTOS.filter(q => q.src !== lastSrc); p = pick(pool.length ? pool : PHOTOS); } lastSrc = p.src;
