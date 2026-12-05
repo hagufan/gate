@@ -1029,12 +1029,12 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-fold
   const offClose = () => { flyAway(off, $('start')); dim.style.display = 'none'; };   // 절대 안 꺼짐: 닫으면 그냥 바탕화면
   $('offOk').addEventListener('click', offClose); off.querySelector('.cb[data-s=close]').addEventListener('click', offClose);
 })();
-/* 하구시(처음 이름 여린시): 시계가 5:06(오전·오후 둘 다, 작업 표시줄 시계가 12시간제라)인 1분 동안만. 들어설 때 한 번 알림창+폭죽+꼬깔모자 창, 5:07이 되면 둘 다 닫힘.
+/* 하구시(처음 이름 여린시): 05:06(오전)인 1분 동안만. 오후 5:06은 17:06이라 안 함 (사용자 2026-12-05). 들어설 때 한 번 알림창+폭죽+꼬깔모자 창, 5:07이 되면 둘 다 닫힘.
    확인용: 주소 끝 ?yeorin=1 (계속 여린시) 또는 콘솔 yeorinTest(초) — 실제 대문 전에 지울 것 */
 (function yeorin() {
   const D = $('desktop'), M = $('yeorinMsg'), W = $('yeorinW'), cv = $('confetti');
   let on = false, fake = 0;
-  const isTime = () => { const d = new Date(); return Date.now() < fake || (d.getMinutes() === 6 && d.getHours() % 12 === 5); };
+  const isTime = () => { const d = new Date(); return Date.now() < fake || (d.getMinutes() === 6 && d.getHours() === 5); };
   function view() { const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width; return { k, top: Math.max(0, -dr.top * k), h: Math.min(innerHeight * k, D.offsetHeight) }; }
   function place(w, dx, dy) {                                           // 지금 보이는 화면 가운데 기준
     w.style.visibility = 'hidden'; w.style.display = ''; const v = view();
