@@ -1737,6 +1737,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     }))); }
     return per.get(key);
   }
+  window.wallNow = () => cur;   // '.' 숨기가 배경 색을 잴 때 씀
   let cur = { ...DEF }, edit = null, photo = null;                       // photo: 지금 고른(또는 저장된) 내 사진
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') { cur = { ...DEF, ...v }; if (cur.src) photo = { src: cur.src, name: cur.name }; } } catch (_) {}
   const bgOf = (c, k) => {                                              // k: 미리보기 축소 비율 (가운데·바둑판식 크기를 화면과 같게 보이게)
@@ -4530,6 +4531,42 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* '.' 숨기 (사용자 2026-12-05): 터진 얼굴 자국이 화면을 덮어 아이콘이 가려진 사이(사라지기 시작할 때)에 아이콘이 몰래 자리를 옮김 — 켜진 창 뒤에 통째로 가려지는 빈칸이 있으면 거기(여러 개면 랜덤),
      창이 없으면 눈에 잘 안 띄는 오른쪽 맨 아래 구석(차 있으면 왼쪽 맨 아래, 그것도 차 있으면 가까운 빈칸). 자리는 저장됨 */
   D.addEventListener('virushide', hideVir);
+  /* '.' 숨을 자리 색 맞추기 (사용자 2026-12-06 '구석탱이 또는 바탕화면 색이 자기 색이랑 비슷한 곳만, 비슷한 색이 없으면 아쉬운 거고'):
+     '.' 그림의 평균 색과 칸마다 배경 평균 색을 비교. 배경은 1/4 크기로 한 번 그려 둠 — 움직이는 배경이면 첫 장면 그림(poster.jpg), 내 사진이면 맞춤·가운데·바둑판 그대로, 단색이면 색 정보 없음.
+     '.'을 누를 때(터지는 동안) 미리 그려 둬서 숨을 땐 바로 씀 */
+  const virBg = { key: '', busy: '', data: null, w: 0, h: 0, K: 4 }; let virCol = null;
+  function virColor() {
+    if (virCol) return virCol; const im = icons.vir.querySelector('.pic img'); if (!im || !im.complete || !im.naturalWidth) return null;
+    try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let r = 0, gg = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      if (n) virCol = [r / n, gg / n, b / n]; } catch (_) {}
+    return virCol;
+  }
+  function virBgPrep() {
+    const c = window.wallNow ? window.wallNow() : { kind: 'goods' };
+    const src = c.kind === 'goods' ? 'assets/live-wall/poster.jpg' : c.kind === 'photo' && c.src ? (c.retro && c.rsrc ? c.rsrc : c.src) : '';
+    const DW = D.clientWidth, DH = D.clientHeight, key = [c.kind, c.mode, c.color, src.length, src.slice(-48), DW, DH].join('|');
+    if (virBg.key === key || virBg.busy === key || !DW) return; virBg.busy = key;
+    const K = virBg.K, w = Math.ceil(DW / K), h = Math.ceil(DH / K);
+    const done = im => { try { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+        g.fillStyle = c.kind === 'goods' ? '#1d2350' : c.color || '#000'; g.fillRect(0, 0, w, h);
+        if (im) { const iw = im.naturalWidth, ih = im.naturalHeight; g.save(); g.scale(1 / K, 1 / K);
+          if (c.kind === 'goods') g.drawImage(im, 0, 0, 834, 834 * ih / iw);
+          else if (c.mode === 'cover') { const k = Math.max(DW / iw, DH / ih); g.drawImage(im, (DW - iw * k) / 2, (DH - ih * k) / 2, iw * k, ih * k); }
+          else if (c.mode === 'center') g.drawImage(im, Math.round((DW - iw) / 2), Math.round((DH - ih) / 2));
+          else for (let y = 0; y < DH; y += ih) for (let x = 0; x < DW; x += iw) g.drawImage(im, x, y);
+          g.restore(); }
+        virBg.data = g.getImageData(0, 0, w, h).data; virBg.w = w; virBg.h = h; virBg.key = key; virBg.solid = !im; } catch (_) {}
+      if (virBg.busy === key) virBg.busy = ''; };
+    if (!src) return done(null);
+    const im = new Image(); im.onload = () => done(im); im.onerror = () => { if (virBg.busy === key) virBg.busy = ''; }; im.src = src;
+  }
+  const bgAvg = (x0, y0, x1, y1) => { const { data, w, h, K } = virBg; let r = 0, g = 0, b = 0, n = 0;
+    for (let y = Math.max(0, Math.floor(y0 / K)); y < Math.min(h, Math.ceil(y1 / K)); y++) for (let x = Math.max(0, Math.floor(x0 / K)); x < Math.min(w, Math.ceil(x1 / K)); x++) { const i = (y * w + x) * 4; r += data[i]; g += data[i + 1]; b += data[i + 2]; n++; }
+    return n ? [r / n, g / n, b / n] : null; };
+  icons.vir.addEventListener('pointerdown', () => { virColor(); virBgPrep(); });
+  setTimeout(() => { virColor(); virBgPrep(); }, 4000);
   function hideVir() {
     /* 숨을 곳 = 내 폴더 하나하나 + 열린 창 하나하나를 한 목록에 넣고 전부 같은 확률 (사용자 2026-12-06 '폴더 속·창 뒤 반반 말고 다 랜덤').
        폴더는 바탕화면 폴더(1단)나 그 안의 폴더(2단)만, 휴지통에 든 폴더는 X (사용자 2026-12-06 '너무 깊숙한 폴더는 말고').
@@ -4561,8 +4598,20 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (pk && pk.f) { delete S.from.vir; putIn('vir', pk.f); save(); layout(); if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} return; }
     if (out('vir')) return;
     const cs = pk ? byWin.get(pk.w) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
-    if (!c) { const ban = new Set(used); ban.add(cur);   /* 원래 자리로는 절대 안 감 (사용자 2026-12-06 '터트리고 도망가면 원래 자리로는 안 가게, 그대로 있으면 숨는 느낌이 안 남'): 이미 오른쪽 아래 구석에 있으면 왼쪽 아래로 */
-      const br = [COLS - 1, ROWS - 1], bl = [0, ROWS - 1]; c = !ban.has(cellKey(br)) ? br : !ban.has(cellKey(bl)) ? bl : nearestFree(br, ban); }
+    if (!c) {   /* 숨을 창·폴더가 없을 때: 네 구석(구석 칸 + 바로 옆 두 칸)과 배경 색이 '.'과 비슷한 칸(가까운 순 4칸, 너무 다르면 뺌) 중 랜덤.
+                   원래 자리는 절대 안 감 (사용자 2026-12-06 '그대로 있으면 숨는 느낌이 안 남') */
+      virBgPrep(); const ban = new Set(used); ban.add(cur); const free = [];
+      for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (!ban.has(cellKey([q, r]))) free.push([q, r]);
+      const CORN = [[0, 0], [COLS - 1, 0], [0, ROWS - 1], [COLS - 1, ROWS - 1]];
+      const pool = free.filter(p => CORN.some(k => Math.abs(p[0] - k[0]) + Math.abs(p[1] - k[1]) <= 1));
+      const vc = virColor();
+      if (vc && virBg.data && !virBg.solid) {
+        const like = free.map(p => { const x = X0 + p[0] * CW, y = Y0 + p[1] * RH, m = bgAvg(x + vb[0], y + vb[1], x + vb[2], y + vb[3]);
+          return [m ? Math.hypot(m[0] - vc[0], m[1] - vc[1], m[2] - vc[2]) : 1e9, p]; }).filter(e => e[0] < 95).sort((a, b) => a[0] - b[0]).slice(0, 4);
+        for (const [, p] of like) if (!pool.some(o => o[0] === p[0] && o[1] === p[1])) pool.push(p);
+        window.__virLike = like.map(e => [e[1], Math.round(e[0])]);   // 확인용
+      }
+      c = pool.length ? pool[Math.floor(Math.random() * pool.length)] : nearestFree([COLS - 1, ROWS - 1], ban); }
     S.pos.vir = c; save();
     layout();   // 가려져 있을 때라 순간이동
   }   // 다른 아이콘처럼 한 번 누르면 실행 (사용자 2026-12-05)
