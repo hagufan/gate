@@ -188,7 +188,7 @@
   #desktop { isolation: isolate; }
   #liveWall { position: absolute; left: 0; top: 0; width: 834px; height: 1661px; border: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
   #liveWall.on { opacity: 1; }
-  #desktop.liveWait { background-image: none !important; }   /* 불러오는 동안은 남색 바탕만 (정지 그림은 하구 크기가 달라 바뀔 때 튐). 8초 안에 안 되면 정지 그림 */
+  #desktop.liveWait { background: #1d2350 url(assets/live-wall/poster.jpg) 0 0 / 834px auto no-repeat !important; }   /* 불러오는 동안은 움직이는 배경의 첫 장면(0초)을 찍은 그림 → 준비되면 그 위로 같은 장면이 겹쳐 떠서 안 튐 (사용자 2026-12-06 '처음 로딩 때 단색이었다가 나옴'). 8초 안에 안 되면 정지 그림 */
   /* 사용자 2026-12-04: '제일 큰 아이콘 기준으로 밑에 글이랑 간격 맞추고 그 여백으로'. 그림 칸을 모두 96x96(조랭이 크기)로 고정, 그림은 칸 정가운데(사용자: 96x96 가운데에 정렬) → 이름표 높이·간격이 모두 같음 */
   .dicon .pic { width: 96px; height: 96px; display: inline-flex; align-items: center; justify-content: center; vertical-align: top; }
   .dicon .pic img { margin: 0; display: block; }
@@ -446,6 +446,7 @@
 
 
 <div id="desktop">
+  <link rel="preload" href="assets/live-wall/poster.jpg" as="image">
   <iframe id="liveWall" src="assets/live-wall/index.html" title="" aria-hidden="true" tabindex="-1" scrolling="no"></iframe>
   <!-- 바탕화면: XP 블리스 구도(하늘 + 굽은 언덕)를 달나라로. 매끄러운 벡터 그림 -->
   <svg id="wall" width="834" height="1350" viewBox="0 0 834 1350">
@@ -1716,15 +1717,24 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     G.imageSmoothingEnabled = false; G.drawImage(a, 0, 0, lw * Z, lh * Z);
     return b;
   }
+  /* 필터 결과 저장 (사용자 2026-12-06 '필터 사진이 처음엔 원본이었다가 나중에 필터'): 사진+설정 키로 IndexedDB 'hagu-wall'에 그림(blob)을 3장까지.
+     다음에 열면 계산 없이 바로 씀. retroPaint를 바꾸면 RV를 올려서 옛 저장본을 안 쓰게 */
+  const RV = 'r1', hsh = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + t.length; };
+  let wdbp = null;
+  const wdb = () => wdbp || (wdbp = new Promise(ok => { try { const r = indexedDB.open('hagu-wall', 1); r.onupgradeneeded = () => r.result.createObjectStore('r'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (_) { ok(null); } }));
+  const rGet = k => wdb().then(d => d && new Promise(ok => { try { const q = d.transaction('r').objectStore('r').get(k); q.onsuccess = () => ok(q.result && q.result.b || null); q.onerror = () => ok(null); } catch (_) { ok(null); } }));
+  const rPut = (k, b) => wdb().then(d => { if (!d) return; try { const os = d.transaction('r', 'readwrite').objectStore('r'), old = [];
+    os.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (c.key !== k) old.push([c.value.t || 0, c.key]); c.continue(); return; }
+      old.sort((a, b) => b[0] - a[0]).slice(2).forEach(([, x]) => os.delete(x)); os.put({ b, t: Date.now() }, k); }; } catch (_) {} });
   function retroOf(src, rp) {
     const key = JSON.stringify(rp); let per = RETRO.get(src); if (!per) { per = new Map(); RETRO.set(src, per); if (RETRO.size > 2) RETRO.delete(RETRO.keys().next().value); }
-    if (!per.has(key)) { if (per.size > 3) per.delete(per.keys().next().value); per.set(key, new Promise(ok => {
+    if (!per.has(key)) { if (per.size > 3) per.delete(per.keys().next().value); const dk = RV + '|' + key + '|' + hsh(src); per.set(key, rGet(dk).then(hit => hit ? URL.createObjectURL(hit) : new Promise(ok => {
       const im = new Image(); im.onload = () => {
         const w = im.naturalWidth, h = im.naturalHeight, b = retroPaint(im, 0, 0, w, h, rp, w, h);
-        b.toBlob(bl => ok(URL.createObjectURL(bl)), 'image/png');
+        b.toBlob(bl => { if (!bl) return ok(src); rPut(dk, bl); ok(URL.createObjectURL(bl)); }, 'image/png');
       };
       im.onerror = () => ok(src); im.src = src;
-    })); }
+    }))); }
     return per.get(key);
   }
   let cur = { ...DEF }, edit = null, photo = null;                       // photo: 지금 고른(또는 저장된) 내 사진
@@ -1740,7 +1750,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   function apply(c) {
     if (c.kind === 'photo' && c.retro && !c.rsrc) { const s0 = c.src, k0 = JSON.stringify(rpOf(c)); retroOf(s0, rpOf(c)).then(r => { if (c.src === s0 && JSON.stringify(rpOf(c)) === k0) { c.rsrc = r; apply(c); } }); }
     D.style.imageRendering = c.kind === 'photo' && c.retro ? 'pixelated' : '';
-    const b = bgOf(c, 1); D.style.background = b || ''; $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
+    const b = c.kind === 'photo' && c.retro && !c.rsrc ? c.color : bgOf(c, 1); D.style.background = b || '';   // 필터본이 준비될 때까지 원본은 안 보이고 바탕색만 (사용자 2026-12-06) $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
     showStamp(c);
   }
   function preview() {
