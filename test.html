@@ -4335,9 +4335,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   }
   function jorErrClose() {
     const E = $('jorErr'); if (E.style.display === 'none' || E.classList.contains('duck')) return; clearTimeout(E._t);
-    if (!E.classList.contains('peek')) { E.style.display = 'none'; return; }
-    E.classList.add('duck'); setTimeout(() => { E.style.display = 'none'; E.classList.remove('peek', 'duck');   // 얼굴이 먼저 쏙 숨고 창이 닫힘
-      if (S.bin.includes('vir')) { S.bin = S.bin.filter(k => k !== 'vir'); delete S.from.vir; sel.delete('vir'); save(); layout(); D.dispatchEvent(new CustomEvent('virushide')); } }, 330);   // → 휴지통에서 사라져 창 뒤에 숨음
+    const gone = () => { if (S.bin.includes('vir')) { S.bin = S.bin.filter(k => k !== 'vir'); delete S.from.vir; sel.delete('vir'); save(); layout(); D.dispatchEvent(new CustomEvent('virushide')); } };   // → 휴지통에서 사라져 창 뒤에 숨음
+    if (!E.classList.contains('peek')) { E.style.display = 'none'; E.classList.remove('peek', 'duck'); return gone(); }   // 2026-12-06 '얼굴이 나오기 전에 바로 확인 누르면 그대로 휴지통에 있음' → 그때도 숨음
+    E.classList.add('duck'); setTimeout(() => { E.style.display = 'none'; E.classList.remove('peek', 'duck'); gone(); }, 330);   // 얼굴이 먼저 쏙 숨고 창이 닫힘
   }
   $('jeOk').addEventListener('click', jorErrClose); $('jorErr').querySelector('.cb[data-s=close]').addEventListener('click', jorErrClose);
   function delSel() { const ks = delKeys(); if (sel.has('vir')) virNope(); if (sel.has('jor')) { sel.delete('jor'); jorOut(); } if (!ks.length) return;
