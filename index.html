@@ -1372,12 +1372,10 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     for (let i = 0; i < N; i++) { const p = i * CS + CS / 2 - 1; g.fillRect(CS / 2 - 1, p, CS * (N - 1) + 2, 2); g.fillRect(p, CS / 2 - 1, 2, CS * (N - 1) + 2); }
     for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { g.fillStyle = '#b48ee0'; g.fillRect(x * CS + CS / 2 - 3, y * CS + CS / 2 - 3, 6, 6); }
     if (board) for (let i = 0; i < N * N; i++) if (board[i]) stone((i % N) * CS + CS / 2, Math.floor(i / N) * CS + CS / 2, board[i]);
-    // 마지막 수 꺾쇠 (쭈랭이 아이콘 테두리에 맞춤): 상대가 마지막에 둔 수 = 빨강, 내가 마지막에 둔 수 = 파랑 (사용자 2026-12-06 '같은 색 말고 하나는 빨강 하나는 다른 색')
-    for (let j = Math.max(0, moves.length - 2); j < moves.length && game; j++) {
-      const v = moves[j], cx = (v % N) * CS + CS / 2, cy = Math.floor(v / N) * CS + CS / 2, own = (j % 2 ? 2 : 1) === game.mine;
-      const x0 = cx - 17, y0 = cy - 18, x1 = cx + 16, y1 = cy + 17, L = 9, T = 3; g.fillStyle = own ? '#2f7fe6' : '#e8304a';
-      g.fillRect(x0, y0, L, T); g.fillRect(x0, y0, T, L); g.fillRect(x1 - L + 1, y0, L, T); g.fillRect(x1 - T + 1, y0, T, L);
-      g.fillRect(x0, y1 - T + 1, L, T); g.fillRect(x0, y1 - L + 1, T, L); g.fillRect(x1 - L + 1, y1 - T + 1, L, T); g.fillRect(x1 - T + 1, y1 - L + 1, T, L); }
+    /* 마지막 수 표시 (사용자 2026-12-06 '꺾쇠 별로, 마지막에 둔 돌 하나만 가운데 점으로: 흰돌 = 빨간 점, 검은돌 = 흰 점'):
+       쭈랭이 두 눈 사이(그림 7~8칸, 8~9줄 = 빈 자리)에 2x2도트 점 */
+    if (game && moves.length) { const j = moves.length - 1, v = moves[j], cx = (v % N) * CS + CS / 2, cy = Math.floor(v / N) * CS + CS / 2;
+      g.fillStyle = j % 2 ? '#e8304a' : '#ffffff'; g.fillRect(cx - 2, cy - 1, 4, 4); }
     const bad = badCells();   // 흑 차례면 금수 자리에 빨간 ✕ (도트)
     g.fillStyle = '#e03a6a';
     for (const i of bad) { const cx = (i % N) * CS + CS / 2, cy = Math.floor(i / N) * CS + CS / 2; for (let k = -4; k <= 4; k++) { g.fillRect(cx + 2 * k - 1, cy + 2 * k - 1, 3, 3); g.fillRect(cx + 2 * k - 1, cy - 2 * k - 1, 3, 3); } }   // 굵은 ✕ (사용자 2026-12-06 '규칙 때문에 안 되는 곳 X로')
