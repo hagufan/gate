@@ -3477,7 +3477,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok .omMsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);   /* 판 아래쪽: 가운데·이긴 줄을 가리지 않게 */ min-width: 260px; padding: 14px 18px 12px; background: var(--face); text-align: center; font: 13px/1.5 var(--ui-title); color: #222; z-index: 3; }
   #omok .omMsg .t { margin: 0; font: bold 20px/26px var(--ui-title); color: #3a2f6b; min-height: 26px; }   /* 제목이 비어 있다가(동전 도는 중) '선공'·'후공'이 생겨도 상자 높이가 안 변하게 (사용자 2026-12-06 '글씨 생기면서 창이 커져 움직임') */ #omok .omMsg .s { margin: 4px 0 0; white-space: nowrap; color: #4a4070; height: 1.5em; }
   #omok .omMsg { width: 380px; box-sizing: border-box; }
-  #omok .omMsg.coin { width: auto; min-width: 0; padding: 14px 28px 12px; } #omok .omMsg.coin .s { display: none; }
+  #omok .omMsg.coin { width: 102px; height: 102px; min-width: 0; padding: 10px 0 0; left: 204px; bottom: 34px; transform: none; }   /* 판 칸(34px)에 맞춤: 네 변이 다 줄과 줄 사이 한가운데(칸 6~9 x 11~14) → 줄과 애매하게 겹치지 않게 (사용자 2026-12-06) */ #omok .omMsg.coin .s { display: none; }
   #omok .omMsg.coin #omCoin { margin-top: -30px; }   /* 동전이 튀어 오르는 30px는 상자 위로 넘쳐 나가게: 떨어진 뒤 위 여백이 안 남음 (사용자 2026-12-06) */
   #omok .omMsg .omBtns { justify-content: center; flex-wrap: nowrap; gap: 8px; margin-top: 10px; }
   #omok .omMsg .omBtns .pbtn { width: 104px; padding: 0; justify-content: center; text-align: center; }
