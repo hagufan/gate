@@ -2435,7 +2435,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (s * (pet.x + s * half - side()) >= 0) {                         // 쾅
         pet.x = side() - s * half; const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft;
         slideWin(w, s * Math.round(Math.min(room, rnd(120, 220))), () => delete w.dataset.side); quake(6, 260); if (window.activate) activate(w);
-        pet.sx = 1; pet.sy = 1; fall(-s * 2.6); pet.act.vy = -5.5; pet.f = HOP() + 27;
+        pet.sx = 1; pet.sy = 1; fall(-s * 2.6); pet.act.vy = -5.5; pet.f = HOP() + 20;   /* 떨어질 땐 평소 떨어지는 모습 (사용자 2026-12-06 '쾅 부딪히고 찌그러진 채로 떨어짐' — 'fall'은 그림을 안 바꿔서 +27 납작이 끝까지 남았음) */
       }
     } };
   }
