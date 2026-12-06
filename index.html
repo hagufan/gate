@@ -1390,30 +1390,34 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   }
   draw();
   /* 대기 화면 (사용자 2026-12-06 '행진보다 이전 물결이 나음, 돌 색만 랜덤으로', '대기 판 색 = 실제 판 색', '줄이 창 테두리를 1도트 침범'):
-     '오목' 밑 다섯 알이 한 알씩 콩콩 물결. 물결 한 바퀴마다 다섯 알 색을 흑·백 랜덤으로 다시 뽑음(흑·백 둘 다 꼭 섞임).
-     매칭 찾는 중 = 쉬지 않고 빠르게 물결 / 매칭 잡힘 = 큰 숫자 양옆 흑·백 마주 보고 번갈아 콩콩.
+     대기 = '오목' 밑 다섯 알 물결, 색은 창을 열 때 한 번 랜덤(흑·백 섞임)으로 정하고 닫을 때까지 고정.
+     매칭 찾는 중 = 백 다섯 알 사이를 흑 한 알이 게이지처럼 왔다 갔다 (사용자 2026-12-06 '백돌들 사이에서 흑돌이 하나씩 바뀌며 게이지가 지나가게') / 매칭 잡힘 = 큰 숫자 양옆 흑·백 마주 보고 번갈아 콩콩.
      바탕·줄 색은 대국 판과 같음(#ffecf6 / #d6b2f0). 캔버스는 움푹 테두리(2px) 안쪽에만. 매 프레임 지금 레이아웃에서 그리고, 가려지면 지워 둠(돌아올 때 옛 자리 잔상 없음) */
   stLoad.then(() => {
     const box = $('omIdleBox'), icv = $('omIdleCv'), ic = icv.getContext('2d'), SP = 17, BD = 2;
-    let cw = 0, ch = 0, ox = 0, oy = 0, ph = 0, last = 0, shown = false, cyc = -1, col = [1, 2, 1, 2, 1];
+    let cw = 0, ch = 0, ox = 0, oy = 0, ph = 0, last = 0, shown = false, fresh = true, col = [1, 2, 1, 2, 1];
     const midY = el => { const r = el.getBoundingClientRect(), r0 = box.getBoundingClientRect(); return r.height ? Math.round(((r.top + r.bottom) / 2 - r0.top - BD) / 2) : null; };
     const snap = y => oy + Math.round((y - oy) / SP) * SP;
     const roll = () => { do col = col.map(() => Math.random() < .5 ? 1 : 2); while (col.every(c => c === col[0])); };
     function frame(now) {
       requestAnimationFrame(frame);
       const w = $('omok'), vis = w.style.display !== 'none' && !w.dataset.min && !w.dataset.closed && $('omLobby').style.display !== 'none' && box.clientWidth > 0;
+      if (w.dataset.closed) fresh = true;
       if (!vis) { if (shown) { ic.clearRect(0, 0, icv.width, icv.height); shown = false; } last = now; return; }
+      if (fresh) { fresh = false; roll(); }   /* 돌 색은 창을 열 때마다 한 번만 랜덤 (사용자 2026-12-06 '매번 바뀌지 말고 고정, 창을 껐다 켜야 초기화') */
       const W2 = (box.clientWidth - BD * 2) >> 1, H2 = (box.clientHeight - BD * 2) >> 1;
       if (W2 !== cw || H2 !== ch) { cw = icv.width = W2; ch = icv.height = H2; icv.style.width = W2 * 2 + 'px'; icv.style.height = H2 * 2 + 'px'; }
-      const pre = box.classList.contains('pre'), wait = $('omLobby').classList.contains('wait'), L = wait ? 5 : 12;
+      const pre = box.classList.contains('pre'), wait = $('omLobby').classList.contains('wait');
       const wy = midY($('omWave')); ox = (cw >> 1) % SP; if (wy != null) oy = wy % SP;
-      ph += Math.min(100, now - last) / (wait ? 110 : 220); last = now;
-      const st = Math.floor(ph), c = Math.floor(st / L); if (c !== cyc) { cyc = c; roll(); }
+      ph += Math.min(100, now - last) / (wait ? 120 : 220); last = now;
+      const st = Math.floor(ph), q = ph - st;
       ic.fillStyle = '#ffecf6'; ic.fillRect(0, 0, cw, ch); ic.fillStyle = '#d6b2f0';
       for (let x = ox; x < cw; x += SP) ic.fillRect(x, 0, 1, ch);
       for (let y = oy; y < ch; y += SP) ic.fillRect(0, y, cw, 1);
       const cx = cw >> 1;
-      if (!pre) { if (wy != null) { const yy = snap(wy), k = st % L; for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); } }
+      if (!pre && wy != null) { const yy = snap(wy);
+        if (!wait) { const k = st % 12; for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); }   /* 대기: 물결, 색은 창 열 때 정한 그대로 */
+        else { const k = st % 8, at = k <= 4 ? k : 8 - k; for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (n === at && q < .5 ? 2 : 0), n === at ? 1 : 2, 1, ic, 1); } }   /* 매칭 찾는 중: 백 다섯 알 사이를 흑 한 알이 게이지처럼 왔다 갔다 */
       else { const ny = midY($('omRingN')); if (ny != null) { const yy = snap(ny), up = st % 4 < 2; stone(cx - 3 * SP, yy - (up ? 2 : 0), 1, 1, ic, 1); stone(cx + 3 * SP, yy - (up ? 0 : 2), 2, 1, ic, 1); } }
       shown = true;
     }
@@ -3134,6 +3138,8 @@ setLive(false);
   #gsel .gpC:hover .gpRun { animation: gpRun .32s infinite, gpDash 1.84s infinite; }
   @keyframes gpDash { 0% { transform: translateX(0); animation-timing-function: steps(46, end); } 50% { transform: translateX(92px); }
     50.01% { transform: translateX(-92px); animation-timing-function: steps(46, end); } 100% { transform: translateX(0); } }   /* 마우스 올림: 2px씩 오른쪽으로 달려 나갔다가 왼쪽에서 들어와 가운데로 (사용자 2026-12-06 '전처럼 옆으로 가는 거 좋았는데') */
+  #gsel .gpC:hover .gpOm { animation: gpOm .5s infinite; }
+  @keyframes gpOm { 0%, 49.9% { background-position: 0 12px, 32px 4px; } 50%, 100% { background-position: 0 16px, 32px 0; } }   /* 오목 카드 마우스 올림: 흑·백이 번갈아 2도트씩 콩콩 (사용자 2026-12-06 '오목도 커서 댔을 때 애니메이션') */
   #gsel .gpOm { width: 64px; background: url(assets/w9x/omok-st-b.png?v=1206b) 0 16px / 32px 34px no-repeat, url(assets/w9x/omok-st-w.png?v=1206b) 32px 4px / 32px 34px no-repeat; }   /* 오목 = 흑·백 쭈랭이 돌 2배, 대각선으로 */
   .omIc { display: inline-block; flex: none; width: 18px; height: 18px; background: url(assets/w9x/omok-st-b.png?v=1206b) 1px 0 / 16px 17px no-repeat; image-rendering: pixelated; }   /* 오목 작은 아이콘 = 흑돌 1배 */ @keyframes gpRun { 0%, 49.9% { background-position: 0 9px; } 50%, 100% { background-position: -32px 9px; } }   /* 마우스 올림: 1·2번째 칸 발 번갈아 (게임과 같음) */
   #gsel .gpC b { font: bold 14px var(--ui-title); color: #3a2f6b; } #gsel .gpC em { font: 11px/1.3 var(--ui-title); font-style: normal; color: #6a6090; text-align: center; }
