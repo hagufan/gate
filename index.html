@@ -2942,7 +2942,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
 
   /* 뱅온 (사용자 2026-12-05: '하구 방송 켜서 신나게 뛰어 댕기는 거'): ON AIR가 켜지면(대문에 들어왔을 때 이미 방송 중이어도) 한 번만,
-     쭈랭이가 아이콘·휴지통에서 튀어나와 20초 동안 높게 콩콩 뛰어다니며 외침. 고정(집에서 꼼지락·가만히)해 둔 사람은 그 자리에서 말풍선만. */
+     쭈랭이가 아이콘·휴지통에서 튀어나와 10초 동안 높게 콩콩 뛰어다니며 외침. 고정(집에서 꼼지락·가만히)해 둔 사람은 그 자리에서 말풍선만. */
   const PARTY = ['속보!!! 하구 방송킴!!!', '하구 방송 켰다!!!', '하구 방송 보러 가자!!', '하구 왔다!! 다들 착석!!!'];   // '뱅온'은 안 씀 (사용자 2026-12-05)
   function partyStep(cur) {
     const P = pet.party; P.n++;
@@ -2969,7 +2969,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (pet && pet.act && pet.act.type === 'inbin') binEscape();
       const fresh = !pet;
       if (!pet) spawn(undefined, 999); if (!pet) return;                // 999 = 아이콘 속 꼼지락 건너뜀
-      pet.homing = false; pet.lockAfter = null; pet.mode = 'roam'; pet.want = null; pet.lastAct = now(); pet.party = { until: now() + 20000, n: 0 };
+      pet.homing = false; pet.lockAfter = null; pet.mode = 'roam'; pet.want = null; pet.lastAct = now(); pet.party = { until: now() + 10000, n: 0 };   // 10초 (사용자 2026-12-07, 전엔 20초: 새로고침할 때마다 하니까 짧게)
       say(PARTY[0]);
       // 사용자 2026-12-05 '속보 하구 뱅온이면 바로 뛰어다녀야지 말하면서': 꼼지락·대기 없이 외치는 순간 바로 뜀
       if (fresh) { pet.dir = -1; return hop(pet.x - rnd(90, 150), pet.y, rnd(70, 100), 0, null, () => fall(-rnd(3, 4.5)), false, { quick: 1 }); }   // 아이콘에서 힘껏 튀어나옴 (아이콘이 오른쪽 끝이라 왼쪽으로)
