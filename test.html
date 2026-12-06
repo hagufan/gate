@@ -546,7 +546,7 @@
     <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="dirBar"><span class="nbtn btn" id="dirBack" title="뒤로 (Alt+←)"><i class="arr l"></i></span><span class="nbtn btn" id="dirFwd" title="앞으로 (Alt+→)"><i class="arr r"></i></span><span class="nbtn btn" id="dirUp" title="위 폴더로 (Backspace)"><i class="arr u"></i></span><input class="dirPath sunk" id="dirPath" spellcheck="false" autocomplete="off" title="주소를 치고 Enter: 폴더·파일·프로그램 열기"></div>
-    <div class="dirBody"><div class="dirTree sunk" id="dirTree"></div><div class="binList sunk" id="dirList"></div></div>
+    <div class="dirBody"><div class="dirTree sunk" id="dirTree"></div><i class="dirSplit" id="dirSplit"></i><div class="binList sunk" id="dirList"></div></div>
     <div class="binStat sunk1" id="dirStat">개체 0개</div>
   </div>
 
@@ -3558,7 +3558,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #note .paper { overflow: auto; }
   #marq { position: absolute; z-index: 1001; border: 1px dotted #fff; outline: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
   #dirw { left: 230px; top: 360px; width: 504px; }
-  #dirw .dirBody { display: flex; gap: 3px; margin-top: 3px; } #dirw .dirBody .binList { flex: 1; min-width: 0; margin-top: 0; }
+  #dirw .dirBody { display: flex; margin-top: 3px; }
+  #dirw .dirSplit { flex: none; width: 5px; cursor: col-resize; touch-action: none; }   /* 트리·목록 사이 막대: 좌우로 끌어 트리 너비 조절 (사용자 2026-12-06) */ #dirw .dirBody .binList { flex: 1; min-width: 0; margin-top: 0; }
   #dirw .dirTree { flex: none; width: 160px; box-sizing: border-box; padding: 4px 2px; background: #fff; overflow: auto; font: 12px/18px var(--ui-title); color: #222; white-space: nowrap; }   /* 왼쪽 폴더 트리 (95 탐색기) */
   #dirw .tn { display: flex; align-items: center; height: 20px; cursor: default; }
   #dirw .tn .tx { flex: none; width: 9px; height: 9px; margin-right: 3px; box-sizing: border-box; border: 1px solid #8a86a8; background: #fff; position: relative; cursor: pointer; }
@@ -4270,6 +4271,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const n = e.target.closest('.tn[data-f]'); if (!n || e.button !== 0) return; const f = n.dataset.f;
     if (e.target.closest('.tx') && !e.target.closest('.tx.n')) { TX.has(f) ? TX.delete(f) : TX.add(f); drawTree(); return; }
     if (f !== curDir) dirOpen(f);
+  };
+  $('dirSplit').onpointerdown = e => {                  // 트리 칸 너비 조절 (사용자 2026-12-06 '트리 칸도 좌우로 조절'): 트리 80px 이상, 목록 120px 이상
+    if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(DW);
+    const T = $('dirTree'), B = DW.querySelector('.dirBody'), k = DW.offsetWidth / DW.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
+    const mv = ev => { T.style.width = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
+    document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   };
   $('dirTree').ondblclick = e => { const n = e.target.closest('.tn[data-f]'); if (!n || e.target.closest('.tx')) return; const f = n.dataset.f; TX.has(f) ? TX.delete(f) : TX.add(f); drawTree(); };
   var H = { back: [], fwd: [] };                         // 폴더 창 이동 기록 (뒤로·앞으로)
