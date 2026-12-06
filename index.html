@@ -1053,6 +1053,11 @@ const PHS = (() => {
     thumb,
     reset: keep => { st.bin = []; st.gone = []; st.out = keep ? st.out.filter(i => keep.includes(i)) : []; save(); emit(); },   // 꺼낸 사진은 keep에 든 것만 그대로 (바탕화면·내 폴더에 둔 것)
     loaded: () => loaded, outIds: () => [...st.out],
+    /* 사진 복사 (사용자 2026-12-06 '폴더나 사진 같은 것만 복사'): 같은 그림을 내 사진으로 한 장 더 만들고 꺼낸 사진으로 둠. 이름 = '원래 이름 - 복사본'. 내 사진 한도(60장) 넘으면 null */
+    copy: async (id, cp) => { const p = all().find(q => q.id === id); if (!p || mine.length >= MAXN) return null;
+      try { const blob = await fetch(p.url).then(r => r.blob()), r = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), blob, gif: !!p.gif, w: p.w || 200, h: p.h || 200 };
+        await tx('readwrite', s => s.put(r)); mine.push(mk(r)); const nm = name(p); st.nm[r.id] = (cp ? nm.replace(/(\.\w+)?$/, ' - 복사본$1') : nm).slice(0, 40); st.out.push(r.id); save(); emit(); return r.id; }
+      catch (_) { return null; } },
     takeOut: id => { if (all().some(p => p.id === id) && !st.out.includes(id)) { st.bin = st.bin.filter(i => i !== id); st.out.push(id); save(); emit(); } },
     putBack: id => { if (st.out.includes(id)) { st.out = st.out.filter(i => i !== id); save(); emit(); } },
     drop: id => {                                                       // 꺼낸 사진을 휴지통에서 비움: 하구 사진 = '비운 것'(기본 배치로가 되살림), 내 사진 = 영영
@@ -4536,7 +4541,7 @@ setLive(false);
   D.addEventListener('contextmenu', e => {
     if (e.target.closest('.dicon, .win, #taskbar, #pet, #jorMenu, #deskMenu, #pick')) return;
     e.preventDefault();
-    M.innerHTML = '<div data-k="newdir">새 폴더</div><div data-k="paste"' + (clipOk().length ? '' : ' class="dis"') + '>붙여넣기</div><hr><div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
+    M.innerHTML = '<div data-k="newdir">새 폴더</div><div data-k="paste"' + (pasteOk() ? '' : ' class="dis"') + '>붙여넣기</div><hr><div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
     M.dataset.x = e.clientX; M.dataset.y = e.clientY;
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
@@ -4560,7 +4565,7 @@ setLive(false);
     /* 95 메뉴 (사용자 2026-12-06 '우클릭 기능들'): 열기 / 잘라내기 / 삭제 · 이름 바꾸기 / 속성. 복사는 같은 아이콘만 늘어나서 뺌 */
     const id = a.dataset.id, many = pickedIds().length > 1;
     M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>'
-      + (pickedIds().some(k => !NODIR.has(k)) ? '<hr><div data-k="cut">잘라내기</div>' : '')
+      + '<hr>' + (pickedIds().some(k => !NODIR.has(k)) ? '<div data-k="cut">잘라내기</div>' : '') + '<div data-k="copy"' + (pickedIds().some(canCopy) ? '' : ' class="dis"') + '>복사</div>'   /* 복사 = 폴더·사진만, 나머지는 흐리게 */
       + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many ? '' : '<div data-k="ren">이름 바꾸기</div>')
       + (many ? '' : '<hr><div data-k="prop">속성</div>');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
@@ -4569,12 +4574,13 @@ setLive(false);
     M.style.top = Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k) + 'px';
   });
   M.addEventListener('click', e => {
-    const k = e.target.dataset.k, a = menuIc; if (!a || !['open', 'tobin', 'cut', 'ren', 'prop'].includes(k)) return; menuIc = null; M.style.display = 'none';
+    const k = e.target.dataset.k, a = menuIc; if (!a || !['open', 'tobin', 'cut', 'copy', 'ren', 'prop'].includes(k) || e.target.classList.contains('dis')) return; menuIc = null; M.style.display = 'none';
     if (k === 'open') { const ks = pickedIds(); if (ks.length > 1) { unpickAll(); return openMany(ks); } a.classList.remove('pick'); return a.click(); }   /* 여러 개 고르고 열기 = 전부 열기 (Enter와 같음) */
     if (k === 'ren') return renameK(a.dataset.id, a.querySelector('.n'));
     if (k === 'prop') return showProps(a.dataset.id);
     const ks = pickedIds();
     if (k === 'cut') return cutKeys(ks);
+    if (k === 'copy') return copyKeys(ks);
     toBin(ks.filter(i => !NOTRASH.has(i) && !out(i))); if (ks.includes('jor')) jorToBin();
   });
 
@@ -4627,10 +4633,37 @@ setLive(false);
   var clip = [];
   var clipB = new Set();                                 // 휴지통에서 잘라낸 것 (붙여넣으면 거기로 복원)
   const clipOk = () => clip.filter(k => icons[k] && !S.gone.includes(k) && S.bin.includes(k) === clipB.has(k));
-  function cutKeys(ks, fromBin) { clip = ks.filter(k => icons[k] && !NODIR.has(k)); clipB = new Set(fromBin ? clip : []); markCut(); }
+  function cutKeys(ks, fromBin) { copyK = []; clip = ks.filter(k => icons[k] && !NODIR.has(k)); clipB = new Set(fromBin ? clip : []); markCut(); }
+  /* 복사 (사용자 2026-12-06 '복제 안 되는 것들은 복사·붙여넣기 비활성화, 우클릭 메뉴는 폴더나 사진 같은 것만'):
+     복사되는 건 폴더('f:')와 사진('ph:', 사진 폴더 속 사진 포함)뿐. 바로 가기·프로그램·쭈랭이처럼 하나뿐인 건 메뉴에서 흐리게, Ctrl+C도 무시.
+     붙여넣으면 새것이 생김: 폴더 = '이름 - 복사본'(안의 폴더·사진까지, 하나뿐인 아이콘은 안 따라감), 사진 = 내 사진으로 한 장 더. 복사해 둔 건 여러 번 붙여넣을 수 있음 */
+  var copyK = [];
+  const canCopy = k => isDir(k) || isPh(k);
+  const copyOk = () => copyK.filter(k => isDir(k) ? !!S.dirs[k.slice(2)] : !!PHS.get(k.slice(3)));
+  function copyKeys(ks) { ks = ks.filter(canCopy); if (!ks.length) return; copyK = ks; clip = []; clipB = new Set(); markCut(); }
+  const pasteOk = fid => (fid ? clipOk().filter(k => canPut(k, fid)) : clipOk()).length + copyOk().length > 0;
+  async function cloneKs(ks, top) {                     // 복사본 만들기 (어디에도 아직 안 둠) → 새 키 목록
+    const nk = [];
+    for (const k of ks) {
+      if (isDir(k)) { const d = S.dirs[k.slice(2)]; if (!d) continue;
+        if (Object.keys(S.dirs).length >= 20) { toast('폴더는 20개까지 만들 수 있어요'); break; }
+        const its = d.items.filter(canCopy), names = new Set(Object.values(S.dirs).map(x => x.n)), nf = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        let n = d.n; if (top) { n = d.n + ' - 복사본'; for (let i = 2; names.has(n); i++) n = d.n + ' - 복사본 (' + i + ')'; }
+        S.dirs[nf] = { n, t: Date.now(), items: [] }; mkDir(nf);
+        (await cloneKs(its, false)).forEach(x => putIn(x, nf)); nk.push('f:' + nf); }
+      else if (isPh(k)) { const id = await PHS.copy(k.slice(3), top); if (!id) { toast('내 사진은 60장까지예요'); break; } mkPh(id); nk.push('ph:' + id); }
+    }
+    return nk;
+  }
+  let copyBusy = false;
+  async function pasteCopy(cell, fid) { if (copyBusy) return; copyBusy = true;
+    try { const nk = await cloneKs(copyOk(), true); if (!nk.length) return;
+      if (fid && S.dirs[fid]) { nk.forEach(k => putIn(k, fid)); save(); layout(); } else placeAt(nk, cell);
+      if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} }
+    finally { copyBusy = false; } }
   function markCut() { if (!clip) return; for (const [k, a] of Object.entries(icons)) a.classList.toggle('cut', clip.includes(k)); document.querySelectorAll('.dirwin .binList .bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); $('binList').querySelectorAll('.bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); }
-  function pasteDesk(cell) { const ks = clipOk(); clip = []; if (ks.length) placeAt(ks, cell); else markCut(); }
-  function pasteDir(fid) { const ks = clipOk().filter(k => canPut(k, fid)); clip = []; ks.forEach(k => putIn(k, fid)); save(); layout(); }
+  function pasteDesk(cell) { if (!clipOk().length && copyOk().length) return pasteCopy(cell); const ks = clipOk(); clip = []; if (ks.length) placeAt(ks, cell); else markCut(); }
+  function pasteDir(fid) { if (!clipOk().length && copyOk().length) return pasteCopy(null, fid); const ks = clipOk().filter(k => canPut(k, fid)); clip = []; ks.forEach(k => putIn(k, fid)); save(); layout(); }
 
   /* ---- 네모 끌어 고르기 (사용자 2026-12-06 '실제 윈도우처럼 드래그해서 영역 선택'). Ctrl을 누른 채면 더하기 ---- */
   var mq = null;
@@ -4930,18 +4963,19 @@ setLive(false);
     e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'); menuD = b ? b.dataset.k : null;
     if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
     const many = DS.sel.size > 1;
-    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div>' + '<hr><div data-k="dprop">속성</div>')
-                    : '<div data-k="dnew">새 폴더</div><div data-k="dpaste"' + ((curDir === DESK ? clipOk() : clipOk().filter(k => canPut(k, curDir))).length ? '' : ' class="dis"') + '>붙여넣기</div>' + (curDir !== DESK ? '<hr><div data-k="dup">위 폴더로</div>' : '');
+    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><div data-k="dcopy"' + ([...DS.sel].some(canCopy) ? '' : ' class="dis"') + '>복사</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div>' + '<hr><div data-k="dprop">속성</div>')
+                    : '<div data-k="dnew">새 폴더</div><div data-k="dpaste"' + (pasteOk(curDir === DESK ? null : curDir) ? '' : ' class="dis"') + '>붙여넣기</div>' + (curDir !== DESK ? '<hr><div data-k="dup">위 폴더로</div>' : '');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
     M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
     M.style.top = Math.max(2, Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k)) + 'px';
   });
   M.addEventListener('click', e => {
-    const k = e.target.dataset.k; if (!['dopen', 'dcut', 'ddel', 'dren', 'dprop', 'dpaste', 'dnew', 'dup'].includes(k) || e.target.classList.contains('dis')) return;
+    const k = e.target.dataset.k; if (!['dopen', 'dcut', 'dcopy', 'ddel', 'dren', 'dprop', 'dpaste', 'dnew', 'dup'].includes(k) || e.target.classList.contains('dis')) return;
     M.style.display = 'none'; M.style.zIndex = ''; const ks = dItems().filter(i => DS.sel.has(i)), one = menuD; menuD = null;
     if (k === 'dopen' && ks.length > 1) openMany(ks); else if (k === 'dopen' && one) openItem(one);
     else if (k === 'dcut') cutKeys(ks);
+    else if (k === 'dcopy') copyKeys(ks);
     else if (k === 'ddel') delKs(ks);
     else if (k === 'dren' && one) { const sp = $('dirList').querySelector(`.bi[data-k="${one}"] span`); if (sp) renameK(one, sp); }
     else if (k === 'dprop' && one) showProps(one);
@@ -4987,7 +5021,8 @@ setLive(false);
       else if (key === 'F2' && ks.length === 1) { e.preventDefault(); renameK(ks[0], icons[ks[0]].querySelector('.n')); }
       else if (key === 'Enter' && ks.length) { e.preventDefault(); unpickAll(); openMany(ks); }
       else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
-      else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); pasteDesk([1, 0]); }
+      else if (ctl && key === 'c' && ks.some(canCopy)) { e.preventDefault(); copyKeys(ks); }
+      else if (ctl && key === 'v' && pasteOk()) { e.preventDefault(); pasteDesk([1, 0]); }
       else if (ctl && key === 'a') { e.preventDefault(); Object.values(icons).forEach(a => { if (a.style.display !== 'none') a.classList.add('pick'); }); }
     } else if (pane === 'dir' && winUp(DW) && DW.classList.contains('act')) {
       const ks = dItems().filter(i => DS.sel.has(i));
@@ -4996,7 +5031,8 @@ setLive(false);
       else if (key === 'Enter' && ks.length) { e.preventDefault(); openMany(ks); }
       else if (key === 'Backspace') { if (curDir !== DESK) { e.preventDefault(); dirBack(); } }
       else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
-      else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); curDir === DESK ? pasteDesk([0, 0]) : pasteDir(curDir); }
+      else if (ctl && key === 'c' && ks.some(canCopy)) { e.preventDefault(); copyKeys(ks); }
+      else if (ctl && key === 'v' && pasteOk(curDir === DESK ? null : curDir)) { e.preventDefault(); curDir === DESK ? pasteDesk([0, 0]) : pasteDir(curDir); }
       else if (ctl && key === 'a') { e.preventDefault(); DS.sel = new Set(dItems()); drawDir(); }
     }
   });
@@ -5053,15 +5089,16 @@ setLive(false);
   let menuPh = null;
   $('phList').addEventListener('contextmenu', e => {
     const a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); e.stopPropagation(); menuPh = a;
-    M.innerHTML = '<div data-k="phopen" style="font-weight:bold">열기</div><hr><div data-k="phdel">휴지통으로 보내기</div><div data-k="phren">이름 바꾸기</div><hr><div data-k="phprop">속성</div>';
+    M.innerHTML = '<div data-k="phopen" style="font-weight:bold">열기</div><hr><div data-k="phcopy">복사</div><hr><div data-k="phdel">휴지통으로 보내기</div><div data-k="phren">이름 바꾸기</div><hr><div data-k="phprop">속성</div>';
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
     M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
     M.style.top = Math.max(2, Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k)) + 'px';
   });
   M.addEventListener('click', e => {
-    const k = e.target.dataset.k, a = menuPh; if (!a || !['phopen', 'phdel', 'phprop', 'phren'].includes(k)) return; menuPh = null; M.style.display = 'none'; M.style.zIndex = '';
+    const k = e.target.dataset.k, a = menuPh; if (!a || !['phopen', 'phdel', 'phprop', 'phren', 'phcopy'].includes(k)) return; menuPh = null; M.style.display = 'none'; M.style.zIndex = '';
     if (k === 'phren') { const p = PHS.get(a.dataset.id), sp = a.querySelector('.n'); if (p && sp) editName(sp, PHS.name(p), v => { if (v) PHS.rename(p.id, v); if (sp.isConnected) sp.textContent = PHS.name(p); }); return; }
+    if (k === 'phcopy') return copyKeys(['ph:' + a.dataset.id]);
     if (k === 'phopen') a.click(); else if (k === 'phprop') photoProps(a.dataset.id); else PHS.trash(a.dataset.id);
   });
 
