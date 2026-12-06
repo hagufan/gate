@@ -4287,9 +4287,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const r = icons[k].querySelector('.pic').getBoundingClientRect(); if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) return k.slice(2); }
     const tw = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('#desktop > .win')).find(Boolean), o = tw && tw._dw;   // 포인터 밑 맨 위 창이 폴더 창이면
     if (o) { const c = o === BW ? curDir : o.cur;
-      if (c && (S.dirs[c] || c === DESK) && !ids.includes('f:' + c) && winUp(o.el)) {
+      if (c && (S.dirs[c] || c === DESK) && winUp(o.el)) {   /* 끄는 창 자신이어도 안의 폴더 칸은 봄 (사용자 2026-12-06 '같은 창 안 하위 폴더에 끌어 놓으면 왜 안 됨') */
         for (const b of o.el.querySelectorAll('.binList .bi[data-k^="f:"]')) { if (ids.includes(b.dataset.k)) continue; const q = b.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) return b.dataset.k.slice(2); }   // 창 속 폴더 칸 위
-        return c === DESK ? null : c; } }
+        return c === DESK || ids.includes('f:' + c) ? null : c; } }
     return null;
   }
   function dirHi(fid, can = true) {
