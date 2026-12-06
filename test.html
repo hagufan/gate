@@ -1759,7 +1759,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   function apply(c) {
     if (c.kind === 'photo' && c.retro && !c.rsrc) { const s0 = c.src, k0 = JSON.stringify(rpOf(c)); retroOf(s0, rpOf(c)).then(r => { if (c.src === s0 && JSON.stringify(rpOf(c)) === k0) { c.rsrc = r; apply(c); } }); }
     D.style.imageRendering = c.kind === 'photo' && c.retro ? 'pixelated' : '';
-    const b = c.kind === 'photo' && c.retro && !c.rsrc ? c.color : bgOf(c, 1); D.style.background = b || '';   // 필터본이 준비될 때까지 원본은 안 보이고 바탕색만 (사용자 2026-12-06) $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; window.liveSync && liveSync(); D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
+    const b = c.kind === 'photo' && c.retro && !c.rsrc ? c.color : bgOf(c, 1); D.style.background = b || '';   /* 필터본이 준비될 때까지 원본은 안 보이고 바탕색만 (사용자 2026-12-06) */ $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; window.liveSync && liveSync(); D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
     showStamp(c);
   }
   function preview() {
