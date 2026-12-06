@@ -978,9 +978,9 @@ $('gPick').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ==
    기본 배치로·처음 배치로를 해도 내 사진은 남음 (초기화가 아님). 쭈랭이는 지금 폴더에 있는 사진만 들고 옴 */
 const PHS = (() => {
   const PV = '1206c', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
-  let base = [], mine = [], st = { bin: [], gone: [], out: [], nm: {} }, loaded = false;   // nm = 바꾼 사진 이름 (사진 id → 이름)   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
+  const limbo = new Map(); let base = [], mine = [], st = { bin: [], gone: [], out: [], nm: {} }, loaded = false;   // nm = 바꾼 사진 이름 (사진 id → 이름)   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; st.out = Array.isArray(v.out) ? v.out.filter(i => typeof i === 'string') : []; if (v.nm && typeof v.nm === 'object') for (const [i, n] of Object.entries(v.nm)) if (typeof n === 'string' && n) st.nm[i] = n.slice(0, 24); } } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} if (window.undoMark) undoMark(); };
   const subs = [], emit = () => subs.forEach(f => { try { f(); } catch (_) {} });
   let dbp = null;
   const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('hagu-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
@@ -1016,7 +1016,7 @@ const PHS = (() => {
     return { n, msg };
   }
   function del(ids) {
-    ids = ids.filter(i => st.bin.includes(i)); if (!ids.length) return;
+    ids = ids.filter(i => st.bin.includes(i)); if (!ids.length) return; if (window.undoClear) undoClear();   // 영영 지우기는 실행 취소 안 됨 (95 휴지통 비우기처럼)
     const own = ids.filter(i => mine.some(p => p.id === i));
     st.bin = st.bin.filter(i => !ids.includes(i)); st.gone.push(...ids.filter(i => !own.includes(i)));
     own.forEach(i => delete st.nm[i]);
@@ -1053,15 +1053,20 @@ const PHS = (() => {
     thumb,
     reset: keep => { st.bin = []; st.gone = []; st.out = keep ? st.out.filter(i => keep.includes(i)) : []; save(); emit(); },   // 꺼낸 사진은 keep에 든 것만 그대로 (바탕화면·내 폴더에 둔 것)
     loaded: () => loaded, outIds: () => [...st.out],
+    snap: () => JSON.stringify({ ...st, mine: mine.map(p => p.id) }),   /* 실행 취소용 (사용자 2026-12-06 'Ctrl+Z') */
+    load: j => { const o = JSON.parse(j), keep = new Set(o.mine || []), drop = mine.filter(p => !keep.has(p.id)), back = [...keep].filter(i => !mine.some(p => p.id === i) && limbo.has(i));
+      if (drop.length) { drop.forEach(p => limbo.set(p.id, p)); mine = mine.filter(p => keep.has(p.id)); tx('readwrite', s => { drop.forEach(p => s.delete(p.id)); }).catch(() => {}); }   // 되돌리며 빠진 복사본 사진: 저장소에선 지우고 그림은 잠깐 들고 있음(다시 실행용)
+      for (const i of back) { const p = limbo.get(i); limbo.delete(i); mine.push(p); fetch(p.url).then(r => r.blob()).then(blob => tx('readwrite', s => s.put({ id: p.id, t: p.t, blob, gif: p.gif, w: p.w, h: p.h }))).catch(() => {}); }
+      mine.sort((a, b) => a.t - b.t); st = { bin: o.bin || [], gone: o.gone || [], out: o.out || [], nm: o.nm || {} }; save(); emit(); },
     /* 사진 복사 (사용자 2026-12-06 '폴더나 사진 같은 것만 복사'): 같은 그림을 내 사진으로 한 장 더 만들고 꺼낸 사진으로 둠. 이름 = '원래 이름 - 복사본'. 내 사진 한도(60장) 넘으면 null */
-    copy: async (id, cp) => { const p = all().find(q => q.id === id); if (!p || mine.length >= MAXN) return null;
+    copy: async (id, nm0) => { const p = all().find(q => q.id === id); if (!p || mine.length >= MAXN) return null;
       try { const blob = await fetch(p.url).then(r => r.blob()), r = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), blob, gif: !!p.gif, w: p.w || 200, h: p.h || 200 };
-        await tx('readwrite', s => s.put(r)); mine.push(mk(r)); const nm = name(p); st.nm[r.id] = (cp ? nm.replace(/(\.\w+)?$/, ' - 복사본$1') : nm).slice(0, 40); st.out.push(r.id); save(); emit(); return r.id; }
+        await tx('readwrite', s => s.put(r)); mine.push(mk(r)); st.nm[r.id] = (nm0 || name(p)).slice(0, 40); st.out.push(r.id); save(); emit(); return r.id; }
       catch (_) { return null; } },
     takeOut: id => { if (all().some(p => p.id === id) && !st.out.includes(id)) { st.bin = st.bin.filter(i => i !== id); st.out.push(id); save(); emit(); } },
     putBack: id => { if (st.out.includes(id)) { st.out = st.out.filter(i => i !== id); save(); emit(); } },
     drop: id => {                                                       // 꺼낸 사진을 휴지통에서 비움: 하구 사진 = '비운 것'(기본 배치로가 되살림), 내 사진 = 영영
-      st.out = st.out.filter(i => i !== id);
+      if (window.undoClear) undoClear(); st.out = st.out.filter(i => i !== id);
       const m = mine.find(p => p.id === id); if (m) { delete st.nm[id]; URL.revokeObjectURL(m.url); mine = mine.filter(p => p !== m); tx('readwrite', s => s.delete(id)).catch(() => {}); } else if (!st.gone.includes(id)) st.gone.push(id);
       save(); emit(); }      // 기본 배치로·처음 배치로: 하구 사진 되살림, 휴지통 속 내 사진도 폴더로. 내 사진은 안 지움
   };
@@ -4063,7 +4068,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       S.seen = Array.isArray(v.seen) ? v.seen.filter(k => typeof k === 'string') : [];
       if (!S.seen.includes('vir')) { S.seen.push('vir'); if (!S.bin.includes('vir') && !S.gone.includes('vir')) S.bin.push('vir'); delete S.pos.vir; }   // 예전에 저장된 사람에게도 처음 한 번은 휴지통 속으로
     } } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} if (window.undoMark) undoMark(); };
   const dirOf = k => { for (const [f, d] of Object.entries(S.dirs)) if (d.items.includes(k)) return f; return null; };
   const out = k => k === 'omok' || S.bin.includes(k) || S.gone.includes(k) || !!dirOf(k) || (isPh(k) && !PHS.get(k.slice(3)));   // 사진 자료가 아직 안 왔으면 숨김
   function canPut(k, fid) {                              // k를 폴더 fid에 넣을 수 있나: 휴지통·쭈랭이 X, 폴더는 자기 자신이나 자기 안의 폴더에는 X (사용자 2026-12-06 '폴더 안에 폴더')
@@ -4263,6 +4268,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function unDir(k) { const f = dirOf(k); if (f) S.dirs[f].items = S.dirs[f].items.filter(i => i !== k); }
   function putIn(k, fid) { if (!canPut(k, fid)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
   function goneAll(ks) {                                 // 영영 지우기: 아이콘 = '비운 것'(기본 배치로가 되살림), 폴더 = 폴더는 없어지고 안의 아이콘은 '비운 것'
+    if (window.undoClear) undoClear();                   // 영영 지운 뒤로는 실행 취소 기록을 비움 (95 휴지통 비우기처럼 못 되돌림)
     for (const k of ks) { delete S.from[k];
       if (isDir(k)) { const fid = k.slice(2), d = S.dirs[fid]; if (d) { delete S.dirs[fid]; goneAll(d.items); } delete S.pos[k]; }   // 폴더 속 폴더도 같이
       else if (isPh(k)) { delete S.pos[k]; PHS.drop(k.slice(3)); }                      // 꺼낸 사진: 하구 사진은 '비운 것', 내 사진은 영영
@@ -4548,7 +4554,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   D.addEventListener('contextmenu', e => {
     if (e.target.closest('.dicon, .win, #taskbar, #pet, #jorMenu, #deskMenu, #pick')) return;
     e.preventDefault();
-    M.innerHTML = '<div data-k="newdir">새 폴더</div><div data-k="paste"' + (pasteOk() ? '' : ' class="dis"') + '>붙여넣기</div><hr><div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
+    M.innerHTML = '<div data-k="undo"' + (canUndo() ? '' : ' class="dis"') + '>실행 취소</div><hr><div data-k="newdir">새 폴더</div><div data-k="paste"' + (pasteOk() ? '' : ' class="dis"') + '>붙여넣기</div><hr><div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
     M.dataset.x = e.clientX; M.dataset.y = e.clientY;
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
@@ -4557,6 +4563,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   });
   M.addEventListener('pointerdown', e => e.stopPropagation());
   M.addEventListener('click', e => { const k = e.target.dataset.k; if (e.target.classList.contains('dis')) return; M.style.display = 'none';
+    if (k === 'undo') return undoGo(UNDO, REDO);
     if (k === 'newdir') return newDir(cellAt(+M.dataset.x, +M.dataset.y));
     if (k === 'paste') return pasteDesk(cellAt(+M.dataset.x, +M.dataset.y));
     if (k === 'reset') resetAll(); else if (k === 'mine') window.layoutSaveMine(); else if (k === 'fresh') window.layoutFresh(); else if (k === 'bin') openBin(); else if (k === 'wall' && window.dispShow) window.dispShow({ left: +M.dataset.x, top: +M.dataset.y, width: 120, height: 20 }); });   // 우클릭한 자리에서 창이 날아 나옴
@@ -4572,7 +4579,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     /* 95 메뉴 (사용자 2026-12-06 '우클릭 기능들'): 열기 / 잘라내기 / 삭제 · 이름 바꾸기 / 속성. 복사는 같은 아이콘만 늘어나서 뺌 */
     const id = a.dataset.id, many = pickedIds().length > 1;
     M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>'
-      + '<hr>' + (pickedIds().some(k => !NODIR.has(k)) ? '<div data-k="cut">잘라내기</div>' : '') + '<div data-k="copy"' + (pickedIds().some(canCopy) ? '' : ' class="dis"') + '>복사</div>'   /* 복사 = 폴더·사진만, 나머지는 흐리게 */
+      + ((cc => cc ? '<hr>' + cc : '')((pickedIds().some(k => !NODIR.has(k)) ? '<div data-k="cut">잘라내기</div>' : '') + (pickedIds().every(k => k === 'trash') ? '' : '<div data-k="copy"' + (pickedIds().some(canCopy) ? '' : ' class="dis"') + '>복사</div>')))   /* 복사 = 폴더·사진만, 나머지는 흐리게. 휴지통만 고르면 복사 칸 자체가 없음 (사용자 2026-12-06 '휴지통은 복사가 없어야', 95도 그럼) */
       + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many ? '' : '<div data-k="ren">이름 바꾸기</div>')
       + (many ? '' : '<hr><div data-k="prop">속성</div>');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
@@ -4649,22 +4656,42 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const copyOk = () => copyK.filter(k => isDir(k) ? !!S.dirs[k.slice(2)] : !!PHS.get(k.slice(3)));
   function copyKeys(ks) { ks = ks.filter(canCopy); if (!ks.length) return; copyK = ks; clip = []; clipB = new Set(); markCut(); }
   const pasteOk = fid => (fid ? clipOk().filter(k => canPut(k, fid)) : clipOk()).length + copyOk().length > 0;
-  async function cloneKs(ks, top) {                     // 복사본 만들기 (어디에도 아직 안 둠) → 새 키 목록
+  /* 이름 (사용자 2026-12-06 '같은 곳이면 - 복사본, 경로 다르면 그냥 똑같이'): 붙여넣는 곳에 같은 이름이 있을 때만 '이름 - 복사본', 또 있으면 '- 복사본 (2)'. 사진은 확장자 앞에 */
+  const cpNameOf = k => isDir(k) ? (S.dirs[k.slice(2)] || {}).n : isPh(k) ? (PHS.get(k.slice(3)) ? PHS.name(PHS.get(k.slice(3))) : '') : (S.names[k] || ORIG[k]);
+  const namesAt = fid => new Set((fid ? (S.dirs[fid] ? S.dirs[fid].items : []) : Object.keys(icons).filter(k => !out(k))).map(cpNameOf));
+  const uniq = (n, used, ext) => { if (!used.has(n)) return n; const m = ext ? n.match(/^(.*?)(\.\w+)?$/) : [n, n, ''], b = m[1], x = m[2] || '';
+    let v = b + ' - 복사본' + x; for (let i = 2; used.has(v); i++) v = b + ' - 복사본 (' + i + ')' + x; return v; };
+  async function cloneKs(ks, used) {                    // 복사본 만들기 (어디에도 아직 안 둠) → 새 키 목록. used = 붙여넣는 곳의 이름들(맨 위만), 속 내용은 이름 그대로
     const nk = [];
     for (const k of ks) {
       if (isDir(k)) { const d = S.dirs[k.slice(2)]; if (!d) continue;
         if (Object.keys(S.dirs).length >= 20) { toast('폴더는 20개까지 만들 수 있어요'); break; }
         const its = d.items.filter(canCopy), names = new Set(Object.values(S.dirs).map(x => x.n)), nf = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-        let n = d.n; if (top) { n = d.n + ' - 복사본'; for (let i = 2; names.has(n); i++) n = d.n + ' - 복사본 (' + i + ')'; }
+        let n = d.n; if (used) { n = uniq(d.n, used, false); used.add(n); }
         S.dirs[nf] = { n, t: Date.now(), items: [] }; mkDir(nf);
-        (await cloneKs(its, false)).forEach(x => putIn(x, nf)); nk.push('f:' + nf); }
-      else if (isPh(k)) { const id = await PHS.copy(k.slice(3), top); if (!id) { toast('내 사진은 60장까지예요'); break; } mkPh(id); nk.push('ph:' + id); }
+        (await cloneKs(its, null)).forEach(x => putIn(x, nf)); nk.push('f:' + nf); }
+      else if (isPh(k)) { const p0 = PHS.get(k.slice(3)); let n = p0 ? PHS.name(p0) : ''; if (used && n) { n = uniq(n, used, true); used.add(n); } const id = await PHS.copy(k.slice(3), n); if (!id) { toast('내 사진은 60장까지예요'); break; } mkPh(id); nk.push('ph:' + id); }
     }
     return nk;
   }
+  /* 실행 취소 Ctrl+Z / 다시 실행 Ctrl+Y (사용자 2026-12-06 'Ctrl+Z는 안 먹네'): 바탕화면·폴더·휴지통·사진의 옮기기·넣기·버리기·복원·이름 바꾸기·새 폴더·붙여넣기를 하나씩 되돌림.
+     누르거나 키를 칠 때마다 그 직전 상태(아이콘 S + 사진 상태)를 찍어 두고, 그 손짓으로 저장이 일어나면(1.5초 안) 찍어 둔 걸 기록에 올림 — 한 손짓 = 한 칸.
+     저절로 움직이는 것('.' 숨기, 쭈랭이)은 손짓과 상관없어 기록 안 됨. 휴지통 비우기·영영 삭제 뒤로는 기록을 비움(못 되돌림). 메모장 글자 칸에선 메모장 자체 실행 취소 */
+  const UNDO = [], REDO = []; let pend = null, pendT = 0, undoing = false;
+  const snapNow = () => ({ s: JSON.stringify(S), p: PHS.snap() });
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, e => { if (t === 'keydown' && (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) return; pend = snapNow(); pendT = performance.now(); }, true));
+  ['pointerup', 'click', 'keyup'].forEach(t => document.addEventListener(t, () => { if (pend) pendT = performance.now(); }, true));
+  window.undoMark = () => { if (undoing || !pend || performance.now() - pendT > 1500) return; const c = snapNow(); if (c.s === pend.s && c.p === pend.p) return; UNDO.push(pend); if (UNDO.length > 50) UNDO.shift(); REDO.length = 0; pend = null; };
+  window.undoClear = () => { UNDO.length = 0; REDO.length = 0; pend = null; };
+  function undoGo(from, to) { const sn = from.pop(); if (!sn) return; to.push(snapNow()); undoing = true;
+    try { const v = JSON.parse(sn.s); Object.keys(v.dirs || {}).forEach(mkDir); (JSON.parse(sn.p).out || []).forEach(mkPh);
+      PHS.load(sn.p); S = v; save(); clip = []; copyK = copyOk(); markCut(); layout();
+      try { drawDir(); } catch (_) {} try { drawBin(); } catch (_) {} }
+    finally { undoing = false; pend = null; } }
+  const canUndo = () => UNDO.length > 0;
   let copyBusy = false;
   async function pasteCopy(cell, fid) { if (copyBusy) return; copyBusy = true;
-    try { const nk = await cloneKs(copyOk(), true); if (!nk.length) return;
+    try { const nk = await cloneKs(copyOk(), namesAt(fid && S.dirs[fid] ? fid : null)); if (!nk.length) return;
       if (fid && S.dirs[fid]) { nk.forEach(k => putIn(k, fid)); save(); layout(); } else placeAt(nk, cell);
       if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} }
     finally { copyBusy = false; } }
@@ -5022,6 +5049,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   document.addEventListener('keydown', e => {
     if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctl = e.ctrlKey || e.metaKey;
+    if (ctl && key === 'z' && !e.shiftKey) { e.preventDefault(); return undoGo(UNDO, REDO); }
+    if (ctl && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); return undoGo(REDO, UNDO); }
     if (pane === 'desk') {
       const ks = pickedIds();
       if (key === 'Delete' && ks.length) { e.preventDefault(); toBin(ks.filter(i => !NOTRASH.has(i))); if (ks.includes('jor')) jorToBin(); }
