@@ -3175,6 +3175,8 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (pet.x < half) { pet.x = half; b.vx = Math.abs(b.vx) * .75; hitNow = true; }
       if (pet.x > W - half) { pet.x = W - half; b.vx = -Math.abs(b.vx) * .75; hitNow = true; }
       if (pet.y - PH() + 30 < 0) { pet.y = PH() - 30; b.vy = Math.abs(b.vy) * .6; hitNow = true; }
+      /* 놓거나 던져서 통 위를 지나 내려오면 쏙 (사용자 2026-12-07 '통이랑 같은 세로줄 위에서 놓으면?' → 알아서): 혼자 떨어질 때와 같은 판정, 사용자가 한 거라 1분 대기 없음. 통에서 막 튀어나온 건 제외 */
+      if (b.vy > 0 && !b.fromBin) { const g = binGeo(); if (g && py < pet.y && pet.y >= g.rim - 220 && pet.y < g.rim - 15 && Math.abs(pet.x - g.cx) < 26 && binOpen() && fallIn(g)) { draw(); raf = requestAnimationFrame(tick); return; } }
       if (b.vy > 0 && !(b.fromBin && pet.k < .9)) {                    // 휴지통에서 막 튀어나온 동안은 다른 데 안 걸림
         const fl = surfaces().find(s2 => pet.x > s2.l + 8 && pet.x < s2.r - 8 && py <= s2.y && pet.y >= s2.y);
         if (fl) {
