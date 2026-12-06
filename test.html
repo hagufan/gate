@@ -2301,6 +2301,18 @@ let noT; $('donCancel').addEventListener('click', e => {
   /* 한동안(5분) 아무도 안 건드리면 알아서 집(아이콘)으로 돌아감 (사용자 2026-12-04):
      닿을 수 있는 창 중 집에 더 가까운 곳으로 점프해 올라가고, 길이 없으면 가장자리에서 떨어짐 → 집 위쪽에서 다시 떨어져 내려와 집에 쏙 */
   const IDLE_HOME_MS = 15 * 60 * 1000;   // 15분 (사용자: 20초는 너무 짧음 → 5분 → 2026-12-07 '너무 빨리 집에 돌아감' → 15분)
+  /* 휴지통 쪽으로 한 걸음 (궁금할 때): 통에 더 가까운 창이 뛰어서 닿으면 그리로, 아니면 통 쪽으로 걸음 (땅 끝이면 떨어짐) */
+  function curStep(cur, g) {
+    const gx = g.cx, gy = g.rim + 40, cl = (v, s2) => Math.max(s2.l + 40, Math.min(s2.r - 40, v));
+    const tx = s2 => { const t0 = cl(gx, s2); return Math.abs(t0 - pet.x) < 340 ? t0 : cl(pet.x + Math.sign(t0 - pet.x) * 340, s2); };
+    const score = s2 => Math.hypot(tx(s2) - gx, s2.y - gy);
+    const best = surfaces().filter(s2 => s2.id !== cur.id && s2.id !== 'home' && s2.r - s2.l > 60 && pet.y - s2.y < 520 && Math.abs(tx(s2) - pet.x) < 480).sort((a, b) => score(a) - score(b))[0];
+    if (best && score(best) < score(cur) - 40) { const x2 = tx(best); pet.dir = x2 < pet.x ? -1 : 1; return hop(x2, best.y, 36 + Math.abs(x2 - pet.x) * .08, 0, best.id, () => land(decide), false, FAR(x2 - pet.x, pet.y - best.y)); }
+    pet.dir = gx < pet.x ? -1 : 1;
+    const nx = pet.x + pet.dir * rnd(60, 120);                         // 신나서 통통 크게 뛰어 감
+    if (nx < cur.l + 20 || nx > cur.r - 20) return offEdge(cur, nx);
+    hop(nx, pet.y, rnd(30, 70), 0, cur.id, () => land(decide, false, true), Math.random() < .15, { quick: 1 });
+  }
   function homeStep(cur) {
     if (cur.id === 'home') {                                            // 집 도착
       if (pet.lockAfter) { const v = pet.lockAfter; pet.lockAfter = null; pet.homing = false; setLock(v); pet.mode = v; pet.surf = 'home'; pet.cancelLift = false; return decide(); }   // '집에 고정하기': 걸어 돌아와서 그 자리에 고정
@@ -2919,8 +2931,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (pet.want) {                                              // 버튼으로 부탁받은 것: 할 수 있는 자리면 바로
       const o = pet.want.kind === 'slam' ? slamTarget(true) : bonkTarget(true);
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
-    } else if (now() - lastBin > 240000 && Math.random() < .011 && binTarget(true)) {   /* 2026-12-07 '휴지통은 10분에 한 번': 4분 지난 뒤 1.1% (평균 약 10분에 한 번). 그 전:  4분·0.4% → 3분·0.8% → '휴지통에 너무 안 들어감, 사진·창보다는 적게': 2분반·1.4%, 높은 창 위에서도 뛰어내려 쏙(전엔 통보다 낮은 데 있을 때만 돼서 거의 안 했음) */   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
-      return dive(binTarget(true));
+    } else if (!pet.curious && now() - lastBin > 240000 && Math.random() < .011 && binGeo()) {   /* 휴지통: 멀리서 갑자기 저격하듯 뛰어들지 않음 (사용자 2026-12-07 '뛰어놀다 실수로, 호기심으로 들어가야지'). 4분 지난 뒤 1.1%로 '궁금해짐' → 놀면서 통 쪽으로 슬금슬금 → 가까워지면 기웃(꼼지락) 후 쏙. 평균 약 10분에 한 번 */
+      pet.curious = { until: now() + 70000 };
     } else if (PHS.list().length && now() - lastPhoto > 180000 && now() - lastBonk > 90000 && Math.random() < .025) {   /* 2026-12-07: 5분·1.2% → 3분·2.5% */   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
     } else if ((pet.first && now() > pet.first) || (now() - lastBonk > 150000 && now() - lastPhoto > 90000 && Math.random() < .05)) {   /* 2026-12-07 '손님은 1~2분 보고 나감' → 나오고 20~40초 안에 한 번은 꼭(할 수 있는 자리가 생길 때까지), 그 뒤 2분 반 지나면 5% (평균 약 3~4분에 한 번).
@@ -2928,6 +2940,22 @@ let noT; $('donCancel').addEventListener('click', e => {
       const o = bonkTarget(true), sw = slamTarget(true), sd = sideTarget(true), fl = !sd && Math.random() < .5 && flyTarget();   // 옆으로 밀기·몸통 박치기도 같은 자리에서 (사용자 2026-12-06), 붙을 창이 없으면 가끔 날아와 쾅
       const can = [o && (() => bonk(o)), sw && (() => slam(sw)), sd && (() => sideGo(sd)), fl && (() => flyGo(fl))].filter(Boolean);
       if (can.length) { pet.first = 0; return pick(can)(); }
+    }
+    if (pet.curious && !pet.want) {                                     // 휴지통이 궁금함: 통 쪽으로 옮겨 다님 (가끔 멈칫하며). 70초 안에 못 가면 잊어버림
+      const g = binGeo();
+      if (!g || now() > pet.curious.until) pet.curious = null;
+      else {
+        const dy = pet.y - g.rim;
+        /* 통 앞: 한두 번 방방 뛰놀다가 그 기세로 쏙 (사용자 2026-12-07 '점프하면서 뛰놀다가 들어가는 느낌') */
+        if (Math.abs(g.cx - pet.x) < 170 && dy > -60 && dy < 260) {
+          const c = pet.curious; c.n = (c.n || 0) + 1; pet.dir = g.cx < pet.x ? -1 : 1;
+          if (c.n > 1 + (Math.random() < .5 ? 1 : 0)) { pet.curious = null; return dive(g); }
+          const bx = Math.max(cur.l + 20, Math.min(cur.r - 20, pet.x + (Math.random() < .6 ? pet.dir : -pet.dir) * rnd(20, 60)));
+          return hop(bx, pet.y, rnd(40, 85), 0, cur.id, () => land(decide, false, true), false, { quick: 1 });
+        }
+        if (Math.random() < .1) return idle(decide);
+        return curStep(cur, g);
+      }
     }
     const r = pet.want ? Math.random() * .3 + .24 : Math.random();     // 부탁받은 동안엔 주로 다른 창으로 옮겨 다니며 자리를 찾음
     // 사용자 2026-12-05 '너무 많이 움직인다, 보통은 idle로 있다가 좀 움직이고 다시 idle': 꼼지락 14%·쉬기 10% → 대부분(62%)은 4~12초 동안 꼼지락만, 움직임은 가끔
@@ -2952,6 +2980,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const s = surfById(pet.surf); if (!s) return fall();
       if (n-- <= 0 || pet.party) return decide();
       let nx = pet.x + pet.dir * rnd(64, 88);                         // 사용자 2026-12-05 '한 걸음이 너무 짧다': 36~52 → 64~88px
+      { const g = now() - lastBin > 240000 && binGeo(); if (g && Math.abs(nx - g.cx) < 60 && pet.y - g.rim > -40 && pet.y - g.rim < 200 && Math.random() < .15) return dive(g); }   // 통 옆을 지나다 실수로 쏙 (사용자 2026-12-07 '뛰어놀다 실수로')
       if (nx < s.l + 20 || nx > s.r - 20) {                            // 가장자리: 창이면 40%, 작업 표시줄(화면 끝)이면 50% 확률로 걸어 나가 떨어짐
         if (Math.random() < (s.edge ? .5 : .4)) return offEdge(s, nx);   // 걸어 나가면 떨어짐 (세기는 매번 다름)
         pet.dir = -pet.dir; nx = pet.x + pet.dir * rnd(64, 88);
