@@ -2283,6 +2283,14 @@ let noT; $('donCancel').addEventListener('click', e => {
   function overHome(cx, cy) { if (J.classList.contains('binned') || J.classList.contains('drag')) return false; const r = J.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6; }
   function overBin(cx, cy) { if (!T || !T.offsetParent || T.classList.contains('drag')) return false; const r = T.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10; }
   function binIcon(on, listOnly) { const was = J.classList.contains('binned'); if (pet) pet.binned = on; J.classList.toggle('binned', on && !listOnly); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: on })); if (!on && was) { J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); } }   // listOnly = 혼자 뛰어듦: 휴지통 목록에만 넣고 아이콘 이름은 그대로
+  function fallIn(g) {                                                  // 떨어지던 그대로 입구로 (위로 안 튐)
+    lastBin = now(); pet.curious = null; pet.surf = null; pet.sl = null; hidePop(); binIcon(true, true);
+    /* 지금 떨어지는 속도 그대로 이어지게: 이미 꼭대기를 지나 e0(= 지금 속도까지 걸린 시간)만큼 떨어진 포물선으로 보고, 가로는 지금 자리에서 통 가운데까지 고르게 */
+    const gf = binGeo(true), ty = hideY(gf), G = .0016, v = Math.max(.05, (pet.act.vy || 0) / 16.7), peak = pet.y - v * v / (2 * G), rimY = g.top + 10;
+    const e0 = v / G, t2 = Math.sqrt(2 * (ty - peak) / G), k = Math.min(.95, e0 / t2), x0 = (pet.x - g.cx * k) / (1 - k);
+    pet.act = { type: 'air', s: HOP(), x0, y0: pet.y, tx: g.cx, ty, peak, G, t1: 0, t2, t: now() - e0, surfId: null, next: inBin, bin: true, rimY };
+    pet.cancelLift = true; return true;
+  }
   function dropIn() {                                                  // 도움닫기 없이: 놓은 자리에서 살짝 떴다가 하나의 포물선으로 통 입구에 쏙 (dive와 같은 'air' 동작)   // 쭈랭이(캐릭터)를 잡아 넣으면 혼자 뛰어든 것처럼 휴지통 목록에만, JORAENG.exe 이름은 그대로. 이름이 사라지는 건 아이콘(파일)을 넣었을 때만 (사용자 2026-12-05)
     const g = binGeo(); if (!g || !pet) return false;
     lastBin = now(); pet.dir = g.cx < pet.x ? -1 : 1; pet.surf = null; pet.sl = null; hidePop(); binIcon(true, true);
@@ -2947,7 +2955,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       else {
         const dy = pet.y - g.rim;
         /* 통 앞: 한두 번 방방 뛰놀다가 그 기세로 쏙 (사용자 2026-12-07 '점프하면서 뛰놀다가 들어가는 느낌') */
-        if (Math.abs(g.cx - pet.x) < 170 && dy > -60 && dy < 260) {
+        if (Math.abs(g.cx - pet.x) < 170 && dy > -60 && dy < 950) {   // 통 옆이나 통 밑(작업 표시줄 등): 거기서 놀다가 뛰어올라 쏙
           const c = pet.curious; c.n = (c.n || 0) + 1; pet.dir = g.cx < pet.x ? -1 : 1;
           if (c.n > 1 + (Math.random() < .5 ? 1 : 0)) { pet.curious = null; return dive(g); }
           const bx = Math.max(cur.l + 20, Math.min(cur.r - 20, pet.x + (Math.random() < .6 ? pet.dir : -pet.dir) * rnd(20, 60)));
@@ -3181,6 +3189,8 @@ let noT; $('donCancel').addEventListener('click', e => {
         if (inside && (pet.x < half || pet.x > W - half)) { pet.x = Math.max(half, Math.min(W - half, pet.x)); b.vx = -b.vx * .7; } }   // 화면 안에서는 벽에 튕김
       const pool = surfaces();
       if (b.slam && !pool.some(s => s.el === b.slam)) pool.push({ id: b.slam.id, l: b.slam.offsetLeft + 6, r: b.slam.offsetLeft + b.slam.offsetWidth - 6, y: b.slam.offsetTop, el: b.slam });   // 가려진 창도 엉덩방아 과녁 (맞는 순간 맨 앞으로)
+      /* 실수로 퐁당 (사용자 2026-12-07 '뛰어놀다 실수로'): 떨어지다가 휴지통 입구 바로 위를 지나면 그대로 빠짐. 막 튀어나온 뒤 1분은 안 빠짐 */
+      if (!b.dive && !b.slam && !b.toHome && b.vy > 0 && now() - lastBin > 60000) { const g = binGeo(); if (g && py <= g.top && pet.y >= g.top && Math.abs(pet.x - g.cx) < 22 && fallIn(g)) { draw(); raf = requestAnimationFrame(tick); return; } }
       const hit = b.dive ? null : pool.filter(s => !(b.toHome && s.id !== 'home') && !(b.slam && s.el !== b.slam)).find(s => pet.x > s.l + 8 && pet.x < s.r - 8 && py <= s.y && pet.y >= s.y);
       if (hit && pet.y > 0) { pet.y = hit.y; pet.surf = hit.id; pet.sl = null;
         if (b.slam && hit.el === b.slam) { dropWin(b.slam, b.vy); land(() => idle(decide)); }   // 엉덩방아 착지: 창이 쿵 내려앉음. 조랭이는 탄 채로 같이 내려가며 꼼지락 (바로 다른 데로 뛰면 안 탄 것처럼 보임)
