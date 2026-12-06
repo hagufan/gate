@@ -206,7 +206,7 @@
   #virIc .pic img { image-rendering: auto; }   /* 바이러스 '.' = 누끼 딴 얼굴 사진 그대로(도트 아님, 일부러 이질적) */
   #virCv { position: absolute; left: 0; top: 0; z-index: 2147483000; cursor: default; }
   .dicon .pic .ani { position: absolute; left: 50%; top: 50%; display: none; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }
-  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207e); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
+  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207f); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
   #gameIc:hover .ani { display: block; }
   #gameIc .pic img { width: 96px; height: 64px; image-rendering: pixelated; }   /* 48x32 도트(다른 아이콘과 같은 2px 도트)를 2배 = 아이콘 칸 96 (사용자 2026-12-06 '믹셀 안 되게, 96 규칙, 대칭, 팔레트'). 그림 art/_draw_icon_gamepad2.py */
   #gameIc .ani.buzz { animation: padBuzz .225s steps(1, end) forwards; }   /* 누를 때마다 덜덜 + 누른 버튼 색 불빛 (사용자 2026-12-05: 버튼 순서 항상 랜덤) */
@@ -485,7 +485,7 @@
   <a class="dicon gloss" data-id="fansim" style="left:0px;top:420px" href="https://fancim.me/celeb/profile.aspx?cu_id=RDMdEDPlp1zcJjJ9w5rqgw==" target="_blank"><span class="pic"><img src="assets/w9x/i-fansim-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-fansim-face.png?v=1204t)"></i></span><br><span class="n">팬심</span></a>
   <a class="dicon gloss" data-id="cal" style="left:0px;top:552px" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top"><span class="pic"><img src="assets/w9x/i-cal-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-cal-face.png?v=1204t)"></i></span><br><span class="n">일정표</span></a>
   <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime.png" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
-  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207e" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
+  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207f" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
   <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
   <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">5MOK.exe</span></a>
   <a class="dicon alive" id="donIc" data-id="don" style="left:690px;top:440px" href="#"><span class="pic"><img src="assets/w9x/cheese-app.png" alt="치즈"></span><br><span class="n">DONATE.exe</span></a>
@@ -1448,7 +1448,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207e', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207f', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
