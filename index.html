@@ -1398,7 +1398,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     let cw = 0, ch = 0, ox = 0, oy = 0, ph = 0, last = 0, shown = false, fresh = true, col = [1, 2, 1, 2, 1];
     const midY = el => { const r = el.getBoundingClientRect(), r0 = box.getBoundingClientRect(); return r.height ? Math.round(((r.top + r.bottom) / 2 - r0.top - BD) / 2) : null; };
     const snap = y => oy + Math.round((y - oy) / SP) * SP;
-    const roll = () => { do col = col.map(() => Math.random() < .5 ? 1 : 2); while (col.every(c => c === col[0])); };
+    const roll = () => { col = Math.random() < .5 ? [1, 2, 1, 2, 1] : [2, 1, 2, 1, 2]; };   /* 흑백흑백흑 / 백흑백흑백 중 하나 (사용자 2026-12-06) */
     function frame(now) {
       requestAnimationFrame(frame);
       const w = $('omok'), vis = w.style.display !== 'none' && !w.dataset.min && !w.dataset.closed && $('omLobby').style.display !== 'none' && box.clientWidth > 0;
@@ -1409,15 +1409,15 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
       if (W2 !== cw || H2 !== ch) { cw = icv.width = W2; ch = icv.height = H2; icv.style.width = W2 * 2 + 'px'; icv.style.height = H2 * 2 + 'px'; }
       const pre = box.classList.contains('pre'), wait = $('omLobby').classList.contains('wait');
       const wy = midY($('omWave')); ox = (cw >> 1) % SP; if (wy != null) oy = wy % SP;
-      ph += Math.min(100, now - last) / (wait ? 120 : 220); last = now;
+      ph += Math.min(100, now - last) / (wait ? 110 : 220); last = now;
       const st = Math.floor(ph), q = ph - st;
       ic.fillStyle = '#ffecf6'; ic.fillRect(0, 0, cw, ch); ic.fillStyle = '#d6b2f0';
       for (let x = ox; x < cw; x += SP) ic.fillRect(x, 0, 1, ch);
       for (let y = oy; y < ch; y += SP) ic.fillRect(0, y, cw, 1);
       const cx = cw >> 1;
       if (!pre && wy != null) { const yy = snap(wy);
-        if (!wait) { const k = st % 12; for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); }   /* 대기: 물결, 색은 창 열 때 정한 그대로 */
-        else { const k = st % 8, at = k <= 4 ? k : 8 - k; for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (n === at && q < .5 ? 2 : 0), n === at ? 1 : 2, 1, ic, 1); } }   /* 매칭 찾는 중: 백 다섯 알 사이를 흑 한 알이 게이지처럼 왔다 갔다 */
+        const k = st % (wait ? 11 : 12); for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); }
+        /* 대기 = 0.22초/칸 물결 + 쉼 / 매칭 찾는 중 = 0.11초/칸으로 한 번 주르륵 파도치고 잠깐 쉬었다 다시 (사용자 2026-12-06 '끝에서 바로 반대편이라 너무 빠름') */
       else { const ny = midY($('omRingN')); if (ny != null) { const yy = snap(ny), up = st % 4 < 2; stone(cx - 3 * SP, yy - (up ? 2 : 0), 1, 1, ic, 1); stone(cx + 3 * SP, yy - (up ? 0 : 2), 2, 1, ic, 1); } }
       shown = true;
     }
@@ -3445,8 +3445,9 @@ setLive(false);
   #omok .omIdle #omMatch, #omok .omIdle #omCancel { font: bold 15px var(--ui-title); padding: 5px 30px; }
   #omok .omFoot { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 12px var(--ui-title); color: #8a80a8; }
   #omok .omIdle.pre .omHead, #omok .omIdle.pre .omCard, #omok .omIdle.pre .omFoot { display: none; }
-  #omok .omIdle p { margin: -6px 0 0; font: 13px/34px var(--ui-title); color: #3a2f6b; height: 34px; }   /* 높이 고정: 큰 글씨로 바뀌어도 그림이 안 움직임 */
-  #omok .omIdle p.big { font: bold 26px/34px var(--ui-title); }
+  #omok .omIdle p { margin: 4px 0 -6px; font: 13px/26px var(--ui-title); color: #3a2f6b; height: 26px; padding: 0 12px; }   /* 높이 고정: 글이 바뀌어도 그림이 안 움직임. 접속자보다 매칭 단추에 붙게 (사용자 2026-12-06) */
+  #omok .omIdle p:not(:empty):not(.big) { background: #fff; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--sh); }   /* 분홍 판 위에서도 잘 보이게 흰 칸 */   /* 높이 고정: 큰 글씨로 바뀌어도 그림이 안 움직임 */
+  #omok .omIdle p.big { font: bold 26px/34px var(--ui-title); height: 34px; }
   #omok .omIdle .omRow { height: 40px; display: flex; align-items: center; justify-content: center; }   /* 단추 자리 = 매칭 잡힘 땐 초 세기 숫자 자리 (높이 같아서 안 움직임) */
   /* 매칭 잡힘 화면: 큰 '매칭이 잡혔어요!' + 그 아랫줄에 큰 숫자. 원 게이지는 뺌 (사용자 2026-12-06 '우리는 간단하게'). 취소 단추 없음 */
   #omok .omRingBox { display: none; }
