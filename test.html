@@ -581,7 +581,7 @@
     <div class="title"><i class="omIc"></i><span class="tt">오목</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="omLobby" id="omLobby">
-      <div class="omIdle sunk" id="omIdleBox"><canvas id="omIdleCv" width="2" height="2"></canvas><div class="omHead"><b>오목</b></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omCnt sunk"><i></i>지금 접속자 <b id="omCount">0</b>명</div><p id="omIdle"></p>
+      <div class="omIdle sunk" id="omIdleBox"><canvas id="omIdleCv" width="2" height="2"></canvas><div class="omHead"><b>오목</b></div><div class="omWave" id="omWave"></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omCnt sunk"><i></i>지금 접속자 <b id="omCount">0</b>명</div><p id="omIdle"></p>
         <div class="omRow"><span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div></div>
     </div>
     <div class="omGame" id="omGame" style="display:none">
@@ -1389,46 +1389,33 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     badCells.at = moves.length; badCells.id = game.id; return (badCells.v = v);
   }
   draw();
-  /* 대기 화면 (사용자 2026-12-06 '검은 돌만 많아 언밸런스, 참신한 대기·매칭 모션'): 흑 4 · 백 4 쭈랭이가 번갈아 줄지어
-     '오목' 둘레(판 줄 9x5칸 테두리)를 한 칸씩 콩콩 뛰며 행진. 매칭 찾는 중 = 같은 행진이 빨라져 로딩처럼 빙글빙글.
-     매칭 잡힘 = 다들 숫자 양옆으로 모여 흑 4 대 백 4로 마주 보고 편끼리 번갈아 콩콩. 움직임은 캔버스 1칸(2px) 단위.
-     창이 가려졌다 다시 보이면(판에서 나가기 등) 옛 그림을 지우고 지금 자리에서 바로 그림 (옛 자리에서 미끄러져 오던 것 고침) */
+  /* 대기 화면 (사용자 2026-12-06 '행진보다 이전 물결이 나음, 돌 색만 랜덤으로', '대기 판 색 = 실제 판 색', '줄이 창 테두리를 1도트 침범'):
+     '오목' 밑 다섯 알이 한 알씩 콩콩 물결. 물결 한 바퀴마다 다섯 알 색을 흑·백 랜덤으로 다시 뽑음(흑·백 둘 다 꼭 섞임).
+     매칭 찾는 중 = 쉬지 않고 빠르게 물결 / 매칭 잡힘 = 큰 숫자 양옆 흑·백 마주 보고 번갈아 콩콩.
+     바탕·줄 색은 대국 판과 같음(#ffecf6 / #d6b2f0). 캔버스는 움푹 테두리(2px) 안쪽에만. 매 프레임 지금 레이아웃에서 그리고, 가려지면 지워 둠(돌아올 때 옛 자리 잔상 없음) */
   stLoad.then(() => {
-    const box = $('omIdleBox'), icv = $('omIdleCv'), ic = icv.getContext('2d'), SP = 17, NS = 8, LW = 4, LH = 2;
-    const PATH = []; for (let x = -LW; x < LW; x++) PATH.push([x, -LH]); for (let y = -LH; y < LH; y++) PATH.push([LW, y]);
-    for (let x = LW; x > -LW; x--) PATH.push([x, LH]); for (let y = LH; y > -LH; y--) PATH.push([-LW, y]);   // 시계 방향 24칸
-    const GAP = PATH.length / NS;
-    let cw = 0, ch = 0, ox = 0, oy = 0, ph = 0, last = 0, shown = false, mode = '', tr = null, prev = [];
-    const midY = el => { const r = el.getBoundingClientRect(), r0 = box.getBoundingClientRect(); return r.height ? Math.round(((r.top + r.bottom) / 2 - r0.top) / 2) : null; };
+    const box = $('omIdleBox'), icv = $('omIdleCv'), ic = icv.getContext('2d'), SP = 17, BD = 2;
+    let cw = 0, ch = 0, ox = 0, oy = 0, ph = 0, last = 0, shown = false, cyc = -1, col = [1, 2, 1, 2, 1];
+    const midY = el => { const r = el.getBoundingClientRect(), r0 = box.getBoundingClientRect(); return r.height ? Math.round(((r.top + r.bottom) / 2 - r0.top - BD) / 2) : null; };
     const snap = y => oy + Math.round((y - oy) / SP) * SP;
-    const ease = q => 1 - Math.pow(1 - q, 3);
+    const roll = () => { do col = col.map(() => Math.random() < .5 ? 1 : 2); while (col.every(c => c === col[0])); };
     function frame(now) {
       requestAnimationFrame(frame);
       const w = $('omok'), vis = w.style.display !== 'none' && !w.dataset.min && !w.dataset.closed && $('omLobby').style.display !== 'none' && box.clientWidth > 0;
       if (!vis) { if (shown) { ic.clearRect(0, 0, icv.width, icv.height); shown = false; } last = now; return; }
-      const W2 = box.clientWidth >> 1, H2 = box.clientHeight >> 1;
+      const W2 = (box.clientWidth - BD * 2) >> 1, H2 = (box.clientHeight - BD * 2) >> 1;
       if (W2 !== cw || H2 !== ch) { cw = icv.width = W2; ch = icv.height = H2; icv.style.width = W2 * 2 + 'px'; icv.style.height = H2 * 2 + 'px'; }
-      const pre = box.classList.contains('pre'), wait = $('omLobby').classList.contains('wait');
-      ox = (cw >> 1) % SP; const ty = midY(box.querySelector('.omHead b')); if (ty != null) oy = ty % SP;
-      const dt = Math.min(100, now - last); last = now; ph += dt / (wait ? 140 : 380);
-      const cx = cw >> 1, m = pre ? 'vs' : 'loop', st = Math.floor(ph), q = ph - st;
-      let pos = [];
-      if (m === 'loop') { if (ty == null) return; const yy = snap(ty);
-        for (let n = 0; n < NS; n++) { const a = PATH[(st + n * GAP) % PATH.length], b = PATH[(st + 1 + n * GAP) % PATH.length];
-          pos.push([cx + Math.round((a[0] + (b[0] - a[0]) * q) * SP), yy + Math.round((a[1] + (b[1] - a[1]) * q) * SP) - Math.round(Math.sin(q * Math.PI) * 3)]); }
-      } else { const ny = midY($('omRingN')); if (ny == null) return; const yy = snap(ny), up = st % 2 === 0;
-        for (let n = 0; n < NS; n++) { const blk = n % 2 === 0, slot = n >> 1;   // 짝수 = 흑(왼쪽), 홀수 = 백(오른쪽)
-          pos.push([cx + (blk ? -(2 + slot) : 2 + slot) * SP, yy - ((blk === up) ? 2 : 0)]); } }
-      if (!shown) { tr = null; mode = m; }                                                   // 다시 보이면 바로 지금 자리
-      else if (m !== mode) { tr = { from: prev.slice(), t0: now }; mode = m; }               // 대기 ↔ 매칭 잡힘: 0.4초 동안 모여들기·흩어지기
-      if (tr) { const k = Math.min(1, (now - tr.t0) / 400), e = ease(k);
-        pos = pos.map((p, n) => [Math.round(tr.from[n][0] + (p[0] - tr.from[n][0]) * e), Math.round(tr.from[n][1] + (p[1] - tr.from[n][1]) * e)]); if (k >= 1) tr = null; }
-      ic.clearRect(0, 0, cw, ch); ic.fillStyle = '#ebe6f7';
+      const pre = box.classList.contains('pre'), wait = $('omLobby').classList.contains('wait'), L = wait ? 5 : 12;
+      const wy = midY($('omWave')); ox = (cw >> 1) % SP; if (wy != null) oy = wy % SP;
+      ph += Math.min(100, now - last) / (wait ? 110 : 220); last = now;
+      const st = Math.floor(ph), c = Math.floor(st / L); if (c !== cyc) { cyc = c; roll(); }
+      ic.fillStyle = '#ffecf6'; ic.fillRect(0, 0, cw, ch); ic.fillStyle = '#d6b2f0';
       for (let x = ox; x < cw; x += SP) ic.fillRect(x, 0, 1, ch);
       for (let y = oy; y < ch; y += SP) ic.fillRect(0, y, cw, 1);
-      const order = pos.map((p, n) => n).sort((a, b) => pos[a][1] - pos[b][1]);           // 아래쪽 돌이 위에 겹치게
-      for (const n of order) stone(pos[n][0], pos[n][1], n % 2 ? 2 : 1, 1, ic, 1);
-      prev = pos; shown = true;
+      const cx = cw >> 1;
+      if (!pre) { if (wy != null) { const yy = snap(wy), k = st % L; for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); } }
+      else { const ny = midY($('omRingN')); if (ny != null) { const yy = snap(ny), up = st % 4 < 2; stone(cx - 3 * SP, yy - (up ? 2 : 0), 1, 1, ic, 1); stone(cx + 3 * SP, yy - (up ? 0 : 2), 2, 1, ic, 1); } }
+      shown = true;
     }
     requestAnimationFrame(frame);
     draw();
@@ -3447,9 +3434,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #bin { left: 250px; top: 330px; width: 344px; }
   #phw { left: 150px; top: 520px; width: 520px; }
   #omok { left: 150px; top: 760px; width: 542px; }
-  #omok .omIdle { margin-top: 6px; height: 536px; background-color: #fff; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; overflow: hidden; }
-  #omok .omIdle .omHead { padding: 72px 0; }   /* 둘레를 도는 쭈랭이 행진 자리 (판 줄 위아래 2칸) */   /* 줄과 돌은 #omIdleCv가 바탕 전체에 그림 */
-  #omok .omIdle #omIdleCv { position: absolute; left: 0; top: 0; image-rendering: pixelated; display: block; pointer-events: none; }   /* 캔버스 1칸 = 2px */
+  #omok .omIdle { margin-top: 6px; height: 536px; background-color: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; overflow: hidden; }
+  #omok .omWave { width: 180px; height: 40px; } #omok .omIdle.pre .omWave { display: none; }   /* 줄과 돌은 #omIdleCv가 바탕 전체에 그림 */
+  #omok .omIdle #omIdleCv { position: absolute; left: 2px; top: 2px; image-rendering: pixelated; display: block; pointer-events: none; }   /* 캔버스 1칸 = 2px */
   #omok .omIdle > :not(canvas) { position: relative; z-index: 1; }
   #omok .omHead { text-align: center; } #omok .omHead b { display: block; font: bold 40px/1 var(--ui-title); letter-spacing: 4px; color: #3a2f6b; text-shadow: 3px 3px #fff, 5px 5px #e8c8f4; }
   #omok .omHead span { display: block; margin-top: 10px; font: 13px var(--ui-title); color: #6a6090; }
