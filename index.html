@@ -4554,7 +4554,8 @@ setLive(false);
     if (pk && pk.f) { delete S.from.vir; putIn('vir', pk.f); save(); layout(); if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} return; }
     if (out('vir')) return;
     const cs = pk ? byWin.get(pk.w) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
-    if (!c) { const br = [COLS - 1, ROWS - 1], bl = [0, ROWS - 1]; c = !used.has(cellKey(br)) ? br : !used.has(cellKey(bl)) ? bl : nearestFree(br, used); }
+    if (!c) { const ban = new Set(used); ban.add(cur);   /* 원래 자리로는 절대 안 감 (사용자 2026-12-06 '터트리고 도망가면 원래 자리로는 안 가게, 그대로 있으면 숨는 느낌이 안 남'): 이미 오른쪽 아래 구석에 있으면 왼쪽 아래로 */
+      const br = [COLS - 1, ROWS - 1], bl = [0, ROWS - 1]; c = !ban.has(cellKey(br)) ? br : !ban.has(cellKey(bl)) ? bl : nearestFree(br, ban); }
     S.pos.vir = c; save();
     layout();   // 가려져 있을 때라 순간이동
   }   // 다른 아이콘처럼 한 번 누르면 실행 (사용자 2026-12-05)
