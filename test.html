@@ -159,7 +159,7 @@
     background: var(--face); box-shadow: inset 0 1px var(--lt), inset 0 2px var(--hi); }
   #start .emo { font-size: 13px; line-height: 1; display: inline-block; position: relative; top: -2px; }   /* 이모지 글꼴이 아래로 처져서 2px 올림 (사용자 '하트가 너무 밑') */   /* 시작 단추 그림: 그린 달 대신 푸른 하트 이모지 (사용자 2026-12-05 '달이 짜침') */
   #start { height: 22px; padding: 0 6px 0 4px; display: flex; align-items: center; gap: 4px; font-weight: bold; background: var(--face); flex: none; white-space: nowrap; }   /* 사용자 2026-12-05: 창이 많이 열리면 '시작'이 세로로 꺾임 → 시작은 안 줄고 작업 단추가 줄게 */
-  #taskbar .task { flex: 0 1 160px; min-width: 44px; }
+  #taskbar .task { flex: 0 1 160px; min-width: 26px; }   /* 창이 많아지면 95처럼 단추가 고르게 줄어듦 (끝까지 줄면 그림만). 시작·시계는 안 줄어듦 (사용자 2026-12-06 '작업 표시줄 이상해지면 안 됨') */
   .task { width: 160px; height: 22px; padding: 0 5px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; background: var(--face); overflow: hidden; white-space: nowrap; }
   .task > span:last-child { overflow: hidden; text-overflow: ellipsis; }
   .task > span:first-child { flex: none; }
@@ -541,13 +541,13 @@
     <div class="binStat sunk1" id="phStat">개체 0개</div>
   </div>
 
-  <!-- 내가 만든 폴더 창 (사용자 2026-12-06 '폴더 생성'). 폴더를 열 때마다 이 창 하나에 그 폴더 내용을 보여 줌 -->
-  <div id="dirw" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
+  <!-- 내가 만든 폴더 창 (사용자 2026-12-06 '폴더 생성'). 이건 첫 창이자 본: 바탕화면에서 폴더를 열 때마다 이 창을 복제해 새 창을 띄움 (사용자 2026-12-06 '진짜 윈도우처럼') -->
+  <div id="dirw" class="win raise dirwin" data-closed="1" style="display:none">
+    <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT" data-r="dirT">새 폴더</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
-    <div class="dirBar"><span class="nbtn btn" id="dirBack" title="뒤로 (Alt+←)"><i class="arr l"></i></span><span class="nbtn btn" id="dirFwd" title="앞으로 (Alt+→)"><i class="arr r"></i></span><span class="nbtn btn" id="dirUp" title="위 폴더로 (Backspace)"><i class="arr u"></i></span><input class="dirPath sunk" id="dirPath" spellcheck="false" autocomplete="off" title="주소를 치고 Enter: 폴더·파일·프로그램 열기"></div>
-    <div class="dirBody"><div class="dirTree sunk" id="dirTree"></div><i class="dirSplit" id="dirSplit"></i><div class="binList sunk" id="dirList"></div></div>
-    <div class="binStat sunk1" id="dirStat"><span class="stx">개체 0개</span></div>
+    <div class="dirBar"><span class="nbtn btn" id="dirBack" data-r="dirBack" title="뒤로 (Alt+←)"><i class="arr l"></i></span><span class="nbtn btn" id="dirFwd" data-r="dirFwd" title="앞으로 (Alt+→)"><i class="arr r"></i></span><span class="nbtn btn" id="dirUp" data-r="dirUp" title="위 폴더로 (Backspace)"><i class="arr u"></i></span><input class="dirPath sunk" id="dirPath" data-r="dirPath" spellcheck="false" autocomplete="off" title="주소를 치고 Enter: 폴더·파일·프로그램 열기"></div>
+    <div class="dirBody"><div class="dirTree sunk" id="dirTree" data-r="dirTree"></div><i class="dirSplit" id="dirSplit" data-r="dirSplit"></i><div class="binList sunk" id="dirList" data-r="dirList"></div></div>
+    <div class="binStat sunk1" id="dirStat" data-r="dirStat"><span class="stx">개체 0개</span></div>
   </div>
 
   <!-- 등록 정보 (사용자 2026-12-06 '속성'): 오른쪽 클릭 → 속성 -->
@@ -715,7 +715,7 @@
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206i" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
-    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask">새 폴더</span></div>
+    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask" data-r="dirTask">새 폴더</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
     <div class="task btn" data-w="omok" style="display:none"><i class="omIc"></i><span>오목</span></div>
     <div class="task btn" data-w="game" style="display:none"><i class="hrIc"></i><span>하구 점프</span></div>
@@ -1469,10 +1469,10 @@ document.querySelectorAll('.win .cb[data-s=min]').forEach(b => b.addEventListene
 })();
 (function winResize() {
   const RZ = { note: ['.paper', 200, 60], bin: ['.binList', 380, 80], phw: ['.phList', 300, 120], dirw: ['.binList', 380, 80] };   // 창: [늘어나는 안쪽, 가장 작은 너비, 가장 작은 안쪽 높이]
-  for (const [id, [inner, minW, minH]] of Object.entries(RZ)) {
-    const w = $(id); if (!w) continue; const box = w.querySelector(inner); w.classList.add('rsz');
-    for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) { const h = document.createElement('i'); h.className = 'rz rz-' + d; h.dataset.d = d; w.appendChild(h); }
-    const st = w.querySelector('.binStat'); if (st) { const g = document.createElement('i'); g.className = 'rz grip'; g.dataset.d = 'se'; st.appendChild(g); }   // 상태 줄 오른쪽 아래 빗금 손잡이
+  const wire = window.rzWire = (w, inner, minW, minH, fresh = true) => {   // fresh = 손잡이를 새로 붙임 (복제한 폴더 창은 이미 있음)
+    const box = w.querySelector(inner); w.classList.add('rsz');
+    if (fresh) for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) { const h = document.createElement('i'); h.className = 'rz rz-' + d; h.dataset.d = d; w.appendChild(h); }
+    const st = w.querySelector('.binStat'); if (st && fresh) { const g = document.createElement('i'); g.className = 'rz grip'; g.dataset.d = 'se'; st.appendChild(g); }   // 상태 줄 오른쪽 아래 빗금 손잡이
     w.addEventListener('pointerdown', e => {
       const h = e.target.closest('.rz'); if (!h || e.button !== 0 || flying) return; e.preventDefault(); e.stopPropagation(); activate(w);
       const d = h.dataset.d, r = w.getBoundingClientRect(), k = w.offsetWidth / r.width, P = w.offsetParent;
@@ -1495,7 +1495,8 @@ document.querySelectorAll('.win .cb[data-s=min]').forEach(b => b.addEventListene
       const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.body.style.cursor = ''; w.classList.remove('sizing'); };
       addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     }, true);
-  }
+  };
+  for (const [id, [inner, minW, minH]] of Object.entries(RZ)) { const w = $(id); if (w) wire(w, inner, minW, minH); }
 })();
 document.querySelectorAll('.win').forEach(w => {
   w.addEventListener('pointerdown', () => activate(w));
@@ -3795,11 +3796,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   .dicon.fold.drag .ani { display: none !important; }
   html.hovReady .dicon.fold:not(.drag):hover .pic img { visibility: hidden; }
   /* 쭈랭이가 든 폴더 (휴지통 놀이와 같은 움직임 jorGulp·jorWig·jorOut + 덮개 열리며 서류 들썩 udFull) */
-  .dicon.fold .pic, #dirw .bi .ib { transform-origin: 50% 94%; }
-  .dicon.fold.jorGulp .pic, #dirw .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
-  #dirw .bi.jorIn.jorOut .ib { animation: jorOut .56s ease-in forwards; }
-  .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig calc(.8s * var(--sqk, 1)) ease-in-out; }
-  .dicon.fold.jorOut .pic, #dirw .bi.jorOut .ib { animation: jorOut .8s forwards; }
+  .dicon.fold .pic, :is(#dirw, .dirwin) .bi .ib { transform-origin: 50% 94%; }
+  .dicon.fold.jorGulp .pic, :is(#dirw, .dirwin) .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
+  :is(#dirw, .dirwin) .bi.jorIn.jorOut .ib { animation: jorOut .56s ease-in forwards; }
+  .dicon.fold.jorWig .pic, :is(#dirw, .dirwin) .bi.jorWig .ib { animation: jorWig calc(.8s * var(--sqk, 1)) ease-in-out; }
+  .dicon.fold.jorOut .pic, :is(#dirw, .dirwin) .bi.jorOut .ib { animation: jorOut .8s forwards; }
   .jxl { position: absolute; width: 248px; height: 224px; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }   /* 쭈랭이 탈출 두 겹 (뒤판·덮개) */
   .dicon.fold.jx .pic img, .dicon.fold.jx .ani { visibility: hidden !important; animation: none !important; }
   @keyframes jx44 { from { background-position: 0 0; } to { background-position: -10664px 0; } } @keyframes jx12 { from { background-position: 0 0; } to { background-position: -2728px 0; } }   /* 칸 248x224 (1배 124x112), solo 44칸 = 서류가 팔랑 떨어지며 서서히 투명 */
@@ -3809,15 +3810,15 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   @keyframes udEmpty { from { background-position: 0 0; } to { background-position: -1232px 0; } }
   @keyframes udFull { from { background-position: 0 0; } to { background-position: -1848px 0; } }
   .dicon.fold.sel .pic { filter: drop-shadow(0 0 6px #8fb2ff) brightness(1.12); }
-  .dicon.cut .pic img, #dirw .bi.cut img { opacity: .45; }
+  .dicon.cut .pic img, :is(#dirw, .dirwin) .bi.cut img { opacity: .45; }
   /* 꺼낸 사진 아이콘: 흰 인화지 테두리 속 작은 사진 */
   .dicon.phf .pic { display: inline-grid; place-items: center; width: 72px; height: 80px; }
   .dicon.phf .phfr { display: grid; place-items: center; width: 64px; height: 64px; background: #fff; box-shadow: 0 0 0 2px #7a5cc8, 3px 3px 0 2px rgba(8, 10, 36, .45); }
   .dicon.phf .phfr img { max-width: 58px; max-height: 58px; display: block; }
   .dicon.phf.pick .phfr { box-shadow: 0 0 0 2px #5C7CFF, 3px 3px 0 2px rgba(8, 10, 36, .45); } .dicon.phf.pick .phfr img { filter: brightness(.8) saturate(1.3); }
-  #dirw .bi.drop img { filter: drop-shadow(0 0 5px #8fb2ff) brightness(1.1); }
+  :is(#dirw, .dirwin) .bi.drop img { filter: drop-shadow(0 0 5px #8fb2ff) brightness(1.1); }
   #phw.drop .phList { outline: 2px dashed #5C7CFF; outline-offset: -5px; }
-  .dicon span.n.edit, #dirw .bi span.edit { background: #fff !important; color: #111; text-shadow: none; border: 1px solid #1b2148; outline: none; user-select: text; -webkit-user-select: text; cursor: text; min-width: 40px; }
+  .dicon span.n.edit, :is(#dirw, .dirwin) .bi span.edit { background: #fff !important; color: #111; text-shadow: none; border: 1px solid #1b2148; outline: none; user-select: text; -webkit-user-select: text; cursor: text; min-width: 40px; }
   .binList { position: relative; } .lmarq { position: absolute; z-index: 2; border: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
   /* 창 크기 조절 손잡이: 테두리 5px 안쪽, 보이지 않음. 상태 줄 오른쪽 아래엔 95 빗금 손잡이 */
   .win.rsz .rz { position: absolute; z-index: 6; display: block; }
@@ -3833,45 +3834,45 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #phw .phList { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important; overflow: auto; }
   #note .paper { overflow: auto; }
   #marq { position: absolute; z-index: 1001; border: 1px dotted #fff; outline: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
-  #dirw { left: 230px; top: 360px; width: 504px; }
-  :is(#dirw, #bin) .dirBody { display: flex; margin-top: 3px; }
-  :is(#dirw, #bin) .dirSplit { flex: none; width: 5px; cursor: col-resize; touch-action: none; }   /* 트리·목록 사이 막대: 좌우로 끌어 트리 너비 조절 (사용자 2026-12-06) */ :is(#dirw, #bin) .dirBody .binList { flex: 1; min-width: 0; margin-top: 0; }   /* 목록이 남은 폭을 다 채움 (사용자 2026-12-06 '휴지통 오른쪽 영역 고정, 여백') */
-  :is(#dirw, #bin) .dirTree { flex: none; width: 160px; box-sizing: border-box; padding: 4px 2px; background: #fff; overflow: auto; font: 12px/18px var(--ui-title); color: #222; white-space: nowrap; }   /* 왼쪽 폴더 트리 (95 탐색기) */
-  :is(#dirw, #bin) .tn { display: flex; align-items: center; height: 20px; cursor: default; }
-  :is(#dirw, #bin) .tn .tx { flex: none; width: 9px; height: 9px; margin-right: 3px; box-sizing: border-box; border: 1px solid #8a86a8; background: #fff; position: relative; cursor: pointer; }
-  :is(#dirw, #bin) .tn .tx::before { content: ''; position: absolute; left: 1px; top: 3px; width: 5px; height: 1px; background: #1b2148; }
-  :is(#dirw, #bin) .tn .tx.p::after { content: ''; position: absolute; left: 3px; top: 1px; width: 1px; height: 5px; background: #1b2148; }   /* + = 접힘 */
-  :is(#dirw, #bin) .tn .tx.n { border: 0; background: none; cursor: default; } :is(#dirw, #bin) .tn .tx.n::before { display: none; }
-  :is(#dirw, #bin) .tn img { flex: none; width: 18px; height: 18px; margin-right: 4px; image-rendering: pixelated; }
-  :is(#dirw, #bin) .tn span { padding: 0 3px; line-height: 16px; }
-  :is(#dirw, #bin) .tn.cur span { background: #5C7CFF; color: #fff; }
-  :is(#dirw, #bin) .tn.drop span { outline: 1px dotted #1b2148; background: #dfe6ff; }
-  :is(#dirw, #bin) .dirBar { display: flex; align-items: center; gap: 6px; margin: 4px 2px 0; }
-  :is(#dirw, #bin) .dirBar { gap: 3px; }
-  :is(#dirw, #bin) .nbtn { flex: none; width: 26px; height: 22px; display: inline-grid; place-items: center; padding: 0; cursor: pointer; }
-  :is(#dirw, #bin) .nbtn.dis { cursor: default; } :is(#dirw, #bin) .nbtn.dis .arr { opacity: .35; }
-  :is(#dirw, #bin) .arr { width: 0; height: 0; }                                                  /* 화살표 (뒤로 ← · 앞으로 → · 위로 ↑) */
-  :is(#dirw, #bin) .arr.l { border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 7px solid #1b2148; }
-  :is(#dirw, #bin) .arr.r { border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #1b2148; }
-  :is(#dirw, #bin) .arr.u { border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #1b2148; }
-  #dirw #dirUp, #bin #binUp { margin-right: 3px; }
+  :is(#dirw, .dirwin) { left: 230px; top: 360px; width: 504px; }
+  :is(:is(#dirw, .dirwin), #bin) .dirBody { display: flex; margin-top: 3px; }
+  :is(:is(#dirw, .dirwin), #bin) .dirSplit { flex: none; width: 5px; cursor: col-resize; touch-action: none; }   /* 트리·목록 사이 막대: 좌우로 끌어 트리 너비 조절 (사용자 2026-12-06) */ :is(:is(#dirw, .dirwin), #bin) .dirBody .binList { flex: 1; min-width: 0; margin-top: 0; }   /* 목록이 남은 폭을 다 채움 (사용자 2026-12-06 '휴지통 오른쪽 영역 고정, 여백') */
+  :is(:is(#dirw, .dirwin), #bin) .dirTree { contain: size; flex: none; width: 160px; box-sizing: border-box; padding: 4px 2px; background: #fff; overflow: auto; font: 12px/18px var(--ui-title); color: #222; white-space: nowrap; }   /* 왼쪽 폴더 트리 (95 탐색기) */   /* contain: size = 트리 길이가 창 높이를 안 늘림: 목록 높이에 맞추고 넘치면 스크롤 (사용자 2026-12-06 '밑에 여백') */
+  :is(:is(#dirw, .dirwin), #bin) .tn { display: flex; align-items: center; height: 20px; cursor: default; }
+  :is(:is(#dirw, .dirwin), #bin) .tn .tx { flex: none; width: 9px; height: 9px; margin-right: 3px; box-sizing: border-box; border: 1px solid #8a86a8; background: #fff; position: relative; cursor: pointer; }
+  :is(:is(#dirw, .dirwin), #bin) .tn .tx::before { content: ''; position: absolute; left: 1px; top: 3px; width: 5px; height: 1px; background: #1b2148; }
+  :is(:is(#dirw, .dirwin), #bin) .tn .tx.p::after { content: ''; position: absolute; left: 3px; top: 1px; width: 1px; height: 5px; background: #1b2148; }   /* + = 접힘 */
+  :is(:is(#dirw, .dirwin), #bin) .tn .tx.n { border: 0; background: none; cursor: default; } :is(:is(#dirw, .dirwin), #bin) .tn .tx.n::before { display: none; }
+  :is(:is(#dirw, .dirwin), #bin) .tn img { flex: none; width: 18px; height: 18px; margin-right: 4px; image-rendering: pixelated; }
+  :is(:is(#dirw, .dirwin), #bin) .tn span { padding: 0 3px; line-height: 16px; }
+  :is(:is(#dirw, .dirwin), #bin) .tn.cur span { background: #5C7CFF; color: #fff; }
+  :is(:is(#dirw, .dirwin), #bin) .tn.drop span { outline: 1px dotted #1b2148; background: #dfe6ff; }
+  :is(:is(#dirw, .dirwin), #bin) .dirBar { display: flex; align-items: center; gap: 6px; margin: 4px 2px 0; }
+  :is(:is(#dirw, .dirwin), #bin) .dirBar { gap: 3px; }
+  :is(:is(#dirw, .dirwin), #bin) .nbtn { flex: none; width: 26px; height: 22px; display: inline-grid; place-items: center; padding: 0; cursor: pointer; }
+  :is(:is(#dirw, .dirwin), #bin) .nbtn.dis { cursor: default; } :is(:is(#dirw, .dirwin), #bin) .nbtn.dis .arr { opacity: .35; }
+  :is(:is(#dirw, .dirwin), #bin) .arr { width: 0; height: 0; }                                                  /* 화살표 (뒤로 ← · 앞으로 → · 위로 ↑) */
+  :is(:is(#dirw, .dirwin), #bin) .arr.l { border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 7px solid #1b2148; }
+  :is(:is(#dirw, .dirwin), #bin) .arr.r { border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #1b2148; }
+  :is(:is(#dirw, .dirwin), #bin) .arr.u { border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #1b2148; }
+  :is(#dirw, .dirwin) #dirUp, #bin #binUp { margin-right: 3px; }
   #bin .bi.cut img { opacity: .45; }
   .binStat .sep { display: inline-block; width: 2px; height: 14px; margin: 0 9px; vertical-align: -3px; box-shadow: inset 1px 0 var(--sh), inset -1px 0 var(--hi); }   /* 상태 줄 칸 나눔 (사용자 2026-12-06 '7개 항목 | 1개 항목 선택함' 처럼) */
-  :is(#dirw, #bin) .dirPath { flex: 1; min-width: 0; height: 22px; box-sizing: border-box; border: 0; outline: none; padding: 2px 6px; background: #fff; cursor: text; font: 12px/18px var(--ui-title); color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #dirw .binList { height: 180px; margin-top: 3px; padding: 6px; box-sizing: border-box; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow: auto; }
-  #dirw.drop .binList { outline: 2px dashed #5C7CFF; outline-offset: -5px; background: #f3f6ff; }
-  #dirw .bi { width: 74px; text-align: center; font: 13px/1.2 var(--ui-title); color: #222; cursor: default; padding: 2px 0; }
-  #dirw .bi img[style] { max-width: none; max-height: none; }   /* 정수 배율로 정한 크기는 줄이지 않음 */
-  #dirw .bi .ib { display: grid; place-items: center; height: 52px; margin-bottom: 3px; }
-  #dirw .bi img { display: block; margin: 0 auto; max-width: 52px; max-height: 52px; object-fit: contain; image-rendering: pixelated; }
-  #dirw .bi.ph .phm { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #7a5cc8, 2px 2px 0 1px rgba(8, 10, 36, .35); }   /* 사진 = 바탕화면 사진 액자의 작은 판 */
-  #dirw .bi.ph .phm img { width: auto; height: auto; max-width: 40px; max-height: 40px; margin: 0; image-rendering: auto; }
-  #dirw .bi.on .phm { box-shadow: 0 0 0 1px #5C7CFF, 2px 2px 0 1px rgba(8, 10, 36, .35); }
-  #dirw .bi span { display: inline-block; max-width: 72px; overflow-wrap: anywhere; }
-  #dirw .bi.on span { background: #5C7CFF; color: #fff; }
-  #dirw .bi.on img { filter: brightness(.8) saturate(1.3); }
-  #dirw .binEmptyMsg { width: 100%; margin-top: 66px; text-align: center; font: 13px var(--ui-title); color: #888; }
-  #dirw .binStat { padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
+  :is(:is(#dirw, .dirwin), #bin) .dirPath { flex: 1; min-width: 0; height: 22px; box-sizing: border-box; border: 0; outline: none; padding: 2px 6px; background: #fff; cursor: text; font: 12px/18px var(--ui-title); color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(#dirw, .dirwin) .binList { height: 180px; margin-top: 3px; padding: 6px; box-sizing: border-box; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow: auto; }
+  :is(#dirw, .dirwin).drop .binList { outline: 2px dashed #5C7CFF; outline-offset: -5px; background: #f3f6ff; }
+  :is(#dirw, .dirwin) .bi { width: 74px; text-align: center; font: 13px/1.2 var(--ui-title); color: #222; cursor: default; padding: 2px 0; }
+  :is(#dirw, .dirwin) .bi img[style] { max-width: none; max-height: none; }   /* 정수 배율로 정한 크기는 줄이지 않음 */
+  :is(#dirw, .dirwin) .bi .ib { display: grid; place-items: center; height: 52px; margin-bottom: 3px; }
+  :is(#dirw, .dirwin) .bi img { display: block; margin: 0 auto; max-width: 52px; max-height: 52px; object-fit: contain; image-rendering: pixelated; }
+  :is(#dirw, .dirwin) .bi.ph .phm { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #7a5cc8, 2px 2px 0 1px rgba(8, 10, 36, .35); }   /* 사진 = 바탕화면 사진 액자의 작은 판 */
+  :is(#dirw, .dirwin) .bi.ph .phm img { width: auto; height: auto; max-width: 40px; max-height: 40px; margin: 0; image-rendering: auto; }
+  :is(#dirw, .dirwin) .bi.on .phm { box-shadow: 0 0 0 1px #5C7CFF, 2px 2px 0 1px rgba(8, 10, 36, .35); }
+  :is(#dirw, .dirwin) .bi span { display: inline-block; max-width: 72px; overflow-wrap: anywhere; }
+  :is(#dirw, .dirwin) .bi.on span { background: #5C7CFF; color: #fff; }
+  :is(#dirw, .dirwin) .bi.on img { filter: brightness(.8) saturate(1.3); }
+  :is(#dirw, .dirwin) .binEmptyMsg { width: 100%; margin-top: 66px; text-align: center; font: 13px var(--ui-title); color: #888; }
+  :is(#dirw, .dirwin) .binStat { padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
   #propw { left: 300px; top: 300px; width: 330px; z-index: 50; }
   #propw .propTab { display: inline-block; margin: 8px 0 0 8px; padding: 3px 12px; background: var(--face); box-shadow: inset 1px 1px var(--hi), inset -1px 0 var(--sh); font: 13px var(--ui-title); position: relative; top: 1px; }
   #propw .propPane { margin: 0 8px; padding: 12px; box-shadow: inset 1px 1px var(--hi), inset -1px -1px var(--sh), inset -2px -2px var(--dk); font: 13px/1.5 var(--ui-title); color: #222; }
@@ -4016,7 +4017,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const k = 'f:' + fid; if (icons[k]) return icons[k];
     const a = document.createElement('a'); a.className = 'dicon fold'; a.id = 'dir_' + fid; a.dataset.id = k; a.href = '#'; a.draggable = false;
     a.innerHTML = '<span class="pic"><img src="assets/w9x/userdir-empty.png?v=1207b" width="88" height="80" alt="" draggable="false"><i class="ani"></i></span><br><span class="n"></span>'; a.classList.add('alive');
-    a.addEventListener('click', e => { e.preventDefault(); if (window.dirOpen) dirOpen(fid); });
+    a.addEventListener('click', e => { e.preventDefault(); if (window.dirOpenNew) dirOpenNew(fid); });
     a.style.display = 'none'; D.appendChild(a); icons[k] = a; return a;
   }
   /* 사진 폴더에서 꺼낸 사진 = 바탕화면 아이콘 'ph:<사진 id>' (작은 사진 + 이름). 더블클릭하면 사진 창 */
@@ -4189,7 +4190,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   var jorDir = null; let jorTm = [], jorEsc = false;
   const rr = (a, b) => a + Math.random() * (b - a);
   const jorEl = () => { if (!jorDir) return null; const fa = icons['f:' + jorDir]; if (fa && fa.offsetParent && !out('f:' + jorDir)) return fa;
-    return winUp(DW) ? $('dirList').querySelector(`.bi[data-k="f:${jorDir}"]`) : null; };
+    return [...document.querySelectorAll(`.dirwin .bi[data-k="f:${jorDir}"]`)].find(b => b.offsetParent) || null; };   // 열린 폴더 창 어디든
   window.__jorDir = () => ({ into: (f, h) => jorIntoDir(f, h), esc: () => jorEscape(), dir: jorDir });   // 개발 확인용
   function jorFx(cls, ms) { const el = jorEl(); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
   function jorIntoDir(fid, home) {
@@ -4205,7 +4206,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     // 다음 꿈틀은 5~12초 뒤. 탈출은 20초가 지난 뒤부터 약 10초마다 10%, 4분이면 꼭. 폴더를 누르면 바로 펑
     const ok = () => jorDir === fid && !jorEsc, t0 = Date.now();
     const one = k => { const el = jorEl(); if (el) el.style.setProperty('--sqk', k); jorFx('jorWig', Math.round(800 * k) + 40); jorFx('fsq', Math.round(660 * k) + 40);
-      const li = document.querySelector('#dirList .bi.jorIn'); if (li) { li.style.setProperty('--sqk', k); li.classList.remove('jorWig'); void li.offsetWidth; li.classList.add('jorWig'); setTimeout(() => li.classList.remove('jorWig'), Math.round(800 * k) + 40); } };   // 목록의 쭈랭이도 같이 꿈틀
+      const li = document.querySelector('.dirwin .bi.jorIn'); if (li) { li.style.setProperty('--sqk', k); li.classList.remove('jorWig'); void li.offsetWidth; li.classList.add('jorWig'); setTimeout(() => li.classList.remove('jorWig'), Math.round(800 * k) + 40); } };   // 목록의 쭈랭이도 같이 꿈틀
     const seqOnce = () => { const r = Math.random(), seq = r < .55 ? [rr(.8, 1.25)] : r < .85 ? [rr(.6, .78), rr(.95, 1.3)] : [rr(.55, .7), rr(.55, .75), rr(1, 1.35)];
       let at = 0; seq.forEach((k, i) => { jorTm.push(setTimeout(() => ok() && one(k), at)); at += 800 * k * (i < seq.length - 1 ? rr(.75, 1.05) : 1) + (i < seq.length - 1 ? rr(60, 260) : 0); }); return at; };
     const sq = d => jorTm.push(setTimeout(() => { if (ok()) sq(seqOnce() + rr(5000, 12000)); }, d));
@@ -4249,11 +4250,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       requestAnimationFrame(step);
     }, 560);
   }
-  D.addEventListener('pointerdown', e => { const el = jorEl(), li = e.target.closest && e.target.closest('#dirList .bi.jorIn');
+  D.addEventListener('pointerdown', e => { const el = jorEl(), li = e.target.closest && e.target.closest('.dirwin .bi.jorIn');
     if (li && !jorEsc && e.button === 0) { e.preventDefault(); e.stopPropagation(); li.classList.add('jorOut'); return jorEscape(); }   // 폴더 창 목록의 쭈랭이를 눌러도 펑
     if (!el || jorEsc || !el.contains(e.target) || e.button !== 0) return;   // 쭈랭이가 든 폴더를 누르면 바로 펑 (휴지통처럼)
     e.preventDefault(); e.stopPropagation(); jorEscape(); const sw = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); }; D.addEventListener('click', sw, { capture: true, once: true }); setTimeout(() => D.removeEventListener('click', sw, true), 600); }, true);
-  ['contextmenu', 'dblclick', 'dragstart'].forEach(t => D.addEventListener(t, e => { if (e.target.closest && e.target.closest('#dirList .bi.jorIn')) { e.preventDefault(); e.stopPropagation(); } }, true));   // 목록의 쭈랭이는 진짜 항목이 아님: 메뉴·열기 없음
+  ['contextmenu', 'dblclick', 'dragstart'].forEach(t => D.addEventListener(t, e => { if (e.target.closest && e.target.closest('.dirwin .bi.jorIn')) { e.preventDefault(); e.stopPropagation(); } }, true));   // 목록의 쭈랭이는 진짜 항목이 아님: 메뉴·열기 없음
   function unDir(k) { const f = dirOf(k); if (f) S.dirs[f].items = S.dirs[f].items.filter(i => i !== k); }
   function putIn(k, fid) { if (!canPut(k, fid)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
   function goneAll(ks) {                                 // 영영 지우기: 아이콘 = '비운 것'(기본 배치로가 되살림), 폴더 = 폴더는 없어지고 안의 아이콘은 '비운 것'
@@ -4272,15 +4273,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function dirTarget(e, ids) {
     for (const k of Object.keys(icons)) { if (!isDir(k) || out(k) || ids.includes(k)) continue;
       const r = icons[k].querySelector('.pic').getBoundingClientRect(); if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) return k.slice(2); }
-    if (curDir && (S.dirs[curDir] || curDir === DESK) && !ids.includes('f:' + curDir) && winUp(DW)) { const r = DW.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-      for (const b of $('dirList').querySelectorAll('.bi[data-k^="f:"]')) { if (ids.includes(b.dataset.k)) continue; const q = b.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) return b.dataset.k.slice(2); }   // 창 속 폴더 칸 위
-      return curDir === DESK ? null : curDir; } }
+    const tw = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('#desktop > .win')).find(Boolean), o = tw && tw._dw;   // 포인터 밑 맨 위 창이 폴더 창이면
+    if (o) { const c = o === BW ? curDir : o.cur;
+      if (c && (S.dirs[c] || c === DESK) && !ids.includes('f:' + c) && winUp(o.el)) {
+        for (const b of o.el.querySelectorAll('.binList .bi[data-k^="f:"]')) { if (ids.includes(b.dataset.k)) continue; const q = b.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) return b.dataset.k.slice(2); }   // 창 속 폴더 칸 위
+        return c === DESK ? null : c; } }
     return null;
   }
   function dirHi(fid, can = true) {
     for (const k of Object.keys(icons)) if (isDir(k)) icons[k].classList.toggle('sel', can && fid === k.slice(2) && !!icons[k].offsetParent);
-    $('dirList').querySelectorAll('.bi[data-k^="f:"]').forEach(b => b.classList.toggle('drop', can && fid === b.dataset.k.slice(2)));
-    if (DW) DW.classList.toggle('drop', can && !!fid && fid === curDir && winUp(DW));
+    document.querySelectorAll('.dirwin .binList .bi[data-k^="f:"]').forEach(b => b.classList.toggle('drop', can && fid === b.dataset.k.slice(2)));
+    for (const o of DWS || []) o.el.classList.toggle('drop', can && !!fid && fid === (o === BW ? curDir : o.cur) && winUp(o.el));
   }
 
   /* 휴지통 창 */
@@ -4614,8 +4617,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     sp.addEventListener('keydown', kd); sp.addEventListener('blur', bl); document.addEventListener('pointerdown', od, true); endEdit = end;
   }
   function renameK(k, sp) {
-    if (!icons[k] || !sp) return; if (endEdit) { const inList = !!sp.closest('#dirList'); endEdit(true);   /* 다른 이름을 고치던 중이면 그건 먼저 확정 */
-      if (!sp.isConnected) sp = inList ? $('dirList').querySelector(`.bi[data-k="${k}"] span`) : icons[k] && icons[k].querySelector('.n'); if (!sp) return; }   // 확정하며 목록을 다시 그렸으면 새 칸으로
+    if (!icons[k] || !sp) return; if (endEdit) { const inList = sp.closest('.dirwin'); endEdit(true);   /* 다른 이름을 고치던 중이면 그건 먼저 확정 */
+      if (!sp.isConnected) sp = inList ? inList.querySelector(`.bi[data-k="${k}"] span`) : icons[k] && icons[k].querySelector('.n'); if (!sp) return; }   // 확정하며 목록을 다시 그렸으면 새 칸으로
     if (isPh(k)) { const p = PHS.get(k.slice(3)); if (!p) return; return editName(sp, PHS.name(p), v => { if (v) PHS.rename(p.id, v); layout(); }); }   // 사진 (꺼낸 사진·폴더 속 사진)
     const cur = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]);
     if (k === 'vir') return editName(sp, cur, v => {   // '.'은 이름을 바꿔도 1초쯤 뒤 백스페이스로 한 글자씩 지워지고 다시 '.'이 쳐짐 (사용자 2026-12-06 '악성 바이러스 느낌')
@@ -4632,7 +4635,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   var clipB = new Set();                                 // 휴지통에서 잘라낸 것 (붙여넣으면 거기로 복원)
   const clipOk = () => clip.filter(k => icons[k] && !S.gone.includes(k) && S.bin.includes(k) === clipB.has(k));
   function cutKeys(ks, fromBin) { clip = ks.filter(k => icons[k] && !NODIR.has(k)); clipB = new Set(fromBin ? clip : []); markCut(); }
-  function markCut() { if (!clip) return; for (const [k, a] of Object.entries(icons)) a.classList.toggle('cut', clip.includes(k)); if (typeof DW !== 'undefined' && DW) $('dirList').querySelectorAll('.bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); $('binList').querySelectorAll('.bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); }
+  function markCut() { if (!clip) return; for (const [k, a] of Object.entries(icons)) a.classList.toggle('cut', clip.includes(k)); document.querySelectorAll('.dirwin .binList .bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); $('binList').querySelectorAll('.bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); }
   function pasteDesk(cell) { const ks = clipOk(); clip = []; if (ks.length) placeAt(ks, cell); else markCut(); }
   function pasteDir(fid) { const ks = clipOk().filter(k => canPut(k, fid)); clip = []; ks.forEach(k => putIn(k, fid)); save(); layout(); }
 
@@ -4657,7 +4660,38 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   window.addEventListener('pointercancel', () => { if (mq) { if (mq.el) mq.el.remove(); mq = null; } });
 
   /* ---- 폴더 창 ---- */
-  var DW = $('dirw'), curDir = null; const DS = { sel: new Set(), last: null };
+  var DW = $('dirw'), curDir = null; var DS = { sel: new Set(), last: null };
+  /* 폴더 창 여러 개 (사용자 2026-12-06 '진짜 윈도우처럼', '개수 제한 없이'): 바탕화면에서 폴더를 열면 새 창(이미 열려 있으면 그 창을 앞으로),
+     창 안에서 옮겨 다니면(폴더 두 번 누르기·트리·주소·뒤로·앞으로·위로) 그 창에서 바뀜 = 윈도우 10·11 방식.
+     창마다 보는 폴더·고른 것·이동 기록을 따로 가짐. 코드는 '묶인 창' 하나를 DW·curDir·DS·H·id(dirList 등)로 다룸:
+     창을 누르면 그 창으로 묶이고, 전부 다시 그릴 땐 창마다 잠깐 묶었다 원래 창으로 돌아옴 (withWin) */
+  const RID = ['dirT', 'dirBack', 'dirFwd', 'dirUp', 'dirPath', 'dirTree', 'dirSplit', 'dirList', 'dirStat'];
+  var DWS = [], BW = null, DW0 = null, dwN = 1;
+  function mkInst(el, task) { const o = { el, task, cur: null, ds: { sel: new Set(), last: null }, h: { back: [], fwd: [] } }; DWS.push(o); el._dw = o; return o; }
+  function bindWin(o) {
+    if (!o || BW === o) return;
+    if (BW) { BW.cur = curDir; BW.ds = DS; BW.h = H; for (const r of RID) { const e = BW.el.querySelector(`[data-r="${r}"]`); if (e) e.removeAttribute('id'); } const ts = BW.task.querySelector('[data-r="dirTask"]'); if (ts) ts.removeAttribute('id'); }
+    BW = o; DW = o.el; curDir = o.cur; DS = o.ds; H = o.h;
+    for (const r of RID) { const e = o.el.querySelector(`[data-r="${r}"]`); if (e) e.id = r; } const ts = o.task.querySelector('[data-r="dirTask"]'); if (ts) ts.id = 'dirTask';
+  }
+  function withWin(o, fn) { const was = BW; bindWin(o); try { return fn(); } finally { if (was && was !== o && DWS.includes(was)) bindWin(was); } }
+  const onR = (r, type, fn, tmp) => document.addEventListener(type, e => {   // 창마다 있는 칸(data-r)의 일: 그 창으로 묶고 실행 (tmp = 잠깐만)
+    const el = e.target.closest && e.target.closest(`.dirwin [data-r="${r}"]`); if (!el) return; const o = el.closest('.dirwin')._dw; if (!o) return;
+    if (tmp) withWin(o, () => fn(e, el)); else { bindWin(o); fn(e, el); } });
+  function newInst() {                                   // 첫 창을 복제해 새 폴더 창 + 작업 표시줄 단추
+    const el = DW0.el.cloneNode(true); el.id = 'dirw' + (++dwN); el.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    el.classList.remove('act', 'drop'); el.style.display = 'none'; el.style.visibility = ''; el.style.zIndex = ''; el.dataset.closed = '1'; delete el.dataset.min; delete el.dataset.grab; delete el.dataset.job;
+    el.querySelector('[data-r="dirList"]').innerHTML = ''; el.querySelector('[data-r="dirTree"]').innerHTML = '';
+    const last = DWS[DWS.length - 1]; last.el.after(el);
+    const tk = DW0.task.cloneNode(true); tk.dataset.w = el.id; tk.style.display = 'none'; tk.classList.remove('on'); tk.classList.add('btn'); tk.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); last.task.after(tk);
+    el.addEventListener('pointerdown', () => activate(el));
+    const t = el.querySelector('.title'); t.addEventListener('pointerdown', e => { if (!e.target.closest('.cb')) winDrag(el, t, e); });
+    el.querySelector('.cb[data-s=min]').addEventListener('click', () => { if (!flying) minimize(el); });
+    tk.addEventListener('click', () => { if (flying) return; if (el.dataset.min) restore(el); else if (el.classList.contains('act')) minimize(el); else activate(el); });
+    if (window.rzWire) rzWire(el, '.binList', 380, 80, false);
+    listMarq(el.querySelector('[data-r="dirList"]'), () => DS.sel, v => { DS.sel = v; DS.last = [...v].pop() || null; }, drawDir);
+    return mkInst(el, tk);
+  }
   /* 폴더 창의 '바탕 화면' 보기 (사용자 2026-12-06 '트리에서 바탕 화면 누르면 오른쪽에 바탕화면이 뜨게', 실제 탐색기처럼):
      curDir = DESK 이면 목록 = 지금 바탕화면에 있는 아이콘 전부(폴더 먼저, 그다음 이름순). 열기·끌어서 폴더에 넣기·휴지통·이름 바꾸기·잘라내기·붙여넣기 다 됨 */
   const DESK = '~', BIN = '#bin', okDir = f => f === DESK || f === BIN || !!S.dirs[f];
@@ -4688,7 +4722,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const n = Math.max(1, Math.floor(Math.min(B / dw, B / dh))); W = dw * n; Hh = dh * n; }
     return ` style="width:${W}px;height:${Hh}px"`;
   }
-  function drawDir() {
+  function drawDir() { if (!DWS || !DWS.length) return; for (const o of DWS.slice()) if (o === BW || !o.el.dataset.closed) withWin(o, drawDir1); }   // 열린 폴더 창 전부
+  function drawDir1() {
     if (!DW || !curDir) return;
     const desk = curDir === DESK, d = desk ? { n: '바탕 화면', items: deskKids() } : S.dirs[curDir];
     if (!desk && (!d || (() => { for (let f = curDir; f; f = dirOf('f:' + f)) if (S.bin.includes('f:' + f)) return true; return false; })())) {         // 폴더(또는 그걸 품은 폴더)가 지워지거나 버려지면 창도 닫힘
@@ -4696,7 +4731,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       curDir = null; return; }
     $('dirT').textContent = d.n; $('dirTask').textContent = d.n; if (document.activeElement !== $('dirPath')) $('dirPath').value = desk ? '바탕 화면' : '바탕 화면\\' + dirPath(curDir); $('dirUp').classList.toggle('dis', desk);   /* 맨 위 폴더에서 ▲ = 바탕 화면 */
     $('dirBack').classList.toggle('dis', !H.back.some(okDir)); $('dirFwd').classList.toggle('dis', !H.fwd.some(okDir)); binBar();
-    { const sm = desk ? 'assets/w9x/disp-s.png' : `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1207a`; for (const im of [DW.querySelector('.title .ic'), document.querySelector('.task[data-w=dirw] img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
+    { const sm = desk ? 'assets/w9x/disp-s.png' : `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1207a`; for (const im of [DW.querySelector('.title .ic'), taskOf(DW).querySelector('img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
     drawTree();
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
@@ -4720,11 +4755,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     walk(null, 1);
     return h + `<div class="tn${cur === BIN ? ' cur' : ''}" data-f="${BIN}" style="padding-left:18px"><i class="tx n"></i><img src="${binItems().length ? 'assets/w9x/trash-s.png?v=1206i' : 'assets/w9x/trash-s.png?v=1206i'}" alt=""><span>휴지통</span></div>`;   /* 맨 밑 = 휴지통 (98 탐색기처럼 바탕 화면 바로 밑) */
   }
-  $('dirTree').onpointerdown = e => {
+  onR('dirTree', 'pointerdown', e => {
     const n = e.target.closest('.tn[data-f]'); if (!n || e.button !== 0) return; const f = n.dataset.f;
-    if (e.target.closest('.tx') && !e.target.closest('.tx.n')) { TX.has(f) ? TX.delete(f) : TX.add(f); drawTree(); binTree(); return; }
+    if (e.target.closest('.tx') && !e.target.closest('.tx.n')) { TX.has(f) ? TX.delete(f) : TX.add(f); drawDir(); binTree(); return; }
     if (f !== curDir) dirOpen(f);
-  };
+  });
   $('binTree').onpointerdown = e => {
     const n = e.target.closest('.tn[data-f]'); if (!n || e.button !== 0) return; const f = n.dataset.f;
     if (e.target.closest('.tx') && !e.target.closest('.tx.n')) { TX.has(f) ? TX.delete(f) : TX.add(f); binTree(); return; }
@@ -4734,7 +4769,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   $('binSplit').onpointerdown = e => {
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(W);
     const T = $('binTree'), B = W.querySelector('.dirBody'), k = W.offsetWidth / W.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
-    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; $('dirTree').style.width = tw; $('binTree').style.width = tw; };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
+    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; document.querySelectorAll('.dirwin .dirTree, #binTree').forEach(x => x.style.width = tw); };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
     document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   };
@@ -4747,39 +4782,59 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     a.style.display = 'none'; a.dataset.closed = '1'; delete a.dataset.min; a.classList.remove('act'); taskOf(a).style.display = 'none';
     b.style.display = ''; delete b.dataset.closed; delete b.dataset.min; taskOf(b).style.display = ''; activate(b);
   }
-  function binNav(f) { if (flying || !okDir(f) || f === BIN) return; if (W.dataset.ex !== '1') { H.back = []; H.fwd = []; } H.back.push(BIN); H.fwd = []; swapWin(W, DW); dirOpen(f, 'hist'); }
-  function binHist(step) { if (W.dataset.ex !== '1') return; const from = step < 0 ? H.back : H.fwd, to = step < 0 ? H.fwd : H.back;
+  function binNav(f) { if (flying || !okDir(f) || f === BIN) return;   // 휴지통에서 다른 곳으로: 휴지통으로 바뀌어 있던 그 폴더 창으로 돌아가고, 없으면 새 폴더 창
+    const ex = W.dataset.ex === '1' && W.exInst && DWS.includes(W.exInst) && W.exInst.el.dataset.closed;
+    const o = ex ? W.exInst : DWS.find(x => x.el.dataset.closed && x.el.style.display === 'none') || newInst();
+    bindWin(o); if (!ex) { H.back = []; H.fwd = []; curDir = null; } H.back.push(BIN); H.fwd = []; W.exInst = o; swapWin(W, DW); dirOpen(f, 'hist'); }
+  function binHist(step) { if (W.dataset.ex !== '1' || !W.exInst || !DWS.includes(W.exInst)) return; bindWin(W.exInst); const from = step < 0 ? H.back : H.fwd, to = step < 0 ? H.fwd : H.back;
     while (from.length && !okDir(from[from.length - 1])) from.pop(); if (!from.length) return; const t = from.pop(); to.push(BIN); swapWin(W, DW); dirOpen(t, 'hist'); }
-  function binBar() { const ex = W.dataset.ex === '1'; $('binBack').classList.toggle('dis', !ex || !H.back.some(okDir)); $('binFwd').classList.toggle('dis', !ex || !H.fwd.some(okDir)); }
+  function binBar() { const o = W.dataset.ex === '1' && W.exInst, h = o && (o === BW ? H : o.h); $('binBack').classList.toggle('dis', !h || !h.back.some(okDir)); $('binFwd').classList.toggle('dis', !h || !h.fwd.some(okDir)); }
   $('binBack').addEventListener('click', () => binHist(-1)); $('binFwd').addEventListener('click', () => binHist(1)); $('binUp').addEventListener('click', () => binNav(DESK));
   document.addEventListener('keydown', e => { if (!e.altKey || !winUp(W) || !W.classList.contains('act')) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); binHist(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); binHist(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); binNav(DESK); } });
-  $('dirSplit').onpointerdown = e => {                  // 트리 칸 너비 조절 (사용자 2026-12-06 '트리 칸도 좌우로 조절'): 트리 80px 이상, 목록 120px 이상
+  onR('dirSplit', 'pointerdown', e => {                  // 트리 칸 너비 조절 (사용자 2026-12-06 '트리 칸도 좌우로 조절'): 트리 80px 이상, 목록 120px 이상
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(DW);
     const T = $('dirTree'), B = DW.querySelector('.dirBody'), k = DW.offsetWidth / DW.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
-    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; $('dirTree').style.width = tw; $('binTree').style.width = tw; };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
+    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; document.querySelectorAll('.dirwin .dirTree, #binTree').forEach(x => x.style.width = tw); };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
     document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
-  };
-  $('dirTree').ondblclick = e => { const n = e.target.closest('.tn[data-f]'); if (!n || e.target.closest('.tx')) return; const f = n.dataset.f; TX.has(f) ? TX.delete(f) : TX.add(f); drawTree(); };
-  var H = { back: [], fwd: [] };                         // 폴더 창 이동 기록 (뒤로·앞으로)
+  });
+
+  onR('dirTree', 'dblclick', e => { const n = e.target.closest('.tn[data-f]'); if (!n || e.target.closest('.tx')) return; const f = n.dataset.f; if (f === BIN) return; TX.has(f) ? TX.delete(f) : TX.add(f); drawDir(); binTree(); });
+  var H = { back: [], fwd: [] };
+  DW0 = mkInst(DW, taskOf(DW)); DW0.h = H; DW0.ds = DS; BW = DW0;   // 첫 창                         // 폴더 창 이동 기록 (뒤로·앞으로)
   window.dirOpen = (fid, how) => {
     if (flying || !okDir(fid)) return;
-    if (fid === BIN) { if (DW.dataset.closed) return openBin(); if (how !== 'hist' && curDir) { H.back.push(curDir); H.fwd = []; } swapWin(DW, W); W.dataset.ex = '1'; sel.clear(); last = null; drawBin(); binBar(); return; }   /* 폴더 창 → 휴지통 (같은 자리) */
-    if (DW.dataset.closed && how !== 'hist') { H.back = []; H.fwd = []; W.dataset.ex = ''; } else if (curDir && curDir !== fid && how !== 'hist') { H.back.push(curDir); H.fwd = []; } if (curDir !== fid) { DS.sel.clear(); DS.last = null; TX.add(fid); } curDir = fid; drawDir();
+    if (fid === BIN) { if (DW.dataset.closed) return openBin(); if (how !== 'hist' && curDir) { H.back.push(curDir); H.fwd = []; } swapWin(DW, W); W.dataset.ex = '1'; W.exInst = BW; sel.clear(); last = null; drawBin(); binBar(); return; }   /* 폴더 창 → 휴지통 (같은 자리) */
+    if (DW.dataset.closed && how !== 'hist') { H.back = []; H.fwd = []; if (W.exInst === BW) W.dataset.ex = ''; } else if (curDir && curDir !== fid && how !== 'hist') { H.back.push(curDir); H.fwd = []; } if (curDir !== fid) { DS.sel.clear(); DS.last = null; TX.add(fid); } curDir = fid; drawDir();
     const a = icons['f:' + fid];
     if (DW.dataset.closed) { delete DW.dataset.closed; restore(DW, a && a.offsetParent ? iconRect(a.id) : undefined); }
     else if (DW.dataset.min) restore(DW); else activate(DW);
   };
+  /* 바탕화면(또는 시작 메뉴 등 창 밖)에서 폴더 열기 = 새 창. 이미 그 폴더를 보는 창이 있으면 그 창을 앞으로.
+     새 창 자리 = 맨 앞 폴더 창에서 오른쪽 아래로 26px씩(95처럼 계단), 화면 밖으로 나가면 왼쪽 위부터 다시 */
+  window.dirOpenNew = fid => {
+    if (flying || !okDir(fid) || fid === BIN) return;
+    const open = DWS.find(o => !o.el.dataset.closed && (o === BW ? curDir : o.cur) === fid);
+    if (open) { bindWin(open); if (open.el.dataset.min) restore(open.el); else activate(open.el); return; }
+    const busy = o => W.dataset.ex === '1' && W.exInst === o && winUp(W);   // 휴지통으로 바뀌어 있는 창은 그대로 둠 (뒤로 가면 돌아올 창)
+    const top = DWS.filter(o => winUp(o.el)).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0))[0];
+    const o = DWS.find(x => x.el.dataset.closed && x.el.style.display === 'none' && !busy(x)) || newInst();
+    bindWin(o);
+    if (top) { let L = top.el.offsetLeft + 26, T = top.el.offsetTop + 26; if (L + top.el.offsetWidth > D.clientWidth - 8 || T + top.el.offsetHeight > D.clientHeight - 40) { L = 40 + (dwN % 6) * 26; T = 60 + (dwN % 6) * 26; }
+      o.el.style.left = L + 'px'; o.el.style.top = T + 'px'; }
+    curDir = null; H.back = []; H.fwd = []; DS.sel.clear(); DS.last = null;
+    dirOpen(fid);
+  };
   window.iconHome = el => {                              // 폴더 속 아이콘의 '집' = 열린 폴더 창의 그 칸, 아니면 폴더 아이콘
     const k = el && el.dataset && el.dataset.id, f = k && dirOf(k); if (!f) return null;
-    if (curDir === f && winUp(DW)) { const b = $('dirList').querySelector(`.bi[data-k="${k}"]`); if (b) return b; }
+    for (const o of DWS) if ((o === BW ? curDir : o.cur) === f && winUp(o.el)) { const b = o.el.querySelector(`.bi[data-k="${k}"]`); if (b) return b; }
     const fa = icons['f:' + f]; return fa && fa.offsetParent ? fa : null;
   };
-  DW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin(DW, curDir && curDir !== DESK && icons['f:' + curDir] ? 'dir_' + curDir : 'trashIc'); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dirwin > .title .cb[data-s=close]'); if (!b || flying) return; bindWin(b.closest('.dirwin')._dw); closeWin(DW, curDir && curDir !== DESK && icons['f:' + curDir] ? 'dir_' + curDir : 'trashIc'); });   // 창마다 X
   /* 주소 칸 (사용자 2026-12-06 '주소창에 입력하면 그 파일 열거나 프로그램 실행'): '바탕 화면\폴더\이름' 또는 지금 폴더 기준 이름. 확장자는 빼도 됨 */
   {
-    const P = $('dirPath'), here = () => curDir === DESK ? '바탕 화면' : '바탕 화면\\' + dirPath(curDir), nm = k => isDir(k) ? S.dirs[k.slice(2)].n : icons[k].querySelector('.n').textContent;
+    let P = $('dirPath'); const here = () => curDir === DESK ? '바탕 화면' : '바탕 화면\\' + dirPath(curDir), nm = k => isDir(k) ? S.dirs[k.slice(2)].n : icons[k].querySelector('.n').textContent;
     const kids = f => f ? S.dirs[f].items.slice() : Object.keys(icons).filter(k => !out(k) && icons[k].style.display !== 'none');
     const find = (f, seg) => { const ks = kids(f), low = seg.toLowerCase(), base = n => n.toLowerCase().replace(/\.[a-z0-9]+$/, '');
       return ks.find(k => nm(k).toLowerCase() === low) || ks.find(k => base(nm(k)) === low) || null; };
@@ -4793,10 +4848,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (!k) { toast(`'${P.value.trim()}'을(를) 찾을 수 없습니다.`); P.select(); return; }
       P.blur(); if (isDir(k)) dirOpen(k.slice(2)); else openItem(k);
     }
-    P.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') { e.preventDefault(); P.value = here(); P.blur(); } });
-    let fresh = false; P.addEventListener('focus', () => { fresh = true; P.select(); });   /* 처음 누르면 주소 전체 선택 (바로 덮어 쓰기) */
-    P.addEventListener('mouseup', e => { if (fresh) { e.preventDefault(); P.select(); } fresh = false; });
-    P.addEventListener('blur', () => { if (curDir) P.value = here(); });
+    onR('dirPath', 'keydown', (e, el) => { P = el; if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') { e.preventDefault(); P.value = here(); P.blur(); } });
+    let fresh = false; onR('dirPath', 'focusin', (e, el) => { P = el; fresh = true; P.select(); });   /* 처음 누르면 주소 전체 선택 (바로 덮어 쓰기) */
+    onR('dirPath', 'mouseup', (e, el) => { P = el; if (fresh) { e.preventDefault(); P.select(); } fresh = false; });
+    onR('dirPath', 'focusout', (e, el) => { P = el; if (curDir) P.value = here(); }, true);
     /* 휴지통 창 주소 칸: 바탕 화면 기준으로 찾아 폴더면 그 자리에서 폴더 창으로, 파일·프로그램이면 열기 */
     const B = $('binPath');
     B.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); B.value = '휴지통'; B.blur(); return; } if (e.key !== 'Enter') return; e.preventDefault();
@@ -4817,19 +4872,20 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     top.slice(1).forEach(k => window.open(icons[k].href, '_blank', 'noopener')); if (top.length) openItem(top[0]);   /* 사용자 '브라우저 여러 개 열려도 상관없다' */
   }
   function openItem(k) {
-    const a = icons[k]; if (!a) return; const h = a.getAttribute('href') || '';
+    const a = icons[k]; if (!a) return;
+    if (isDir(k) && pane === 'dir' && winUp(DW)) return dirOpen(k.slice(2));   // 폴더 창 안에서 연 폴더 = 그 창에서 (윈도우 10·11처럼) const h = a.getAttribute('href') || '';
     if (/^https?:/.test(h)) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); return; }
     a.click();
   }
   const DL = $('dirList');
   /* 더블클릭은 click 의 e.detail 로 셈: 첫 클릭 때 목록을 다시 그려서 dblclick 이벤트가 안 오던 것 고침 (폴더 속 폴더가 안 열렸음) */
-  DL.addEventListener('click', e => { if (e.target.isContentEditable || DL.dataset.mq) return; const b = e.target.closest('.bi');
+  onR('dirList', 'click', (e, DL) => { if (e.target.isContentEditable || DL.dataset.mq) return; const b = e.target.closest('.bi');
     if (b && e.detail === 2 && !e.ctrlKey && !e.metaKey && !e.shiftKey && DS.last === b.dataset.k) return openItem(b.dataset.k);
     multiPick(DS, dItems(), b && b.dataset.k, e); drawDir(); });
-  DL.addEventListener('dragstart', e => e.preventDefault());
+  onR('dirList', 'dragstart', e => e.preventDefault());
   /* 폴더 창에서 끌어 꺼내기: 바탕화면 = 그 칸으로, 휴지통 = 버림(복원하면 이 폴더로), 다른 폴더 = 옮김 */
   var ddrag = null;
-  DL.addEventListener('pointerdown', e => { const b = e.target.closest('.bi'); if (!b || e.button !== 0 || e.target.isContentEditable) return; ddrag = { k: b.dataset.k, sx: e.clientX, sy: e.clientY, pid: e.pointerId, ghost: null }; });
+  onR('dirList', 'pointerdown', e => { const b = e.target.closest('.bi'); if (!b || e.button !== 0 || e.target.isContentEditable) return; ddrag = { k: b.dataset.k, sx: e.clientX, sy: e.clientY, pid: e.pointerId, ghost: null }; });
   window.addEventListener('pointermove', e => {
     if (!ddrag || e.pointerId !== ddrag.pid) return;
     if (!ddrag.ghost) { if (Math.hypot(e.clientX - ddrag.sx, e.clientY - ddrag.sy) < 6) return;
@@ -4862,8 +4918,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const t = from.pop(), was = curDir; to.push(was); dirOpen(t, 'hist');
     if (dItems().includes('f:' + was)) { DS.sel = new Set(['f:' + was]); DS.last = 'f:' + was; } drawDir();
   }
-  $('dirUp').addEventListener('click', () => { if (!$('dirUp').classList.contains('dis')) dirBack(); });
-  $('dirBack').addEventListener('click', () => dirHist(-1)); $('dirFwd').addEventListener('click', () => dirHist(1));
+  onR('dirUp', 'click', () => { if (!$('dirUp').classList.contains('dis')) dirBack(); });
+  onR('dirBack', 'click', () => dirHist(-1)); onR('dirFwd', 'click', () => dirHist(1));
   document.addEventListener('keydown', e => { if (!e.altKey || pane !== 'dir' || !winUp(DW) || !DW.classList.contains('act')) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); dirHist(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); dirHist(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); dirBack(); } });
   /* 폴더 안에서 새 폴더 (사용자 2026-12-06 '폴더 안에서는 왜 폴더 생성 못 함') */
@@ -4876,7 +4932,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   }
   /* 폴더 창 오른쪽 클릭: 아이콘 = 열기·잘라내기·삭제·이름 바꾸기·속성 / 빈 곳 = 새 폴더·붙여넣기 */
   let menuD = null;
-  DL.addEventListener('contextmenu', e => {
+  onR('dirList', 'contextmenu', (e, DL) => {
     e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'); menuD = b ? b.dataset.k : null;
     if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
     const many = DS.sel.size > 1;
@@ -4893,7 +4949,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (k === 'dopen' && one) openItem(one);
     else if (k === 'dcut') cutKeys(ks);
     else if (k === 'ddel') delKs(ks);
-    else if (k === 'dren' && one) { const sp = DL.querySelector(`.bi[data-k="${one}"] span`); if (sp) renameK(one, sp); }
+    else if (k === 'dren' && one) { const sp = $('dirList').querySelector(`.bi[data-k="${one}"] span`); if (sp) renameK(one, sp); }
     else if (k === 'dprop' && one) showProps(one);
     else if (k === 'dpaste' && curDir) curDir === DESK ? pasteDesk([0, 0]) : pasteDir(curDir);
     else if (k === 'dnew' && curDir) curDir === DESK ? newDir([0, 0]) : newDirIn(curDir);
@@ -4927,7 +4983,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
   /* ---- 키보드: 바탕화면이나 폴더 창을 마지막으로 눌렀을 때 Delete = 삭제, F2 = 이름 바꾸기, Ctrl+X·V = 잘라내기·붙여넣기, Ctrl+A = 모두, Enter = 열기 ---- */
   var pane = null;
-  document.addEventListener('pointerdown', e => { const t = e.target; if (t.closest && t.closest('#deskMenu')) return;   /* 오른쪽 클릭 메뉴를 누른 건 그 자리 그대로 (폴더 창에서 새 폴더 → Enter 가 먹게) */ pane = !t.closest ? null : t.closest('#dirw') ? 'dir' : t.closest('.win, #taskbar, #startMenu') ? null : D.contains(t) ? 'desk' : null; }, true);
+  document.addEventListener('pointerdown', e => { const t = e.target; if (t.closest && t.closest('#deskMenu')) return;   /* 오른쪽 클릭 메뉴를 누른 건 그 자리 그대로 (폴더 창에서 새 폴더 → Enter 가 먹게) */ pane = !t.closest ? null : t.closest('.dirwin') ? (bindWin(t.closest('.dirwin')._dw), 'dir') : t.closest('.win, #taskbar, #startMenu') ? null : D.contains(t) ? 'desk' : null; }, true);
   document.addEventListener('keydown', e => {
     if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctl = e.ctrlKey || e.metaKey;
@@ -4942,7 +4998,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     } else if (pane === 'dir' && winUp(DW) && DW.classList.contains('act')) {
       const ks = dItems().filter(i => DS.sel.has(i));
       if (key === 'Delete' && ks.length) { e.preventDefault(); delKs(ks); }
-      else if (key === 'F2' && ks.length === 1) { e.preventDefault(); const sp = DL.querySelector(`.bi[data-k="${ks[0]}"] span`); if (sp) renameK(ks[0], sp); }
+      else if (key === 'F2' && ks.length === 1) { e.preventDefault(); const sp = $('dirList').querySelector(`.bi[data-k="${ks[0]}"] span`); if (sp) renameK(ks[0], sp); }
       else if (key === 'Enter' && ks.length) { e.preventDefault(); openMany(ks); }
       else if (key === 'Backspace') { if (curDir !== DESK) { e.preventDefault(); dirBack(); } }
       else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
