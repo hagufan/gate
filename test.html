@@ -4567,9 +4567,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (k === 'vir') return editName(sp, cur, v => {   // '.'은 이름을 바꿔도 1초쯤 뒤 백스페이스로 한 글자씩 지워지고 다시 '.'이 쳐짐 (사용자 2026-12-06 '악성 바이러스 느낌')
       if (!v || v === ORIG.vir) return layout();
       let t = [...v]; sp.textContent = v; sp.dataset.virTyping = 1;
-      const back = () => { if (sp.isContentEditable) return; if (t.length) { t.pop(); sp.textContent = t.join('') || ' '; return setTimeout(back, 70 + Math.random() * 60); }
-        setTimeout(() => { delete sp.dataset.virTyping; sp.textContent = ORIG.vir; layout(); }, 260); };
-      setTimeout(back, 1000); });
+      const back = () => { if (sp.isContentEditable) return; if (t.length) { t.pop(); sp.textContent = t.join('') || ' '; return setTimeout(back, 150 + Math.random() * 120); }
+        setTimeout(() => { delete sp.dataset.virTyping; sp.textContent = ORIG.vir; layout(); }, 600); };
+      setTimeout(back, 2500); });   /* 2026-12-06 '너무 빨리 바뀜' → 2.5초 보여 주고, 한 글자씩 0.15~0.27초, 다 지우고 0.6초 뒤 '.' */
     editName(sp, cur, v => { if (v) { if (isDir(k)) { if (S.dirs[k.slice(2)]) S.dirs[k.slice(2)].n = v; } else if (v === ORIG[k]) delete S.names[k]; else S.names[k] = v; save(); } layout(); });
   }
 
