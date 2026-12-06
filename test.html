@@ -1010,9 +1010,10 @@ const PHS = (() => {
           c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, 'image/webp', .86)); if (!blob) throw 0; }
         const k2 = Math.min(1, 300 / Math.max(W, H)), r = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), blob, gif, w: Math.max(40, Math.round(W * k2)), h: Math.max(30, Math.round(H * k2)) };
         await tx('readwrite', s => s.put(r)); mine.push(mk(r)); ids.push(r.id); n++;
+        const fn = String(f.name || '').replace(/\s+/g, ' ').trim().slice(0, 40); if (fn) st.nm[r.id] = fn;   // 이름 = 내 컴퓨터의 원래 파일 이름 (사용자 2026-12-06)
       } catch (_) { msg = '이 그림은 열 수 없어요.'; }
     }
-    if (n) emit();
+    if (n) { save(); emit(); }
     return { n, msg, ids };
   }
   function del(ids) {
