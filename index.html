@@ -2789,7 +2789,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const dt = Math.min(50, t - b.t) / 16.7; b.t = t; const py = pet.y, W = D.clientWidth, half = PW() / 2 - 10;
       b.vy += .55 * dt; pet.y += b.vy * dt;
       if (b.inside) {                                                   // 아직 통 안: 통 한가운데에서 곧게 위로, 통 안 크기 그대로 (앞 종이 뒤에서 솟아오름)
-        const g = binGeo() || b.g; pet.x = g.cx; pet.k = K_IN;
+        const g = b.dg || binGeo() || b.g; pet.x = g.cx; pet.k = K_IN;
         if (pet.y < g.rim) { b.inside = false; pet.inPic = false; lastBin = t; if (pet.binned) binIcon(false); }   // 발이 입구 위로 → 바탕화면 쪽으로 넘겨 그림, 이제 옆으로 날기 시작
       } else pet.x += b.vx * dt;
       let hitNow = false;
@@ -3006,8 +3006,9 @@ let noT; $('donCancel').addEventListener('click', e => {
     const d = ev.detail; if (locked || !M) return; if (pet) return;   // 이미 나와 있으면(통 속 등) 그대로
     spawn('still'); if (!pet) return;
     pet.mode = 'roam'; pet.homing = false; pet.party = null; pet.surf = null; pet.sl = null; pet.inPic = false; hidePop();
-    pet.x = d.x; pet.y = d.y + PH() * K_IN * .5; pet.k = K_IN; pet.sx = .8; pet.sy = 1.2; pet.dir = d.dir; pet.cancelLift = true; pet.el.style.visibility = '';
-    pet.act = { type: 'thrown', vx: d.dir * rnd(2.6, 4), vy: -rnd(12.5, 14), t: now(), fromBin: true, inside: false };
+    pet.x = d.x; pet.y = d.g ? d.y : d.y + PH() * K_IN * .5; pet.k = K_IN; pet.sx = .8; pet.sy = 1.2; pet.dir = d.dir; pet.cancelLift = true; pet.el.style.visibility = '';
+    pet.act = d.g ? { type: 'thrown', vx: d.dir * rnd(2.6, 4), vy: -rnd(13, 14.5), t: now(), fromBin: true, inside: true, dg: d.g, g: d.g }   // 폴더 속(덮개 뒤)에서 곧게 솟았다가 입구를 넘으면 옆으로
+                 : { type: 'thrown', vx: d.dir * rnd(2.6, 4), vy: -rnd(12.5, 14), t: now(), fromBin: true, inside: false };
     pet.f = HOP() + 15; d.ok = true; draw();
   });
   function goHome() { hidePop(); menu.style.display = 'none'; clearBin(); if (!pet) return; cancelAnimationFrame(raf); pet.el.remove(); pet = null; J.classList.remove('out', 'binned'); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: false })); }
@@ -3538,6 +3539,9 @@ setLive(false);
   .dicon.fold.jorGulp .pic, #dirw .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
   .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig .8s ease-in-out; }
   .dicon.fold.jorOut .pic, #dirw .bi.jorOut .ib { animation: jorOut .8s forwards; }
+  .jxl { position: absolute; width: 168px; height: 180px; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }   /* 쭈랭이 탈출 두 겹 (뒤판·덮개) */
+  .dicon.fold.jx .pic img, .dicon.fold.jx .ani { visibility: hidden !important; animation: none !important; }
+  @keyframes jx24 { from { background-position: 0 0; } to { background-position: -3864px 0; } } @keyframes jx12 { from { background-position: 0 0; } to { background-position: -1848px 0; } }
   .dicon.fold.fsq .ani { display: block; background-image: url(assets/w9x/userdir-jor-sq.png?v=1206a); background-size: 1056px 80px; animation: jorDirSq .66s steps(11) forwards; } html.hovReady .dicon.fold.fsq .pic img { visibility: hidden; }   /* 덮개는 닫힌 채 안의 서류가 들썩 (art/_draw_userdir_jor.py) */
   @keyframes jorDirSq { from { background-position: 0 0; } to { background-position: -968px 0; } }
   .dicon.landed .pic { animation: jorLand .26s steps(1); } @keyframes jorLand { 0% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }   /* 튀어나와 착지할 때 한 번 콩 */
@@ -3930,24 +3934,38 @@ setLive(false);
     while (at < end - 900) { const t = at, two = Math.random() < .4; jorTm.push(setTimeout(() => { jorFx('jorWig', 800); jorFx('fsq', 700); if (two) setTimeout(() => jorDir && !jorEsc && jorFx('fsq', 700), 720); }, t)); at += rr(1700, 3000); }
     jorTm.push(setTimeout(jorEscape, end));
   }
+  /* 탈출 (사용자 2026-12-06 '나올 때 폴더가 벌어지면서 안에서 나온 것처럼', '쭈랭이만 있었으면 서류가 날아가 팔랑 떨어지고 사라지게, 다른 게 있으면 들썩였다 원래대로'):
+     덜덜(jorOut) → 펑 하는 순간 폴더 그림을 두 겹(뒤판 z999 · 덮개 z1001, art/_draw_userdir_jor_exit.py)으로 바꿔 덮개가 활짝 열리고,
+     쭈랭이(z1000)가 그 사이 폴더 속에서 솟구쳐 나감(휴지통 탈출과 같은 thrown inside). solo = 서류가 날아올라 팔랑 떨어지다 사라짐(빈 폴더로), keep = 서류 들썩 후 원래대로 */
   function jorEscape() {
     if (!jorDir || jorEsc) return; jorEsc = true; jorTm.forEach(clearTimeout); jorTm = [];
-    const el = jorEl(); if (el) { el.classList.remove('jorWig', 'jorGulp', 'fsq'); void el.offsetWidth; el.classList.add('jorOut'); }
+    const el = jorEl(), fid = jorDir; if (el) { el.classList.remove('jorWig', 'jorGulp', 'fsq'); void el.offsetWidth; el.classList.add('jorOut'); }
     setTimeout(() => {                                    // 펑 (jorOut 70%) 하는 순간 튀어나옴
       const J = icons.jor, dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, ctr = n => { const r = n.getBoundingClientRect(); return [(r.left + r.width / 2 - dr.left) * k, (r.top + r.height / 2 - dr.top) * k]; };
-      const im = J.querySelector('.pic img'), w = im.offsetWidth, h = im.offsetHeight, [x1, y1] = ctr(J.querySelector('.pic')), from = el && el.offsetParent ? (el.querySelector('.pic') || el.querySelector('.ib') || el) : null;
-      const [x0, y0] = from ? ctr(from) : [x1, y1 + 40];
+      const im = J.querySelector('.pic img'), w = im.offsetWidth, h = im.offsetHeight, [x1, y1] = ctr(J.querySelector('.pic'));
+      const desk = el && el.classList.contains('dicon') && el.offsetParent, from = el && el.offsetParent ? (el.querySelector('.pic') || el.querySelector('.ib') || el) : null;
+      let [x0, y0] = from ? ctr(from) : [x1, y1 + 40], dg = null;
+      if (el) el.classList.remove('jorOut');
+      if (desk) {                                         // 두 겹 그림 + 쭈랭이가 그 사이에서 솟구침
+        const fi = el.querySelector('.pic img'), r = fi.getBoundingClientRect(), L = Math.round((r.left - dr.left) * k), T = Math.round((r.top - dr.top) * k);
+        const solo = !(S.dirs[fid] && S.dirs[fid].items.length), N = solo ? 24 : 12, nm = solo ? 'solo' : 'keep';
+        const lay = (key, z) => { const o = document.createElement('i'); o.className = 'jxl';
+          o.style.cssText = `left:${L - 40}px;top:${T - 100}px;z-index:${z};background-image:url(assets/w9x/userdir-jor-exit-${nm}-${key}.png?v=1206a);background-size:${N * 168}px 180px;animation:jx${N} ${N * 50}ms steps(${N - 1}) forwards;`; D.appendChild(o); return o; };
+        const ob = lay('b', 999), of = lay('f', 1001); el.classList.add('jx');
+        setTimeout(() => { ob.remove(); of.remove(); el.classList.remove('jx'); }, N * 50 + 20);
+        x0 = L + 36; y0 = T + 80; dg = { cx: L + 36, rim: T + 36, top: T + 24 };
+        if (solo) setTimeout(() => { if (!jorDir) { layout(); drawDir(); } }, 0);
+      }
       jorDir = null; layout(); drawDir();                 // 나가면 폴더는 원래 모습(비었으면 빈 폴더)
-      const ev = { x: x0, y: from ? from.getBoundingClientRect().top * 0 + y0 - 6 : y0, dir: x1 >= x0 ? 1 : -1, ok: false }; D.dispatchEvent(new CustomEvent('jordirout', { detail: ev }));
-      if (ev.ok) { J.style.visibility = ''; J.style.pointerEvents = ''; setTimeout(() => { if (el) el.classList.remove('jorOut'); }, 300); return; }   // 쭈랭이 캐릭터가 튀어나감
-      const gh = im.cloneNode(); gh.style.cssText = `position:absolute;z-index:9000;pointer-events:none;width:${w}px;height:${h}px;image-rendering:pixelated;`; D.appendChild(gh);
-      const t0 = performance.now(), T = 560, up = 90 + Math.abs(x1 - x0) * .15;
-      const step = now => { const q = Math.min(1, (now - t0) / T), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - up * 4 * q * (1 - q);
+      const ev = { x: x0, y: desk ? y0 : y0 - 6, dir: x1 >= x0 ? 1 : -1, ok: false, g: dg }; D.dispatchEvent(new CustomEvent('jordirout', { detail: ev }));
+      if (ev.ok) { J.style.visibility = ''; J.style.pointerEvents = ''; return; }   // 쭈랭이 캐릭터가 튀어나감
+      const gh = im.cloneNode(); gh.style.cssText = `position:absolute;z-index:1000;pointer-events:none;width:${w}px;height:${h}px;image-rendering:pixelated;`; D.appendChild(gh);
+      const t0 = performance.now(), TT = 560, up = 90 + Math.abs(x1 - x0) * .15;
+      const step = now => { const q = Math.min(1, (now - t0) / TT), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - up * 4 * q * (1 - q);
         gh.style.left = Math.round((x - w / 2) / 2) * 2 + 'px'; gh.style.top = Math.round((y - h / 2) / 2) * 2 + 'px';
         if (q < 1) return requestAnimationFrame(step);
         gh.remove(); J.style.visibility = ''; J.style.pointerEvents = ''; J.classList.remove('landed'); void J.offsetWidth; J.classList.add('landed'); setTimeout(() => J.classList.remove('landed'), 300); };
       requestAnimationFrame(step);
-      setTimeout(() => { if (el) el.classList.remove('jorOut'); }, 300);
     }, 560);
   }
   D.addEventListener('pointerdown', e => { const el = jorEl(); if (!el || jorEsc || !el.contains(e.target) || e.button !== 0) return;   // 쭈랭이가 든 폴더를 누르면 바로 펑 (휴지통처럼)
