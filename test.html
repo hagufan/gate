@@ -3473,7 +3473,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   @keyframes omPulse { 50% { background: #ff8ac4; } }
   #omok .omBoard { position: relative; } #omok .omBoard.mine { box-shadow: 0 0 0 3px #ff8ac4; }
   #omok .omMsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);   /* 판 아래쪽: 가운데·이긴 줄을 가리지 않게 */ min-width: 260px; padding: 14px 18px 12px; background: var(--face); text-align: center; font: 13px/1.5 var(--ui-title); color: #222; z-index: 3; }
-  #omok .omMsg .t { margin: 0; font: bold 20px var(--ui-title); color: #3a2f6b; } #omok .omMsg .s { margin: 4px 0 0; white-space: nowrap; color: #4a4070; height: 1.5em; }
+  #omok .omMsg .t { margin: 0; font: bold 20px/26px var(--ui-title); color: #3a2f6b; min-height: 26px; }   /* 제목이 비어 있다가(동전 도는 중) '선공'·'후공'이 생겨도 상자 높이가 안 변하게 (사용자 2026-12-06 '글씨 생기면서 창이 커져 움직임') */ #omok .omMsg .s { margin: 4px 0 0; white-space: nowrap; color: #4a4070; height: 1.5em; }
   #omok .omMsg { width: 380px; box-sizing: border-box; }
   #omok .omMsg .omBtns { justify-content: center; flex-wrap: nowrap; gap: 8px; margin-top: 10px; }
   #omok .omMsg .omBtns .pbtn { width: 104px; padding: 0; justify-content: center; text-align: center; }
