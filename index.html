@@ -206,9 +206,9 @@
   #virIc .pic img { image-rendering: auto; }   /* 바이러스 '.' = 누끼 딴 얼굴 사진 그대로(도트 아님, 일부러 이질적) */
   #virCv { position: absolute; left: 0; top: 0; z-index: 2147483000; cursor: default; }
   .dicon .pic .ani { position: absolute; left: 50%; top: 50%; display: none; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }
-  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207c); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
+  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207e); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
   #gameIc:hover .ani { display: block; }
-  #gameIc .pic img { width: 96px; height: 64px; image-rendering: pixelated; }   /* 24x16 도트를 정확히 4배 = 아이콘 칸 96 (사용자 2026-12-06 '믹셀 안 되게, 96 규칙') */
+  #gameIc .pic img { width: 96px; height: 64px; image-rendering: pixelated; }   /* 48x32 도트(다른 아이콘과 같은 2px 도트)를 2배 = 아이콘 칸 96 (사용자 2026-12-06 '믹셀 안 되게, 96 규칙, 대칭, 팔레트'). 그림 art/_draw_icon_gamepad2.py */
   #gameIc .ani.buzz { animation: padBuzz .225s steps(1, end) forwards; }   /* 누를 때마다 덜덜 + 누른 버튼 색 불빛 (사용자 2026-12-05: 버튼 순서 항상 랜덤) */
   @keyframes padBuzz { 0% { transform: translate(-1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 22% { transform: translate(1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 44% { transform: translate(-1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 66% { transform: translate(1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 95% { transform: none; filter: drop-shadow(0 0 2px var(--gc)); } 100% { transform: none; filter: none; } }   /* 한 번만 (사용자: 올렸을 때 반복 말고 통일) */
   @keyframes padPress { from { background-position: 0 0; } to { background-position: -800px 0; } }
@@ -485,7 +485,7 @@
   <a class="dicon gloss" data-id="fansim" style="left:0px;top:420px" href="https://fancim.me/celeb/profile.aspx?cu_id=RDMdEDPlp1zcJjJ9w5rqgw==" target="_blank"><span class="pic"><img src="assets/w9x/i-fansim-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-fansim-face.png?v=1204t)"></i></span><br><span class="n">팬심</span></a>
   <a class="dicon gloss" data-id="cal" style="left:0px;top:552px" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top"><span class="pic"><img src="assets/w9x/i-cal-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-cal-face.png?v=1204t)"></i></span><br><span class="n">일정표</span></a>
   <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime.png" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
-  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207c" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
+  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207e" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
   <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
   <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">5MOK.exe</span></a>
   <a class="dicon alive" id="donIc" data-id="don" style="left:690px;top:440px" href="#"><span class="pic"><img src="assets/w9x/cheese-app.png" alt="치즈"></span><br><span class="n">DONATE.exe</span></a>
@@ -1018,7 +1018,7 @@ const PHS = (() => {
     empty: () => del([...st.bin]),
     del,                                                                // 휴지통에서 골라 지우기: 하구 사진은 '비운 것'(기본 배치로가 되살림), 내 사진은 영영 지움
     thumb,
-    reset: () => { st.bin = []; st.gone = []; st.out = []; save(); emit(); },   // 꺼낸 사진도 사진 폴더로
+    reset: keep => { st.bin = []; st.gone = []; st.out = keep ? st.out.filter(i => keep.includes(i)) : []; save(); emit(); },   // 꺼낸 사진은 keep에 든 것만 그대로 (바탕화면·내 폴더에 둔 것)
     loaded: () => loaded, outIds: () => [...st.out],
     takeOut: id => { if (all().some(p => p.id === id) && !st.out.includes(id)) { st.bin = st.bin.filter(i => i !== id); st.out.push(id); save(); emit(); } },
     putBack: id => { if (st.out.includes(id)) { st.out = st.out.filter(i => i !== id); save(); emit(); } },
@@ -1448,7 +1448,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207c', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207e', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
@@ -3698,7 +3698,9 @@ setLive(false);
     const used = new Set(), at = {};
     const ids = Object.keys(icons).filter(k => !out(k));
     for (const k of ids.filter(k => S.pos[k])) { const c = used.has(cellKey(S.pos[k])) ? nearestFree(S.pos[k], used) : S.pos[k]; used.add(cellKey(c)); at[k] = c; }
-    for (const k of ids.filter(k => !S.pos[k])) { const d = DEF[k] || [0, 0]; const c = used.has(cellKey(d)) ? nearestFree(d, used) : d; used.add(cellKey(c)); at[k] = c; }
+    { const rest = ids.filter(k => !S.pos[k]), late = [];   /* 기본 자리가 비어 있는 것 먼저, 막힌 것은 나중에 가까운 빈칸 (안 그러면 밀린 게 다음 것 자리를 뺏어 줄줄이 밀림) */
+      for (const k of rest) { const d = DEF[k]; if (d && !used.has(cellKey(d))) { used.add(cellKey(d)); at[k] = d; } else late.push(k); }
+      for (const k of late) { const d = DEF[k] || [0, 0]; const c = used.has(cellKey(d)) ? nearestFree(d, used) : d; used.add(cellKey(c)); at[k] = c; } }
     for (const [k, a] of Object.entries(icons)) {
       if (out(k)) { a.style.display = 'none'; continue; }
       a.style.display = ''; a.style.left = X0 + at[k][0] * CW + 'px'; a.style.top = Y0 + at[k][1] * RH + 'px';
@@ -3873,27 +3875,34 @@ setLive(false);
   function toast(t) { const d = document.createElement('div'); d.className = 'raise'; d.textContent = t;
     d.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 14px;background:#ead8ff;z-index:99999;font-size:12px;white-space:nowrap';
     D.append(d); setTimeout(() => d.remove(), 1800); }
-  /* 기본 배치로·처음 배치로 해도 내가 만든 폴더는 남김 (사용자 2026-12-06 '기본 배치로 누르니 내가 만든 폴더가 아예 사라짐, 이건 아님').
-     윈도우 '아이콘 정렬'처럼 자리만 되돌림: 대문 아이콘은 기본 자리로(폴더 밖으로), 내 폴더·폴더 속 폴더·이름은 그대로, 휴지통 속 내 폴더도 그대로.
-     꺼낸 사진은 예전처럼 사진 폴더로 돌아감 */
+  /* 기본 배치로·처음 배치로 = 원래 대문에 있던 것만 원래대로 (사용자 2026-12-06 '내가 만들거나 새로 둔 파일들의 배치는 유지한 채, 원래 있던 것들을 원래대로',
+     '원래 아이콘 자리를 내가 둔 게 차지하고 있으면 그 옆이나 근처에'). 내 폴더·꺼낸 사진은 자리·폴더 속·이름 그대로, 휴지통에 버린 것도 그대로.
+     대문 아이콘은 기본 자리로(폴더 밖으로, 휴지통에서 나옴). 기본 자리를 내 것이 차지하고 있으면 layout()이 가까운 빈칸에 둠 */
+  const mineK = k => isDir(k) || isPh(k);
   function keepMine(s) {
-    const D0 = new Set(Object.values(DEF).map(cellKey));
     for (const [fid, d] of Object.entries(S.dirs)) {
-      if (!s.dirs[fid]) s.dirs[fid] = { n: d.n, t: d.t, items: [] };
-      for (const k of d.items) if (isDir(k) && S.dirs[k.slice(2)] && !s.dirs[fid].items.includes(k)) s.dirs[fid].items.push(k);
+      if (!s.dirs[fid]) s.dirs[fid] = { n: d.n, t: d.t, items: [] }; else s.dirs[fid].n = d.n;
+      s.dirs[fid].items = s.dirs[fid].items.filter(k => !mineK(k));
+      for (const k of d.items) if (mineK(k) && !S.bin.includes(k)) s.dirs[fid].items.push(k);
     }
+    for (const d of Object.values(s.dirs)) d.items = d.items.filter(k => !mineK(k) || Object.values(S.dirs).some(e => e.items.includes(k)));
     s.dirs = cleanDirs(s.dirs);
-    for (const fid of Object.keys(s.dirs)) { const k = 'f:' + fid;
-      if (S.bin.includes(k) && !s.bin.includes(k)) { s.bin.push(k); if (S.from[k]) s.from[k] = S.from[k]; }
-      if (!s.pos[k] && S.pos[k] && !D0.has(cellKey(S.pos[k]))) s.pos[k] = S.pos[k]; }   /* 대문 아이콘 기본 자리와 안 겹치면 원래 자리 */
+    const inDir = k => Object.values(s.dirs).some(d => d.items.includes(k));
+    for (const k of Object.keys(icons)) if (mineK(k)) {
+      s.bin = s.bin.filter(i => i !== k); delete s.pos[k];
+      if (S.bin.includes(k)) { s.bin.push(k); if (S.from[k]) s.from[k] = S.from[k]; }
+      else if (!inDir(k) && S.pos[k]) s.pos[k] = S.pos[k];
+      if (S.names[k]) s.names[k] = S.names[k];
+    }
     return s;
   }
-  function resetAll() { S = keepMine(MY ? fromMine() : FRESH()); save(); PHS.reset(); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
+  const keptPh = () => Object.keys(icons).filter(k => isPh(k) && !S.bin.includes(k)).map(k => k.slice(3));
+  function resetAll() { const kp = keptPh(); S = keepMine(MY ? fromMine() : FRESH()); save(); PHS.reset(kp); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
   window.layoutSaveMine = () => {
     const wins = {}; WINS.forEach(id => { const w = $(id); if (w) wins[id] = [w.offsetLeft, w.offsetTop]; });
     MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins, dirs: JSON.parse(JSON.stringify(S.dirs)), names: { ...S.names } }; window.haguMyWin = wins;
     try { localStorage.setItem(MYKEY, JSON.stringify(MY)); toast('지금 배치를 내 기본으로 저장했어요'); } catch (_) { toast('저장하지 못했어요'); } };
-  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = keepMine(FRESH()); save(); PHS.reset(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
+  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} const kp = keptPh(); S = keepMine(FRESH()); save(); PHS.reset(kp); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
   window.iconReset = resetAll;   // 시작 메뉴 '아이콘 기본 배치'   // 기본 배치 = '.'도 다시 휴지통 속
   $('binReset').addEventListener('click', resetAll);
   /* 휴지통 창에서 끌어 꺼내기 (사용자 2026-12-05: '휴지통 안에서 드래그해서 꺼내는 기능이 없다'): 목록의 아이콘을 끌면 반투명 그림이 따라오고,
