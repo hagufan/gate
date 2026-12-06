@@ -542,7 +542,7 @@
 
   <!-- 내가 만든 폴더 창 (사용자 2026-12-06 '폴더 생성'). 폴더를 열 때마다 이 창 하나에 그 폴더 내용을 보여 줌 -->
   <div id="dirw" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1206w" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
+    <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1206x" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="binList sunk" id="dirList"></div>
     <div class="binStat sunk1" id="dirStat">개체 0개</div>
@@ -695,7 +695,7 @@
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206i" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
-    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/userdir-s.png?v=1206w" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask">새 폴더</span></div>
+    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/userdir-s.png?v=1206x" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask">새 폴더</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
     <div class="task btn" data-w="omok" style="display:none"><img src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>5MOK.exe</span></div>
     <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>GAME.exe</span></div>
@@ -948,8 +948,8 @@ $('game').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
    기본 배치로·처음 배치로를 해도 내 사진은 남음 (초기화가 아님). 쭈랭이는 지금 폴더에 있는 사진만 들고 옴 */
 const PHS = (() => {
   const PV = '1206a', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
-  let base = [], mine = [], st = { bin: [], gone: [] };
-  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; } } catch (_) {}
+  let base = [], mine = [], st = { bin: [], gone: [], out: [] }, loaded = false;   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; st.out = Array.isArray(v.out) ? v.out.filter(i => typeof i === 'string') : []; } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
   const subs = [], emit = () => subs.forEach(f => { try { f(); } catch (_) {} });
   let dbp = null;
@@ -959,11 +959,11 @@ const PHS = (() => {
   const all = () => [...base, ...mine];
   const grp = p => p.name || p.who || '하구';
   const name = p => { const g = all().filter(q => grp(q) === grp(p)); return grp(p) + '_' + String(g.indexOf(p) + 1).padStart(2, '0') + (p.gif ? '.gif' : '.jpg'); };   // 하구_01·여린_01·젤리_01·내사진_01 (번호는 지워도 안 밀림, 내 사진을 영영 지울 때만)
-  const out = p => st.bin.includes(p.id) || st.gone.includes(p.id);
+  const out = p => st.bin.includes(p.id) || st.gone.includes(p.id) || st.out.includes(p.id);
   const ready = Promise.all([
     fetch('assets/photos/photos.json?v=' + PV).then(r => r.json()).then(a => { base = a.map(p => ({ ...p, id: p.src, url: `assets/photos/${p.src}?v=${PV}` })); }).catch(() => {}),
     tx('readonly', s => s.getAll()).then(rs => { mine = (rs || []).sort((a, b) => a.t - b.t).map(mk); }).catch(() => {})
-  ]).then(() => { if (base.length) { const ids = new Set(all().map(p => p.id)); st.bin = st.bin.filter(i => ids.has(i)); st.gone = st.gone.filter(i => ids.has(i)); } emit(); });
+  ]).then(() => { if (base.length) { const ids = new Set(all().map(p => p.id)); st.bin = st.bin.filter(i => ids.has(i)); st.gone = st.gone.filter(i => ids.has(i)); st.out = st.out.filter(i => ids.has(i)); } loaded = true; emit(); });
   const loadImg = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => ok(im); im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; });
   async function add(files) {                                           // 끌어다 놓은 파일들 → 내 사진. 움짤(GIF)·작은 파일은 그대로, 큰 사진은 긴 변 900px로 줄여서
     let n = 0, msg = '';
@@ -1016,7 +1016,14 @@ const PHS = (() => {
     empty: () => del([...st.bin]),
     del,                                                                // 휴지통에서 골라 지우기: 하구 사진은 '비운 것'(기본 배치로가 되살림), 내 사진은 영영 지움
     thumb,
-    reset: () => { st.bin = []; st.gone = []; save(); emit(); }      // 기본 배치로·처음 배치로: 하구 사진 되살림, 휴지통 속 내 사진도 폴더로. 내 사진은 안 지움
+    reset: () => { st.bin = []; st.gone = []; st.out = []; save(); emit(); },   // 꺼낸 사진도 사진 폴더로
+    loaded: () => loaded, outIds: () => [...st.out],
+    takeOut: id => { if (all().some(p => p.id === id) && !st.out.includes(id)) { st.bin = st.bin.filter(i => i !== id); st.out.push(id); save(); emit(); } },
+    putBack: id => { if (st.out.includes(id)) { st.out = st.out.filter(i => i !== id); save(); emit(); } },
+    drop: id => {                                                       // 꺼낸 사진을 휴지통에서 비움: 하구 사진 = '비운 것'(기본 배치로가 되살림), 내 사진 = 영영
+      st.out = st.out.filter(i => i !== id);
+      const m = mine.find(p => p.id === id); if (m) { URL.revokeObjectURL(m.url); mine = mine.filter(p => p !== m); tx('readwrite', s => s.delete(id)).catch(() => {}); } else if (!st.gone.includes(id)) st.gone.push(id);
+      save(); emit(); }      // 기본 배치로·처음 배치로: 하구 사진 되살림, 휴지통 속 내 사진도 폴더로. 내 사진은 안 지움
   };
 })();
 /* 밖에서 사진·움짤 끌어다 넣기: 사진 폴더 창 또는 바탕화면 '사진' 아이콘에 놓기. 다른 곳에 놓으면 아무 일 없음(브라우저가 그림을 열어 대문을 벗어나지 않게) */
@@ -1401,12 +1408,17 @@ document.querySelectorAll('.win .cb[data-s=min]').forEach(b => b.addEventListene
       const h = e.target.closest('.rz'); if (!h || e.button !== 0 || flying) return; e.preventDefault(); e.stopPropagation(); activate(w);
       const d = h.dataset.d, r = w.getBoundingClientRect(), k = w.offsetWidth / r.width, P = w.offsetParent;
       const o = { x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop, w: w.offsetWidth, h: box.offsetHeight };
+      /* 메뉴 줄·버튼 줄이 한 줄에 다 들어가는 너비보다 작게는 안 줄어듦 (사용자 2026-12-06 '줄이면 깨짐': 메모장 메뉴가 두 줄로 꺾였음) */
+      let mW = minW; w.querySelectorAll('.menu, .binBtns, .title').forEach(r => { let n = 0; for (const c of r.children) if (c.offsetParent) n += c.offsetWidth + (parseFloat(getComputedStyle(c).marginLeft) || 0) + (parseFloat(getComputedStyle(c).marginRight) || 0);
+        const cs = getComputedStyle(r); n += (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.columnGap) || 0) * Math.max(0, r.children.length - 1);
+        if (r.classList.contains('title')) { const tt = r.querySelector('.tt'); if (tt) n += 40 - tt.offsetWidth; }   // 제목 글씨는 … 로 줄어도 됨
+        mW = Math.max(mW, Math.ceil(n) + (w.offsetWidth - r.offsetWidth)); });
       document.body.style.cursor = getComputedStyle(h).cursor; w.classList.add('sizing');
       const mv = ev => {
         const dx = (ev.clientX - o.x) * k, dy = (ev.clientY - o.y) * k;
         let W = o.w, H = o.h, L = o.l, T = o.t;
-        if (d.includes('e')) W = Math.min(P.clientWidth - o.l - 4, Math.max(minW, o.w + dx));
-        if (d.includes('w')) { W = Math.min(o.l + o.w - 4, Math.max(minW, o.w - dx)); L = o.l + o.w - W; }
+        if (d.includes('e')) W = Math.min(P.clientWidth - o.l - 4, Math.max(mW, o.w + dx));
+        if (d.includes('w')) { W = Math.min(o.l + o.w - 4, Math.max(mW, o.w - dx)); L = o.l + o.w - W; }
         if (d.includes('s')) H = Math.min(P.clientHeight - o.t - (w.offsetHeight - o.h) - 40, Math.max(minH, o.h + dy));
         if (d.includes('n')) { H = Math.min(o.h + o.t - 4, Math.max(minH, o.h - dy)); T = o.t + o.h - H; }
         w.style.width = Math.round(W) + 'px'; w.style.left = Math.round(L) + 'px'; w.style.top = Math.round(T) + 'px'; box.style.height = Math.round(H) + 'px';
@@ -1434,7 +1446,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1206w', 'userdir-hover-empty.png?v=1206w', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1206x', 'userdir-hover-empty.png?v=1206x', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
@@ -2351,14 +2363,15 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   PHS.on(fillFolder);
   {
-    document.getElementById('phList').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (flying) return;
-      const p = PHS.get(a.dataset.id); if (!p) return;
-      const F = document.getElementById('phw'), w = photoWin(p), dw = D.offsetWidth;
-      const x = Math.max(0, Math.min(dw - w.offsetWidth, F.offsetLeft + 40 + Math.round(rnd(-30, 60)))), y = Math.max(0, F.offsetTop - 60 + Math.round(rnd(-20, 40)));
+    document.getElementById('phList').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); photoOpen(a.dataset.id, a.querySelector('.th'), document.getElementById('phw')); });
+    window.photoOpen = (id, th, F) => { if (flying) return;
+      const p = PHS.get(id); if (!p) return;
+      const w = photoWin(p), dw = D.offsetWidth, fx = F ? F.offsetLeft + 40 : th.closest('.dicon') ? th.closest('.dicon').offsetLeft + 90 : 200, fy = F ? F.offsetTop - 60 : th.closest('.dicon') ? th.closest('.dicon').offsetTop - 40 : 200;
+      const x = Math.max(0, Math.min(dw - w.offsetWidth, fx + Math.round(rnd(-30, 60)))), y = Math.max(0, fy + Math.round(rnd(-20, 40)));
       w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.visibility = 'hidden';
-      const r = a.querySelector('.th').getBoundingClientRect();         // 다른 창처럼 제목줄 높이 띠로 날아감 (썸네일 높이 그대로면 큰 제목줄이 줄어드는 것처럼 보였음, 사용자)
+      const r = th.getBoundingClientRect();         // 다른 창처럼 제목줄 높이 띠로 날아감 (썸네일 높이 그대로면 큰 제목줄이 줄어드는 것처럼 보였음, 사용자)
       fly(w, { left: r.left, top: r.top + r.height / 2 - 10, width: r.width, height: 20 }, w.querySelector('.title').getBoundingClientRect(), () => { w.style.visibility = ''; activate(w); });
-    });
+    };
   }
   let lastPhoto = now(), photoSeq = 0, lastSrc = '';
   const FLOOR = () => D.clientHeight - TB.offsetHeight;
@@ -3411,7 +3424,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #bin .bi.on img { filter: brightness(.8) saturate(1.3); }
   #bin .binEmptyMsg { width: 100%; margin-top: 52px; text-align: center; font: 13px var(--ui-title); color: #888; }
   #bin .binBtns { display: flex; gap: 6px; justify-content: flex-end; margin: 6px 2px 4px; }
-  #bin .binBtns .pbtn { min-width: 0; padding: 0 10px; cursor: pointer; }
+  #bin .binBtns .pbtn { min-width: 0; padding: 0 10px; cursor: pointer; flex: none; }   /* 창을 줄여도 버튼 크기·간격 그대로 (사용자 2026-12-06 '버튼 간격이 줄어듦 → 고정') */
   #bin .binBtns .pbtn.dis { color: #9b92b5; text-shadow: 1px 1px #fff; cursor: default; }
   #bin .binStat { padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
   #deskMenu { display: none; position: absolute; z-index: 1002; min-width: 170px; padding: 3px; background: var(--face, #e2c8ff); font: 14px/1 var(--ui-title); color: #222; }   /* 면 색은 창·시작 메뉴와 같게 (사용자 2026-12-05 색 통일: 창·메뉴·작은 창 = 연하늘, 단추 = 보라) */
@@ -3420,8 +3433,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #deskMenu div.dis { color: #9b92b5; text-shadow: 1px 1px #fff; } #deskMenu div.dis:hover { background: none; color: #9b92b5; }
   /* 폴더·여러 개 고르기·잘라내기·이름 바꾸기·등록 정보 (사용자 2026-12-06) */
   .dicon.fold .pic img, .dicon.fold .ani { transform: translateX(6px); image-rendering: pixelated; }
-  .dicon.fold .ani { width: 72px; height: 80px; margin: -40px 0 0 -36px; background-image: url(assets/w9x/userdir-hover-empty.png?v=1206w); background-size: 1080px 80px; }
-  .dicon.fold.full .ani { background-image: url(assets/w9x/userdir-hover-full.png?v=1206w); background-size: 1584px 80px; }
+  .dicon.fold .ani { width: 72px; height: 80px; margin: -40px 0 0 -36px; background-image: url(assets/w9x/userdir-hover-empty.png?v=1206x); background-size: 1080px 80px; }
+  .dicon.fold.full .ani { background-image: url(assets/w9x/userdir-hover-full.png?v=1206x); background-size: 1584px 80px; }
   .dicon.fold:hover .ani { display: block; animation: udEmpty 1.4s steps(14) forwards; }       /* 빈 폴더: 덮개가 들썩 (15칸) */
   .dicon.fold.full:hover .ani { animation: udFull 2.3s steps(21) forwards; }                   /* 든 폴더: 열리고 종이가 올라와 넘겨지고 팔랑 (22칸) */
   .dicon.fold.drag .ani { display: none !important; }
@@ -3430,6 +3443,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   @keyframes udFull { from { background-position: 0 0; } to { background-position: -1512px 0; } }
   .dicon.fold.sel .pic { filter: drop-shadow(0 0 6px #8fb2ff) brightness(1.12); }
   .dicon.cut .pic img, #dirw .bi.cut img { opacity: .45; }
+  /* 꺼낸 사진 아이콘: 흰 인화지 테두리 속 작은 사진 */
+  .dicon.phf .pic { display: inline-grid; place-items: center; width: 72px; height: 80px; }
+  .dicon.phf .phfr { display: grid; place-items: center; width: 64px; height: 64px; background: #fff; box-shadow: 0 0 0 2px #7a5cc8, 3px 3px 0 2px rgba(8, 10, 36, .45); }
+  .dicon.phf .phfr img { max-width: 58px; max-height: 58px; display: block; }
+  .dicon.phf.pick .phfr { box-shadow: 0 0 0 2px #5C7CFF, 3px 3px 0 2px rgba(8, 10, 36, .45); } .dicon.phf.pick .phfr img { filter: brightness(.8) saturate(1.3); }
+  #dirw .bi.drop img { filter: drop-shadow(0 0 5px #8fb2ff) brightness(1.1); }
+  #phw.drop .phList { outline: 2px dashed #5C7CFF; outline-offset: -5px; }
   .dicon span.n.edit, #dirw .bi span.edit { background: #fff !important; color: #111; text-shadow: none; border: 1px solid #1b2148; outline: none; user-select: text; -webkit-user-select: text; cursor: text; min-width: 40px; }
   .binList { position: relative; } .lmarq { position: absolute; z-index: 2; border: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
   /* 창 크기 조절 손잡이: 테두리 5px 안쪽, 보이지 않음. 상태 줄 오른쪽 아래엔 95 빗금 손잡이 */
@@ -3442,6 +3462,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   .win.rsz .rz.grip { right: 1px; bottom: 1px; width: 13px; height: 13px; cursor: nwse-resize;
     background: linear-gradient(135deg, transparent 0 45%, var(--hi) 45% 52%, var(--sh) 52% 60%, transparent 60% 66%, var(--hi) 66% 73%, var(--sh) 73% 81%, transparent 81% 87%, var(--hi) 87% 94%, var(--sh) 94%); }
   .win.sizing, .win.sizing * { user-select: none; }
+  .win.rsz .menu, .win.rsz .binBtns { white-space: nowrap; flex-wrap: nowrap; } .win.rsz .title .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #phw .phList { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important; overflow: auto; }
   #note .paper { overflow: auto; }
   #marq { position: absolute; z-index: 1001; border: 1px dotted #fff; outline: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
@@ -3597,10 +3618,20 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function mkDir(fid) {
     const k = 'f:' + fid; if (icons[k]) return icons[k];
     const a = document.createElement('a'); a.className = 'dicon fold'; a.id = 'dir_' + fid; a.dataset.id = k; a.href = '#'; a.draggable = false;
-    a.innerHTML = '<span class="pic"><img src="assets/w9x/userdir-empty.png?v=1206w" width="72" height="80" alt="" draggable="false"><i class="ani"></i></span><br><span class="n"></span>'; a.classList.add('alive');
+    a.innerHTML = '<span class="pic"><img src="assets/w9x/userdir-empty.png?v=1206x" width="72" height="80" alt="" draggable="false"><i class="ani"></i></span><br><span class="n"></span>'; a.classList.add('alive');
     a.addEventListener('click', e => { e.preventDefault(); if (window.dirOpen) dirOpen(fid); });
     a.style.display = 'none'; D.appendChild(a); icons[k] = a; return a;
   }
+  /* 사진 폴더에서 꺼낸 사진 = 바탕화면 아이콘 'ph:<사진 id>' (작은 사진 + 이름). 더블클릭하면 사진 창 */
+  const isPh = k => k.startsWith('ph:');
+  function mkPh(id) {
+    const k = 'ph:' + id; if (icons[k]) return icons[k];
+    const a = document.createElement('a'); a.className = 'dicon phf'; a.id = 'ph_' + id; a.dataset.id = k; a.href = '#'; a.draggable = false;
+    a.innerHTML = '<span class="pic"><span class="phfr"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-still="' + esc(id) + '" alt="" draggable="false"></span></span><br><span class="n"></span>';
+    a.addEventListener('click', e => { e.preventDefault(); if (window.photoOpen) photoOpen(id, a.querySelector('.phfr')); });
+    a.style.display = 'none'; D.appendChild(a); icons[k] = a; return a;
+  }
+  PHS.outIds().forEach(mkPh);   // 저장된 상태를 읽기 전에 만들어 둠 (사진 자료는 나중에 옴)
   function cleanDirs(raw) {                              // 저장된 폴더 읽기 (모양이 이상한 건 버림, 한 아이콘은 한 폴더에만)
     const dirs = {}, had = new Set(), src = raw && typeof raw === 'object' ? raw : {};
     for (const [fid, d] of Object.entries(src)) {
@@ -3608,7 +3639,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       dirs[fid] = { n: d.n.slice(0, 24) || '새 폴더', t: Number.isFinite(d.t) ? d.t : Date.now(), items: [] }; mkDir(fid);
     }
     for (const [fid, d] of Object.entries(src)) if (dirs[fid] && Array.isArray(d.items))
-      for (const k of d.items) if (icons[k] && !isDir(k) && !NODIR.has(k) && !had.has(k)) { had.add(k); dirs[fid].items.push(k); }
+      for (const k of d.items) if (icons[k] && !NODIR.has(k) && !had.has(k) && (!isDir(k) || (dirs[k.slice(2)] && k.slice(2) !== fid))) { had.add(k); dirs[fid].items.push(k); }
+    const par = f => { for (const [g, d] of Object.entries(dirs)) if (d.items.includes('f:' + f)) return g; return null; };
+    for (const fid of Object.keys(dirs)) { const seen = new Set([fid]); let f = par(fid);   // 폴더가 서로를 품는 고리는 끊음
+      while (f) { if (seen.has(f)) { dirs[f].items = dirs[f].items.filter(k => k !== 'f:' + fid); break; } seen.add(f); f = par(f); } }
     return dirs;
   }
   const ok = c => Array.isArray(c) && c.length === 2 && c.every(Number.isInteger) && c[0] >= 0 && c[0] < COLS && c[1] >= 0 && c[1] < ROWS;
@@ -3628,7 +3662,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   const dirOf = k => { for (const [f, d] of Object.entries(S.dirs)) if (d.items.includes(k)) return f; return null; };
-  const out = k => S.bin.includes(k) || S.gone.includes(k) || !!dirOf(k);   // 바탕화면에 없음 = 휴지통 속·비운 것·폴더 속
+  const out = k => S.bin.includes(k) || S.gone.includes(k) || !!dirOf(k) || (isPh(k) && !PHS.get(k.slice(3)));   // 사진 자료가 아직 안 왔으면 숨김
+  function canPut(k, fid) {                              // k를 폴더 fid에 넣을 수 있나: 휴지통·쭈랭이 X, 폴더는 자기 자신이나 자기 안의 폴더에는 X (사용자 2026-12-06 '폴더 안에 폴더')
+    if (!S.dirs[fid] || NODIR.has(k) || !icons[k]) return false; if (!isDir(k)) return true;
+    for (let f = fid; f; f = dirOf('f:' + f)) if (f === k.slice(2)) return false; return true; }
+  const dirPath = f => { const a = []; for (; f; f = dirOf('f:' + f)) a.unshift(S.dirs[f].n); return a.join('\\'); };   // 바탕화면에 없음 = 휴지통 속·비운 것·폴더 속
   const cellKey = c => c[0] + ',' + c[1];
   function nearestFree(c, used) {                       // c에서 가장 가까운 빈칸 (같은 거리면 위·왼쪽 먼저)
     let best = null, bd = 1e9;
@@ -3642,8 +3680,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function layout() {                                   // 저장된 자리 먼저, 그다음 기본 자리. 겹치면 가까운 빈칸
     for (const k of Object.keys(icons)) if (isDir(k) && !S.dirs[k.slice(2)]) { icons[k].remove(); delete icons[k]; delete S.pos[k]; }   // 지운 폴더
     for (const fid of Object.keys(S.dirs)) mkDir(fid);
-    for (const [k, a] of Object.entries(icons)) { const sp = a.querySelector('.n'), n = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]); if (!sp.isContentEditable && sp.textContent !== n) sp.textContent = n; }
-    for (const [fid, d] of Object.entries(S.dirs)) { const a = icons['f:' + fid], full = d.items.length > 0; if (a.classList.contains('full') !== full) { a.classList.toggle('full', full); a.querySelector('img').src = `assets/w9x/userdir-${full ? 'full' : 'empty'}.png?v=1206w`; } }   // 안에 뭐가 있으면 종이가 삐죽 (사용자 2026-12-06)
+    { const outs = PHS.outIds(); outs.forEach(mkPh);                                   // 꺼낸 사진 아이콘 맞추기
+      if (PHS.loaded()) for (const k of Object.keys(icons)) if (isPh(k) && !outs.includes(k.slice(3))) { icons[k].remove(); delete icons[k]; delete S.pos[k]; delete S.names[k]; delete S.from[k]; S.bin = S.bin.filter(i => i !== k); for (const d of Object.values(S.dirs)) d.items = d.items.filter(i => i !== k); }
+      for (const k of Object.keys(icons)) if (isPh(k)) { const ph = PHS.get(k.slice(3)); if (ph) { const im = icons[k].querySelector('img'), src = PHS.thumb(ph); if (im.getAttribute('src') !== src && !ph.gif || ph.still && im.getAttribute('src') !== ph.still) im.src = src; icons[k].querySelector('.n').textContent = PHS.name(ph); } } }
+    for (const [k, a] of Object.entries(icons)) { if (isPh(k)) continue; const sp = a.querySelector('.n'), n = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]); if (!sp.isContentEditable && sp.textContent !== n) sp.textContent = n; }
+    for (const [fid, d] of Object.entries(S.dirs)) { const a = icons['f:' + fid], full = d.items.length > 0; if (a.classList.contains('full') !== full) { a.classList.toggle('full', full); a.querySelector('img').src = `assets/w9x/userdir-${full ? 'full' : 'empty'}.png?v=1206x`; } }   // 안에 뭐가 있으면 종이가 삐죽 (사용자 2026-12-06)
     const used = new Set(), at = {};
     const ids = Object.keys(icons).filter(k => !out(k));
     for (const k of ids.filter(k => S.pos[k])) { const c = used.has(cellKey(S.pos[k])) ? nearestFree(S.pos[k], used) : S.pos[k]; used.add(cellKey(c)); at[k] = c; }
@@ -3686,7 +3727,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     for (const g of drag.grp) { g.a.style.left = Math.max(-40, Math.min(D.offsetWidth - 100, g.ox + dx)) + 'px'; g.a.style.top = Math.max(-20, Math.min(D.offsetHeight - 160, g.oy + dy)) + 'px'; }
     const ids = drag.grp.map(g => g.id), t = icons.trash, over = !ids.includes('trash') && overTrash(e);
     t.classList.toggle('sel', over && ids.some(k => !NOTRASH.has(k) || k === 'jor'));
-    dirHi(over ? null : dirTarget(e, ids), ids.some(k => !NODIR.has(k) && !isDir(k)));
+    { const t = over ? null : dirTarget(e, ids); dirHi(t, !!t && ids.some(k => canPut(k, t))); }
+    phHi(!over && ids.some(isPh) && overPhotos(e));
   }
   function overTrash(e) { if (out('trash')) return false; const r = icons.trash.querySelector('.pic').getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; }
   window.addEventListener('pointerup', e => {
@@ -3694,15 +3736,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const g = drag; drag = null;
     if (!g.on) return;                                   // 그냥 누른 것 → 원래 클릭 동작
     swallow = true; setTimeout(() => swallow = false, 0); D.dataset.nopick = '1'; setTimeout(() => delete D.dataset.nopick, 0);
-    const grp = g.grp, ids = grp.map(x => x.id); grp.forEach(x => x.a.classList.remove('drag')); icons.trash.classList.remove('sel'); dirHi(null);
+    const grp = g.grp, ids = grp.map(x => x.id); grp.forEach(x => x.a.classList.remove('drag')); icons.trash.classList.remove('sel'); dirHi(null); phHi(false);
+    if (!overTrash(e) && ids.some(isPh) && overPhotos(e)) { ids.filter(isPh).forEach(backToPhotos); placeGrp(grp.filter(x => !isPh(x.id))); return; }   // 꺼낸 사진을 사진 폴더(아이콘·창)에 놓으면 돌아감
     if (grp.length > 1 || ids[0] !== g.id) {             // 여러 개를 끈 경우
       if (!ids.includes('trash') && overTrash(e)) { const ks = ids.filter(k => !NOTRASH.has(k)); if (ks.length) { toBin(ks); if (ids.includes('jor')) jorToBin(); else placeGrp(grp.filter(x => !ks.includes(x.id))); return; } }
       const tf = dirTarget(e, ids);
-      if (tf) { const ks = ids.filter(k => !NODIR.has(k) && !isDir(k)); ks.forEach(k => putIn(k, tf)); placeGrp(grp.filter(x => !ks.includes(x.id))); return; }
+      if (tf) { const ks = ids.filter(k => canPut(k, tf)); ks.forEach(k => putIn(k, tf)); placeGrp(grp.filter(x => !ks.includes(x.id))); return; }
       placeGrp(grp); return;
     }
     { const tf = !overTrash(e) && dirTarget(e, ids);
-      if (tf && !NODIR.has(g.id) && !isDir(g.id)) { putIn(g.id, tf); save(); layout(); return; } }
+      if (tf && canPut(g.id, tf)) { putIn(g.id, tf); save(); layout(); return; } }
     if (g.id === 'jor' && overTrash(e)) {                 // JORAENG.exe를 휴지통에 → 쭈랭이가 그 자리에서 통 속으로 쏙 (아이콘은 휴지통 목록에 안 넣음, 쭈랭이가 나오면 다시 생김)
       const r = g.a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
       layout(); D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * k, y: (r.top + r.height / 2 - dr.top) * k } })); return;
@@ -3732,22 +3775,31 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function jorToBin() { const a = icons.jor; if (!a.offsetParent) return; const r = a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), kk = D.offsetWidth / dr.width;
     D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
   function unDir(k) { const f = dirOf(k); if (f) S.dirs[f].items = S.dirs[f].items.filter(i => i !== k); }
-  function putIn(k, fid) { if (!S.dirs[fid] || NODIR.has(k) || isDir(k)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
+  function putIn(k, fid) { if (!canPut(k, fid)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
   function goneAll(ks) {                                 // 영영 지우기: 아이콘 = '비운 것'(기본 배치로가 되살림), 폴더 = 폴더는 없어지고 안의 아이콘은 '비운 것'
     for (const k of ks) { delete S.from[k];
-      if (isDir(k)) { const fid = k.slice(2), d = S.dirs[fid]; if (d) { S.gone.push(...d.items); delete S.dirs[fid]; } delete S.pos[k]; }
+      if (isDir(k)) { const fid = k.slice(2), d = S.dirs[fid]; if (d) { delete S.dirs[fid]; goneAll(d.items); } delete S.pos[k]; }   // 폴더 속 폴더도 같이
+      else if (isPh(k)) { delete S.pos[k]; PHS.drop(k.slice(3)); }                      // 꺼낸 사진: 하구 사진은 '비운 것', 내 사진은 영영
       else if (!S.gone.includes(k)) S.gone.push(k); }
   }
+  /* 사진 폴더(아이콘·창) 위 — 꺼낸 사진을 돌려놓는 자리 */
+  function overPhotos(e) { const ins = el => { const r = el.getBoundingClientRect(); return r.width && e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6; };
+    return (!out('photos') && icons.photos.offsetParent && ins(icons.photos.querySelector('.pic'))) || (winUp($('phw')) && ins($('phw'))); }
+  function phHi(on) { icons.photos.classList.toggle('drop', on); $('phw').classList.toggle('drop', on && winUp($('phw'))); }
+  function backToPhotos(k) { if (!isPh(k)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; save(); PHS.putBack(k.slice(3)); }
   /* 끄는 중 폴더 위 = 폴더 아이콘이 파랗게, 열린 폴더 창 위 = 창 테두리 */
   const winUp = w => w && w.style.display !== 'none' && !w.dataset.closed && !w.dataset.min;
   function dirTarget(e, ids) {
     for (const k of Object.keys(icons)) { if (!isDir(k) || out(k) || ids.includes(k)) continue;
       const r = icons[k].querySelector('.pic').getBoundingClientRect(); if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) return k.slice(2); }
-    if (curDir && S.dirs[curDir] && !ids.includes('f:' + curDir) && winUp(DW)) { const r = DW.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return curDir; }
+    if (curDir && S.dirs[curDir] && !ids.includes('f:' + curDir) && winUp(DW)) { const r = DW.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      for (const b of $('dirList').querySelectorAll('.bi[data-k^="f:"]')) { if (ids.includes(b.dataset.k)) continue; const q = b.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) return b.dataset.k.slice(2); }   // 창 속 폴더 칸 위
+      return curDir; } }
     return null;
   }
   function dirHi(fid, can = true) {
     for (const k of Object.keys(icons)) if (isDir(k)) icons[k].classList.toggle('sel', can && fid === k.slice(2) && !!icons[k].offsetParent);
+    $('dirList').querySelectorAll('.bi[data-k^="f:"]').forEach(b => b.classList.toggle('drop', can && fid === b.dataset.k.slice(2)));
     if (DW) DW.classList.toggle('drop', can && !!fid && fid === curDir && winUp(DW));
   }
 
@@ -3781,9 +3833,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       else if (e.ctrlKey || e.metaKey) { sel.has(k) ? sel.delete(k) : sel.add(k); last = k; }
       else { sel = new Set([k]); last = k; } }
     drawBin(); });
-  $('binList').addEventListener('dblclick', e => { const b = e.target.closest('.bi'); if (b) { sel = new Set([b.dataset.k]); restoreSel(); } });
+  $('binList').addEventListener('click', e => { const b = e.target.closest('.bi'); if (b && e.detail === 2 && !e.ctrlKey && !e.shiftKey) { sel = new Set([b.dataset.k]); restoreSel(); } });   // 두 번 누르기 = 복원 (dblclick 은 다시 그리기 때문에 안 옴)
   function delSel() { const ks = delKeys(); if (!ks.length) return;
-    const phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)), ic = ks.filter(k => !k.startsWith('ph:'));
+    const phs = ks.filter(k => k.startsWith('ph:') && !S.bin.includes(k)).map(k => k.slice(3)), ic = ks.filter(k => !k.startsWith('ph:') || S.bin.includes(k));   // 꺼낸 사진은 아이콘처럼
     goneAll(ic.filter(k => S.bin.includes(k))); S.bin = S.bin.filter(k => !ic.includes(k)); sel.clear(); last = null; save();
     if (phs.length) PHS.del(phs); layout(); }
   $('binDel').addEventListener('click', delSel);
@@ -3844,7 +3896,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const inWin = e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom;
     const onDesk = e.clientX >= dr.left && e.clientX <= dr.right && e.clientY >= dr.top && e.clientY <= dr.bottom;
     if (inWin || !onDesk || !binItems().includes(g.k)) return;
-    if (g.k.startsWith('ph:')) { PHS.restore([g.k.slice(3)]); return; }   // 사진은 사진 폴더로 돌아감
+    if (g.k.startsWith('ph:') && !S.bin.includes(g.k)) { PHS.restore([g.k.slice(3)]); return; }   // 사진 폴더에서 버린 사진은 사진 폴더로 (꺼낸 사진은 아이콘처럼 그 자리로)
     const k = D.offsetWidth / dr.width, x = (e.clientX - dr.left) * k - 50, y = (e.clientY - dr.top) * k - 40;
     const used = new Set(Object.keys(icons).filter(i => i !== g.k && !out(i)).map(i => cellKey(cellOf(icons[i]))));
     const want = [Math.max(0, Math.min(COLS - 1, Math.round((x - X0) / CW))), Math.max(0, Math.min(ROWS - 1, Math.round((y - Y0) / RH)))];
@@ -3867,14 +3919,21 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!pdrag.ghost) { if (Math.hypot(e.clientX - pdrag.sx, e.clientY - pdrag.sy) < 6) return;
       const gh = pdrag.ghost = document.createElement('img'); gh.src = pdrag.src; gh.alt = ''; gh.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;width:56px;height:56px;object-fit:contain;opacity:.7;'; document.body.appendChild(gh); }
     pdrag.ghost.style.left = e.clientX - 28 + 'px'; pdrag.ghost.style.top = e.clientY - 28 + 'px';
-    icons.trash.classList.toggle('sel', overTrash(e));
+    const ot = overTrash(e); icons.trash.classList.toggle('sel', ot); const tf = ot ? null : dirTarget(e, []); dirHi(tf, !!tf);
   });
   window.addEventListener('pointerup', e => {
     if (!pdrag || e.pointerId !== pdrag.pid) return;
     const g = pdrag; pdrag = null; if (!g.ghost) return; g.ghost.remove(); pswallow = true; setTimeout(() => pswallow = false, 0);
-    icons.trash.classList.remove('sel'); if (overTrash(e)) PHS.trash(g.id);
+    icons.trash.classList.remove('sel'); dirHi(null); if (overTrash(e)) return PHS.trash(g.id);
+    const k = 'ph:' + g.id, tf = dirTarget(e, []);
+    if (tf) { PHS.takeOut(g.id); if (icons[k]) { putIn(k, tf); save(); layout(); } return; }
+    const pr = $('phw').getBoundingClientRect(), dr = D.getBoundingClientRect();
+    if (e.clientX >= pr.left && e.clientX <= pr.right && e.clientY >= pr.top && e.clientY <= pr.bottom) return;          // 사진 창 안 = 그대로
+    if (e.clientX < dr.left || e.clientX > dr.right || e.clientY < dr.top || e.clientY > dr.bottom) return;
+    if (e.target.closest && e.target.closest('.win')) return;                                                          // 다른 창 위에 놓으면 그대로
+    PHS.takeOut(g.id); if (icons[k]) placeAt([k], cellAt(e.clientX, e.clientY));
   });
-  window.addEventListener('pointercancel', () => { if (pdrag) { if (pdrag.ghost) pdrag.ghost.remove(); pdrag = null; icons.trash.classList.remove('sel'); } });
+  window.addEventListener('pointercancel', () => { if (pdrag) { if (pdrag.ghost) pdrag.ghost.remove(); pdrag = null; icons.trash.classList.remove('sel'); dirHi(null); } });
   icons.vir.addEventListener('click', e => { e.preventDefault(); if (window.virusRun) window.virusRun(); });
   /* '.' 숨기 (사용자 2026-12-05): 터진 얼굴 자국이 화면을 덮어 아이콘이 가려진 사이(사라지기 시작할 때)에 아이콘이 몰래 자리를 옮김 — 켜진 창 뒤에 통째로 가려지는 빈칸이 있으면 거기(여러 개면 랜덤),
      창이 없으면 눈에 잘 안 띄는 오른쪽 맨 아래 구석(차 있으면 왼쪽 맨 아래, 그것도 차 있으면 가까운 빈칸). 자리는 저장됨 */
@@ -3928,7 +3987,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const id = a.dataset.id, many = pickedIds().length > 1;
     M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>'
       + (pickedIds().some(k => !NODIR.has(k)) ? '<hr><div data-k="cut">잘라내기</div>' : '')
-      + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many ? '' : '<div data-k="ren">이름 바꾸기</div>')
+      + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many || isPh(id) ? '' : '<div data-k="ren">이름 바꾸기</div>')
       + (many ? '' : '<hr><div data-k="prop">속성</div>');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
@@ -3977,7 +4036,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     sp.addEventListener('keydown', kd); sp.addEventListener('blur', bl); document.addEventListener('pointerdown', od, true); endEdit = end;
   }
   function renameK(k, sp) {
-    if (!icons[k] || !sp) return; if (endEdit) endEdit(true);   /* 다른 이름을 고치던 중이면 그건 먼저 확정 */ const cur = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]);
+    if (!icons[k] || !sp || isPh(k)) return;   // 사진 이름은 사진 폴더 번호 그대로 if (endEdit) endEdit(true);   /* 다른 이름을 고치던 중이면 그건 먼저 확정 */ const cur = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]);
     editName(sp, cur, v => { if (v) { if (isDir(k)) { if (S.dirs[k.slice(2)]) S.dirs[k.slice(2)].n = v; } else if (v === ORIG[k]) delete S.names[k]; else S.names[k] = v; save(); } layout(); });
   }
 
@@ -3987,7 +4046,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function cutKeys(ks) { clip = ks.filter(k => icons[k] && !NODIR.has(k)); markCut(); }
   function markCut() { if (!clip) return; for (const [k, a] of Object.entries(icons)) a.classList.toggle('cut', clip.includes(k)); if (typeof DW !== 'undefined' && DW) $('dirList').querySelectorAll('.bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); }
   function pasteDesk(cell) { const ks = clipOk(); clip = []; if (ks.length) placeAt(ks, cell); else markCut(); }
-  function pasteDir(fid) { const ks = clipOk().filter(k => !isDir(k)); clip = []; ks.forEach(k => putIn(k, fid)); save(); layout(); }
+  function pasteDir(fid) { const ks = clipOk().filter(k => canPut(k, fid)); clip = []; ks.forEach(k => putIn(k, fid)); save(); layout(); }
 
   /* ---- 네모 끌어 고르기 (사용자 2026-12-06 '실제 윈도우처럼 드래그해서 영역 선택'). Ctrl을 누른 채면 더하기 ---- */
   var mq = null;
@@ -4021,7 +4080,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function drawDir() {
     if (!DW || !curDir) return;
     const d = S.dirs[curDir];
-    if (!d || S.bin.includes('f:' + curDir)) {         // 폴더가 지워지거나 버려지면 창도 닫힘
+    if (!d || (() => { for (let f = curDir; f; f = dirOf('f:' + f)) if (S.bin.includes('f:' + f)) return true; return false; })()) {         // 폴더(또는 그걸 품은 폴더)가 지워지거나 버려지면 창도 닫힘
       if (!DW.dataset.closed) { DW.style.display = 'none'; DW.dataset.closed = '1'; delete DW.dataset.min; DW.classList.remove('act'); taskOf(DW).style.display = 'none'; }
       curDir = null; return; }
     $('dirT').textContent = d.n; $('dirTask').textContent = d.n;
@@ -4049,8 +4108,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     a.click();
   }
   const DL = $('dirList');
-  DL.addEventListener('click', e => { if (e.target.isContentEditable || DL.dataset.mq) return; const b = e.target.closest('.bi'); multiPick(DS, dItems(), b && b.dataset.k, e); drawDir(); });
-  DL.addEventListener('dblclick', e => { if (e.target.isContentEditable) return; const b = e.target.closest('.bi'); if (b) openItem(b.dataset.k); });
+  /* 더블클릭은 click 의 e.detail 로 셈: 첫 클릭 때 목록을 다시 그려서 dblclick 이벤트가 안 오던 것 고침 (폴더 속 폴더가 안 열렸음) */
+  DL.addEventListener('click', e => { if (e.target.isContentEditable || DL.dataset.mq) return; const b = e.target.closest('.bi');
+    if (b && e.detail === 2 && !e.ctrlKey && !e.metaKey && !e.shiftKey && DS.last === b.dataset.k) return openItem(b.dataset.k);
+    multiPick(DS, dItems(), b && b.dataset.k, e); drawDir(); });
   DL.addEventListener('dragstart', e => e.preventDefault());
   /* 폴더 창에서 끌어 꺼내기: 바탕화면 = 그 칸으로, 휴지통 = 버림(복원하면 이 폴더로), 다른 폴더 = 옮김 */
   var ddrag = null;
@@ -4064,14 +4125,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       gh.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;width:48px;height:40px;object-fit:contain;image-rendering:pixelated;opacity:.7;'; document.body.appendChild(gh); }
     ddrag.ghost.style.left = e.clientX - 24 + 'px'; ddrag.ghost.style.top = e.clientY - 20 + 'px';
     const ot = overTrash(e); icons.trash.classList.toggle('sel', ot);
-    const tf = ot ? null : dirTarget(e, ['f:' + curDir]); dirHi(tf && tf !== curDir ? tf : null);
+    const tf = ot ? null : dirTarget(e, ['f:' + curDir, ...(ddrag.ks || [])]); dirHi(tf && tf !== curDir ? tf : null, !!tf && (ddrag.ks || []).some(k => canPut(k, tf)));
+    phHi(!ot && (ddrag.ks || []).some(isPh) && overPhotos(e));
   });
   window.addEventListener('pointerup', e => {
     if (!ddrag || e.pointerId !== ddrag.pid) return;
-    const g = ddrag; ddrag = null; if (!g.ghost) return; g.ghost.remove(); icons.trash.classList.remove('sel'); dirHi(null);
+    const g = ddrag; ddrag = null; if (!g.ghost) return; g.ghost.remove(); icons.trash.classList.remove('sel'); dirHi(null); phHi(false);
     const ks = (g.ks || []).filter(k => dItems().includes(k)); if (!ks.length) return;
     if (overTrash(e)) return toBin(ks);
-    const tf = dirTarget(e, ['f:' + curDir]); if (tf && tf !== curDir) { ks.forEach(k => putIn(k, tf)); save(); layout(); return; }
+    if (ks.some(isPh) && overPhotos(e)) { ks.filter(isPh).forEach(backToPhotos); return; }
+    const tf = dirTarget(e, ['f:' + curDir, ...ks]); if (tf && tf !== curDir) { ks.forEach(k => putIn(k, tf)); save(); layout(); return; }
     const wr = DW.getBoundingClientRect(), dr = D.getBoundingClientRect();
     if (e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom) return;
     if (e.clientX < dr.left || e.clientX > dr.right || e.clientY < dr.top || e.clientY > dr.bottom) return;
@@ -4084,8 +4147,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'); menuD = b ? b.dataset.k : null;
     if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
     const many = DS.sel.size > 1;
-    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div><hr><div data-k="dprop">속성</div>')
-                    : '<div data-k="dpaste"' + (clipOk().filter(k => !isDir(k)).length ? '' : ' class="dis"') + '>붙여넣기</div>';
+    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : (isPh(menuD) ? '' : '<div data-k="dren">이름 바꾸기</div>') + '<hr><div data-k="dprop">속성</div>')
+                    : '<div data-k="dpaste"' + (clipOk().filter(k => canPut(k, curDir)).length ? '' : ' class="dis"') + '>붙여넣기</div>';
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
     M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
@@ -4145,6 +4208,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (key === 'Delete' && ks.length) { e.preventDefault(); toBin(ks); }
       else if (key === 'F2' && ks.length === 1) { e.preventDefault(); const sp = DL.querySelector(`.bi[data-k="${ks[0]}"] span`); if (sp) renameK(ks[0], sp); }
       else if (key === 'Enter' && ks.length === 1) { e.preventDefault(); openItem(ks[0]); }
+      else if (key === 'Backspace') { const up = dirOf('f:' + curDir); if (up) { e.preventDefault(); const was = curDir; dirOpen(up); DS.sel = new Set(['f:' + was]); DS.last = 'f:' + was; drawDir(); } }
       else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
       else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); pasteDir(curDir); }
       else if (ctl && key === 'a') { e.preventDefault(); DS.sel = new Set(dItems()); drawDir(); }
@@ -4160,9 +4224,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fmtDate = t => { const d = new Date(t), h = d.getHours(); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const PW = $('propw');
   function showProps(k) {
+    if (isPh(k)) { const f = dirOf(k); return photoProps(k.slice(3), f ? '바탕 화면\\' + dirPath(f) : '바탕 화면', icons[k]); }
     const a = icons[k]; if (!a) return; const dir = isDir(k) ? S.dirs[k.slice(2)] : null, name = a.querySelector('.n').textContent, f = dirOf(k);
     const [type, desc] = dir ? ['파일 폴더', ''] : (INFO[k] || ['응용 프로그램', '']);
-    const rows = [['종류', type], ['위치', f ? '바탕 화면\\' + S.dirs[f].n : '바탕 화면']];
+    const rows = [['종류', type], ['위치', f ? '바탕 화면\\' + dirPath(f) : '바탕 화면']];
     if (/^https?:/.test(a.getAttribute('href') || '')) rows.push(['대상', a.href]);
     if (dir) rows.push(['내용', `파일 ${dir.items.length}개`]);
     if (k === 'photos') rows.push(['내용', `사진 ${PHS.list().length}장`]);
@@ -4183,11 +4248,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 사진 등록 정보 (사용자 2026-12-06 '사진도 속성, 하구 사진도'): 종류·위치·크기(픽셀)·파일 크기·설명·만든 날짜. 픽셀·파일 크기는 그림을 읽은 뒤 채움 */
   const kb = n => n < 1024 ? n + '바이트' : (n / 1024 < 1000 ? (n / 1024).toFixed(1).replace(/\.0$/, '') + 'KB' : (n / 1048576).toFixed(2) + 'MB') + ` (${n.toLocaleString()}바이트)`;
   const WHO = { 하구: '하구 사진', 여린: '여린 사진', 젤리: '고양이 젤리 사진', 꼬비: '고양이 꼬비 사진' };
-  function photoProps(id) {
+  function photoProps(id, where, ic) {
     const p = PHS.get(id); if (!p) return; const name = PHS.name(p);
-    const rows = [['종류', p.gif ? 'GIF 이미지' : 'JPEG 이미지'], ['위치', '바탕 화면\\사진'], ['크기', '…'], ['파일 크기', p.own ? kb(p.bytes || 0) : '…'],
+    const rows = [['종류', p.gif ? 'GIF 이미지' : 'JPEG 이미지'], ['위치', where || '바탕 화면\\사진'], ['크기', '…'], ['파일 크기', p.own ? kb(p.bytes || 0) : '…'],
       ['설명', p.own ? '내가 넣은 사진 (이 브라우저에만 저장, 다른 사람은 못 봄)' : (WHO[p.name || p.who] || '하구 사진')], ['만든 날짜', fmtDate(p.own ? p.t : BORN)]];
-    propOpen(name, PHS.thumb(p), rows, winUp($('phw')) ? $('phw') : null);
+    propOpen(name, PHS.thumb(p), rows, ic && ic.offsetParent ? ic : ic && winUp(DW) ? DW : winUp($('phw')) ? $('phw') : null);
     const im = new Image(); im.onload = () => { rows[2][1] = `${im.naturalWidth} × ${im.naturalHeight} 픽셀`; if ($('propN').textContent === name) propRows(rows); }; im.src = p.url;
     if (!p.own) fetch(p.url, { method: 'HEAD' }).then(r => { const n = +r.headers.get('content-length'); rows[3][1] = n ? kb(n) : '알 수 없음'; }).catch(() => { rows[3][1] = '알 수 없음'; })
       .then(() => { if ($('propN').textContent === name) propRows(rows); });
