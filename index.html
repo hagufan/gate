@@ -4463,29 +4463,30 @@ setLive(false);
      창이 없으면 눈에 잘 안 띄는 오른쪽 맨 아래 구석(차 있으면 왼쪽 맨 아래, 그것도 차 있으면 가까운 빈칸). 자리는 저장됨 */
   D.addEventListener('virushide', hideVir);
   function hideVir() {
-    /* 내가 만든 폴더가 있으면 반은 폴더 속으로 (사용자 2026-12-06 '내가 만든 폴더 안에 있게, 너무 깊숙한 폴더는 말고'):
-       바탕화면에 있는 폴더(1단)나 그 안의 폴더(2단)만, 휴지통에 든 폴더는 X */
+    /* 숨을 곳 = 내 폴더 하나하나 + 열린 창 하나하나를 한 목록에 넣고 전부 같은 확률 (사용자 2026-12-06 '폴더 속·창 뒤 반반 말고 다 랜덤').
+       폴더는 바탕화면 폴더(1단)나 그 안의 폴더(2단)만, 휴지통에 든 폴더는 X (사용자 2026-12-06 '너무 깊숙한 폴더는 말고').
+       창은 휴지통 창 포함 어느 창이든. 방금 숨었던 곳만 70% 피함 (늘 같은 데면 뻔함) */
     const depth = f => { let n = 0; for (let g = f; g; g = dirOf('f:' + g)) { if (S.bin.includes('f:' + g) || S.gone.includes('f:' + g)) return 99; n++; } return n; };
-    const dirs = Object.keys(S.dirs).filter(f => depth(f) <= 2 && dirOf('vir') !== f);
-    if (dirs.length && Math.random() < .5) { const f = dirs[Math.floor(Math.random() * dirs.length)]; S.bin = S.bin.filter(k => k !== 'vir'); delete S.from.vir; putIn('vir', f); save(); layout(); if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} return; }
-    if (dirOf('vir')) { unDir('vir'); }   // 폴더 속에 있었으면 꺼내서 창 뒤로
+    const inDir = dirOf('vir');
+    const dirs = Object.keys(S.dirs).filter(f => depth(f) <= 2 && inDir !== f);
     S.bin = S.bin.filter(k => k !== 'vir');
-    if (out('vir')) return;
-    const a = icons.vir, aw = a.offsetWidth, ah = a.offsetHeight;
+    if (S.gone.includes('vir')) return;
+    const a = icons.vir, ref = Object.values(icons).find(e => e.offsetWidth), aw = a.offsetWidth || (ref ? ref.offsetWidth : CW), ah = a.offsetHeight || (ref ? ref.offsetHeight : RH);
     const used = new Set(Object.keys(icons).filter(k => k !== 'vir' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
     const wins = [...D.querySelectorAll(':scope > .win')].filter(w => w.offsetParent && !w.dataset.closed && !w.dataset.min && getComputedStyle(w).visibility !== 'hidden');
-    /* 2026-12-06 '너무 휴지통 창 뒤에만': 전엔 가려진 빈칸 전부에서 뽑아 큰 창(휴지통) 뒤가 거의 늘 걸렸음 → 창을 먼저 똑같은 확률로 고르고 그 뒤 빈칸 중 랜덤.
-       어느 창이든(휴지통 창 포함) 같은 확률 (사용자 2026-12-06 '아무 창이든 상관없는데 고르게 랜덤'), 방금 숨었던 창만 70% 피함 */
-    const cur = cellKey(cellOf(a)), byWin = new Map(), hid = [];
+    const cur = inDir ? '' : cellKey(cellOf(a)), byWin = new Map();
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
       if (used.has(q + ',' + r) || cellKey([q, r]) === cur) continue;
       const x = X0 + q * CW, y = Y0 + r * RH;
-      for (const w of wins) if (x >= w.offsetLeft && y >= w.offsetTop && x + aw <= w.offsetLeft + w.offsetWidth && y + ah <= w.offsetTop + w.offsetHeight) { if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push([q, r]); hid.push([q, r]); }
+      for (const w of wins) if (x >= w.offsetLeft && y >= w.offsetTop && x + aw <= w.offsetLeft + w.offsetWidth && y + ah <= w.offsetTop + w.offsetHeight) { if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push([q, r]); }
     }
-    let ws = [...byWin.keys()];
-    const fresh = ws.filter(w => w.id !== hideVir.last); if (fresh.length && Math.random() < .7) ws = fresh;   // 70%는 방금 숨었던 창 말고 (늘 번갈아 가면 뻔함)
-    const pw = ws.length ? ws[Math.floor(Math.random() * ws.length)] : null; if (pw) hideVir.last = pw.id;
-    const cs = pw ? byWin.get(pw) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
+    let spots = [...dirs.map(f => ({ id: 'f:' + f, f })), ...[...byWin.keys()].map(w => ({ id: w.id, w }))];
+    const fresh = spots.filter(o => o.id !== hideVir.last); if (fresh.length && Math.random() < .7) spots = fresh;
+    const pk = spots.length ? spots[Math.floor(Math.random() * spots.length)] : null; if (pk) hideVir.last = pk.id;
+    if (pk && pk.f) { delete S.from.vir; putIn('vir', pk.f); save(); layout(); if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} return; }
+    if (inDir) { unDir('vir'); }   /* 폴더 속에 있었으면 꺼내서 창 뒤로 */
+    if (out('vir')) return;
+    const cs = pk ? byWin.get(pk.w) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
     if (!c) { const br = [COLS - 1, ROWS - 1], bl = [0, ROWS - 1]; c = !used.has(cellKey(br)) ? br : !used.has(cellKey(bl)) ? bl : nearestFree(br, used); }
     S.pos.vir = c; save();
     layout();   // 가려져 있을 때라 순간이동
