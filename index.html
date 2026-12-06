@@ -968,7 +968,7 @@ $('gPick').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ==
    지우면 휴지통으로 → '복원'으로 되살림. '휴지통 비우기'를 하면 하구 사진은 '기본 배치로'·'처음 배치로'에서 되살아나고, 내 사진은 영영 지워짐.
    기본 배치로·처음 배치로를 해도 내 사진은 남음 (초기화가 아님). 쭈랭이는 지금 폴더에 있는 사진만 들고 옴 */
 const PHS = (() => {
-  const PV = '1206a', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
+  const PV = '1206b', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
   let base = [], mine = [], st = { bin: [], gone: [], out: [] }, loaded = false;   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; st.out = Array.isArray(v.out) ? v.out.filter(i => typeof i === 'string') : []; } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
@@ -3905,9 +3905,9 @@ setLive(false);
   function dirTarget(e, ids) {
     for (const k of Object.keys(icons)) { if (!isDir(k) || out(k) || ids.includes(k)) continue;
       const r = icons[k].querySelector('.pic').getBoundingClientRect(); if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) return k.slice(2); }
-    if (curDir && S.dirs[curDir] && !ids.includes('f:' + curDir) && winUp(DW)) { const r = DW.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+    if (curDir && (S.dirs[curDir] || curDir === DESK) && !ids.includes('f:' + curDir) && winUp(DW)) { const r = DW.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
       for (const b of $('dirList').querySelectorAll('.bi[data-k^="f:"]')) { if (ids.includes(b.dataset.k)) continue; const q = b.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) return b.dataset.k.slice(2); }   // 창 속 폴더 칸 위
-      return curDir; } }
+      return curDir === DESK ? null : curDir; } }
     return null;
   }
   function dirHi(fid, can = true) {
@@ -4207,7 +4207,14 @@ setLive(false);
 
   /* ---- 폴더 창 ---- */
   var DW = $('dirw'), curDir = null; const DS = { sel: new Set(), last: null };
-  const dItems = () => (curDir && S.dirs[curDir] ? S.dirs[curDir].items : []);
+  /* 폴더 창의 '바탕 화면' 보기 (사용자 2026-12-06 '트리에서 바탕 화면 누르면 오른쪽에 바탕화면이 뜨게', 실제 탐색기처럼):
+     curDir = DESK 이면 목록 = 지금 바탕화면에 있는 아이콘 전부(폴더 먼저, 그다음 이름순). 열기·끌어서 폴더에 넣기·휴지통·이름 바꾸기·잘라내기·붙여넣기 다 됨 */
+  const DESK = '~', okDir = f => f === DESK || !!S.dirs[f];
+  const iName = k => isDir(k) ? S.dirs[k.slice(2)].n : ((icons[k].querySelector('.n') || {}).textContent || '');
+  const deskKids = () => Object.keys(icons).filter(k => !out(k) && icons[k].style.display !== 'none')
+    .sort((a, b) => (isDir(b) - isDir(a)) || iName(a).localeCompare(iName(b), 'ko'));
+  const dItems = () => (curDir === DESK ? deskKids() : curDir && S.dirs[curDir] ? S.dirs[curDir].items : []);
+  const delKs = ks => { toBin(ks.filter(i => !NOTRASH.has(i))); if (ks.includes('jor')) jorToBin(); };   // 휴지통·쭈랭이는 바탕화면처럼
   function multiPick(st, items, k, e) {                 // 95 탐색기처럼: 누르기 = 하나, Ctrl = 더하기·빼기, Shift = 범위, 빈 곳 = 다 풀기
     if (!k) { st.sel.clear(); st.last = null; return; }
     if (e.shiftKey && st.last && items.includes(st.last)) { const i = items.indexOf(st.last), j = items.indexOf(k); if (!(e.ctrlKey || e.metaKey)) st.sel.clear(); items.slice(Math.min(i, j), Math.max(i, j) + 1).forEach(x => st.sel.add(x)); }
@@ -4232,13 +4239,13 @@ setLive(false);
   }
   function drawDir() {
     if (!DW || !curDir) return;
-    const d = S.dirs[curDir];
-    if (!d || (() => { for (let f = curDir; f; f = dirOf('f:' + f)) if (S.bin.includes('f:' + f)) return true; return false; })()) {         // 폴더(또는 그걸 품은 폴더)가 지워지거나 버려지면 창도 닫힘
+    const desk = curDir === DESK, d = desk ? { n: '바탕 화면', items: deskKids() } : S.dirs[curDir];
+    if (!desk && (!d || (() => { for (let f = curDir; f; f = dirOf('f:' + f)) if (S.bin.includes('f:' + f)) return true; return false; })())) {         // 폴더(또는 그걸 품은 폴더)가 지워지거나 버려지면 창도 닫힘
       if (!DW.dataset.closed) { DW.style.display = 'none'; DW.dataset.closed = '1'; delete DW.dataset.min; DW.classList.remove('act'); taskOf(DW).style.display = 'none'; }
       curDir = null; return; }
-    $('dirT').textContent = d.n; $('dirTask').textContent = d.n; if (document.activeElement !== $('dirPath')) $('dirPath').value = '바탕 화면\\' + dirPath(curDir); $('dirUp').classList.toggle('dis', !dirOf('f:' + curDir));
-    $('dirBack').classList.toggle('dis', !H.back.some(f => S.dirs[f])); $('dirFwd').classList.toggle('dis', !H.fwd.some(f => S.dirs[f]));
-    { const sm = `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1207a`; for (const im of [DW.querySelector('.title .ic'), document.querySelector('.task[data-w=dirw] img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
+    $('dirT').textContent = d.n; $('dirTask').textContent = d.n; if (document.activeElement !== $('dirPath')) $('dirPath').value = desk ? '바탕 화면' : '바탕 화면\\' + dirPath(curDir); $('dirUp').classList.toggle('dis', desk);   /* 맨 위 폴더에서 ▲ = 바탕 화면 */
+    $('dirBack').classList.toggle('dis', !H.back.some(okDir)); $('dirFwd').classList.toggle('dis', !H.fwd.some(okDir));
+    { const sm = desk ? 'assets/w9x/disp-s.png' : `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1207a`; for (const im of [DW.querySelector('.title .ic'), document.querySelector('.task[data-w=dirw] img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
     drawTree();
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
@@ -4254,7 +4261,7 @@ setLive(false);
     for (let f = dirOf('f:' + curDir); f; f = dirOf('f:' + f)) TX.add(f);
     const subs = f => (f ? S.dirs[f].items : Object.keys(S.dirs).filter(x => !dirOf('f:' + x) && !S.bin.includes('f:' + x) && !S.gone.includes('f:' + x)).map(x => 'f:' + x))
       .filter(k => isDir(k) && S.dirs[k.slice(2)]).map(k => k.slice(2));
-    let h = `<div class="tn root" style="padding-left:2px"><i class="tx n"></i><img src="assets/w9x/disp-s.png" alt=""><span>바탕 화면</span></div>`;
+    let h = `<div class="tn root${curDir === DESK ? ' cur' : ''}" data-f="${DESK}" style="padding-left:2px"><i class="tx n"></i><img src="assets/w9x/disp-s.png" alt=""><span>바탕 화면</span></div>`;
     const walk = (f, dep) => { for (const c of subs(f)) { const kids = subs(c).length, op = TX.has(c);
       h += `<div class="tn${c === curDir ? ' cur' : ''}" data-f="${c}" style="padding-left:${2 + dep * 16}px"><i class="tx${kids ? (op ? '' : ' p') : ' n'}"></i><img src="assets/w9x/userdir-s${S.dirs[c].items.length ? '' : '-empty'}.png?v=1207a" alt=""><span>${esc(S.dirs[c].n)}</span></div>`;
       if (kids && op) walk(c, dep + 1); } };
@@ -4275,7 +4282,7 @@ setLive(false);
   $('dirTree').ondblclick = e => { const n = e.target.closest('.tn[data-f]'); if (!n || e.target.closest('.tx')) return; const f = n.dataset.f; TX.has(f) ? TX.delete(f) : TX.add(f); drawTree(); };
   var H = { back: [], fwd: [] };                         // 폴더 창 이동 기록 (뒤로·앞으로)
   window.dirOpen = (fid, how) => {
-    if (flying || !S.dirs[fid]) return;
+    if (flying || !okDir(fid)) return;
     if (DW.dataset.closed) { H.back = []; H.fwd = []; } else if (curDir && curDir !== fid && how !== 'hist') { H.back.push(curDir); H.fwd = []; } if (curDir !== fid) { DS.sel.clear(); DS.last = null; TX.add(fid); } curDir = fid; drawDir();
     const a = icons['f:' + fid];
     if (DW.dataset.closed) { delete DW.dataset.closed; restore(DW, a && a.offsetParent ? iconRect(a.id) : undefined); }
@@ -4286,10 +4293,10 @@ setLive(false);
     if (curDir === f && winUp(DW)) { const b = $('dirList').querySelector(`.bi[data-k="${k}"]`); if (b) return b; }
     const fa = icons['f:' + f]; return fa && fa.offsetParent ? fa : null;
   };
-  DW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin(DW, curDir && icons['f:' + curDir] ? 'dir_' + curDir : 'trashIc'); });
+  DW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin(DW, curDir && curDir !== DESK && icons['f:' + curDir] ? 'dir_' + curDir : 'trashIc'); });
   /* 주소 칸 (사용자 2026-12-06 '주소창에 입력하면 그 파일 열거나 프로그램 실행'): '바탕 화면\폴더\이름' 또는 지금 폴더 기준 이름. 확장자는 빼도 됨 */
   {
-    const P = $('dirPath'), here = () => '바탕 화면\\' + dirPath(curDir), nm = k => isDir(k) ? S.dirs[k.slice(2)].n : icons[k].querySelector('.n').textContent;
+    const P = $('dirPath'), here = () => curDir === DESK ? '바탕 화면' : '바탕 화면\\' + dirPath(curDir), nm = k => isDir(k) ? S.dirs[k.slice(2)].n : icons[k].querySelector('.n').textContent;
     const kids = f => f ? S.dirs[f].items.slice() : Object.keys(icons).filter(k => !out(k) && icons[k].style.display !== 'none');
     const find = (f, seg) => { const ks = kids(f), low = seg.toLowerCase(), base = n => n.toLowerCase().replace(/\.[a-z0-9]+$/, '');
       return ks.find(k => nm(k).toLowerCase() === low) || ks.find(k => base(nm(k)) === low) || null; };
@@ -4297,8 +4304,8 @@ setLive(false);
     function go() {
       let t = P.value.trim().replace(/\//g, '\\').replace(/\\+$/, ''); const abs = /^바탕\s*화면(\\|$)/.test(t); if (abs) t = t.replace(/^바탕\s*화면\\?/, '');
       const segs = t.split('\\').map(x => x.trim()).filter(Boolean);
-      if (!segs.length) { P.value = here(); P.blur(); return; }
-      const k = (!abs && curDir && walk(curDir, segs)) || walk(null, segs);
+      if (!segs.length) { P.blur(); if (abs) dirOpen(DESK); else P.value = here(); return; }   /* '바탕 화면'만 치면 바탕 화면 보기 */
+      const k = (!abs && curDir && curDir !== DESK && walk(curDir, segs)) || walk(null, segs);
       if (!k) { toast(`'${P.value.trim()}'을(를) 찾을 수 없습니다.`); P.select(); return; }
       P.blur(); if (isDir(k)) dirOpen(k.slice(2)); else openItem(k);
     }
@@ -4354,12 +4361,12 @@ setLive(false);
     DS.sel.clear(); placeAt(ks, cellAt(e.clientX, e.clientY));
   });
   window.addEventListener('pointercancel', () => { if (ddrag) { if (ddrag.ghost) ddrag.ghost.remove(); ddrag = null; icons.trash.classList.remove('sel'); dirHi(null); } });
-  function dirBack() { const up = curDir && dirOf('f:' + curDir); if (!up) return; const was = curDir; dirOpen(up); DS.sel = new Set(['f:' + was]); DS.last = 'f:' + was; drawDir(); }   // 위 폴더 (나온 폴더를 골라 둠, 95처럼)
+  function dirBack() { const up = curDir && curDir !== DESK && (dirOf('f:' + curDir) || DESK); if (!up) return; const was = curDir; dirOpen(up); DS.sel = new Set(['f:' + was]); DS.last = 'f:' + was; drawDir(); }   // 위 폴더 (나온 폴더를 골라 둠, 95처럼)
   function dirHist(step) {                               // -1 = 뒤로, 1 = 앞으로 (사용자 2026-12-06 '뒤로·앞으로 버튼', 탐색기처럼)
     const from = step < 0 ? H.back : H.fwd, to = step < 0 ? H.fwd : H.back;
-    while (from.length && !S.dirs[from[from.length - 1]]) from.pop(); if (!from.length) return;
+    while (from.length && !okDir(from[from.length - 1])) from.pop(); if (!from.length) return;
     const t = from.pop(), was = curDir; to.push(was); dirOpen(t, 'hist');
-    if (S.dirs[t] && S.dirs[t].items.includes('f:' + was)) { DS.sel = new Set(['f:' + was]); DS.last = 'f:' + was; } drawDir();
+    if (dItems().includes('f:' + was)) { DS.sel = new Set(['f:' + was]); DS.last = 'f:' + was; } drawDir();
   }
   $('dirUp').addEventListener('click', () => { if (!$('dirUp').classList.contains('dis')) dirBack(); });
   $('dirBack').addEventListener('click', () => dirHist(-1)); $('dirFwd').addEventListener('click', () => dirHist(1));
@@ -4380,7 +4387,7 @@ setLive(false);
     if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
     const many = DS.sel.size > 1;
     M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : (isPh(menuD) ? '' : '<div data-k="dren">이름 바꾸기</div>') + '<hr><div data-k="dprop">속성</div>')
-                    : '<div data-k="dnew">새 폴더</div><div data-k="dpaste"' + (clipOk().filter(k => canPut(k, curDir)).length ? '' : ' class="dis"') + '>붙여넣기</div>' + (dirOf('f:' + curDir) ? '<hr><div data-k="dup">위 폴더로</div>' : '');
+                    : '<div data-k="dnew">새 폴더</div><div data-k="dpaste"' + ((curDir === DESK ? clipOk() : clipOk().filter(k => canPut(k, curDir))).length ? '' : ' class="dis"') + '>붙여넣기</div>' + (curDir !== DESK ? '<hr><div data-k="dup">위 폴더로</div>' : '');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
     M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
@@ -4391,11 +4398,11 @@ setLive(false);
     M.style.display = 'none'; M.style.zIndex = ''; const ks = dItems().filter(i => DS.sel.has(i)), one = menuD; menuD = null;
     if (k === 'dopen' && one) openItem(one);
     else if (k === 'dcut') cutKeys(ks);
-    else if (k === 'ddel') toBin(ks);
+    else if (k === 'ddel') delKs(ks);
     else if (k === 'dren' && one) { const sp = DL.querySelector(`.bi[data-k="${one}"] span`); if (sp) renameK(one, sp); }
     else if (k === 'dprop' && one) showProps(one);
-    else if (k === 'dpaste' && curDir) pasteDir(curDir);
-    else if (k === 'dnew' && curDir) newDirIn(curDir);
+    else if (k === 'dpaste' && curDir) curDir === DESK ? pasteDesk([0, 0]) : pasteDir(curDir);
+    else if (k === 'dnew' && curDir) curDir === DESK ? newDir([0, 0]) : newDirIn(curDir);
     else if (k === 'dup') dirBack();
   });
 
@@ -4440,12 +4447,12 @@ setLive(false);
       else if (ctl && key === 'a') { e.preventDefault(); Object.values(icons).forEach(a => { if (a.style.display !== 'none') a.classList.add('pick'); }); }
     } else if (pane === 'dir' && winUp(DW) && DW.classList.contains('act')) {
       const ks = dItems().filter(i => DS.sel.has(i));
-      if (key === 'Delete' && ks.length) { e.preventDefault(); toBin(ks); }
+      if (key === 'Delete' && ks.length) { e.preventDefault(); delKs(ks); }
       else if (key === 'F2' && ks.length === 1) { e.preventDefault(); const sp = DL.querySelector(`.bi[data-k="${ks[0]}"] span`); if (sp) renameK(ks[0], sp); }
       else if (key === 'Enter' && ks.length) { e.preventDefault(); openMany(ks); }
-      else if (key === 'Backspace') { if (dirOf('f:' + curDir)) { e.preventDefault(); dirBack(); } }
+      else if (key === 'Backspace') { if (curDir !== DESK) { e.preventDefault(); dirBack(); } }
       else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
-      else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); pasteDir(curDir); }
+      else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); curDir === DESK ? pasteDesk([0, 0]) : pasteDir(curDir); }
       else if (ctl && key === 'a') { e.preventDefault(); DS.sel = new Set(dItems()); drawDir(); }
     }
   });

@@ -124,5 +124,13 @@
 "h": 272,
 "cut": true,
 "who": "\ud558\uad6c"
+},
+{
+"src": "p19.gif",
+"w": 286,
+"h": 300,
+"cut": false,
+"who": "\ud558\uad6c",
+"gif": true
 }
 ]
