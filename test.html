@@ -1530,7 +1530,7 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207g', 'photos-fold
     if (D.dataset.nopick) { e.preventDefault(); e.stopPropagation(); return; }   // 끌어 옮긴 직후·네모로 고른 직후의 클릭은 선택을 바꾸지 않음
     if (e.target.isContentEditable) return;                                     // 이름 바꾸는 중
     const a = e.target.closest && e.target.closest('.dicon');
-    if (!a || !D.contains(a)) { if (e.isTrusted && !e.target.closest('.win, #taskbar, #startMenu')) unpick(); return; }
+    if (!a || !D.contains(a)) { if (e.isTrusted && !e.target.closest('.win, #taskbar, #startMenu, #deskMenu')) unpick(); return; }   /* 오른쪽 클릭 메뉴 칸을 누를 땐 고른 걸 안 풂 (사용자 2026-12-06 '여러 개 골라 잘라내기·열기·삭제가 안 됨') */
     if (!e.isTrusted || lastPT === 'touch' || lastPT === 'pen') { unpick(); return; }   // 코드가 보낸 click·터치 → 원래대로 열림
     e.preventDefault(); e.stopPropagation();
     /* 여러 개 고르기 (사용자 2026-12-06 '컨트롤·쉬프트로 여러 개'): Ctrl+클릭 = 더하기·빼기, Shift+클릭 = 처음 고른 아이콘부터 여기까지 네모 안 */
@@ -4577,7 +4577,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   });
   M.addEventListener('click', e => {
     const k = e.target.dataset.k, a = menuIc; if (!a || !['open', 'tobin', 'cut', 'ren', 'prop'].includes(k)) return; menuIc = null; M.style.display = 'none';
-    if (k === 'open') { a.classList.remove('pick'); return a.click(); }
+    if (k === 'open') { const ks = pickedIds(); if (ks.length > 1) { unpickAll(); return openMany(ks); } a.classList.remove('pick'); return a.click(); }   /* 여러 개 고르고 열기 = 전부 열기 (Enter와 같음) */
     if (k === 'ren') return renameK(a.dataset.id, a.querySelector('.n'));
     if (k === 'prop') return showProps(a.dataset.id);
     const ks = pickedIds();
@@ -4868,12 +4868,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function openMany(ks) {
     const top = ks.filter(k => icons[k] && icons[k].target === '_top' && /^https?:/.test(icons[k].getAttribute('href') || ''));
     const dirs = ks.filter(isDir), rest = ks.filter(k => !top.includes(k) && !isDir(k));
-    rest.forEach(openItem); if (dirs.length) openItem(dirs[dirs.length - 1]);
+    rest.forEach(openItem); if (dirs.length > 1 && window.dirOpenNew) { const q = dirs.map(k => k.slice(2)), nx = () => { if (!q.length) return; if (!flying) dirOpenNew(q.shift()); setTimeout(nx, 60); }; nx(); } else if (dirs.length) openItem(dirs[0]);   /* 폴더 여러 개 = 폴더마다 창 하나씩 (창 제한 없앤 뒤) */
     top.slice(1).forEach(k => window.open(icons[k].href, '_blank', 'noopener')); if (top.length) openItem(top[0]);   /* 사용자 '브라우저 여러 개 열려도 상관없다' */
   }
   function openItem(k) {
     const a = icons[k]; if (!a) return;
-    if (isDir(k) && pane === 'dir' && winUp(DW)) return dirOpen(k.slice(2));   // 폴더 창 안에서 연 폴더 = 그 창에서 (윈도우 10·11처럼) const h = a.getAttribute('href') || '';
+    if (isDir(k) && pane === 'dir' && winUp(DW)) return dirOpen(k.slice(2));   /* 폴더 창 안에서 연 폴더 = 그 창에서 (윈도우 10·11처럼) */
+    const h = a.getAttribute('href') || '';
     if (/^https?:/.test(h)) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); return; }
     a.click();
   }
@@ -4946,7 +4947,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   M.addEventListener('click', e => {
     const k = e.target.dataset.k; if (!['dopen', 'dcut', 'ddel', 'dren', 'dprop', 'dpaste', 'dnew', 'dup'].includes(k) || e.target.classList.contains('dis')) return;
     M.style.display = 'none'; M.style.zIndex = ''; const ks = dItems().filter(i => DS.sel.has(i)), one = menuD; menuD = null;
-    if (k === 'dopen' && one) openItem(one);
+    if (k === 'dopen' && ks.length > 1) openMany(ks); else if (k === 'dopen' && one) openItem(one);
     else if (k === 'dcut') cutKeys(ks);
     else if (k === 'ddel') delKs(ks);
     else if (k === 'dren' && one) { const sp = $('dirList').querySelector(`.bi[data-k="${one}"] span`); if (sp) renameK(one, sp); }
