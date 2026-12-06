@@ -4372,7 +4372,7 @@ setLive(false);
     e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'), M = $('deskMenu'); menuB = b ? b.dataset.k : '';
     if (b && !sel.has(menuB)) { sel = new Set([menuB]); last = menuB; drawBin(); }
     const one = sel.size === 1 ? [...sel][0] : null, cutOk = [...sel].some(k => icons[k] && !NODIR.has(k)), pOk = clipOk().filter(k => !NOTRASH.has(k) && !S.bin.includes(k)).length;
-    M.innerHTML = b ? '<div data-k="brest" style="font-weight:bold">복원</div><hr><div data-k="bcut"' + (cutOk ? '' : ' class="dis"') + '>잘라내기</div><hr><div data-k="bdel">삭제</div>' + (one && (icons[one] || one.startsWith('ph:')) ? '<hr><div data-k="bprop">속성</div>' : '')
+    M.innerHTML = b ? '<div data-k="brest" style="font-weight:bold">복원</div><hr>' + (cutOk ? '<div data-k="bcut">잘라내기</div><hr>' : '') + '<div data-k="bdel">삭제</div>'   /* 안 되는 칸은 흐리게 말고 아예 뺌 (사용자 2026-12-06 '흐린 것들 다 없애') */ + '' + (one && (icons[one] || one.startsWith('ph:')) ? '<hr><div data-k="bprop">속성</div>' : '')
                     : '<div data-k="ball"' + (binItems().length ? '' : ' class="dis"') + '>모두 복원</div><div data-k="bempty"' + (canEmpty() ? '' : ' class="dis"') + '>휴지통 비우기</div><hr><div data-k="bpaste"' + (pOk ? '' : ' class="dis"') + '>붙여넣기</div>';
     const D = $('desktop'), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
@@ -4572,7 +4572,7 @@ setLive(false);
     /* 95 메뉴 (사용자 2026-12-06 '우클릭 기능들'): 열기 / 잘라내기 / 삭제 · 이름 바꾸기 / 속성. 복사는 같은 아이콘만 늘어나서 뺌 */
     const id = a.dataset.id, many = pickedIds().length > 1;
     M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>'
-      + ((cc => cc ? '<hr>' + cc : '')((pickedIds().some(k => !NODIR.has(k)) ? '<div data-k="cut">잘라내기</div>' : '') + (pickedIds().every(k => k === 'trash') ? '' : '<div data-k="copy"' + (pickedIds().some(canCopy) ? '' : ' class="dis"') + '>복사</div>')))   /* 복사 = 폴더·사진만, 나머지는 흐리게. 휴지통만 고르면 복사 칸 자체가 없음 (사용자 2026-12-06 '휴지통은 복사가 없어야', 95도 그럼) */
+      + ((cc => cc ? '<hr>' + cc : '')((pickedIds().some(k => !NODIR.has(k)) ? '<div data-k="cut">잘라내기</div>' : '') + (pickedIds().every(k => k === 'trash') ? '' : (pickedIds().some(canCopy) ? '<div data-k="copy">복사</div>' : ''))))   /* 복사 = 폴더·사진만, 나머지는 칸 자체가 없음 (사용자 2026-12-06 '흐린 것들 다 없애'). 휴지통만 고르면 복사 칸 자체가 없음 (사용자 2026-12-06 '휴지통은 복사가 없어야', 95도 그럼) */
       + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many ? '' : '<div data-k="ren">이름 바꾸기</div>')
       + (many ? '' : '<hr><div data-k="prop">속성</div>');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
@@ -4990,7 +4990,7 @@ setLive(false);
     e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'); menuD = b ? b.dataset.k : null;
     if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
     const many = DS.sel.size > 1;
-    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><div data-k="dcopy"' + ([...DS.sel].some(canCopy) ? '' : ' class="dis"') + '>복사</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div>' + '<hr><div data-k="dprop">속성</div>')
+    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div>' + ([...DS.sel].some(canCopy) ? '<div data-k="dcopy">복사</div>' : '') + '<hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div>' + '<hr><div data-k="dprop">속성</div>')
                     : '<div data-k="dnew">새 폴더</div><div data-k="dpaste"' + (pasteOk(curDir === DESK ? null : curDir) ? '' : ' class="dis"') + '>붙여넣기</div>' + (curDir !== DESK ? '<hr><div data-k="dup">위 폴더로</div>' : '');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
