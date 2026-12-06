@@ -3393,11 +3393,12 @@ function onairFlick(seq) {
   document.querySelectorAll('#tray img').forEach(el => {
     el.addEventListener('mouseenter', () => { hide(); cur = el; tm = setTimeout(() => show(el), 400); });
     el.addEventListener('mouseleave', hide); el.addEventListener('pointerdown', hide);
-    if (el.id === 'trayJor') el.addEventListener('click', ev => { if (ev.pointerType === 'touch') return; hide(); cur = el; show(el); });   // 95 지침처럼 한 번 클릭 = 상태 보여 주기: 이름표를 기다림 없이 바로 (사용자 2026-12-07)
+    if (el.id === 'trayJor' || el.id === 'trayChz') el.addEventListener('click', ev => { if (ev.pointerType === 'touch') return; hide(); cur = el; show(el); });   // 95 지침처럼 한 번 클릭 = 상태 보여 주기: 이름표를 기다림 없이 바로 (사용자 2026-12-07)
     new MutationObserver(() => { if (tip && cur === el) show(el); }).observe(el, { attributes: true, attributeFilter: ['data-tip'] });   // 떠 있는 동안 상태가 바뀌면 글도 바뀜
   });
 })();
-document.getElementById('trayChz').addEventListener('click', () => { const a = document.querySelector('.dicon[data-id=chzzk]'); if (a) window.open(a.href, '_blank', 'noopener'); });   // 알림 영역 치지직 = 하구 채널로
+{ const C = document.getElementById('trayChz'), go = () => { const a = document.querySelector('.dicon[data-id=chzzk]'); if (a) window.open(a.href, '_blank', 'noopener'); };
+  C.addEventListener('dblclick', go); C.addEventListener('click', ev => { if (ev.pointerType === 'touch') go(); }); }   // 알림 영역 치지직 = 하구 채널로. 쭈랭이와 같은 95 규칙 (사용자 2026-12-07 '왜 치지직은 그냥 눌렀는데 바로 감'): 한 번 = 이름표, 두 번 = 열기, 터치는 한 번
 function setLive(v) {
   const was = LIVE; LIVE = v; const ic = document.getElementById('onairIc');
   ic.classList.toggle('live', v); document.getElementById('onair').classList.toggle('live', v);
