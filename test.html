@@ -1970,7 +1970,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   }
   /* 설정 유지 확인 (사용자 2026-12-06 '95처럼 모니터 설정 바꾸면 15초 안에 안 누르면 원래대로'): 배경·표시·바탕색·그 시절 설정 무엇이든 바뀐 채로 확인·적용하면 뜸 */
   const keyOf = c => { const { rsrc, ...k } = c; return JSON.stringify(k); };
-  const KW = $('keepw'); let keepPrev = null, keepT = 0;
+  const KW = $('keepw'); let keepPrev = null, keepT = 0, keepClose = false;   // keepClose: '확인'으로 물은 것 → '예'면 그때 디스플레이 창을 닫음
   function keepPlace() { KW.style.visibility = 'hidden'; KW.style.display = ''; const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, top = Math.max(0, -dr.top * k), h = Math.min(innerHeight * k, D.offsetHeight);
     KW.style.left = Math.round((D.offsetWidth - KW.offsetWidth) / 2) + 'px'; KW.style.top = Math.round(Math.max(0, Math.min(D.offsetHeight - KW.offsetHeight - 40, top + (h - KW.offsetHeight) / 2))) + 'px'; KW.style.visibility = ''; }
   function askKeep(prev) {
@@ -1986,6 +1986,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
       if (W.style.display !== 'none' && !W.dataset.closed) { edit = { ...cur }; list(); }
     }
     keepPrev = null;
+    const c = keepClose; keepClose = false; if (yes && c && W.style.display !== 'none' && !W.dataset.closed) shut();   /* 95처럼 묻는 동안 디스플레이 창은 열어 둠 (사용자 2026-12-06 '확인 누르면 창이 꺼져서, 안 바꾸거나 필터 다시 만질 때 또 켜야 해서 불편'): '아니오'·시간 초과면 창은 그대로, 칸은 예전 설정으로 */
   }
   $('kpYes').addEventListener('click', () => keepEnd(true));
   $('kpNo').addEventListener('click', () => keepEnd(false));
@@ -2013,7 +2014,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   const shut = () => { if (!flying) { window.dispColorClose && dispColorClose(); window.dispRetroClose && dispRetroClose(); minimizeTo(); } };
   function minimizeTo() { const r = $('start').getBoundingClientRect(); minimize(W, { left: r.left, top: r.top, width: r.width, height: r.height }); delete W.dataset.min; W.dataset.closed = '1'; taskOf(W).style.display = 'none'; }
   $('dApply').addEventListener('click', save);
-  $('dOk').addEventListener('click', () => { if (save()) shut(); });
+  $('dOk').addEventListener('click', () => { if (!save()) return; if (keepPrev && KW.style.display !== 'none') keepClose = true; else shut(); });   // 바뀐 게 있으면 '유지할까요?' 답을 기다렸다가 닫음
   $('dCancel').addEventListener('click', shut);
   W.querySelector('.cb[data-s=close]').addEventListener('click', shut);
   apply(cur);
