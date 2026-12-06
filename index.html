@@ -2228,7 +2228,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function binTarget(big) {
     const g = binGeo(); if (!g || !pet) return null;
     const up = pet.y - g.rim, dx = Math.abs(g.cx - pet.x);
-    return up > (big ? -1600 : -40) && up < (big ? 1000 : 700) && dx < (big ? 2000 : 560) ? g : null;   // big(단추로 부탁): 통보다 높은 창 위에 있어도 바로 뛰어내려 쏙 (사용자 2026-12-05: 한참 통 쪽으로 뛰다가 점프함)
+    return big || (up > -40 && up < 700 && dx < 560) ? g : null;   /* 2026-12-07 '휴지통 범위도 상관없는 거지? 어디 있든': big이면 화면 어디서든(휴지통을 위로 옮겨 놔도 밑에서 뛰어올라 쏙) */   // big(단추로 부탁): 통보다 높은 창 위에 있어도 바로 뛰어내려 쏙 (사용자 2026-12-05: 한참 통 쪽으로 뛰다가 점프함)
   }
   const HK = () => headAt(REST) * K_IN;                                  // 통 안 크기일 때 발부터 머리 꼭대기까지
   const hideY = g => g.vtop + HK() + 4;                                  // 이 높이에 발이 있으면 앞 가림에 완전히 숨음
