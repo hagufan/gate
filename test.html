@@ -530,7 +530,7 @@
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="dirBar"><span class="nbtn btn dis" id="binBack" title="뒤로 (Alt+←)"><i class="arr l"></i></span><span class="nbtn btn dis" id="binFwd" title="앞으로 (Alt+→)"><i class="arr r"></i></span><span class="nbtn btn" id="binUp" title="위로 = 바탕 화면"><i class="arr u"></i></span><input class="dirPath sunk" id="binPath" value="휴지통" spellcheck="false" autocomplete="off" title="주소를 치고 Enter: 폴더·파일·프로그램 열기"></div>
     <div class="dirBody"><div class="dirTree sunk" id="binTree"></div><i class="dirSplit" id="binSplit"></i><div class="binList sunk" id="binList"></div></div>
-    <div class="binStat sunk1" id="binStat"><span class="stx">0개 항목</span></div>
+    <div class="binStat sunk1" id="binStat"><span class="stx">개체 0개</span></div>
   </div>
 
   <!-- 하구 사진 폴더 창 (사용자 2026-12-05). 처음엔 닫혀 있고 '하구 사진' 아이콘으로 켬. 사진을 누르면 사진 창이 열림 -->
@@ -547,7 +547,7 @@
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="dirBar"><span class="nbtn btn" id="dirBack" title="뒤로 (Alt+←)"><i class="arr l"></i></span><span class="nbtn btn" id="dirFwd" title="앞으로 (Alt+→)"><i class="arr r"></i></span><span class="nbtn btn" id="dirUp" title="위 폴더로 (Backspace)"><i class="arr u"></i></span><input class="dirPath sunk" id="dirPath" spellcheck="false" autocomplete="off" title="주소를 치고 Enter: 폴더·파일·프로그램 열기"></div>
     <div class="dirBody"><div class="dirTree sunk" id="dirTree"></div><i class="dirSplit" id="dirSplit"></i><div class="binList sunk" id="dirList"></div></div>
-    <div class="binStat sunk1" id="dirStat"><span class="stx">0개 항목</span></div>
+    <div class="binStat sunk1" id="dirStat"><span class="stx">개체 0개</span></div>
   </div>
 
   <!-- 등록 정보 (사용자 2026-12-06 '속성'): 오른쪽 클릭 → 속성 -->
@@ -4299,7 +4299,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
                                : '<div class="binEmptyMsg">휴지통이 비어 있습니다.</div>';
     const gn = S.gone.length + PHS.goneN(), own = PHS.binned().some(p => p.own);
     /* 상태 줄 = 'N개 항목 | N개 항목 선택함' (사용자 2026-12-06, 윈도우 탐색기처럼). 단추 줄은 없애고 우클릭 메뉴로 (사용자 2026-12-06) */
-    $('binStat').querySelector('.stx').innerHTML = `${items.length}개 항목` + (sel.size ? `<i class="sep"></i>${sel.size}개 항목 선택함` : '')
+    $('binStat').querySelector('.stx').innerHTML = (sel.size ? `개체 ${sel.size}개 선택` : `개체 ${items.length}개`)   /* 95처럼: 고르면 그 개수로 바뀜, 크기는 안 넣음 (사용자 2026-12-06) */
+     
       + (gn ? `<i class="sep"></i>비운 것 ${gn}개 (설정 → 기본 배치로 정렬로 되살림)` : '') + (own ? '<i class="sep"></i>내 사진은 비우면 되살릴 수 없어요' : '');
     if (typeof binTree === 'function') binTree();
   }
@@ -4702,7 +4703,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const ji = !desk && jorDir === curDir && !jorEsc ? `<div class="bi jorIn" data-k="jorIn" title="누르면 튀어나와요"><i class="ib"><img src="assets/w9x/joraeng-slime.png" alt="" draggable="false"${intSize('jor')}></i><span>JORAENG.exe</span></div>` : '';   // 쭈랭이가 든 폴더 = 목록에도 쭈랭이 (저장되는 항목은 아님)
     L.innerHTML = (d.items.length || ji) ? ji + d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length || jorDir === k.slice(2) ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206e' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
-    $('dirStat').querySelector('.stx').innerHTML = `${d.items.length + (ji ? 1 : 0)}개 항목` + (DS.sel.size ? `<i class="sep"></i>${DS.sel.size}개 항목 선택함` : '');   /* 사용자 2026-12-06 '7개 항목 | 1개 항목 선택함' */
+    $('dirStat').querySelector('.stx').innerHTML = DS.sel.size ? `개체 ${DS.sel.size}개 선택` : `개체 ${d.items.length + (ji ? 1 : 0)}개`;   /* 95처럼 (사용자 2026-12-06 '크기는 넣지 말고 95 스타일로') */   /* 사용자 2026-12-06 '7개 항목 | 1개 항목 선택함' */
   }
   /* 왼쪽 폴더 트리 (사용자 2026-12-06 '폴더 열면 왼쪽에 있는 그거'): 맨 위 '바탕 화면', 그 밑에 바탕화면 폴더들, 폴더 속 폴더는 한 칸씩 들여씀.
      [+]/[-] = 펼치기·접기, 이름 누르기 = 그 폴더 열기, 지금 폴더 = 파란 칸. 연 폴더와 그 윗 폴더들은 저절로 펼침. 휴지통에 든 폴더는 안 보임 */
