@@ -563,11 +563,10 @@
     <div class="title"><img class="ic" src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">GAME.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="gPick" id="gPick">
-      <p class="gpT">무슨 게임 할래요?</p>
       <div class="gpRow">
-        <span class="gpC raise" data-g="run" tabindex="0"><i class="gpRun"></i><b>하구 점프</b><em>바위·별똥별 넘고 치즈 먹기</em></span>
-        <span class="gpC raise" data-g="omok" tabindex="0"><img src="assets/w9x/omok.png?v=1206a" width="50" height="42" alt=""><b>5MOK</b><em>다른 시청자와 오목 한 판</em></span>
-        <span class="gpC raise soon"><i class="gpQ">?</i><b>준비 중</b><em>다음 게임이 들어올 자리</em></span>
+        <span class="gpC raise" data-g="run" tabindex="0"><i class="gpRun"></i><b>하구 점프</b></span>
+        <span class="gpC raise" data-g="omok" tabindex="0"><img src="assets/w9x/omok.png?v=1206a" width="50" height="42" alt=""><b>오목</b></span>
+        <span class="gpC raise soon"><i class="gpQ">?</i><b>준비 중</b></span>
       </div>
     </div>
     <div class="gscr sunk"><canvas id="gameCv" width="600" height="168"></canvas><div id="gameMsg"></div></div>
@@ -578,7 +577,7 @@
     <div class="title"><img class="ic" src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">5MOK.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="omLobby" id="omLobby">
-      <div class="omIdle sunk" id="omIdleBox"><div class="omHead"><b>5MOK</b><span>가로·세로·대각선으로 다섯 개를 먼저 이으면 이겨요</span></div><div class="omCard raise"><canvas id="omIdleCv" width="96" height="96"></canvas></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omCnt sunk"><i></i>지금 접속자 <b id="omCount">0</b>명</div><p id="omIdle"></p>
+      <div class="omIdle sunk" id="omIdleBox"><div class="omHead"><b>오목</b><span>가로·세로·대각선으로 다섯 개를 먼저 이으면 이겨요</span></div><div class="omCard raise"><canvas id="omIdleCv" width="96" height="96"></canvas></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omCnt sunk"><i></i>지금 접속자 <b id="omCount">0</b>명</div><p id="omIdle"></p>
         <div class="omRow"><span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div>
         <div class="omFoot">매칭을 누른 사람끼리 바로 한 판 · 닉네임 없이 '나'만 보여요 · 렌주 룰</div></div>
     </div>
@@ -3097,16 +3096,15 @@ setLive(false);
   #game .ghelp { margin: 4px 2px 1px; font: 12px/1.2 var(--ui-title); color: #555; display: flex; align-items: center; gap: 10px; }
   #game #gPickBack { cursor: pointer; padding: 0 8px; font: 12px/20px var(--ui-title); }
   #game.pick .gscr, #game.pick .ghelp { display: none; } #game:not(.pick) .gPick { display: none; }
-  #game .gPick { margin-top: 2px; height: 196px; box-sizing: border-box; padding: 12px 10px; background-color: #ffecf6;
-    background-image: repeating-linear-gradient(0deg, transparent 0 23px, #f8dcee 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, #f8dcee 23px 24px); box-shadow: inset 1px 1px #8a80a8, inset -1px -1px #fff; }
+  #game .gPick { margin-top: 2px; height: 196px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; justify-content: center; background: #ffecf6; box-shadow: inset 1px 1px #8a80a8, inset -1px -1px #fff; }   /* 무늬 없이 (사용자 2026-12-06 '오목도 아닌데 왜 체크무늬') */
   #game .gpT { margin: 0 0 10px; text-align: center; font: bold 15px var(--ui-title); color: #3a2f6b; text-shadow: 1px 1px #fff; }
   #game .gpRow { display: flex; justify-content: center; gap: 14px; }
-  #game .gpC { width: 168px; height: 132px; box-sizing: border-box; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; background: var(--face); outline: none; }
+  #game .gpC { width: 150px; height: 112px; justify-content: center; box-sizing: border-box; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; background: var(--face); outline: none; }
   #game .gpC:hover, #game .gpC:focus-visible { background: #fff8fc; } #game .gpC:active { box-shadow: inset 1px 1px #8a80a8, inset -1px -1px #fff; }
   #game .gpC img, #game .gpC i { display: block; height: 54px; margin-bottom: 4px; image-rendering: pixelated; }
   #game .gpC img { width: 50px; height: 42px; margin: 6px 0 10px; }
-  #game .gpRun { width: 40px; background: url(assets/w9x/hagu-run.png?v=1205t) 0 9px / 160px 36px no-repeat; }   /* 하구 달리는 그림 첫 칸, 2배 */
-  #game .gpC:hover .gpRun { animation: gpRun .4s steps(4) infinite; } @keyframes gpRun { to { background-position: -160px 9px; } }
+  #game .gpRun { width: 32px; background: url(assets/w9x/hagu-run.png?v=1205t) -128px 9px / 160px 36px no-repeat; }   /* hagu-run = 16x18 칸 5개, 2배. 가만히 = 서 있는 5번째 칸 */
+  #game .gpC:hover .gpRun { animation: gpRun .32s infinite; } @keyframes gpRun { 0%, 49.9% { background-position: 0 9px; } 50%, 100% { background-position: -32px 9px; } }   /* 마우스 올림: 1·2번째 칸 발 번갈아 (게임과 같음) */
   #game .gpC b { font: bold 14px var(--ui-title); color: #3a2f6b; } #game .gpC em { font: 11px/1.3 var(--ui-title); font-style: normal; color: #6a6090; text-align: center; }
   #game .gpC.soon { cursor: default; opacity: .55; } #game .gpC.soon:hover { background: var(--face); } #game .gpC.soon:active { box-shadow: none; }
   #game .gpQ { width: 54px; font: bold 34px/54px var(--ui-title); font-style: normal; color: #b7a6dc; text-align: center; }
