@@ -2192,8 +2192,9 @@ let noT; $('donCancel').addEventListener('click', e => {
     });
   }
   /* 힘 모으기 = 뛸 크기만큼 (사용자 2026-12-07 '멀리 있어도 힘 더 모아서, 너무 오래 멈추진 말고' + '힘 모은 시간에 따라 점프 힘이 증가하게'):
-     가로 200px·높이 200px까지는 평소(웅크림 30ms×9 ≈ 0.27초), 그보다 멀거나 높을수록 길게, 가장 크게 뛸 때 60ms×9 ≈ 0.54초 */
-  const FAR = (dx, up) => { const w = 30 + Math.min(30, Math.max(0, (Math.abs(dx) - 200) / 16) + Math.max(0, (up - 200) / 14)); return w > 32 ? { windup: Math.round(w) } : undefined; };
+     가로 200px·높이 200px까지는 평소(웅크림 30ms×9 ≈ 0.27초), 그보다 멀거나 높을수록 길게: 높이 500px ≈ 0.38초, 1000px ≈ 0.56초, 작업 표시줄 → 맨 위 창(1500px 넘게)은 최대 70ms×9 ≈ 0.63초
+     (사용자 2026-12-07 '맨 밑 작업 표시줄에서 맨 위 메모장으로도, 힘 모으되 정지가 너무 길어 어색하지 않게') */
+  const FAR = (dx, up) => { const w = 30 + Math.min(40, Math.max(0, (Math.abs(dx) - 200) / 16) + Math.max(0, (up - 200) / 25)); return w > 32 ? { windup: Math.round(w) } : undefined; };
   function land(next, blink, quick) { const s = blink ? BLINK() : HOP(); pet.cancelLift = false; playClip(s, 27, 36, Array(10).fill(quick ? 12 : 30), next); }
   // 화면 밑으로 사라질 때 옆으로 가던 속도(vx)를 기억 → 위에서 나타날 때도 같은 사선으로 이어서 떨어짐 (사용자: 직선 말고 사선이면 사선으로)
   // vy도 기억 → 위에서 나타날 때 떨어지던 속도 그대로 이어서 (사용자: 작업 표시줄 밑으로 떨어진 속도와 천장에서 떨어지는 속도가 이어져야)
@@ -2353,10 +2354,10 @@ let noT; $('donCancel').addEventListener('click', e => {
     const H = apexHead(), c = [];
     winsOK().forEach(w => {
       const b = w.offsetTop + w.offsetHeight, rise = pet.y - H - b;          // 머리가 올라가야 하는 높이
-      if (rise < 30 || rise > (big ? 900 : 520)) return;
+      if (rise < 30 || rise > (big ? 1700 : 520)) return; /* 2026-12-07 '움직임 범위를 크게, 활발한 데스크탑 펫 느낌' */
       const l = w.offsetLeft + 20, r = w.offsetLeft + w.offsetWidth - 20;
       const here = pet.x > l && pet.x < r;
-      const tx = here && Math.random() < .4 ? pet.x : Math.max(l, Math.min(r, pet.x + rnd(-220, 220)));
+      const tx = here && Math.random() < .3 ? pet.x : Math.max(l, Math.min(r, pet.x + rnd(-360, 360)));
       if (big || Math.abs(tx - pet.x) < 240) c.push({ w, b, tx, rise });
     });
     const fresh = c.filter(o => o.w.id !== lastWin);                    // 사용자: 늘 메모장만 침 → 바로 전에 친 창은 다른 데가 있으면 피함
@@ -2371,7 +2372,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (w.id === cur.id || w.dataset.side) return;
       const top = w.offsetTop, bot = top + w.offsetHeight, ww = w.offsetWidth;
       const jump = !(bot > cur.y - 12);                                  // 창이 몸통보다 위 = 뛰어올라 박치기
-      if (!(top < cur.y - 30) || bot < cur.y - 420) return;              // 몸통 높이에 창이 있거나, 뛰어서 닿는 높이여야
+      if (!(top < cur.y - 30) || bot < cur.y - 640) return; /* 2026-12-07 '움직임 범위를 크게, 활발한 데스크탑 펫 느낌' */              // 몸통 높이에 창이 있거나, 뛰어서 닿는 높이여야
       if (!jump && !bodyIn(cur.y, top, bot)) return;
       if (jump && bot - top < PH() * .6) return;                         // 몸 70%가 들어갈 만큼 키가 있는 창만 (낮은 창은 늘 빗나감)                     // 2026-12-06 '살짝 걸쳤는데도 밂': 서서 밀려면 몸 대부분이 창 옆면에 닿아야
       for (const s of [1, -1]) {
@@ -2380,7 +2381,7 @@ let noT; $('donCancel').addEventListener('click', e => {
         if (at < cur.l + 10 || at > cur.r - 10 || at < 20 || at > DW - 20) continue;
         if (!big && Math.abs(at - pet.x) > 320) continue;
         const roomWin = s > 0 ? DW - (w.offsetLeft + ww) : w.offsetLeft, roomPet = s > 0 ? cur.r - 10 - at : at - cur.l - 10;
-        const d = Math.min(roomWin, jump ? 999 : roomPet, rnd(90, 220)); if (d < 60) continue;
+        const d = Math.min(roomWin, jump ? 999 : roomPet, Math.random() < .35 ? rnd(220, 380) : rnd(80, 220)); if (d < 60) continue;
         c.push({ w, s, at, T: Math.round(w.offsetLeft + s * d), L0: w.offsetLeft, cur, jump });
       }
     });
@@ -2464,7 +2465,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = HOP() + 15; pet.sx = 1; pet.sy = 1;   // 몸을 쭉 뻗고 날아감
       if (s * (pet.x + s * half - side()) >= 0) {                         // 쾅
         pet.x = side() - s * half; const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft;
-        slideWin(w, s * Math.round(Math.min(room, rnd(120, 220))), () => delete w.dataset.side); quake(6, 260); if (window.activate) activate(w);
+        slideWin(w, s * Math.round(Math.min(room, Math.random() < .35 ? rnd(220, 380) : rnd(110, 220))), () => delete w.dataset.side); quake(6, 260); /* 2026-12-07 '움직임 범위를 크게, 활발한 데스크탑 펫 느낌' */ if (window.activate) activate(w);
         pet.sx = 1; pet.sy = 1; fall(-s * 2.6); pet.act.vy = -5.5; pet.f = HOP() + 20;   /* 떨어질 땐 평소 떨어지는 모습 (사용자 2026-12-06 '쾅 부딪히고 찌그러진 채로 떨어짐' — 'fall'은 그림을 안 바꿔서 +27 납작이 끝까지 남았음) */
       }
     } };
@@ -2473,7 +2474,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     lastBonk = now(); const dir = o.tx !== pet.x ? Math.sign(o.tx - pet.x) : (Math.random() < .5 ? -1 : 1);
     pet.dir = dir;
     // 점프 힘은 늘 같음(560px 솟을 힘, 멀리 크게 뛸 땐 그보다 조금 더). 올라가는 도중 머리가 닿는 순간 꽝 → 창이 가까울수록 세게, 높이 있을수록 힘이 빠져 약하게 (사용자)
-    const rise = o.rise, extra = Math.random() < .3 ? rnd(250, 450) : rnd(60, 200), L = rise + extra, power = Math.min(1, Math.sqrt(extra / 500));   // 2026-12-06 '낮게 뛰어도 많이 이동': power = 머리가 닿을 때 남은 속도 (살짝 뛰면 ~0.35, 힘껏 ~0.95)
+    const q = Math.random(), rise = o.rise, extra = q < .25 ? rnd(50, 140) : q < .65 ? rnd(140, 300) : rnd(300, 560), /* 2026-12-07 살짝·보통·힘껏 세 가지로 더 넓게 */ L = rise + extra, power = Math.min(1, Math.sqrt(extra / 500));   // 2026-12-06 '낮게 뛰어도 많이 이동': power = 머리가 닿을 때 남은 속도 (살짝 뛰면 ~0.35, 힘껏 ~0.95)
     lastWin = o.w.id;
     hop(o.tx, o.b + apexHead(), L - rise, 0, null, () => fall(), false, { ...FAR(o.tx - pet.x, L), hitB: o.b, hitW: o.w, cx: o.tx, onHit: () => { launch(o.w, dir, power); quake(2 + 5 * power, 220 + 220 * power); fall(-dir * (.8 + 1.4 * power)); } });   // 창은 가던 쪽으로, 조랭이는 반대로 튕김
   }
@@ -2521,10 +2522,10 @@ let noT; $('donCancel').addEventListener('click', e => {
       // 사용자: 추천영상 창에 가려진 창은 박치기·엉덩방아가 안 됨 → 가려서 발판이 없어도 창 전체 폭을 과녁으로. 맞는 순간 그 창이 맨 앞으로 옴
       const sf = surfById(w.id) || { l: w.offsetLeft + 6, r: w.offsetLeft + w.offsetWidth - 6 };
       if (onTB) { c0.push({ w, tx: rnd(sf.l + 30, Math.max(sf.l + 31, sf.r - 30)), fromTop: true }); return; }   // 작업 표시줄에선: 밑으로 빠졌다가 화면 위에서 길게 떨어져 내리꽂음 (사용자)
-      const apex = w.offsetTop - (Math.random() < .3 ? rnd(170, 220) : rnd(60, 140)); if (pet.y - apex < 60 || (!big && pet.y - apex > 520)) return;   // 맨 위 창이면 머리가 화면 위로 잠깐 나가도 됨
+      const q = Math.random(), apex = w.offsetTop - (q < .2 ? rnd(40, 90) : q < .6 ? rnd(90, 180) : rnd(200, 340)); /* 2026-12-07 '움직임 범위를 크게, 활발한 데스크탑 펫 느낌' */ if (pet.y - apex < 60 || (!big && pet.y - apex > 520)) return;   // 맨 위 창이면 머리가 화면 위로 잠깐 나가도 됨
       const l = sf.l + 30, r = sf.r - 30; if (r <= l) return;
       const on = pet.surf === w.id;
-      const tx = on && Math.random() < .4 ? Math.max(l, Math.min(r, pet.x)) : Math.max(l, Math.min(r, pet.x + rnd(-240, 240)));
+      const tx = on && Math.random() < .3 ? Math.max(l, Math.min(r, pet.x)) : Math.max(l, Math.min(r, pet.x + rnd(-400, 400)));
       if (big || Math.abs(tx - pet.x) < 280) c0.push({ w, tx, apex });
     });
     return c.length ? pick(c) : tight.length && (big || Math.random() < .35) ? pick(tight) : null;
@@ -2692,7 +2693,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     // 불규칙하게 (사용자 2026-12-06 '창을 옮기는 건 다 템포·세기 불규칙'): 2~5번, 번마다 뛰는 높이(60~230px)가 달라 세기가 다르고 센 만큼 많이 내려감, 쉬는 틈도 제각각
     // 2026-12-06 '힘에 비해 너무 많이': 한 번 내려가는 거리 = 뛴 높이대로(60px 뛰면 약 110px, 230px면 약 290px). 끌어내릴 거리만큼 될 때까지 (최대 4번, 3번째부터는 높이)
     const need = T - y0, hs = [], ds = []; let dsum = 0;
-    while (dsum < need - 40 && hs.length < 4) { const h = hs.length >= 2 || Math.random() < .3 ? rnd(170, 230) : rnd(60, 150), d = 40 + h * 1.1; hs.push(h); ds.push(d); dsum += d; }
+    while (dsum < need - 40 && hs.length < 4) { const h = hs.length >= 2 || Math.random() < .3 ? rnd(180, 320) : rnd(45, 170), d = 40 + h * 1.1; /* 2026-12-07 '움직임 범위를 크게, 활발한 데스크탑 펫 느낌' */ hs.push(h); ds.push(d); dsum += d; }
     for (let i = 0; i < ds.length; i++) ds[i] *= need / dsum;
     const NS = hs.length, vs = hs.map(h => Math.sqrt(2 * .446 * h));
     pet.el.style.visibility = ''; pet.x = x + ww / 2; pet.y = y0; pet.surf = w.id; pet.sl = null; pet.cancelLift = false;
@@ -2713,7 +2714,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function bottomJob() {
     const w = photoWin(), DW = D.clientWidth, ww = w.offsetWidth, wh = w.offsetHeight, floor = FLOOR(), H = apexHead();
     const x = Math.round(rnd(30, DW - ww - 30)), y0 = D.clientHeight + 6, T1 = Math.round(floor - H - rnd(60, 110) - wh);
-    const T = Math.max(20, Math.min(T1 - 100, bandY(photoBand, wh, floor))), N = 1 + (Math.random() < .5 ? 1 : 0), ds = splits(T1 - T, N).map(d => d * rnd(.6, 1.4)), dsum = ds.reduce((a, b) => a + b);   // 2~4번, 번마다 세기 제각각
+    const T = Math.max(20, Math.min(T1 - 100, bandY(photoBand, wh, floor))), N = 1 + (Math.random() < .5 ? 1 : 0), ds = splits(T1 - T, N).map(d => d * rnd(.5, 1.6)), dsum = ds.reduce((a, b) => a + b);   // 2~4번, 번마다 세기 제각각
     for (let i = 0; i < N; i++) ds[i] *= (T1 - T) / dsum;
     w.style.left = x + 'px'; w.style.top = y0 + 'px'; w.style.zIndex = 29; watch(w);   // 작업 표시줄(30) 뒤에서 올라옴
     pet.el.style.visibility = 'hidden'; pet.surf = null;
@@ -2925,13 +2926,15 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (pet.first == null) pet.first = now() + rnd(20000, 40000);
     if (!pet.want && r < .5) { const until = now() + rnd(3000, 8000);   /* 2026-12-07 꼼지락 62%·4~12초 → 50%·3~8초 (시작 버튼 위에서 한참 안 움직임) */ const loop = () => now() < until && !pet.party ? idle(loop) : decide(); return idle(loop); }
     if (r < .74) {                                                      // 다른 창 위로 점프 (2026-12-07 12% → 24%, 멀리 있는 창도: 높이 560·거리 640까지, 멀면 힘을 조금 더 모음)
-      const c = surfaces().filter(s => s.id !== cur.id && s.r - s.l > 90 && Math.abs(s.y - pet.y) > 20 && pet.y - s.y < 560)
-        .map(s => { const tx = Math.max(s.l + 40, Math.min(s.r - 40, pet.x + rnd(-60, 60))); return { s, tx, d: Math.abs(tx - pet.x) }; })
-        .filter(o => o.d < 640);
+      /* 2026-12-07 '작업 표시줄에서 맨 위 메모장으로도': 높이 제한 없앰, 화면 폭 어디든. 먼 곳(높이 560·거리 400 넘음)은 가까운 곳의 절반 확률로 뽑힘.
+         얼마나 더 솟을지도 매번 다름 (사용자 '점프 높이가 거기서 거기, 어쩔 땐 높게 어쩔 땐 낮게') */
+      const c = surfaces().filter(s => s.id !== cur.id && s.r - s.l > 90 && Math.abs(s.y - pet.y) > 20)
+        .map(s => { const tx = Math.max(s.l + 40, Math.min(s.r - 40, pet.x + rnd(-60, 60))), d = Math.abs(tx - pet.x), up = pet.y - s.y; return { s, tx, d, up, wt: up > 560 || d > 400 ? .5 : 1 }; });
       if (c.length) {
-        const o = c[Math.floor(Math.random() * c.length)], up = pet.y - o.s.y;
+        let k = Math.random() * c.reduce((a, o) => a + o.wt, 0), o = c[0]; for (const e of c) { k -= e.wt; if (k <= 0) { o = e; break; } }
+        const up = o.up, H = (36 + o.d * .08) * (Math.random() < .3 ? rnd(1.6, 2.6) : rnd(.6, 1.3));
         pet.dir = o.tx < pet.x ? -1 : 1;
-        return hop(o.tx, o.s.y, 36 + o.d * .08, 0, o.s.id, () => land(decide), false, FAR(o.d, up));
+        return hop(o.tx, o.s.y, H, 0, o.s.id, () => land(decide), false, FAR(o.d, Math.max(up, 0) + H));
       }
     }
     // 통통 걷기 5~10번
@@ -2945,7 +2948,11 @@ let noT; $('donCancel').addEventListener('click', e => {
         if (Math.random() < (s.edge ? .5 : .4)) return hop(nx, pet.y, 28, 410, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
         pet.dir = -pet.dir; nx = pet.x + pet.dir * rnd(64, 88);
       }
-      hop(nx, pet.y, 28, 410, pet.surf, () => land(step), Math.random() < .15);
+      /* 걸음마다 크기가 다름 (사용자 2026-12-07 '거기서 거기'): 보통 65%, 짧고 낮게 20%, 길고 높게 15% */
+      const q = Math.random();
+      if (q < .2) { nx = pet.x + (nx - pet.x) * rnd(.45, .65); if (nx < s.l + 20 || nx > s.r - 20) nx = pet.x; return hop(nx, pet.y, rnd(12, 20), 0, pet.surf, () => land(step, false, true), Math.random() < .15, { quick: 1 }); }
+      if (q < .35) { const bx = pet.x + (nx - pet.x) * rnd(1.4, 1.8); if (bx >= s.l + 20 && bx <= s.r - 20) nx = bx; const H = rnd(60, 110); return hop(nx, pet.y, H, 0, pet.surf, () => land(step), Math.random() < .15, FAR(0, H + 150)); }
+      hop(nx, pet.y, rnd(22, 34), 410, pet.surf, () => land(step), Math.random() < .15);
     };
     step();
   }
@@ -2956,18 +2963,20 @@ let noT; $('donCancel').addEventListener('click', e => {
   function partyStep(cur) {
     const P = pet.party; P.n++;
     if (P.n % 4 === 0) say(PARTY[1 + Math.floor(Math.random() * (PARTY.length - 1))]);
-    if (Math.random() < .18) {                                          // 가끔 다른 창 위로 힘껏
-      const c = surfaces().filter(s2 => s2.id !== cur.id && s2.r - s2.l > 90 && Math.abs(s2.y - pet.y) > 20 && pet.y - s2.y < 340)
-        .map(s2 => ({ s2, tx: Math.max(s2.l + 40, Math.min(s2.r - 40, pet.x + rnd(-80, 80))) })).filter(o => Math.abs(o.tx - pet.x) < 360);
-      if (c.length) { const o = c[Math.floor(Math.random() * c.length)]; pet.dir = o.tx < pet.x ? -1 : 1;
-        return hop(o.tx, o.s2.y, 70 + Math.abs(o.tx - pet.x) * .08, 0, o.s2.id, () => land(decide, false, true), false, { quick: 1 }); }
+    if (Math.random() < .25) {                                          // 가끔 다른 창 위로 힘껏 (2026-12-07 18% → 25%, 높이·거리 제한 없음 — 맨 위 창까지)
+      const c = surfaces().filter(s2 => s2.id !== cur.id && s2.r - s2.l > 90 && Math.abs(s2.y - pet.y) > 20)
+        .map(s2 => ({ s2, tx: Math.max(s2.l + 40, Math.min(s2.r - 40, pet.x + rnd(-80, 80))) }));
+      if (c.length) { const o = c[Math.floor(Math.random() * c.length)], H = rnd(70, 200); pet.dir = o.tx < pet.x ? -1 : 1;
+        return hop(o.tx, o.s2.y, H + Math.abs(o.tx - pet.x) * .08, 0, o.s2.id, () => land(decide, false, true), false, { quick: 1, windup: Math.min(26, (FAR(o.tx - pet.x, pet.y - o.s2.y + H) || { windup: 30 }).windup - 30 + 12) }); }   // 신나서 힘 모으기는 평소보다 짧게, 그래도 멀수록 조금 더
     }
     const W = D.clientWidth, lo = Math.max(cur.l + 20, 30), hi = Math.min(cur.r - 20, W - 30);
     if (Math.random() < .25) pet.dir = -pet.dir;
-    let nx = Math.random() < .2 ? pet.x : pet.x + pet.dir * rnd(60, 120);   // 가끔 제자리에서 방방
-    if (nx < lo || nx > hi) { pet.dir = -pet.dir; nx = Math.max(lo, Math.min(hi, pet.x + pet.dir * rnd(60, 120))); }
-    const H = Math.random() < .3 ? rnd(85, 120) : rnd(45, 70);           // 평소 걷기(28)보다 훨씬 높게
-    hop(nx, pet.y, H, 0, pet.surf, () => land(decide, false, true), Math.random() < .3, { quick: 1 });
+    /* 방방 크기를 들쭉날쭉하게 (사용자 2026-12-07 '방송 켰다고 방방 뛸 때 너무 짧고 거기서 거기'):
+       콩콩(낮게 제자리 가까이) 25% · 보통 35% · 크게(높이 150~260, 멀리) 28% · 아주 크게(300~420) 12% — 클수록 웅크림 조금 더 */
+    const q = Math.random(), [H, dx, wu] = q < .25 ? [rnd(22, 40), rnd(0, 50), 10] : q < .6 ? [rnd(60, 110), rnd(60, 150), 12] : q < .88 ? [rnd(150, 260), rnd(130, 260), 20] : [rnd(300, 420), rnd(180, 320), 28];
+    let nx = pet.x + pet.dir * dx;
+    if (nx < lo || nx > hi) { pet.dir = -pet.dir; nx = Math.max(lo, Math.min(hi, pet.x + pet.dir * dx)); }
+    hop(nx, pet.y, H, 0, pet.surf, () => land(decide, false, true), Math.random() < .3, { quick: 1, windup: wu });
   }
   let bangonDone = false;
   window.jorBangOn = () => {
