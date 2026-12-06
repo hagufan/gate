@@ -1171,7 +1171,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   /* 알림 상자 (판 가운데): 매칭 완료·승패·재대결·상대 나감 (사용자 2026-12-06 '갑자기 시작함, 매칭 알림, 재대결 몇 초 안에, 상대가 떠난 것도 알려 줘') */
   let ready = false, mTimer = 0;
   function msg(t, sub, btns, keepCoin, num) {
-    clearInterval(mTimer); const M = $('omMsg'); $('omCoin').style.display = keepCoin ? '' : 'none';
+    clearInterval(mTimer); const M = $('omMsg'); $('omCoin').style.display = keepCoin ? '' : 'none'; M.classList.toggle('coin', !!keepCoin && !(btns && btns.length));   /* 동전·선공 상자는 좁게 (사용자 2026-12-06 '좌우 여백 너무 큼') */
     if (t == null) { M.style.display = 'none'; return; }
     $('omMsgT').textContent = t; $('omMsgS').textContent = sub || '';
     const Nn = $('omMsgN'); Nn.style.display = num === undefined ? 'none' : ''; Nn.textContent = num == null ? '' : num;   // 초 세기 줄은 처음부터 자리를 잡아 둠 (사용자 2026-12-06 '숫자가 갑자기 생겨 창이 커짐')
@@ -1212,8 +1212,8 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub, null, false, n), go);
     else { idle('');
       ticker(3, n => { idle('매칭이 잡혔어요!', true); $('omRingN').textContent = n; }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
-      msg('', '', null, true, '');   // '매칭 완료!' 제목은 뺌 (사용자 2026-12-06 '이미 매칭 잡힌 건 앎')
-      tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, n => msg(sub, '', null, true, n), go); }); }); }
+      msg('', '', null, true);   // '매칭 완료!' 제목은 뺌 (사용자 2026-12-06 '이미 매칭 잡힌 건 앎')
+      tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, () => msg(sub, '', null, true), go);   /* 초 숫자 없이 3초 (사용자 2026-12-06 '시간초 없애') */ }); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (game.pre) {   // 판에 들어가기 전에 상대가 끔 → 매칭만 풀리고 다시 찾기
@@ -1367,10 +1367,10 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     c.globalAlpha = alpha || 1; c.drawImage(im, cx - 8 * sc, cy - Math.floor(17 * sc / 2), 16 * sc, 17 * sc); c.globalAlpha = 1;   // 줄 교차점(2px 줄의 가운데)에 딱 맞게
   }
   function draw() {
-    g.fillStyle = '#e8c07a'; g.fillRect(0, 0, cv.width, cv.height);   /* 나무 바둑판 (사용자 2026-12-06 '버튼이랑 판 색이 달라 별로, 보통 바둑판으로') */
-    g.fillStyle = '#a9773c';
+    g.fillStyle = '#ffecf6'; g.fillRect(0, 0, cv.width, cv.height);   /* 분홍 판 (나무 바둑판 해 봤다가 사용자 2026-12-06 '이전 색이 더 어울림'으로 되돌림) */
+    g.fillStyle = '#d6b2f0';
     for (let i = 0; i < N; i++) { const p = i * CS + CS / 2 - 1; g.fillRect(CS / 2 - 1, p, CS * (N - 1) + 2, 2); g.fillRect(p, CS / 2 - 1, 2, CS * (N - 1) + 2); }
-    for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { g.fillStyle = '#7f5424'; g.fillRect(x * CS + CS / 2 - 3, y * CS + CS / 2 - 3, 6, 6); }
+    for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { g.fillStyle = '#b48ee0'; g.fillRect(x * CS + CS / 2 - 3, y * CS + CS / 2 - 3, 6, 6); }
     if (board) for (let i = 0; i < N * N; i++) if (board[i]) stone((i % N) * CS + CS / 2, Math.floor(i / N) * CS + CS / 2, board[i]);
     /* 마지막 수 표시 (사용자 2026-12-06 '꺾쇠 별로, 마지막에 둔 돌 하나만 가운데 점으로: 흰돌 = 빨간 점, 검은돌 = 흰 점'):
        쭈랭이 두 눈 사이(그림 7~8칸, 8~9줄 = 빈 자리)에 2x2도트 점 */
@@ -1392,7 +1392,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   /* 대기 화면 (사용자 2026-12-06 '행진보다 이전 물결이 나음, 돌 색만 랜덤으로', '대기 판 색 = 실제 판 색', '줄이 창 테두리를 1도트 침범'):
      대기 = '오목' 밑 다섯 알 물결, 색은 창을 열 때 한 번 랜덤(흑·백 섞임)으로 정하고 닫을 때까지 고정.
      매칭 찾는 중 = 백 다섯 알 사이를 흑 한 알이 게이지처럼 왔다 갔다 (사용자 2026-12-06 '백돌들 사이에서 흑돌이 하나씩 바뀌며 게이지가 지나가게') / 매칭 잡힘 = 큰 숫자 양옆 흑·백 마주 보고 번갈아 콩콩.
-     바탕·줄 색은 대국 판과 같은 나무 바둑판(#e8c07a / #a9773c). 캔버스는 움푹 테두리(2px) 안쪽에만. 매 프레임 지금 레이아웃에서 그리고, 가려지면 지워 둠(돌아올 때 옛 자리 잔상 없음) */
+     바탕·줄 색은 대국 판과 같은 분홍 판(#ffecf6 / #d6b2f0; 나무 바둑판은 사용자 반려 '색은 이전이 더 우리랑 어울림'). 캔버스는 움푹 테두리(2px) 안쪽에만. 매 프레임 지금 레이아웃에서 그리고, 가려지면 지워 둠(돌아올 때 옛 자리 잔상 없음) */
   stLoad.then(() => {
     const box = $('omIdleBox'), icv = $('omIdleCv'), ic = icv.getContext('2d'), SP = 17, BD = 2;
     let cw = 0, ch = 0, ox = 0, oy = 0, ph = 0, last = 0, shown = false, fresh = true, col = [1, 2, 1, 2, 1];
@@ -1411,7 +1411,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
       const wy = midY($('omWave')); ox = (cw >> 1) % SP; if (wy != null) oy = wy % SP;
       ph += Math.min(100, now - last) / (wait ? 220 : 400); last = now;
       const st = Math.floor(ph), q = ph - st;
-      ic.fillStyle = '#e8c07a'; ic.fillRect(0, 0, cw, ch); ic.fillStyle = '#a9773c';
+      ic.fillStyle = '#ffecf6'; ic.fillRect(0, 0, cw, ch); ic.fillStyle = '#d6b2f0';
       for (let x = ox; x < cw; x += SP) ic.fillRect(x, 0, 1, ch);
       for (let y = oy; y < ch; y += SP) ic.fillRect(0, y, cw, 1);
       const cx = cw >> 1;
@@ -3433,11 +3433,11 @@ setLive(false);
   #bin { left: 250px; top: 330px; width: 344px; }
   #phw { left: 150px; top: 520px; width: 520px; }
   #omok { left: 150px; top: 760px; width: 542px; }
-  #omok .omIdle { margin-top: 6px; height: 536px; background-color: #e8c07a; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; overflow: hidden; }
+  #omok .omIdle { margin-top: 6px; height: 536px; background-color: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; overflow: hidden; }
   #omok .omWave { width: 180px; height: 40px; } #omok .omIdle.pre .omWave { display: none; }   /* 줄과 돌은 #omIdleCv가 바탕 전체에 그림 */
   #omok .omIdle #omIdleCv { position: absolute; left: 2px; top: 2px; image-rendering: pixelated; display: block; pointer-events: none; }   /* 캔버스 1칸 = 2px */
   #omok .omIdle > :not(canvas) { position: relative; z-index: 1; }
-  #omok .omHead { text-align: center; } #omok .omHead b { display: block; font: bold 40px/1 var(--ui-title); letter-spacing: 4px; color: #3a2f6b; text-shadow: 3px 3px #fff, 5px 5px #b8864a; }
+  #omok .omHead { text-align: center; } #omok .omHead b { display: block; font: bold 40px/1 var(--ui-title); letter-spacing: 4px; color: #3a2f6b; text-shadow: 3px 3px #fff, 5px 5px #e8c8f4; }
   #omok .omHead span { display: block; margin-top: 10px; font: 13px var(--ui-title); color: #6a6090; }
   #omok .omCard { padding: 10px; background: #fff8fc; }
   #omok .omIdle .omPanel { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 232px; box-sizing: border-box; padding: 12px 0 10px; background: var(--face); }   /* 접속자·상태·단추 = 창 색 판 하나 */
@@ -3470,6 +3470,7 @@ setLive(false);
   #omok .omMsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);   /* 판 아래쪽: 가운데·이긴 줄을 가리지 않게 */ min-width: 260px; padding: 14px 18px 12px; background: var(--face); text-align: center; font: 13px/1.5 var(--ui-title); color: #222; z-index: 3; }
   #omok .omMsg .t { margin: 0; font: bold 20px/26px var(--ui-title); color: #3a2f6b; min-height: 26px; }   /* 제목이 비어 있다가(동전 도는 중) '선공'·'후공'이 생겨도 상자 높이가 안 변하게 (사용자 2026-12-06 '글씨 생기면서 창이 커져 움직임') */ #omok .omMsg .s { margin: 4px 0 0; white-space: nowrap; color: #4a4070; height: 1.5em; }
   #omok .omMsg { width: 380px; box-sizing: border-box; }
+  #omok .omMsg.coin { width: auto; min-width: 0; padding: 14px 28px 12px; } #omok .omMsg.coin .s { display: none; }
   #omok .omMsg .omBtns { justify-content: center; flex-wrap: nowrap; gap: 8px; margin-top: 10px; }
   #omok .omMsg .omBtns .pbtn { width: 104px; padding: 0; justify-content: center; text-align: center; }
   #omok .omMsg .omBtns .pbtn.dis { color: #a8a0c0; text-shadow: 1px 1px #fff; cursor: default; }
