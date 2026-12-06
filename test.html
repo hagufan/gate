@@ -2543,6 +2543,11 @@ let noT; $('donCancel').addEventListener('click', e => {
     };
   }
   let lastPhoto = now(), photoSeq = 0, lastSrc = '';
+  /* 사진이 멈추는 높이를 위·가운데·아래 세 구역에 고루 (사용자 2026-12-06 '너무 밑에서만 나오지 않게, 위치마다 고루고루'):
+     세 구역을 섞은 주머니에서 하나씩 뽑음(다 뽑으면 다시 섞음) → 세 번 중 위·가운데·아래가 꼭 한 번씩. bandY = 그 구역 안 랜덤 높이 */
+  let bandBag = [], photoBand = 1;
+  const nextBand = () => { if (!bandBag.length) { bandBag = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bandBag[i], bandBag[j]] = [bandBag[j], bandBag[i]]; } } return bandBag.pop(); };
+  const bandY = (b, wh, floor) => { const lo = 20, span = Math.max(1, floor - wh - lo); return Math.round(lo + span * (b + rnd(.08, .92)) / 3); };
   const FLOOR = () => D.clientHeight - TB.offsetHeight;
   function photoWin(p) {
     if (!p) { const vis = PHS.list(), src = vis.length ? vis : PHS.all(), pool = src.filter(q => q.id !== lastSrc); p = pick(pool.length ? pool : src); } lastSrc = p.id;   // 쭈랭이는 폴더에 있는 사진만 (사용자 2026-12-06)
@@ -2605,7 +2610,8 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   function fetchPhoto(mode) {
     if (!PHS.list().length) return idle(decide);
-    mode = mode || pick(['top', 'side', 'side', 'bottom']); lastPhoto = now(); lastBonk = now(); hidePop();
+    photoBand = mode === 'push' ? 2 : mode === 'top' ? pick([0, 1]) : mode === 'bottom' ? pick([1, 2]) : nextBand();   // 밀기는 땅을 디뎌야 해서 아래
+    mode = mode || pick(photoBand === 0 ? ['top', 'side'] : photoBand === 1 ? ['top', 'bottom', 'side'] : ['bottom', 'side', 'side']); lastPhoto = now(); lastBonk = now(); hidePop();
     const DW = D.clientWidth;
     if (mode === 'tackle' || mode === 'push' || mode === 'side') {                          // 가까운 옆으로 뛰어나감 → 그쪽에서 창을 쾅쾅 박아서 / 영차영차 밀어서 들어옴
       const dir = pet.x < DW / 2 ? -1 : 1; pet.dir = dir;
@@ -2631,7 +2637,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   function topJob() {                                                   // 화면 위에 아랫변만 걸친 창 → 위에서 엉덩방아 4번에 걸쳐 끌어내림 (처음엔 쭈랭이가 화면 밖이라 창만 쿵쿵 내려옴)
     const w = photoWin(), DW = D.clientWidth, ww = w.offsetWidth, wh = w.offsetHeight;
-    const x = Math.round(rnd(30, DW - ww - 30)), y0 = -wh + 24, T = Math.round(rnd(70, 300));
+    const x = Math.round(rnd(30, DW - ww - 30)), y0 = -wh + 24, T = bandY(photoBand, wh, FLOOR());   // 고른 구역 높이까지
     w.style.left = x + 'px'; w.style.top = y0 + 'px'; watch(w);
     // 불규칙하게 (사용자 2026-12-06 '창을 옮기는 건 다 템포·세기 불규칙'): 2~5번, 번마다 뛰는 높이(60~230px)가 달라 세기가 다르고 센 만큼 많이 내려감, 쉬는 틈도 제각각
     const NS = 1 + (Math.random() < .55 ? 1 : 0) + (Math.random() < .3 ? 1 : 0), hs = Array.from({ length: NS }, () => Math.random() < .3 ? rnd(170, 230) : rnd(60, 150)), vs = hs.map(h => Math.sqrt(2 * .446 * h));
@@ -2654,7 +2660,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function bottomJob() {
     const w = photoWin(), DW = D.clientWidth, ww = w.offsetWidth, wh = w.offsetHeight, floor = FLOOR(), H = apexHead();
     const x = Math.round(rnd(30, DW - ww - 30)), y0 = D.clientHeight + 6, T1 = Math.round(floor - H - rnd(60, 110) - wh);
-    const T = Math.max(60, Math.round(T1 - rnd(220, 380))), N = 1 + (Math.random() < .5 ? 1 : 0), ds = splits(T1 - T, N).map(d => d * rnd(.6, 1.4)), dsum = ds.reduce((a, b) => a + b);   // 2~4번, 번마다 세기 제각각
+    const T = Math.max(20, Math.min(T1 - 100, bandY(photoBand, wh, floor))), N = 1 + (Math.random() < .5 ? 1 : 0), ds = splits(T1 - T, N).map(d => d * rnd(.6, 1.4)), dsum = ds.reduce((a, b) => a + b);   // 2~4번, 번마다 세기 제각각
     for (let i = 0; i < N; i++) ds[i] *= (T1 - T) / dsum;
     w.style.left = x + 'px'; w.style.top = y0 + 'px'; w.style.zIndex = 29; watch(w);   // 작업 표시줄(30) 뒤에서 올라옴
     pet.el.style.visibility = 'hidden'; pet.surf = null;
@@ -2684,8 +2690,8 @@ let noT; $('donCancel').addEventListener('click', e => {
      박치기는 몸이 창 옆변에 실제로 닿을 때만(창 높이 안) — 안 닿으면 그냥 떨어짐 */
   function sideJob(dir, pref) {
     const w = photoWin(), DW = D.clientWidth, ww = w.offsetWidth, wh = w.offsetHeight, floor = FLOOR(), s = -dir, half = PW() / 2 - 12;   // half: 몸 반 폭
-    const low = pref === 'push' || floor - wh < 160 || Math.random() < .3;   // 맨 밑은 30%만 (사용자 2026-12-06 '연속으로 다 작업 표시줄 위') — 밀기는 땅을 디뎌야 해서 늘 맨 밑
-    const y = low ? floor - wh : Math.round(rnd(30, Math.max(31, floor - wh - 70)));   // 공중 = 화면 위~아래 어디든
+    const low = pref === 'push' || floor - wh < 160 || (photoBand === 2 && Math.random() < .5);   // 맨 밑(작업 표시줄 위)은 아래 구역일 때 반만 — 밀기는 땅을 디뎌야 해서 늘 맨 밑
+    const y = low ? floor - wh : Math.min(floor - wh - 70, bandY(photoBand, wh, floor));   // 공중 = 고른 구역 높이
     const x0 = dir < 0 ? -ww - 6 : DW + 6, T = Math.round(dir < 0 ? rnd(220, DW - ww - 50) : rnd(50, DW - ww - 220));   // 화면 안쪽 깊이까지 밀어야 쭈랭이가 미는 모습이 보임
     w.style.left = x0 + 'px'; w.style.top = y + 'px'; watch(w);
     pet.el.style.visibility = ''; pet.surf = null; pet.dir = s; pet.cancelLift = true;
