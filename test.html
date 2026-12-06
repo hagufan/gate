@@ -2331,6 +2331,8 @@ let noT; $('donCancel').addEventListener('click', e => {
       const top = w.offsetTop, bot = top + w.offsetHeight, ww = w.offsetWidth;
       const jump = !(bot > cur.y - 12);                                  // 창이 몸통보다 위 = 뛰어올라 박치기
       if (!(top < cur.y - 30) || bot < cur.y - 420) return;              // 몸통 높이에 창이 있거나, 뛰어서 닿는 높이여야
+      if (!jump && !bodyIn(cur.y, top, bot)) return;
+      if (jump && bot - top < PH() * .6) return;                         // 몸 70%가 들어갈 만큼 키가 있는 창만 (낮은 창은 늘 빗나감)                     // 2026-12-06 '살짝 걸쳤는데도 밂': 서서 밀려면 몸 대부분이 창 옆면에 닿아야
       for (const s of [1, -1]) {
         const side = s > 0 ? w.offsetLeft : w.offsetLeft + ww, at = side - s * (jump ? half + rnd(60, 200) : half);   // 붙어 설 자리 (뛰어 박을 땐 100px 뒤 도움닫기 자리)
         if (s * ((jump ? side - s * half : at) - pet.x) < 0 && Math.abs(at - pet.x) > 4) continue;   // 창 반대편이면 안 됨 (뛰어 박을 땐 도움닫기 자리와 창 사이에 있어도 됨)   // 창 반대편 (이미 창을 지나침)
@@ -2360,7 +2362,7 @@ let noT; $('donCancel').addEventListener('click', e => {
           b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
           if (s * (pet.x + s * half - side()) >= 0) {
             pet.x = side() - s * half;
-            if (pet.y - PH() * .3 > w.offsetTop && pet.y - PH() * .7 < w.offsetTop + w.offsetHeight) {   // 진짜 닿음
+            if (bodyIn(pet.y, w.offsetTop, w.offsetTop + w.offsetHeight)) {   // 몸 대부분이 창 높이 안 = 옆면에 닿음
               const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft, d = s * Math.max(0, Math.min(room, Math.abs(b.vx) * rnd(14, 18), 240));   // 거리 = 날아온 가로 속도 (도움닫기 짧으면 조금)
               slideWin(w, Math.round(d), () => delete w.dataset.side); quake(4, 230); if (window.activate) activate(w); pet.sx = 1; pet.sy = 1; pet.f = HOP() + 20;   /* 떨어질 땐 평소 쭈랭이 떨어지는 모습 (사용자 2026-12-06 '찌그러져 보임') */
             } else delete w.dataset.side;                                 // 안 닿으면 그냥 떨어짐 (허공 박치기 없음)
@@ -2584,6 +2586,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (u < 1) requestAnimationFrame(step); else { delete w.dataset.bonk; done && done(); } };
     requestAnimationFrame(step);
   }
+  const bodyIn = (y, top, bot) => { const a = y - PH() * .85, b = y - PH() * .05; return Math.min(b, bot) - Math.max(a, top) >= (b - a) * .7; };   // 몸(발 y 기준)의 70%가 창 높이 안 = 옆면에 닿음 (모서리에 걸친 건 X)
   const splits = (total, N) => { const a = Array.from({ length: N }, () => rnd(.8, 1.2)), s = a.reduce((p, q) => p + q); return a.map(v => total * v / s); };
   /* 창 움직임은 원래 엉덩방아·박치기와 같은 물리로 (사용자 2026-12-05: '옮기는 거리가 이상, 원래 엉덩방아랑 다른 느낌')
      fallWin = dropWin과 같은 식(맞는 속도만큼 빠르게 떨어지다 중력으로 더 빨라지고, 닿으면 통통 튐) / riseWin = launch처럼 솟았다가 조금 떨어져 내려앉음 / slideWin = 확 밀려서 미끄러지다 멈춤 */
@@ -2743,7 +2746,7 @@ let noT; $('donCancel').addEventListener('click', e => {
         b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
         if (s * (pet.x + s * half - side()) >= 0) {
           pet.x = side() - s * half;
-          if (pet.y - PH() * .3 > w.offsetTop && pet.y - PH() * .7 < w.offsetTop + wh) {   // 몸통이 창 높이 안 = 진짜 닿음
+          if (bodyIn(pet.y, w.offsetTop, w.offsetTop + wh)) {             // 몸 대부분이 창 높이 안 = 옆면에 닿음
             const d = step(b.pw || 1); acts++; miss = 0;
             slideWin(w, Math.round(d)); quake(Math.abs(d) > 300 ? 7 : Math.abs(d) > 160 ? 5 : 3, 240); pet.f = HOP() + 20;   /* 떨어질 땐 평소 모습 */
             return fallFn(after, -s * rnd(1.8, 3));
@@ -2868,7 +2871,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
     } else if (now() - lastBin > 240000 && Math.random() < .004 && binTarget()) {   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
       return dive(binTarget());
-    } else if (PHS.list().length && now() - lastPhoto > 600000 && now() - lastBonk > 180000 && Math.random() < .007) {   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
+    } else if (PHS.list().length && now() - lastPhoto > 300000 && now() - lastBonk > 180000 && Math.random() < .012) {   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
     } else if (now() - lastBonk > 360000 && now() - lastPhoto > 180000 && Math.random() < .02) {   // 2026-12-06 '정신 사나움': 6분 지난 뒤 · 사진 3분 뒤 · 2% (평균 약 7~8분에 한 번)     // 박치기·엉덩방아도 드물게 (사용자 2026-12-05): 70초·12% → 4분 지난 뒤 3% (평균 약 5분에 한 번)      // 박치기(위로 날림) 또는 엉덩방아(아래로 쿵), 할 수 있는 것 중 하나
       const o = bonkTarget(), sw = slamTarget(), sd = sideTarget(), fl = !sd && Math.random() < .5 && flyTarget();   // 옆으로 밀기·몸통 박치기도 같은 자리에서 (사용자 2026-12-06), 붙을 창이 없으면 가끔 날아와 쾅
