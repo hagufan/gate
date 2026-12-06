@@ -3200,7 +3200,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const pool = surfaces();
       if (b.slam && !pool.some(s => s.el === b.slam)) pool.push({ id: b.slam.id, l: b.slam.offsetLeft + 6, r: b.slam.offsetLeft + b.slam.offsetWidth - 6, y: b.slam.offsetTop, el: b.slam });   // 가려진 창도 엉덩방아 과녁 (맞는 순간 맨 앞으로)
       /* 실수로 퐁당 (사용자 2026-12-07 '뛰어놀다 실수로'): 떨어지다가 휴지통 입구 바로 위를 지나면 그대로 빠짐. 막 튀어나온 뒤 1분은 안 빠짐 */
-      if (!b.dive && !b.slam && !b.toHome && b.vy > 0 && now() - lastBin > 60000) { const g = binGeo(); if (g && py < pet.y && pet.y >= g.rim - 220 && pet.y < g.rim - 15 && Math.abs(pet.x - g.cx) < 26 && binOpen(g) && fallIn(g)) { draw(); raf = requestAnimationFrame(tick); return; } }
+      if (!b.dive && !b.slam && !b.toHome && b.vy > 0 && now() - lastBin > 240000) {   /* 퐁당도 4분 대기 (사용자 2026-12-07 '경우가 늘어서 총 빈도가 는 거 아님?' → 혼자서는 4분 안에 두 번 안 들어감) */ const g = binGeo(); if (g && py < pet.y && pet.y >= g.rim - 220 && pet.y < g.rim - 15 && Math.abs(pet.x - g.cx) < 26 && binOpen(g) && fallIn(g)) { draw(); raf = requestAnimationFrame(tick); return; } }
       const hit = b.dive ? null : pool.filter(s => !(b.toHome && s.id !== 'home') && !(b.slam && s.el !== b.slam)).find(s => pet.x > s.l + 8 && pet.x < s.r - 8 && py <= s.y && pet.y >= s.y);
       if (hit && pet.y > 0) { pet.y = hit.y; pet.surf = hit.id; pet.sl = null;
         if (b.slam && hit.el === b.slam) { dropWin(b.slam, b.vy); land(() => idle(decide)); }   // 엉덩방아 착지: 창이 쿵 내려앉음. 조랭이는 탄 채로 같이 내려가며 꼼지락 (바로 다른 데로 뛰면 안 탄 것처럼 보임)
