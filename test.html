@@ -2225,6 +2225,12 @@ let noT; $('donCancel').addEventListener('click', e => {
     // 통 그림 칸(2px) 기준: 입구 한가운데 = 7번째 줄(빈 통) / 종이 더미 위 = 4번째 줄(찬 통). 앞 가림이 시작되는 높이(가운데) = 12번째 줄 / 7번째 줄
     return { cx: px + im.offsetLeft + im.offsetWidth / 2 - 1, top, rim: top + (full ? 8 : 14), vtop: top + (full ? 14 : 24), full };
   }
+  function binOpen() {                                                 // 휴지통 그림이 창에 조금도 안 가려졌는지 (아이콘은 늘 창 뒤라, 가려지면 통 안 쭈랭이도 창 뒤)
+    const im = T && T.querySelector('.pic > img'); if (!im) return false; const a = im.getBoundingClientRect();
+    return ![...document.querySelectorAll('#desktop > .win')].some(w => {
+      if (w.id === 'jorPop' || getComputedStyle(w).display === 'none' || w.style.visibility === 'hidden') return false;
+      const b = w.getBoundingClientRect(); return b.left < a.right - 2 && b.right > a.left + 2 && b.top < a.bottom - 2 && b.bottom > a.top + 2; });
+  }
   function binTarget(big) {
     const g = binGeo(); if (!g || !pet) return null;
     const up = pet.y - g.rim, dx = Math.abs(g.cx - pet.x);
@@ -2237,7 +2243,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function dive(g) {
     lastBin = now(); pet.dir = g.cx < pet.x ? -1 : 1;
     const gf = binGeo(true);
-    hop(g.cx, hideY(gf), 90 + Math.abs(g.cx - pet.x) * .1, 0, null, inBin, false, { ...FAR(g.cx - pet.x, pet.y - g.rim + 90), bin: true, rimY: g.top + 10 });
+    hop(g.cx, hideY(gf), 90 + Math.abs(g.cx - pet.x) * .1, 0, null, inBin, false, { ...FAR(g.cx - pet.x, pet.y - g.rim + 90), bin: true, rimY: g.top + 10, cover: !binOpen(g) });
   }
   const JCLS = ['jorOn', 'jorWig', 'jorGulp', 'jorOut', 'jEnter', 'jEnterF', 'jSq', 'jExit', 'jExitF'];
   const REALF = () => T.dataset.realFull === '1';
@@ -2287,8 +2293,9 @@ let noT; $('donCancel').addEventListener('click', e => {
     lastBin = now(); pet.curious = null; pet.surf = null; pet.sl = null; hidePop(); binIcon(true, true);
     /* 지금 떨어지는 속도 그대로 이어지게: 이미 꼭대기를 지나 e0(= 지금 속도까지 걸린 시간)만큼 떨어진 포물선으로 보고, 가로는 지금 자리에서 통 가운데까지 고르게 */
     const gf = binGeo(true), ty = hideY(gf), G = .0016, v = Math.max(.05, (pet.act.vy || 0) / 16.7), peak = pet.y - v * v / (2 * G), rimY = g.top + 10;
-    const e0 = v / G, t2 = Math.sqrt(2 * (ty - peak) / G), k = Math.min(.95, e0 / t2), x0 = (pet.x - g.cx * k) / (1 - k);
-    pet.act = { type: 'air', s: HOP(), x0, y0: pet.y, tx: g.cx, ty, peak, G, t1: 0, t2, t: now() - e0, surfId: null, next: inBin, bin: true, rimY };
+    /* 사용자 2026-12-07 '들어가는 애니메이션이 안 되고 뿅 사라짐': 작아지기·가로 휘기를 dive와 같은 식(tRim)으로, 단 시작은 지금(e0)부터 입구까지 */
+    const e0 = v / G, t2 = Math.sqrt(2 * (ty - peak) / G), tr = Math.max(e0 + 60, Math.sqrt(2 * Math.max(0, rimY - peak) / G)), c = 1 - (1 - e0 / tr) ** 1.6, x0 = (pet.x - g.cx * c) / (1 - c);
+    pet.act = { type: 'air', s: HOP(), x0, y0: pet.y, tx: g.cx, ty, peak, G, t1: 0, t2, t: now() - e0, surfId: null, next: inBin, bin: true, rimY, tRim: tr, e0 };
     pet.cancelLift = true; return true;
   }
   function dropIn() {                                                  // 도움닫기 없이: 놓은 자리에서 살짝 떴다가 하나의 포물선으로 통 입구에 쏙 (dive와 같은 'air' 동작)   // 쭈랭이(캐릭터)를 잡아 넣으면 혼자 뛰어든 것처럼 휴지통 목록에만, JORAENG.exe 이름은 그대로. 이름이 사라지는 건 아이콘(파일)을 넣었을 때만 (사용자 2026-12-05)
@@ -2939,7 +2946,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (pet.want) {                                              // 버튼으로 부탁받은 것: 할 수 있는 자리면 바로
       const o = pet.want.kind === 'slam' ? slamTarget(true) : bonkTarget(true);
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
-    } else if (!pet.curious && now() - lastBin > 240000 && Math.random() < .011 && binGeo()) {   /* 휴지통: 멀리서 갑자기 저격하듯 뛰어들지 않음 (사용자 2026-12-07 '뛰어놀다 실수로, 호기심으로 들어가야지'). 4분 지난 뒤 1.1%로 '궁금해짐' → 놀면서 통 쪽으로 슬금슬금 → 가까워지면 기웃(꼼지락) 후 쏙. 평균 약 10분에 한 번 */
+    } else if (!pet.curious && now() - lastBin > 240000 && Math.random() < .011 && binGeo() && binOpen(binGeo())) {   /* 휴지통: 멀리서 갑자기 저격하듯 뛰어들지 않음 (사용자 2026-12-07 '뛰어놀다 실수로, 호기심으로 들어가야지'). 4분 지난 뒤 1.1%로 '궁금해짐' → 놀면서 통 쪽으로 슬금슬금 → 가까워지면 기웃(꼼지락) 후 쏙. 평균 약 10분에 한 번 */
       pet.curious = { until: now() + 70000 };
     } else if (PHS.list().length && now() - lastPhoto > 180000 && now() - lastBonk > 90000 && Math.random() < .025) {   /* 2026-12-07: 5분·1.2% → 3분·2.5% */   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
@@ -2951,7 +2958,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     }
     if (pet.curious && !pet.want) {                                     // 휴지통이 궁금함: 통 쪽으로 옮겨 다님 (가끔 멈칫하며). 70초 안에 못 가면 잊어버림
       const g = binGeo();
-      if (!g || now() > pet.curious.until) pet.curious = null;
+      if (!g || !binOpen(g) || now() > pet.curious.until) pet.curious = null;
       else {
         const dy = pet.y - g.rim;
         /* 통 앞: 한두 번 방방 뛰놀다가 그 기세로 쏙 (사용자 2026-12-07 '점프하면서 뛰놀다가 들어가는 느낌') */
@@ -2988,7 +2995,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const s = surfById(pet.surf); if (!s) return fall();
       if (n-- <= 0 || pet.party) return decide();
       let nx = pet.x + pet.dir * rnd(64, 88);                         // 사용자 2026-12-05 '한 걸음이 너무 짧다': 36~52 → 64~88px
-      { const g = now() - lastBin > 240000 && binGeo(); if (g && Math.abs(nx - g.cx) < 60 && pet.y - g.rim > -40 && pet.y - g.rim < 200 && Math.random() < .15) return dive(g); }   // 통 옆을 지나다 실수로 쏙 (사용자 2026-12-07 '뛰어놀다 실수로')
+      { const g = now() - lastBin > 240000 && binGeo(); if (g && Math.abs(nx - g.cx) < 60 && pet.y - g.rim > -40 && pet.y - g.rim < 200 && Math.random() < .15 && binOpen(g)) return dive(g); }   // 통 옆을 지나다 실수로 쏙 (사용자 2026-12-07 '뛰어놀다 실수로')
       if (nx < s.l + 20 || nx > s.r - 20) {                            // 가장자리: 창이면 40%, 작업 표시줄(화면 끝)이면 50% 확률로 걸어 나가 떨어짐
         if (Math.random() < (s.edge ? .5 : .4)) return offEdge(s, nx);   // 걸어 나가면 떨어짐 (세기는 매번 다름)
         pet.dir = -pet.dir; nx = pet.x + pet.dir * rnd(64, 88);
@@ -3089,7 +3096,8 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (b.bin && !pet.inPic && e > b.t1 && pet.y >= b.rimY && binGeo()) enterBin();   // 입구를 지나는 순간부터 통 그림 사이에 그림
       if (b.bin) {                                                      // 휴지통으로 뛰어들 때: 날면서 구멍 크기로 작아지고, 빠를수록 길쭉, 내려오며 입구에 맞춰 살짝 홀쭉 (도트 칸 위에 변형)
         const v = b.G * (e - b.t1);
-        const dn = Math.max(0, Math.min(1, (e - b.t1) / Math.max(1, (b.tRim || b.t1 + b.t2) - b.t1)));   // 꼭대기 → 입구까지 0~1
+        const d0 = Math.max(b.t1, b.e0 || 0), dn = Math.max(0, Math.min(1, (e - d0) / Math.max(1, (b.tRim || b.t1 + b.t2) - d0)));   // 꼭대기(떨어지다 퐁당이면 걸린 순간) → 입구까지 0~1
+        if (b.cover && e > b.t1) pet.behind = true;                     // 통이 창에 가려져 있으면(단추로 부탁) 꼭대기부터 창 뒤로 내려가 쏙
         pet.k = 1 - (1 - K_IN) * dn ** 1.5;                             // 사용자: '너무 작아지며 사라져서 이상' → 0.55배까지만, 내려오는 동안에만
         // 사용자: '들어갈 때 깜빡거림' → 입구에서 통 안 그림(반 크기, 안 늘임)으로 바뀌는 순간 늘임이 뚝 풀려서 튀었음 → 입구에 가까워질수록 늘임을 0으로
         const s2 = Math.min(.25, Math.abs(v) * .4) * (1 - dn * dn);
@@ -3190,7 +3198,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const pool = surfaces();
       if (b.slam && !pool.some(s => s.el === b.slam)) pool.push({ id: b.slam.id, l: b.slam.offsetLeft + 6, r: b.slam.offsetLeft + b.slam.offsetWidth - 6, y: b.slam.offsetTop, el: b.slam });   // 가려진 창도 엉덩방아 과녁 (맞는 순간 맨 앞으로)
       /* 실수로 퐁당 (사용자 2026-12-07 '뛰어놀다 실수로'): 떨어지다가 휴지통 입구 바로 위를 지나면 그대로 빠짐. 막 튀어나온 뒤 1분은 안 빠짐 */
-      if (!b.dive && !b.slam && !b.toHome && b.vy > 0 && now() - lastBin > 60000) { const g = binGeo(); if (g && py <= g.top && pet.y >= g.top && Math.abs(pet.x - g.cx) < 22 && fallIn(g)) { draw(); raf = requestAnimationFrame(tick); return; } }
+      if (!b.dive && !b.slam && !b.toHome && b.vy > 0 && now() - lastBin > 60000) { const g = binGeo(); if (g && py < pet.y && pet.y >= g.rim - 220 && pet.y < g.rim - 15 && Math.abs(pet.x - g.cx) < 26 && binOpen(g) && fallIn(g)) { draw(); raf = requestAnimationFrame(tick); return; } }
       const hit = b.dive ? null : pool.filter(s => !(b.toHome && s.id !== 'home') && !(b.slam && s.el !== b.slam)).find(s => pet.x > s.l + 8 && pet.x < s.r - 8 && py <= s.y && pet.y >= s.y);
       if (hit && pet.y > 0) { pet.y = hit.y; pet.surf = hit.id; pet.sl = null;
         if (b.slam && hit.el === b.slam) { dropWin(b.slam, b.vy); land(() => idle(decide)); }   // 엉덩방아 착지: 창이 쿵 내려앉음. 조랭이는 탄 채로 같이 내려가며 꼼지락 (바로 다른 데로 뛰면 안 탄 것처럼 보임)
