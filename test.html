@@ -3172,7 +3172,9 @@ let noT; $('donCancel').addEventListener('click', e => {
   pop.innerHTML = '<div class="title"><img class="ic" src="assets/w9x/joraeng-icon.png" alt=""><span class="tt">JORAENG.exe</span></div><div class="msg"></div>';
   D.appendChild(pop);
   function talk() {
-    if (pet.mode === 'roam' && pet.surf && pet.act && pet.act.type !== 'air' && pet.act.type !== 'thrown') { const sid = pet.surf; hop(pet.x, pet.y, 46, 520, sid, () => land(decide, true), true); }
+    /* 점프 중(웅크림·공중·착지)에 또 누르면 점프는 다시 안 하고 말만 바꿈 (사용자 2026-12-07 '연타하면 덜덜거림' = 누를 때마다 웅크림이 처음부터 다시 시작돼서 떨렸음).
+       pet.tj = 이 점프가 끝날 때까지(잡거나 던져서 끊겨도 3초 뒤엔 풀림) */
+    if (pet.mode === 'roam' && pet.surf && pet.act && pet.act.type !== 'air' && pet.act.type !== 'thrown' && !(pet.tj > now())) { const sid = pet.surf; pet.tj = now() + 3000; hop(pet.x, pet.y, 46, 520, sid, () => land(() => { pet.tj = 0; decide(); }, true), true); }
     pats++; let i; do i = Math.floor(Math.random() * LINES_J.length); while (i === lastJ); lastJ = i;
     say(pats % 3 === 0 ? `${pats}번째 쓰담 고마워` : LINES_J[i]);
   }
