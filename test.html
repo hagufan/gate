@@ -3601,6 +3601,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #propw .propHead img { width: 48px; height: 40px; object-fit: contain; image-rendering: pixelated; }
   #propw .propHead span { font-weight: bold; overflow-wrap: anywhere; }
   #propw hr { border: 0; border-top: 1px solid var(--sh); border-bottom: 1px solid var(--hi); margin: 10px 0; }
+  #propw td, #propw .propHead span { user-select: text; -webkit-user-select: text; cursor: text; }   /* 위치·이름 글자를 끌어 골라 복사 → 폴더 창 주소 칸에 붙여넣기 (사용자 2026-12-06) */
   #propw table { border-collapse: collapse; width: 100%; } #propw th { text-align: left; font-weight: normal; padding: 2px 10px 2px 0; white-space: nowrap; vertical-align: top; color: #4a4070; } #propw td { padding: 2px 0; overflow-wrap: anywhere; word-break: break-all; }
   #propw .propBtns { display: flex; justify-content: flex-end; margin: 8px; } #propw .propBtns .pbtn { min-width: 74px; justify-content: center; cursor: pointer; }
   #deskMenu hr { border: 0; border-top: 1px solid var(--sh); border-bottom: 1px solid var(--hi); margin: 3px 2px; }
@@ -4236,9 +4237,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     return DOT[key] = r;
   }
   function intSize(k) {                                  // 목록 아이콘을 정수 배율로 (사용자 2026-12-06 '믹셀 안 되게')
-    let w, h; if (isDir(k)) { w = 33; h = 26; } else { const im = icons[k].querySelector('img'); w = im.naturalWidth; h = im.naturalHeight; } if (!w || !h) return '';
+    let w, h; if (isDir(k) || k === 'photos') { w = 33; h = 26; } else { const im = icons[k].querySelector('img'); w = im.naturalWidth; h = im.naturalHeight; } if (!w || !h) return '';
     const B = 52; let W, Hh;
-    if (isDir(k)) { W = w; Hh = h; }   /* 폴더 = 다른 아이콘처럼 바탕화면의 절반 (33x26, 1배) */
+    if (isDir(k) || k === 'photos') { W = w; Hh = h; }   /* 사진 폴더도 목록용 33x26 (사용자 2026-12-06 '사진 아이콘 너무 작음') / 폴더 = 다른 아이콘처럼 바탕화면의 절반 (33x26, 1배) */
     else if (w <= B && h <= B) { const n = Math.max(1, Math.floor(Math.min(B / w, B / h))); W = w * n; Hh = h * n; }
     else { const d = dotOf(icons[k].querySelector('img')), dw = w / d, dh = h / d; if (dw > B || dh > B) return '';   /* 큰 도트 그림(2px·3px 도트): 도트당 n px */
       const n = Math.max(1, Math.floor(Math.min(B / dw, B / dh))); W = dw * n; Hh = dh * n; }
@@ -4256,7 +4257,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     drawTree();
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
-    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1207d` : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
+    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206a' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
     $('dirStat').textContent = `개체 ${d.items.length}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
   }
