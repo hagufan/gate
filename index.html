@@ -3411,7 +3411,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   J.addEventListener('mouseenter', hoverStart);
   J.addEventListener('mouseleave', hoverEnd);
   // 사용자 2026-12-05: 다른 아이콘처럼 한 번 클릭으로 꺼냄/집으로 (끌어서 옮긴 뒤의 클릭은 아이콘 끌기 쪽에서 막음). 시작 메뉴는 그대로 dblclick 이벤트를 보내므로 둘 다 받음
-  const jorToggle = e => { e.preventDefault(); if (locked) return; if (pet) goHome(); else { const i = hov ? hov.i : 0; hoverEnd(); spawn(undefined, i); } };
+  const jorToggle = e => { e.preventDefault(); if (locked) return; if (pet) return; else {   /* 이미 나와 있으면 아무것도 안 함 — 윈도우처럼 '실행'만, 끄기는 우클릭 메뉴·트레이 (사용자 2026-12-07 '글자 더블클릭하면 꺼지는데 그거 없도록') */ const i = hov ? hov.i : 0; hoverEnd(); spawn(undefined, i); } };
   J.addEventListener('click', jorToggle);
   /* 알림 영역 쭈랭이 (사용자 2026-12-07): 나와 있으면 누르면 걸어서 집으로, 아이콘 속이면 꺼냄. 우클릭 = 쭈랭이 메뉴. 고정 중이면 누르기도 메뉴 */
   { const TJ = $('trayJor');
@@ -3500,6 +3500,9 @@ function setLive(v) {
 let glowT = 0;
 /* 실제 방송 상태 (사용자 2026-12-05 '방송 켜지면 빛나고 꺼지면 꺼지게'): github.io에서 치지직에 직접 물으면 403 → Cloudflare Worker 중계({live}).
    실패하면 조용히 꺼진 간판 그대로. 확인용 ?live=1·버튼은 그대로 둠 */
+/* 바탕화면 안쪽 스크롤 막기 (사용자 2026-12-07 '마우스 올리니까 쭈랭이가 아이콘 한 칸 위로 올라감'): 움직이는 배경(#liveWall, 1661px)이 바탕화면(1561px)보다 길어서
+   바탕화면이 안쪽으로 최대 100px 밀릴 수 있었음(overflow:hidden이어도 포커스·끌기 등으로 밀림) → 그러면 아이콘·창은 올라가 보이고 쭈랭이 위치 계산은 두 배로 어긋남. 밀리는 즉시 0으로 */
+{ const D0 = document.getElementById('desktop'); D0.addEventListener('scroll', () => { if (D0.scrollTop || D0.scrollLeft) { D0.scrollTop = 0; D0.scrollLeft = 0; } }); }
 (function chzzkLive() {
   const RELAY = 'https://hagu-onair.sch1015.workers.dev/';                                                    // Cloudflare Worker 주소 (web/onair-worker/worker.js). 비어 있으면 아무것도 안 물음
   const URL_ = RELAY;
