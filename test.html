@@ -968,7 +968,7 @@ $('gPick').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ==
    지우면 휴지통으로 → '복원'으로 되살림. '휴지통 비우기'를 하면 하구 사진은 '기본 배치로'·'처음 배치로'에서 되살아나고, 내 사진은 영영 지워짐.
    기본 배치로·처음 배치로를 해도 내 사진은 남음 (초기화가 아님). 쭈랭이는 지금 폴더에 있는 사진만 들고 옴 */
 const PHS = (() => {
-  const PV = '1206b', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
+  const PV = '1206c', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
   let base = [], mine = [], st = { bin: [], gone: [], out: [] }, loaded = false;   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; st.out = Array.isArray(v.out) ? v.out.filter(i => typeof i === 'string') : []; } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
