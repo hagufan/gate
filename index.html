@@ -4468,14 +4468,14 @@ setLive(false);
     const used = new Set(Object.keys(icons).filter(k => k !== 'vir' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
     const wins = [...D.querySelectorAll(':scope > .win')].filter(w => w.offsetParent && !w.dataset.closed && !w.dataset.min && getComputedStyle(w).visibility !== 'hidden');
     /* 2026-12-06 '너무 휴지통 창 뒤에만': 전엔 가려진 빈칸 전부에서 뽑아 큰 창(휴지통) 뒤가 거의 늘 걸렸음 → 창을 먼저 똑같은 확률로 고르고 그 뒤 빈칸 중 랜덤.
-       곧 닫을 창(휴지통·등록 정보·오류 창 등)은 다른 창이 있으면 빼고, 방금 숨었던 창도 되도록 피함 */
-    const cur = cellKey(cellOf(a)), SOON = new Set(['bin', 'propw', 'jorErr', 'shutw', 'keepw', 'dispw']), byWin = new Map(), hid = [];
+       어느 창이든(휴지통 창 포함) 같은 확률 (사용자 2026-12-06 '아무 창이든 상관없는데 고르게 랜덤'), 방금 숨었던 창만 70% 피함 */
+    const cur = cellKey(cellOf(a)), byWin = new Map(), hid = [];
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
       if (used.has(q + ',' + r) || cellKey([q, r]) === cur) continue;
       const x = X0 + q * CW, y = Y0 + r * RH;
       for (const w of wins) if (x >= w.offsetLeft && y >= w.offsetTop && x + aw <= w.offsetLeft + w.offsetWidth && y + ah <= w.offsetTop + w.offsetHeight) { if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push([q, r]); hid.push([q, r]); }
     }
-    let ws = [...byWin.keys()]; const keep = ws.filter(w => !SOON.has(w.id)); if (keep.length) ws = keep;
+    let ws = [...byWin.keys()];
     const fresh = ws.filter(w => w.id !== hideVir.last); if (fresh.length && Math.random() < .7) ws = fresh;   // 70%는 방금 숨었던 창 말고 (늘 번갈아 가면 뻔함)
     const pw = ws.length ? ws[Math.floor(Math.random() * ws.length)] : null; if (pw) hideVir.last = pw.id;
     const cs = pw ? byWin.get(pw) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
