@@ -169,8 +169,9 @@
     box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
   #tray img { display: block; image-rendering: pixelated; flex: none; }   /* 알림 영역 (사용자 2026-12-07): 쭈랭이(원래 작은 아이콘) · 치지직 방송 상태(꺼짐 회색 / 켜짐 로고 색) · 95 트레이 스피커 색만 바꾼 것. 그림 art/_draw_tray_icons.py */
   #tray #trayJor, #tray #trayChz { cursor: pointer; }
-  #tray { margin-left: auto; height: 22px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 2px; flex: none; white-space: nowrap; }   /* 아이콘끼리는 진짜 95·98처럼 2px로 붙임 (사용자 2026-12-07 '원래는 다닥다닥'), 시계 앞만 띄움 */
-  #tray #clock { margin-left: 5px; }   /* 작업 표시줄 단추가 많아도 시계 칸은 안 줄어듦 → '오후 12:00'이 두 줄로 안 갈림 (사용자 2026-12-06) */
+  #tray { margin-left: auto; height: 22px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }   /* 아이콘 간격 6px (사용자 2026-12-07: 2px로 붙였더니 '다닥다닥 별로'), 시계 앞은 조금 더 */
+  #tray #clock { margin-left: 3px; }
+  .dtip.ttip { width: auto; white-space: nowrap; }   /* 알림 영역 이름표 (사용자 2026-12-07 '윈도우처럼 올리면 뭔지 뜨게, 우리 색으로') */   /* 작업 표시줄 단추가 많아도 시계 칸은 안 줄어듦 → '오후 12:00'이 두 줄로 안 갈림 (사용자 2026-12-06) */
 
   /* ===== 사용자 2026-12-04 수정: 단추는 연보라, 제목 줄 크게, 아이콘 2배 ===== */
   .btn, .cb, .tb, .pbtn, #start, .task { --face: #e2c8ff; --hi: #f6ecff; --lt: #ecdcff; --sh: #a493be; --dk: #3a3550; }
@@ -726,7 +727,7 @@
     <div class="task btn" data-w="omok" style="display:none"><i class="omIc"></i><span>오목</span></div>
     <div class="task btn" data-w="game" style="display:none"><i class="hrIc"></i><span>하구 점프</span></div>
     <div class="task btn" data-w="gsel" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>GAME.exe</span></div>
-    <div id="tray" class="sunk1"><img id="trayJor" src="assets/w9x/joraeng-icon.png" width="16" height="17" alt="" title="JORAENG.exe" style="display:none"><img id="trayChz" src="assets/w9x/tray-chzzk-off.png" width="16" height="16" alt="" title="하구 방송 꺼짐"><img id="traySpk" src="assets/w9x/tray-spk.png" width="16" height="16" alt="" title="볼륨"><span id="clock">오후 12:00</span></div>
+    <div id="tray" class="sunk1"><img id="trayJor" src="assets/w9x/tray-jor-off.png" width="16" height="17" alt="" data-tip="쭈랭이 - 집에서 쉬는 중"><img id="trayChz" src="assets/w9x/tray-chzzk-off.png" width="16" height="16" alt="" data-tip="치지직 - 방송 꺼짐"><img id="traySpk" src="assets/w9x/tray-spk.png" width="16" height="16" alt="" data-tip="볼륨"><span id="clock">오후 12:00</span></div>
   </div>
 </div>
 
@@ -3317,13 +3318,15 @@ let noT; $('donCancel').addEventListener('click', e => {
   // 사용자 2026-12-05: 다른 아이콘처럼 한 번 클릭으로 꺼냄/집으로 (끌어서 옮긴 뒤의 클릭은 아이콘 끌기 쪽에서 막음). 시작 메뉴는 그대로 dblclick 이벤트를 보내므로 둘 다 받음
   const jorToggle = e => { e.preventDefault(); if (locked) return; if (pet) goHome(); else { const i = hov ? hov.i : 0; hoverEnd(); spawn(undefined, i); } };
   J.addEventListener('click', jorToggle);
-  /* 알림 영역 쭈랭이 (사용자 2026-12-07): 누르면 걸어서 집으로. 우클릭 = 쭈랭이 메뉴. 고정 중이면 누르기도 메뉴 */
+  /* 알림 영역 쭈랭이 (사용자 2026-12-07): 나와 있으면 누르면 걸어서 집으로, 아이콘 속이면 꺼냄. 우클릭 = 쭈랭이 메뉴. 고정 중이면 누르기도 메뉴 */
   { const TJ = $('trayJor');
     const trayMenu = ev => { openMenu(ev, menuItems()); const tb = $('taskbar'); if (tb) menu.style.top = Math.max(0, Math.min(menu.offsetTop, tb.offsetTop - menu.offsetHeight - 2)) + 'px'; };   // 95처럼 작업 표시줄 바로 위에 열림
-    TJ.addEventListener('click', ev => { if (locked) return trayMenu(ev); if (pet) walkHome(); });
-    TJ.addEventListener('contextmenu', ev => { if (pet) trayMenu(ev); else ev.preventDefault(); });
-    /* 쭈랭이가 나와 있을 때(= 켜져 있을 때)만 알림 영역에 보임. 아이콘 속 = 꺼진 것 → 사라짐 (사용자 2026-12-07 '아이콘에 있으면 꺼진 거, 나온 거면 켜진 거'. 진짜 윈도우도 끄면 사라짐) */
-    const sync = () => { TJ.style.display = document.getElementById('pet') ? '' : 'none'; };
+    const onDesk = () => J.offsetParent && !J.classList.contains('binned');
+    TJ.addEventListener('click', ev => { if (locked) return trayMenu(ev); if (pet) walkHome(); else if (onDesk()) spawn(); });
+    TJ.addEventListener('contextmenu', ev => { if (pet || onDesk()) trayMenu(ev); else ev.preventDefault(); });
+    /* 나와 있음(켜짐) = 원래 색, 아이콘 속(꺼짐) = 회색 (사용자 2026-12-07 '아이콘에 있으면 꺼진 거, 나온 거면 켜진 거' + '사라지는 것보다 회색이 나음').
+       꺼져 있을 때 누르면 꺼냄 (JORAENG.exe가 휴지통·폴더 속이면 안 꺼냄) */
+    const sync = () => { const on = !!document.getElementById('pet'); TJ.src = 'assets/w9x/' + (on ? 'joraeng-icon.png' : 'tray-jor-off.png'); TJ.dataset.tip = on ? '쭈랭이 - 나와서 노는 중' : '쭈랭이 - 집에서 쉬는 중'; };
     new MutationObserver(sync).observe(D, { childList: true }); sync(); }   // 마우스는 더블클릭 → (바탕화면 아이콘 규칙이 click을 다시 보냄), 터치는 한 번
   setLock(locked);
   (function waitM() { if (!M) return setTimeout(waitM, 50); if (locked) spawn(locked); })();   // 고정돼 있으면 처음부터 아이콘 자리에서 꼼지락
@@ -3367,13 +3370,28 @@ function onairFlick(seq) {
   const step = () => { if (tok !== flickTok) return; const [st, ms] = seq[i++]; ic.dataset.s = st; if (i < seq.length) setTimeout(step, ms); };
   step();
 }
+/* 알림 영역 이름표: 마우스를 잠깐 올리면 아이콘 위에 '치지직 - 방송 중' 같은 한 줄 (사용자 2026-12-07 '윈도우처럼, 우리 색으로'). 모양은 디스플레이 창 도움말(.dtip)과 같음 */
+(() => {
+  const D = document.getElementById('desktop'); let tip = null, tm = 0, cur = null;
+  const hide = () => { clearTimeout(tm); cur = null; if (tip) { tip.remove(); tip = null; } };
+  const show = el => { const r = el.getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+    if (!tip) { tip = document.createElement('div'); tip.className = 'dtip ttip'; D.appendChild(tip); }
+    tip.textContent = el.dataset.tip || '';
+    tip.style.left = Math.max(2, Math.min(D.offsetWidth - tip.offsetWidth - 2, (r.left + r.width / 2 - dr.left) * k - tip.offsetWidth / 2)) + 'px';
+    tip.style.top = Math.round((r.top - dr.top) * k - tip.offsetHeight - 6) + 'px'; };
+  document.querySelectorAll('#tray img').forEach(el => {
+    el.addEventListener('mouseenter', () => { hide(); cur = el; tm = setTimeout(() => show(el), 400); });
+    el.addEventListener('mouseleave', hide); el.addEventListener('pointerdown', hide);
+    new MutationObserver(() => { if (tip && cur === el) show(el); }).observe(el, { attributes: true, attributeFilter: ['data-tip'] });   // 떠 있는 동안 상태가 바뀌면 글도 바뀜
+  });
+})();
 document.getElementById('trayChz').addEventListener('click', () => { const a = document.querySelector('.dicon[data-id=chzzk]'); if (a) window.open(a.href, '_blank', 'noopener'); });   // 알림 영역 치지직 = 하구 채널로
 function setLive(v) {
   const was = LIVE; LIVE = v; const ic = document.getElementById('onairIc');
   ic.classList.toggle('live', v); document.getElementById('onair').classList.toggle('live', v);
   const b = document.getElementById('liveBtn'); b.textContent = v ? '방송 끄기' : '방송 켜기'; b.classList.toggle('on', v);
   if (!v) { clearTimeout(glowT); ic.classList.remove('glow'); }
-  { const t = document.getElementById('trayChz'); t.src = 'assets/w9x/tray-chzzk-' + (v ? 'on' : 'off') + '.png'; t.title = v ? '하구 방송 중! (누르면 보러 가기)' : '하구 방송 꺼짐'; }   // 알림 영역 치지직: 꺼짐 회색 / 켜짐 로고 색
+  { const t = document.getElementById('trayChz'); t.src = 'assets/w9x/tray-chzzk-' + (v ? 'on' : 'off') + '.png'; t.dataset.tip = v ? '치지직 - 방송 중' : '치지직 - 방송 꺼짐'; }   // 알림 영역 치지직: 꺼짐 회색 / 켜짐 로고 색
   if (v && !was) { onairFlick(seqStart()); window.jorBangOn && window.jorBangOn(); }   // 쭈랭이 뱅온 축하 (한 번만)
   else if (!v && was) onairFlick([['dim', R(60, 100)], ['off', 0]]);   // 끌 때는 잔불 한 번
   else if (!v) ic.dataset.s = 'off';
