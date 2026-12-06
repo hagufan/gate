@@ -2327,7 +2327,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const jump = !(bot > cur.y - 12);                                  // 창이 몸통보다 위 = 뛰어올라 박치기
       if (!(top < cur.y - 30) || bot < cur.y - 420) return;              // 몸통 높이에 창이 있거나, 뛰어서 닿는 높이여야
       for (const s of [1, -1]) {
-        const side = s > 0 ? w.offsetLeft : w.offsetLeft + ww, at = side - s * (jump ? half + 100 : half);   // 붙어 설 자리 (뛰어 박을 땐 100px 뒤 도움닫기 자리)
+        const side = s > 0 ? w.offsetLeft : w.offsetLeft + ww, at = side - s * (jump ? half + rnd(60, 200) : half);   // 붙어 설 자리 (뛰어 박을 땐 100px 뒤 도움닫기 자리)
         if (s * ((jump ? side - s * half : at) - pet.x) < 0 && Math.abs(at - pet.x) > 4) continue;   // 창 반대편이면 안 됨 (뛰어 박을 땐 도움닫기 자리와 창 사이에 있어도 됨)   // 창 반대편 (이미 창을 지나침)
         if (at < cur.l + 10 || at > cur.r - 10 || at < 20 || at > DW - 20) continue;
         if (!big && Math.abs(at - pet.x) > 320) continue;
@@ -2356,7 +2356,7 @@ let noT; $('donCancel').addEventListener('click', e => {
           if (s * (pet.x + s * half - side()) >= 0) {
             pet.x = side() - s * half;
             if (pet.y - PH() * .3 > w.offsetTop && pet.y - PH() * .7 < w.offsetTop + w.offsetHeight) {   // 진짜 닿음
-              const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft, d = s * Math.min(room, Math.abs(o.T - o.L0) * rnd(.8, 1.2));
+              const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft, d = s * Math.max(0, Math.min(room, Math.abs(b.vx) * rnd(14, 18), 240));   // 거리 = 날아온 가로 속도 (도움닫기 짧으면 조금)
               slideWin(w, Math.round(d), () => delete w.dataset.side); quake(4, 230); if (window.activate) activate(w); pet.sx = 1; pet.sy = 1; pet.f = HOP() + 20;   /* 떨어질 땐 평소 쭈랭이 떨어지는 모습 (사용자 2026-12-06 '찌그러져 보임') */
             } else delete w.dataset.side;                                 // 안 닿으면 그냥 떨어짐 (허공 박치기 없음)
             fall(-s * rnd(1.6, 2.6)); return;
@@ -2416,7 +2416,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = HOP() + 15; pet.sx = 1; pet.sy = 1;   // 몸을 쭉 뻗고 날아감
       if (s * (pet.x + s * half - side()) >= 0) {                         // 쾅
         pet.x = side() - s * half; const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft;
-        slideWin(w, s * Math.round(Math.min(room, rnd(140, 260))), () => delete w.dataset.side); quake(7, 260); if (window.activate) activate(w);
+        slideWin(w, s * Math.round(Math.min(room, rnd(120, 220))), () => delete w.dataset.side); quake(6, 260); if (window.activate) activate(w);
         pet.sx = 1; pet.sy = 1; fall(-s * 2.6); pet.act.vy = -5.5; pet.f = HOP() + 27;
       }
     } };
@@ -2425,14 +2425,14 @@ let noT; $('donCancel').addEventListener('click', e => {
     lastBonk = now(); const dir = o.tx !== pet.x ? Math.sign(o.tx - pet.x) : (Math.random() < .5 ? -1 : 1);
     pet.dir = dir;
     // 점프 힘은 늘 같음(560px 솟을 힘, 멀리 크게 뛸 땐 그보다 조금 더). 올라가는 도중 머리가 닿는 순간 꽝 → 창이 가까울수록 세게, 높이 있을수록 힘이 빠져 약하게 (사용자)
-    const rise = o.rise, L = Math.max(560, rise + 60), power = Math.sqrt((L - rise) / L);   // power = 닿을 때 속도 / 뛸 때 속도 (가까우면 ~1, 멀면 ~0.3)
+    const rise = o.rise, extra = Math.random() < .3 ? rnd(250, 450) : rnd(60, 200), L = rise + extra, power = Math.min(1, Math.sqrt(extra / 500));   // 2026-12-06 '낮게 뛰어도 많이 이동': power = 머리가 닿을 때 남은 속도 (살짝 뛰면 ~0.35, 힘껏 ~0.95)
     lastWin = o.w.id;
     hop(o.tx, o.b + apexHead(), L - rise, 0, null, () => fall(), false, { hitB: o.b, hitW: o.w, cx: o.tx, onHit: () => { launch(o.w, dir, power); quake(2 + 5 * power, 220 + 220 * power); fall(-dir * (.8 + 1.4 * power)); } });   // 창은 가던 쪽으로, 조랭이는 반대로 튕김
   }
   function launch(w, dir, power = 1) {
     w.dataset.bonk = 1; if (window.activate) activate(w);
     const DW = D.clientWidth, floor = D.clientHeight - TB.offsetHeight;
-    let x = w.offsetLeft, y = w.offsetTop, vx = dir * rnd(350, 700) * (.35 + .65 * power), vy = -rnd(550, 800) * (.3 + .7 * power), t0 = now(), bounces = 0, stop = false;
+    let x = w.offsetLeft, y = w.offsetTop, vx = dir * rnd(260, 520) * (.25 + .75 * power), vy = -rnd(500, 760) * (.25 + .75 * power), t0 = now(), bounces = 0, stop = false;
     const land = Math.max(10, Math.min(floor - w.offsetHeight, y + rnd(-40, 160)));   // 다시 떨어질 높이 (원래 자리 근처)
     const cancel = () => { stop = true; }; w.querySelector('.title').addEventListener('pointerdown', cancel, { once: true });   // 날아가는 중에 잡으면 멈춤
     const step = () => {
@@ -2473,7 +2473,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       // 사용자: 추천영상 창에 가려진 창은 박치기·엉덩방아가 안 됨 → 가려서 발판이 없어도 창 전체 폭을 과녁으로. 맞는 순간 그 창이 맨 앞으로 옴
       const sf = surfById(w.id) || { l: w.offsetLeft + 6, r: w.offsetLeft + w.offsetWidth - 6 };
       if (onTB) { c0.push({ w, tx: rnd(sf.l + 30, Math.max(sf.l + 31, sf.r - 30)), fromTop: true }); return; }   // 작업 표시줄에선: 밑으로 빠졌다가 화면 위에서 길게 떨어져 내리꽂음 (사용자)
-      const apex = w.offsetTop - 130; if (pet.y - apex < 60 || (!big && pet.y - apex > 520)) return;   // 맨 위 창이면 머리가 화면 위로 잠깐 나가도 됨
+      const apex = w.offsetTop - (Math.random() < .3 ? rnd(170, 220) : rnd(60, 140)); if (pet.y - apex < 60 || (!big && pet.y - apex > 520)) return;   // 맨 위 창이면 머리가 화면 위로 잠깐 나가도 됨
       const l = sf.l + 30, r = sf.r - 30; if (r <= l) return;
       const on = pet.surf === w.id;
       const tx = on && Math.random() < .4 ? Math.max(l, Math.min(r, pet.x)) : Math.max(l, Math.min(r, pet.x + rnd(-240, 240)));
@@ -2496,7 +2496,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     });
   }
   function dropWin(w, v = 20) {                                       // v = 엉덩이가 닿는 속도(칸/프레임). 길게 떨어질수록 빠르고 → 창이 더 많이, 화면도 더 세게 (사용자)
-    const dy = Math.min(dropRoom(w), 40 + v * 14);                       // 창 위 엉덩방아(속도 ~11) → 약 190px, 화면 위에서 길게(~25) → 약 390px
+    const dy = Math.min(dropRoom(w), 20 + .4 * v * v);                   // 2026-12-06 '낮게 뛰어도 많이 떨궈짐' → 떨어진 높이에 비례: 60px 뛰면(속도 ~7) 약 40px, 130px(~11) 약 70px, 220px(~14) 약 100px, 화면 위에서 길게(~25) 약 270px
     quake(Math.max(3, Math.min(12, v / 2.5)), 200 + v * 12);
     w.dataset.bonk = 1; if (window.activate) activate(w);   // 맞은 창은 맨 앞으로 (안 그러면 다른 창 뒤로 내려가 조랭이가 발판을 잃고 떨어짐)
     if (dy < 24) {                                                      // 내려갈 데가 없음(바닥·작업 표시줄 바로 위): 쿵 눌렸다가 튕겨 올라와 제자리 (세게 찍을수록 깊게)
@@ -2640,8 +2640,11 @@ let noT; $('donCancel').addEventListener('click', e => {
     const x = Math.round(rnd(30, DW - ww - 30)), y0 = -wh + 24, T = bandY(photoBand, wh, FLOOR());   // 고른 구역 높이까지
     w.style.left = x + 'px'; w.style.top = y0 + 'px'; watch(w);
     // 불규칙하게 (사용자 2026-12-06 '창을 옮기는 건 다 템포·세기 불규칙'): 2~5번, 번마다 뛰는 높이(60~230px)가 달라 세기가 다르고 센 만큼 많이 내려감, 쉬는 틈도 제각각
-    const NS = 1 + (Math.random() < .55 ? 1 : 0) + (Math.random() < .3 ? 1 : 0), hs = Array.from({ length: NS }, () => Math.random() < .3 ? rnd(170, 230) : rnd(60, 150)), vs = hs.map(h => Math.sqrt(2 * .446 * h));
-    const vsum = vs.reduce((a, b) => a + b), ds = vs.map(v => (T - y0) * v / vsum);
+    // 2026-12-06 '힘에 비해 너무 많이': 한 번 내려가는 거리 = 뛴 높이대로(60px 뛰면 약 110px, 230px면 약 290px). 끌어내릴 거리만큼 될 때까지 (최대 4번, 3번째부터는 높이)
+    const need = T - y0, hs = [], ds = []; let dsum = 0;
+    while (dsum < need - 40 && hs.length < 4) { const h = hs.length >= 2 || Math.random() < .3 ? rnd(170, 230) : rnd(60, 150), d = 40 + h * 1.1; hs.push(h); ds.push(d); dsum += d; }
+    for (let i = 0; i < ds.length; i++) ds[i] *= need / dsum;
+    const NS = hs.length, vs = hs.map(h => Math.sqrt(2 * .446 * h));
     pet.el.style.visibility = ''; pet.x = x + ww / 2; pet.y = y0; pet.surf = w.id; pet.sl = null; pet.cancelLift = false;
     const one = i => {
       if (i >= ds.length || !w.isConnected || w.dataset.grab) { delete w.dataset.job; return idle(decide); }
@@ -2669,7 +2672,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const b = w.offsetTop + wh, tx = Math.max(w.offsetLeft + 30, Math.min(w.offsetLeft + ww - 30, pet.x + rnd(-50, 50)));
       pet.dir = tx >= pet.x ? 1 : -1;
       const after = () => fallFn(() => { pet.act = { type: 'wait', until: now() + (Math.random() < .4 ? rnd(60, 160) : rnd(350, 1000)), next: () => bonkUp(i + 1) }; pet.f = REST; }, -pet.dir * .8);   // 바로 또 / 숨 고르고
-      hop(tx, b + apexHead(), 50, 0, null, after, false, { hitB: b, hitW: w, cx: tx, onHit: () => { quake(i === N - 1 ? 6 : 4, 260); riseWin(w, ds[i]); after(); } });
+      hop(tx, b + apexHead(), Math.max(25, Math.min(140, ds[i] * .35)), 0, null, after, false, { hitB: b, hitW: w, cx: tx, onHit: () => { quake(i === N - 1 ? 6 : 4, 260); riseWin(w, ds[i]); after(); } });
     };
     pet.act = { type: 'fn', next: now() + 300, fn(t, b) {
       if (t < b.next) return;
@@ -2702,10 +2705,12 @@ let noT; $('donCancel').addEventListener('click', e => {
     w.dataset.side = 1;
     /* (사용자 2026-12-06 '세기에 따라 이동 거리가 다르고, 일정 거리 이동하면 멈춤, 그 거리는 랜덤, 너무 많이 박거나 밀지 않게')
        T = 이번에 끌고 올 자리(화면 안 랜덤) / ACTS = 밀기·박치기 횟수 1~3번 / 번마다 세기 pw(약 .6 · 보통 1 · 세게 1.6)만큼 남은 거리를 나눠 감, 마지막 번이 남은 걸 다 */
-    let acts = 0; const ACTS = Math.random() < .3 ? 1 : Math.random() < .65 ? 2 : 3;
-    const power = () => { const r = Math.random(); return r < .3 ? 1.6 : r < .6 ? .6 : 1; };
-    const step = pw => { const left = T - w.offsetLeft; if (acts >= ACTS - 1) return left;
-      const d = left * Math.min(.8, pw * rnd(.3, .42)); return Math.abs(left - d) < 60 ? left : d; };   // 남는 게 너무 적으면 이번에 다
+    /* 2026-12-06 '힘에 비해 너무 많이 이동': 거리 = 그 번 세기 그대로 (약하게 70~130 · 보통 140~230 · 세게 240~380px), 남은 거리보다 많이는 안 감.
+       보통 2~3번이면 도착, 3번을 넘기면 4번째는 꼭 세게 */
+    let acts = 0;
+    const power = () => { if (acts >= 3) return 1.6; const r = Math.random(); return r < .35 ? 1.6 : r < .65 ? .6 : 1; };
+    const dist = pw => pw > 1.2 ? rnd(240, 380) : pw < .9 ? rnd(70, 130) : rnd(140, 230);
+    const step = pw => { const left = T - w.offsetLeft, d = Math.min(Math.abs(left), dist(pw)); return Math.abs(left) - d < 40 ? left : Math.sign(left) * d; };   // 40px 미만만 남으면 그것까지
     const enough = () => s * (T - w.offsetLeft) <= 1;
     if (low) {
       const first = pref ? pref === 'push' : Math.random() < .5;
@@ -2819,7 +2824,8 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (pet.y >= floor) { pet.y = floor; if (b.ph === 'dash') b.vy = -4.5;                        // 달리는 동안 통통
         else if (b.vy > 0) { if (k >= N) return finish(); b.ph = 'wait'; b.pow = pick(); b.next = t + (b.pow > 1.2 ? rnd(800, 1200) : b.pow < .9 ? rnd(120, 220) : rnd(350, 600)); return; } }   // 힘 모으기면 오래 뜸 들이고, 약하게면 바로바로
       if (b.ph === 'dash' && s * (pet.x + s * half - backX()) >= 0) {
-        pet.x = backX() - s * half; const left = w.offsetLeft, d = k === N - 1 ? T - left : Math.max(-Math.abs(T - left), Math.min(Math.abs(T - left), (T - left) / (N - k) * rnd(.8, 1.1) * b.pow));
+        pet.x = backX() - s * half; const left = w.offsetLeft, cap = Math.abs(b.vx) * rnd(16, 22);   // 2026-12-06 '힘에 비해 너무 많이': 달려온 속도만큼까지만 (약하게 ~90 · 보통 ~140 · 세게 ~230px)
+        let d = k === N - 1 ? T - left : Math.max(-Math.abs(T - left), Math.min(Math.abs(T - left), (T - left) / (N - k) * rnd(.8, 1.1) * b.pow)); d = Math.sign(d) * Math.min(Math.abs(d), cap);
         slideWin(w, d); quake(k === N - 1 || b.pow > 1.2 ? 6 : b.pow < .9 ? 2 : 3, 230); k++;
         b.ph = 'bounce'; b.vx = k >= N ? s * 2.2 : -s * 2.6; b.vy = -6;   // 마지막엔 뒤로 안 튕기고 창 따라 앞으로
         b.sq = t + 90; pet.sx = .78; pet.sy = 1.2;
