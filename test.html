@@ -4478,20 +4478,26 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const dirs = Object.keys(S.dirs).filter(f => depth(f) <= 2 && inDir !== f);
     S.bin = S.bin.filter(k => k !== 'vir');
     if (S.gone.includes('vir')) return;
-    const a = icons.vir, ref = Object.values(icons).find(e => e.offsetWidth), aw = a.offsetWidth || (ref ? ref.offsetWidth : CW), ah = a.offsetHeight || (ref ? ref.offsetHeight : RH);
+    if (inDir) { unDir('vir'); layout(); }   /* 폴더 속이면 먼저 바탕화면에 꺼내 둠: '.' 아이콘 자체 크기로 재야 함(다른 아이콘으로 재면 그림 자리가 달라 덜 가려짐). 폴더로 가게 되면 아래에서 다시 넣음 (가려진 순간이라 안 보임) */
+    /* 가려졌는지는 아이콘 칸(140x124) 전체가 아니라 눈에 보이는 부분(그림 + 이름 글자)으로 판단 (사용자 2026-12-06 '메모장 뒤에도 숨을 공간 있잖아, 가려지던데'):
+       칸에는 위아래 빈 여백이 있어서, 작은 창(메모장)은 칸 전체는 못 덮어도 그림·글자는 다 덮음. 이름 줄은 줄 간격 여백 3px씩 뺌 */
+    const a = icons.vir, ref = a.offsetWidth ? a : Object.values(icons).find(e => e.offsetWidth);
+    let vb = [0, 0, CW, RH];
+    if (ref) { const r0 = ref.getBoundingClientRect(), k = ref.offsetWidth / (r0.width || 1), im = ref.querySelector('.pic img'), nm = ref.querySelector('.n');
+      if (im && nm) { const ri = im.getBoundingClientRect(), rn = nm.getBoundingClientRect();
+        vb = [Math.min(ri.left, rn.left) - r0.left, ri.top - r0.top, Math.max(ri.right, rn.right) - r0.left, rn.bottom - r0.top - 3].map(v => Math.round(v * k)); } }
     const used = new Set(Object.keys(icons).filter(k => k !== 'vir' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
     const wins = [...D.querySelectorAll(':scope > .win')].filter(w => w.offsetParent && !w.dataset.closed && !w.dataset.min && getComputedStyle(w).visibility !== 'hidden');
-    const cur = inDir ? '' : cellKey(cellOf(a)), byWin = new Map();
+    const cur = cellKey(cellOf(a)), byWin = new Map();
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
       if (used.has(q + ',' + r) || cellKey([q, r]) === cur) continue;
       const x = X0 + q * CW, y = Y0 + r * RH;
-      for (const w of wins) if (x >= w.offsetLeft && y >= w.offsetTop && x + aw <= w.offsetLeft + w.offsetWidth && y + ah <= w.offsetTop + w.offsetHeight) { if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push([q, r]); }
+      for (const w of wins) if (x + vb[0] >= w.offsetLeft && y + vb[1] >= w.offsetTop && x + vb[2] <= w.offsetLeft + w.offsetWidth && y + vb[3] <= w.offsetTop + w.offsetHeight) { if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push([q, r]); }
     }
     let spots = [...dirs.map(f => ({ id: 'f:' + f, f })), ...[...byWin.keys()].map(w => ({ id: w.id, w }))];
     const fresh = spots.filter(o => o.id !== hideVir.last); if (fresh.length && Math.random() < .7) spots = fresh;
     const pk = spots.length ? spots[Math.floor(Math.random() * spots.length)] : null; if (pk) hideVir.last = pk.id;
     if (pk && pk.f) { delete S.from.vir; putIn('vir', pk.f); save(); layout(); if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} return; }
-    if (inDir) { unDir('vir'); }   /* 폴더 속에 있었으면 꺼내서 창 뒤로 */
     if (out('vir')) return;
     const cs = pk ? byWin.get(pk.w) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
     if (!c) { const br = [COLS - 1, ROWS - 1], bl = [0, ROWS - 1]; c = !used.has(cellKey(br)) ? br : !used.has(cellKey(bl)) ? bl : nearestFree(br, used); }
