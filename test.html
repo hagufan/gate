@@ -4127,7 +4127,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     { const t = over ? null : dirTarget(e, ids); dirHi(t, !!t && ids.some(k => canPut(k, t) || (k === 'jor' && ids.length === 1))); }
     phHi(!over && ids.some(isPh) && overPhotos(e));
   }
-  function overTrash(e) { if (out('trash')) return false; const r = icons.trash.querySelector('.pic').getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; }
+  function overTrash(e) { if (overBinWin(e)) return true; if (out('trash')) return false; const r = icons.trash.querySelector('.pic').getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; }
+  /* 휴지통 창에 놓아도 버림 (사용자 2026-12-06 '휴지통 창에 끌어 넣기는 왜 안 됨, 아이콘에 가져가야만') — 그 자리에서 맨 위에 보이는 창이 휴지통 창일 때만 (다른 창에 가려진 부분은 X) */
+  function overBinWin(e) {
+    const B = document.getElementById('bin'); if (!B || B.style.display === 'none' || B.dataset.closed || B.dataset.min) return false;
+    const r = B.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return false;
+    const top = document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest('.win')).find(Boolean);
+    return top === B;
+  }
   window.addEventListener('pointerup', e => {
     if (!drag || e.pointerId !== drag.pid) return;
     const g = drag; drag = null;
@@ -4467,14 +4474,18 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const a = icons.vir, aw = a.offsetWidth, ah = a.offsetHeight;
     const used = new Set(Object.keys(icons).filter(k => k !== 'vir' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
     const wins = [...D.querySelectorAll(':scope > .win')].filter(w => w.offsetParent && !w.dataset.closed && !w.dataset.min && getComputedStyle(w).visibility !== 'hidden');
-    const hid = [];
+    /* 2026-12-06 '너무 휴지통 창 뒤에만': 전엔 가려진 빈칸 전부에서 뽑아 큰 창(휴지통) 뒤가 거의 늘 걸렸음 → 창을 먼저 똑같은 확률로 고르고 그 뒤 빈칸 중 랜덤.
+       곧 닫을 창(휴지통·등록 정보·오류 창 등)은 다른 창이 있으면 빼고, 방금 숨었던 창도 되도록 피함 */
+    const cur = cellKey(cellOf(a)), SOON = new Set(['bin', 'propw', 'jorErr', 'shutw', 'keepw', 'dispw']), byWin = new Map(), hid = [];
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
-      if (used.has(q + ',' + r)) continue;
+      if (used.has(q + ',' + r) || cellKey([q, r]) === cur) continue;
       const x = X0 + q * CW, y = Y0 + r * RH;
-      if (wins.some(w => x >= w.offsetLeft && y >= w.offsetTop && x + aw <= w.offsetLeft + w.offsetWidth && y + ah <= w.offsetTop + w.offsetHeight)) hid.push([q, r]);
+      for (const w of wins) if (x >= w.offsetLeft && y >= w.offsetTop && x + aw <= w.offsetLeft + w.offsetWidth && y + ah <= w.offsetTop + w.offsetHeight) { if (!byWin.has(w)) byWin.set(w, []); byWin.get(w).push([q, r]); hid.push([q, r]); }
     }
-    const cur = cellKey(cellOf(a)), pool = hid.filter(c => cellKey(c) !== cur);
-    let c = pool.length ? pool[Math.floor(Math.random() * pool.length)] : hid.length ? hid[0] : null;
+    let ws = [...byWin.keys()]; const keep = ws.filter(w => !SOON.has(w.id)); if (keep.length) ws = keep;
+    const fresh = ws.filter(w => w.id !== hideVir.last); if (fresh.length && Math.random() < .7) ws = fresh;   // 70%는 방금 숨었던 창 말고 (늘 번갈아 가면 뻔함)
+    const pw = ws.length ? ws[Math.floor(Math.random() * ws.length)] : null; if (pw) hideVir.last = pw.id;
+    const cs = pw ? byWin.get(pw) : null; let c = cs ? cs[Math.floor(Math.random() * cs.length)] : null;
     if (!c) { const br = [COLS - 1, ROWS - 1], bl = [0, ROWS - 1]; c = !used.has(cellKey(br)) ? br : !used.has(cellKey(bl)) ? bl : nearestFree(br, used); }
     S.pos.vir = c; save();
     layout();   // 가려져 있을 때라 순간이동
@@ -4566,10 +4577,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const cur = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]);
     if (k === 'vir') return editName(sp, cur, v => {   // '.'은 이름을 바꿔도 1초쯤 뒤 백스페이스로 한 글자씩 지워지고 다시 '.'이 쳐짐 (사용자 2026-12-06 '악성 바이러스 느낌')
       if (!v || v === ORIG.vir) return layout();
-      let t = [...v]; sp.textContent = v; sp.dataset.virTyping = 1;
-      const back = () => { if (sp.isContentEditable) return; if (t.length) { t.pop(); sp.textContent = t.join('') || ' '; return setTimeout(back, 150 + Math.random() * 120); }
-        setTimeout(() => { delete sp.dataset.virTyping; sp.textContent = ORIG.vir; layout(); }, 600); };
-      setTimeout(back, 2500); });   /* 2026-12-06 '너무 빨리 바뀜' → 2.5초 보여 주고, 한 글자씩 0.15~0.27초, 다 지우고 0.6초 뒤 '.' */
+      let t = [...v]; sp.textContent = v; sp.dataset.virTyping = 1; const tok = sp.dataset.virTok = String(Math.random());   // 다시 바꾸면 앞의 되돌리기는 그만
+      const back = () => { if (sp.isContentEditable || sp.dataset.virTok !== tok) return; if (t.length) { t.pop(); sp.textContent = t.join('') || ' '; return setTimeout(back, 70 + Math.random() * 60); }
+        setTimeout(() => { if (sp.dataset.virTok !== tok) return; delete sp.dataset.virTyping; sp.textContent = ORIG.vir; layout(); }, 260); };
+      setTimeout(back, 10000 + Math.random() * 20000); });   /* 2026-12-06 '너무 빨리 바뀜, 10~30초는 보여야': 바꾼 이름이 10~30초 그대로 있다가 백스페이스(속도는 원래대로) */
     editName(sp, cur, v => { if (v) { if (isDir(k)) { if (S.dirs[k.slice(2)]) S.dirs[k.slice(2)].n = v; } else if (v === ORIG[k]) delete S.names[k]; else S.names[k] = v; save(); } layout(); });
   }
 
