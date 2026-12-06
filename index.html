@@ -2300,7 +2300,7 @@ let noT; $('donCancel').addEventListener('click', e => {
 
   /* 한동안(5분) 아무도 안 건드리면 알아서 집(아이콘)으로 돌아감 (사용자 2026-12-04):
      닿을 수 있는 창 중 집에 더 가까운 곳으로 점프해 올라가고, 길이 없으면 가장자리에서 떨어짐 → 집 위쪽에서 다시 떨어져 내려와 집에 쏙 */
-  const IDLE_HOME_MS = 5 * 60 * 1000;   // 5분 (사용자: 20초는 너무 짧음)
+  const IDLE_HOME_MS = 15 * 60 * 1000;   // 15분 (사용자: 20초는 너무 짧음 → 5분 → 2026-12-07 '너무 빨리 집에 돌아감' → 15분)
   function homeStep(cur) {
     if (cur.id === 'home') {                                            // 집 도착
       if (pet.lockAfter) { const v = pet.lockAfter; pet.lockAfter = null; pet.homing = false; setLock(v); pet.mode = v; pet.surf = 'home'; pet.cancelLift = false; return decide(); }   // '집에 고정하기': 걸어 돌아와서 그 자리에 고정
