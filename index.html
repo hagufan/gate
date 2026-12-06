@@ -3592,7 +3592,7 @@ setLive(false);
   #jorErr { width: 300px; overflow: visible; }
   #jorErr .sbody { display: flex; align-items: center; gap: 18px; padding: 18px 20px 8px; font: 14px var(--ui-title); color: #222; }
   #jorErr .sbody img { image-rendering: pixelated; flex: none; } #jorErr .sbody p { margin: 0; white-space: nowrap; }
-  #jorErr .dbtns { display: flex; justify-content: center; padding: 6px 6px 14px; } #jorErr #jeOk { min-width: 84px; }
+  #jorErr .dbtns { display: flex; justify-content: center; padding: 6px 6px 14px; } #jorErr #jeOk { min-width: 84px; } #jorErr #jeOk.dis { color: #a8a0c0; text-shadow: 1px 1px #fff; cursor: default; }
   #jorErr .jpk { position: absolute; left: 40px; top: -58px; width: 72px; height: 58px; overflow: hidden; pointer-events: none; }   /* 창 윗변 뒤: 이 칸 밖(아래)은 안 보임 */
   #jorErr .jpk img { display: block; image-rendering: auto; transform: translateY(58px); }   /* '.' 얼굴 = 누끼 사진 그대로 (일부러 이질적) */
   #jorErr.peek .jpk img { transform: translateY(4px); transition: transform .36s steps(5); }      /* 빼꼼: 눈까지 올라옴 */
@@ -4321,13 +4321,13 @@ setLive(false);
     E.style.left = Math.round((D.offsetWidth - E.offsetWidth) / 2) + 'px';
     E.style.top = Math.round(Math.max(70, Math.min(D.offsetHeight - E.offsetHeight - 40, vt + (vh - E.offsetHeight) / 2))) + 'px'; E.style.visibility = '';
     if (window.activate) activate(E);
-    const bb = E.querySelector('.jbb'); bb.textContent = '';
+    const bb = E.querySelector('.jbb'); bb.textContent = ''; delete E.dataset.ready; $('jeOk').classList.add('dis');   // 얼굴이 나와 '...'까지 다 말하기 전엔 확인 못 누름 (사용자 2026-12-06)
     clearTimeout(E._t); E._t = setTimeout(() => { E.classList.add('peek'); let n = 0;                                    // 0.5초 뒤 빼꼼 → 점이 하나씩
-      const dot = () => { if (!E.classList.contains('peek')) return; bb.textContent = '.'.repeat(++n); if (n < 3) E._t = setTimeout(dot, 380); };
+      const dot = () => { if (!E.classList.contains('peek')) return; bb.textContent = '.'.repeat(++n); if (n < 3) E._t = setTimeout(dot, 380); else E._t = setTimeout(() => { E.dataset.ready = 1; $('jeOk').classList.remove('dis'); }, 350); };
       E._t = setTimeout(dot, 450); }, 500);
   }
   function jorErrClose() {
-    const E = $('jorErr'); if (E.style.display === 'none' || E.classList.contains('duck')) return; clearTimeout(E._t);
+    const E = $('jorErr'); if (E.style.display === 'none' || E.classList.contains('duck') || !E.dataset.ready) return; clearTimeout(E._t);   // '...' 다 나오기 전엔 확인·X·Enter·Esc 안 먹음
     const gone = () => { if (S.bin.includes('vir')) { S.bin = S.bin.filter(k => k !== 'vir'); delete S.from.vir; sel.delete('vir'); save(); layout(); D.dispatchEvent(new CustomEvent('virushide')); } };   // → 휴지통에서 사라져 창 뒤에 숨음
     if (!E.classList.contains('peek')) { E.style.display = 'none'; E.classList.remove('peek', 'duck'); return gone(); }   // 2026-12-06 '얼굴이 나오기 전에 바로 확인 누르면 그대로 휴지통에 있음' → 그때도 숨음
     E.classList.add('duck'); setTimeout(() => { E.style.display = 'none'; E.classList.remove('peek', 'duck'); gone(); }, 330);   // 얼굴이 먼저 쏙 숨고 창이 닫힘
