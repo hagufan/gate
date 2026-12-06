@@ -2167,7 +2167,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const x = Math.round(pet.x - ox - PW() / 2), y = Math.round(pet.y - oy - PH() + (pet.cancelLift ? lift * SC : 0)), Y = inPic ? y : y - y % 2;
     const k = pet.k || 1, sx = (pet.sx || 1) * k, sy = (pet.sy || 1) * k, sq = Math.abs(sx - 1) > .004 || Math.abs(sy - 1) > .004;
     e.style.transform = `translate(${inPic ? x : x - x % 2}px, ${Y}px)` + (sq ? ` scale(${sx.toFixed(3)}, ${sy.toFixed(3)})` : '');   // 좌우 반전 안 함 (사용자: 눈썹이 뒤집힘). 늘이기·누르기·작아지기는 발 기준
-    if (!inPic) e.classList.toggle('atHome', pet.surf === 'home' && !(pet.act && ['air', 'thrown', 'held', 'fall'].includes(pet.act.type)));   // 사용자 2026-12-05: 집(아이콘)에 있을 땐 아이콘처럼 창 뒤로
+    if (!inPic) e.classList.toggle('atHome', !!pet.behind || pet.surf === 'home' && !(pet.act && ['air', 'thrown', 'held', 'fall'].includes(pet.act.type)));   // behind: 아이콘에서 막 나오는 중 → 처음 땅에 내려앉을 때까지 창 뒤 (사용자 2026-12-07 '실행할 때 앞에 창이 있으면 그 앞으로 나옴')   // 사용자 2026-12-05: 집(아이콘)에 있을 땐 아이콘처럼 창 뒤로
   }
 
   // 동작: 칸 목록을 시간대로 넘김. 끝나면 next()
@@ -2203,10 +2203,10 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (q < .8) return hop(nx, pet.y, 28, 410, null, () => fall());
     const H = rnd(40, 70); return hop(e + pet.dir * rnd(90, 150), pet.y, H, 0, null, () => fall(), false, FAR(150, H + 120));
   }
-  function land(next, blink, quick) { const s = blink ? BLINK() : HOP(); pet.cancelLift = false; playClip(s, 27, 36, Array(10).fill(quick ? 12 : 30), next); }
+  function land(next, blink, quick) { const s = blink ? BLINK() : HOP(); pet.cancelLift = false; pet.behind = false; playClip(s, 27, 36, Array(10).fill(quick ? 12 : 30), next); }
   // 화면 밑으로 사라질 때 옆으로 가던 속도(vx)를 기억 → 위에서 나타날 때도 같은 사선으로 이어서 떨어짐 (사용자: 직선 말고 사선이면 사선으로)
   // vy도 기억 → 위에서 나타날 때 떨어지던 속도 그대로 이어서 (사용자: 작업 표시줄 밑으로 떨어진 속도와 천장에서 떨어지는 속도가 이어져야)
-  function gone(vx = 0, vy = 0) { pet.surf = null; pet.act = { type: 'gone', until: now() + rnd(700, 1300), vx: Math.max(-7, Math.min(7, vx)), vy, ex: pet.x }; pet.el.style.visibility = 'hidden'; hidePop(); }
+  function gone(vx = 0, vy = 0) { pet.surf = null; pet.behind = false; pet.act = { type: 'gone', until: now() + rnd(700, 1300), vx: Math.max(-7, Math.min(7, vx)), vy, ex: pet.x }; pet.el.style.visibility = 'hidden'; hidePop(); }
   function fall(vx = 0) { pet.surf = null; pet.act = { type: 'fall', vy: 0, vx, t: now() }; pet.f = HOP() + 17; pet.cancelLift = true; }
 
   /* 휴지통 놀이 (사용자 2026-12-04): 돌아다니다 가끔 휴지통으로 점프해 쏙 들어감 → 안에서 꿈틀(귀·눈만 빼꼼, 통이 들썩) → 일정 확률로 펑 튀어나옴.
@@ -2237,7 +2237,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function dive(g) {
     lastBin = now(); pet.dir = g.cx < pet.x ? -1 : 1;
     const gf = binGeo(true);
-    hop(g.cx, hideY(gf), 90 + Math.abs(g.cx - pet.x) * .1, 0, null, inBin, false, { bin: true, rimY: g.top + 10 });
+    hop(g.cx, hideY(gf), 90 + Math.abs(g.cx - pet.x) * .1, 0, null, inBin, false, { ...FAR(g.cx - pet.x, pet.y - g.rim + 90), bin: true, rimY: g.top + 10 });
   }
   const JCLS = ['jorOn', 'jorWig', 'jorGulp', 'jorOut', 'jEnter', 'jEnterF', 'jSq', 'jExit', 'jExitF'];
   const REALF = () => T.dataset.realFull === '1';
@@ -2919,8 +2919,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (pet.want) {                                              // 버튼으로 부탁받은 것: 할 수 있는 자리면 바로
       const o = pet.want.kind === 'slam' ? slamTarget(true) : bonkTarget(true);
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
-    } else if (now() - lastBin > 180000 && Math.random() < .008 && binTarget()) {   /* 2026-12-07 '확률 좀 올려도 될 듯': 4분·0.4% → 3분·0.8% (평균 약 5분에 한 번) */   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
-      return dive(binTarget());
+    } else if (now() - lastBin > 150000 && Math.random() < .014 && binTarget(true)) {   /* 2026-12-07 4분·0.4% → 3분·0.8% → '휴지통에 너무 안 들어감, 사진·창보다는 적게': 2분반·1.4%, 높은 창 위에서도 뛰어내려 쏙(전엔 통보다 낮은 데 있을 때만 돼서 거의 안 했음) */   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
+      return dive(binTarget(true));
     } else if (PHS.list().length && now() - lastPhoto > 180000 && now() - lastBonk > 90000 && Math.random() < .025) {   /* 2026-12-07: 5분·1.2% → 3분·2.5% */   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
     } else if ((pet.first && now() > pet.first) || (now() - lastBonk > 150000 && now() - lastPhoto > 90000 && Math.random() < .05)) {   /* 2026-12-07 '손님은 1~2분 보고 나감' → 나오고 20~40초 안에 한 번은 꼭(할 수 있는 자리가 생길 때까지), 그 뒤 2분 반 지나면 5% (평균 약 3~4분에 한 번).
@@ -3081,6 +3081,21 @@ let noT; $('donCancel').addEventListener('click', e => {
           const o = pet.slamFrom; pet.slamFrom = null;
           if (o.w.isConnected && getComputedStyle(o.w).display !== 'none') { pet.el.style.visibility = ''; pet.x = o.tx; pet.y = Math.min(-20, o.w.offsetTop - 700); fall(0); pet.act.vy = v0; pet.act.slam = o.w; draw(); raf = requestAnimationFrame(tick); return; }
         }
+        /* 다시 나오는 쪽 = 나간 쪽을 뺀 나머지(위·왼쪽·오른쪽·아래)에서 고르게 (사용자 2026-12-07 '왼쪽 갔다 오른쪽에서 나오던가, 나간 쪽 빼고 다른 쪽으로 고르게, 특정 방향만은 별로')
+           왼쪽·오른쪽 = 화면 옆에서 작업 표시줄을 따라 깡총 들어옴, 아래 = 작업 표시줄 밑에서 뛰어올라 옴, 위 = 전처럼 위에서 떨어짐 */
+        if (!pet.homing) {
+          const out = b.ex < 20 ? 'left' : b.ex > W - 20 ? 'right' : 'bottom', fl = D.clientHeight - TB.offsetHeight;
+          const k = pick(['top', 'left', 'right', 'bottom'].filter(q => q !== out));
+          if (k === 'left' || k === 'right') {
+            pet.el.style.visibility = ''; pet.dir = k === 'left' ? 1 : -1; pet.x = k === 'left' ? -50 : W + 50; pet.y = fl; pet.surf = 'tb'; pet.sl = null;
+            hop(pet.x + pet.dir * rnd(100, 170), fl, rnd(30, 60), 0, 'tb', () => land(decide), false, { quick: 1 }); draw(); raf = requestAnimationFrame(tick); return;
+          }
+          if (k === 'bottom') {
+            const bx = rnd(80, W - 80); pet.el.style.visibility = ''; pet.x = bx; pet.y = D.clientHeight + 40; pet.surf = null; pet.sl = null; pet.dir = Math.random() < .5 ? -1 : 1;
+            hop(bx + pet.dir * rnd(20, 90), fl, rnd(50, 110), 0, 'tb', () => land(decide), false, { quick: 1 }); draw(); raf = requestAnimationFrame(tick); return;
+          }
+          if (out === 'left' || out === 'right') { x = rnd(80, W - 80); vx = (Math.random() < .5 ? -1 : 1) * rnd(.5, 2.5); }   // 위: 옆으로 나갔던 거면 화면 아무 데서나
+        }
         pet.el.style.visibility = ''; pet.x = x; pet.y = -20; fall(vx); pet.act.vy = v0; pet.act.toHome = pet.homing;   // 집 가는 길이면 다른 창에 안 걸리고 집에 곧장
       }
     } else if (b.type === 'inbin') {                                    // 통 안: 종이 뭉치 밑에 숨어 있음. 5~8초에 한 번 꿈틀(뭉치들이 들썩), 5초 뒤부터 가끔 펑 탈출
@@ -3160,7 +3175,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     e.style.width = PW() + 'px'; e.style.height = PH() + 'px'; e.style.backgroundSize = `${M.cols * PW()}px auto`;
     D.appendChild(e);
     const [x, y] = homeXY();
-    pet = { el: e, x, y, lastAct: now(), homing: false, mode: home || 'roam', dir: -1, f: REST, surf: null, sl: null, act: null, cancelLift: false };
+    pet = { el: e, x, y, lastAct: now(), homing: false, mode: home || 'roam', dir: -1, f: REST, surf: null, sl: null, act: null, cancelLift: false, behind: !home };
     J.classList.add('out');                                             // 아이콘 그림은 잠깐 비움 (조랭이가 나간 자리)
     if (home) { pet.surf = 'home'; decide(); }                           // 고정: 그 자리에서 꼼지락(또는 멈춤)
     else { const c = M.clips.idle; playClip(c.start, Math.min(from, c.dur.length - 1), c.dur.length - 1, c.dur, () => { pet.act = null;
@@ -3186,7 +3201,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const mv = q => {
         lastQ = { clientX: q.clientX, clientY: q.clientY }; const [px, py] = P(q);
         if (locked) return;                                              // 고정돼 있으면 못 끌어냄
-        if (!dragging && Math.hypot(px - sx, py - sy) > 5) { dragging = true; pet.surf = null; pet.act = { type: 'held' }; pet.cancelLift = true; e.style.cursor = 'grabbing'; }
+        if (!dragging && Math.hypot(px - sx, py - sy) > 5) { dragging = true; pet.behind = false; pet.surf = null; pet.act = { type: 'held' }; pet.cancelLift = true; e.style.cursor = 'grabbing'; }
         if (!dragging) return;
         pet.x = px + ox; pet.y = py + oy; hist.push([px, py, now()]); if (hist.length > 6) hist.shift();
         if (T) T.classList.toggle('sel', overBin(q.clientX, q.clientY));   // 휴지통 위 = 휴지통 이름 파랗게 (아이콘 끌 때와 같음)
