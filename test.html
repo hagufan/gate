@@ -4347,7 +4347,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   $('binDel').addEventListener('click', delSel);
   document.addEventListener('keydown', e => { if (e.key === 'Delete' && W.classList.contains('act') && !W.dataset.closed && !W.dataset.min && (delKeys().length || sel.has('jor') || sel.has('vir'))) { e.preventDefault(); delSel(); } });   // 휴지통 창이 앞에 있을 때 Delete 키
   function restoreSel() { const ks = sel.size ? [...sel] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); ks.forEach(k => { const f = S.from[k]; delete S.from[k]; if (f && S.dirs[f] && !S.dirs[f].items.includes(k)) S.dirs[f].items.push(k); });   /* 폴더에서 버린 건 그 폴더로 */
-    sel.clear(); last = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
+    sel.clear(); last = null; save(); layout(); if (ks.includes('jor')) jorOut(); if (ks.includes('vir')) hideVir(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸). '.'은 복원하면 창 뒤나 내 폴더 속으로 몰래 숨음 (사용자 2026-12-06)
   $('binRestore').addEventListener('click', () => { if (binItems().length) restoreSel(); });
   $('binEmpty').addEventListener('click', () => { if (!S.bin.length && !PHS.binned().length && !jorIn) return;
     const vir = S.bin.includes('vir'); goneAll(S.bin.filter(k => k !== 'vir')); S.bin = vir ? ['vir'] : []; save(); PHS.empty(); layout();
@@ -4470,6 +4470,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
      창이 없으면 눈에 잘 안 띄는 오른쪽 맨 아래 구석(차 있으면 왼쪽 맨 아래, 그것도 차 있으면 가까운 빈칸). 자리는 저장됨 */
   D.addEventListener('virushide', hideVir);
   function hideVir() {
+    /* 내가 만든 폴더가 있으면 반은 폴더 속으로 (사용자 2026-12-06 '내가 만든 폴더 안에 있게, 너무 깊숙한 폴더는 말고'):
+       바탕화면에 있는 폴더(1단)나 그 안의 폴더(2단)만, 휴지통에 든 폴더는 X */
+    const depth = f => { let n = 0; for (let g = f; g; g = dirOf('f:' + g)) { if (S.bin.includes('f:' + g) || S.gone.includes('f:' + g)) return 99; n++; } return n; };
+    const dirs = Object.keys(S.dirs).filter(f => depth(f) <= 2 && dirOf('vir') !== f);
+    if (dirs.length && Math.random() < .5) { const f = dirs[Math.floor(Math.random() * dirs.length)]; S.bin = S.bin.filter(k => k !== 'vir'); delete S.from.vir; putIn('vir', f); save(); layout(); if (typeof drawDir === 'function') try { drawDir(); } catch (_) {} return; }
+    if (dirOf('vir')) { unDir('vir'); }   // 폴더 속에 있었으면 꺼내서 창 뒤로
+    S.bin = S.bin.filter(k => k !== 'vir');
     if (out('vir')) return;
     const a = icons.vir, aw = a.offsetWidth, ah = a.offsetHeight;
     const used = new Set(Object.keys(icons).filter(k => k !== 'vir' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
