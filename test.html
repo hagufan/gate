@@ -2195,6 +2195,14 @@ let noT; $('donCancel').addEventListener('click', e => {
      가로 200px·높이 200px까지는 평소(웅크림 30ms×9 ≈ 0.27초), 그보다 멀거나 높을수록 길게: 높이 500px ≈ 0.38초, 1000px ≈ 0.56초, 작업 표시줄 → 맨 위 창(1500px 넘게)은 최대 70ms×9 ≈ 0.63초
      (사용자 2026-12-07 '맨 밑 작업 표시줄에서 맨 위 메모장으로도, 힘 모으되 정지가 너무 길어 어색하지 않게') */
   const FAR = (dx, up) => { const w = 30 + Math.min(40, Math.max(0, (Math.abs(dx) - 200) / 16) + Math.max(0, (up - 200) / 25)); return w > 32 ? { windup: Math.round(w) } : undefined; };
+  /* 땅 끝에서 걸어 나가 떨어지기: 매번 다르게 (사용자 2026-12-07 '수직으로 떨어질 수도, 포물선으로 뛸 수도, 자연스럽게'):
+     30% 끝에서 발 헛디뎌 거의 수직으로 뚝 · 50% 보통 사선 · 20% 끝에서 힘차게 멀리 뛰어내림 */
+  function offEdge(s, nx) {
+    const q = Math.random(), e = pet.dir > 0 ? s.r : s.l;
+    if (q < .3) return hop(e + pet.dir * rnd(10, 22), pet.y, rnd(6, 12), 0, null, () => fall());
+    if (q < .8) return hop(nx, pet.y, 28, 410, null, () => fall());
+    const H = rnd(40, 70); return hop(e + pet.dir * rnd(90, 150), pet.y, H, 0, null, () => fall(), false, FAR(150, H + 120));
+  }
   function land(next, blink, quick) { const s = blink ? BLINK() : HOP(); pet.cancelLift = false; playClip(s, 27, 36, Array(10).fill(quick ? 12 : 30), next); }
   // 화면 밑으로 사라질 때 옆으로 가던 속도(vx)를 기억 → 위에서 나타날 때도 같은 사선으로 이어서 떨어짐 (사용자: 직선 말고 사선이면 사선으로)
   // vy도 기억 → 위에서 나타날 때 떨어지던 속도 그대로 이어서 (사용자: 작업 표시줄 밑으로 떨어진 속도와 천장에서 떨어지는 속도가 이어져야)
@@ -2315,7 +2323,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (pet.exitDir == null || pet.exitSurf !== cur.id) { pet.exitSurf = cur.id; pet.exitDir = pet.x - Math.max(cur.l, 0) < Math.min(cur.r, D.clientWidth) - pet.x ? -1 : 1; }
     pet.dir = pet.exitDir;
     const nx = pet.x + pet.dir * rnd(30, 44);
-    if (nx < cur.l + 20 || nx > cur.r - 20) return hop(nx, pet.y, 28, 410, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
+    if (nx < cur.l + 20 || nx > cur.r - 20) return offEdge(cur, nx);   // 걸어 나가면 떨어짐 (세기는 매번 다름, 점프 끝 속도 그대로 이어 떨어짐)
     if (pet.fastHome) { const nx2 = pet.x + pet.dir * rnd(60, 90); if (nx2 > cur.l + 20 && nx2 < cur.r - 20) return hop(nx2, pet.y, 28, 0, cur.id, () => land(decide, false, true), false, { quick: 1 }); }   // 메뉴로 부르면 큰 걸음으로 서둘러
     hop(nx, pet.y, 28, 410, cur.id, () => land(decide));   // 걷기 점프 높이 20 → 28, 체공 360 → 410ms (사용자 2026-12-05 "점프 약간 높게")
   }
@@ -2945,7 +2953,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (n-- <= 0 || pet.party) return decide();
       let nx = pet.x + pet.dir * rnd(64, 88);                         // 사용자 2026-12-05 '한 걸음이 너무 짧다': 36~52 → 64~88px
       if (nx < s.l + 20 || nx > s.r - 20) {                            // 가장자리: 창이면 40%, 작업 표시줄(화면 끝)이면 50% 확률로 걸어 나가 떨어짐
-        if (Math.random() < (s.edge ? .5 : .4)) return hop(nx, pet.y, 28, 410, null, () => fall(pet.dir * 2.6));   // 걸어 나가면 가던 쪽으로 사선 낙하
+        if (Math.random() < (s.edge ? .5 : .4)) return offEdge(s, nx);   // 걸어 나가면 떨어짐 (세기는 매번 다름)
         pet.dir = -pet.dir; nx = pet.x + pet.dir * rnd(64, 88);
       }
       /* 걸음마다 크기가 다름 (사용자 2026-12-07 '거기서 거기'): 보통 72%, 짧고 낮게 20%, 길고 높게 8% (큰 건 드물게) */
@@ -2979,10 +2987,25 @@ let noT; $('donCancel').addEventListener('click', e => {
     hop(nx, pet.y, H, 0, pet.surf, () => land(decide, false, true), Math.random() < .3, { quick: 1, windup: wu });
   }
   let bangonDone = false;
+  /* 방송 '킴' / '중' 나누기 (사용자 2026-12-07 '방송 켜고 처음 봤을 때만 방송킴!!!, 다음부터는 방송 중. 처음 봐도 켠 지 좀 됐으면 방송 중'):
+     - 대문을 보고 있는 동안 방송이 켜짐 → 진짜 방금 켠 것 → 킴 (축하 10초)
+     - 대문을 열었을 때 이미 방송 중: 켠 지 15분 안이고 이 사람이 이번 방송을 대문에서 처음 봄 → 킴, 아니면 → 중 (말만, 방방 없음)
+     '이번 방송'은 방송 시작 시각(중계 서버가 주는 open)으로 구분해 브라우저에 기억. 시작 시각을 못 받으면 6시간 안에 본 적 있으면 '중' */
+  const ONAIR = ['하구 방송 중!!', '하구 지금 방송하는 중~', '아직 안 봤어? 하구 방송 중!', '하구 보러 가자!!'];
+  const bangKind = () => {
+    const o = window.LIVE_OPEN, first = window.LIVE_FIRST; let seen = null, seenT = 0;
+    try { seen = localStorage.getItem('hagu-live-seen'); seenT = +localStorage.getItem('hagu-live-seen-t') || 0; localStorage.setItem('hagu-live-seen-t', String(Date.now())); if (o) localStorage.setItem('hagu-live-seen', o); } catch (_) {}
+    if (!first) return 'new';                                           // 보는 중에 켜짐 (확인용 버튼·?live=1 도 여기)
+    if (o) { const t = Date.parse(o.replace(' ', 'T') + '+09:00'); return seen !== o && !(Date.now() - t > 15 * 60000) ? 'new' : 'on'; }
+    return Date.now() - seenT > 6 * 3600000 ? 'new' : 'on';
+  };
+  window.jorBangReset = () => { bangonDone = false; };                  // 방송이 꺼지면 다음 켜짐 때 다시
   window.jorBangOn = () => {
     if (bangonDone) return; bangonDone = true;
+    const kind = bangKind();
     const go = () => {
       if (!M) return setTimeout(go, 100);
+      if (kind === 'on') { if (!pet) spawn(locked || undefined); if (pet) say(pick(ONAIR)); return; }   // 방송 중: 나와서 말만
       if (locked) { if (!pet) spawn(locked); if (pet) say(PARTY[0]); return; }
       if (pet && pet.act && pet.act.type === 'inbin') binEscape();
       const fresh = !pet;
@@ -3424,7 +3447,7 @@ function setLive(v) {
   if (!v) { clearTimeout(glowT); ic.classList.remove('glow'); }
   { const t = document.getElementById('trayChz'); t.src = 'assets/w9x/tray-chzzk-' + (v ? 'on' : 'off') + '.png'; t.dataset.tip = v ? '치지직 - 방송 중' : '치지직 - 방송 꺼짐'; }   // 알림 영역 치지직: 꺼짐 회색 / 켜짐 로고 색
   if (v && !was) { onairFlick(seqStart()); window.jorBangOn && window.jorBangOn(); }   // 쭈랭이 뱅온 축하 (한 번만)
-  else if (!v && was) onairFlick([['dim', R(60, 100)], ['off', 0]]);   // 끌 때는 잔불 한 번
+  else if (!v && was) { onairFlick([['dim', R(60, 100)], ['off', 0]]); window.jorBangReset && window.jorBangReset(); }   // 끌 때는 잔불 한 번
   else if (!v) ic.dataset.s = 'off';
 }
 let glowT = 0;
@@ -3437,13 +3460,13 @@ let glowT = 0;
   if (!URL_) return;
   // 20초마다(사용자 2026-12-06, 전엔 1분). 탭을 안 보고 있으면 3분마다(아예 멈추면 창이 '숨김'으로 잡히는 환경에서 안 꺼진 채 남았음, 사용자 '손대니까 꺼졌어'),
   // 다시 보거나 누르면 20초 넘었을 때 바로 한 번. 브라우저 캐시는 안 씀(no-store) — 늦어질 수 있는 건 Worker 캐시 60초 + 치지직 쪽 반영뿐
-  let fails = 0, last = 0, busy = false;
+  let fails = 0, last = 0, busy = false, polled = false;
   const log = window.__onairLog = [];                                  // 확인용 기록 (실제 대문 전에 지울 것)
   const ask = () => {
     if (busy) return; busy = true; last = Date.now();
     fetch(URL_, { credentials: 'omit', cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(j => { fails = 0; log.push([new Date().toTimeString().slice(0, 8), j && j.live, document.hidden ? 'hidden' : 'shown']); if (log.length > 60) log.shift();
-        if (j && typeof j.live === 'boolean') setLive(j.live); })
+        if (j && typeof j.live === 'boolean') { window.LIVE_OPEN = j.open || null; window.LIVE_FIRST = !polled; polled = true; setLive(j.live); } })   // open = 방송 시작 시각(치지직 openDate), 첫 응답인지 = 대문 열 때 이미 켜져 있었는지
       .catch(e => { fails++; log.push([new Date().toTimeString().slice(0, 8), 'fail', String(e)]); if (fails === 1) console.info('[ON AIR] 방송 상태를 못 읽음:', e); })
       .finally(() => { busy = false; });
   };
