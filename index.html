@@ -542,7 +542,7 @@
 
   <!-- 내가 만든 폴더 창 (사용자 2026-12-06 '폴더 생성'). 폴더를 열 때마다 이 창 하나에 그 폴더 내용을 보여 줌 -->
   <div id="dirw" class="win raise" data-closed="1" style="display:none">
-    <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1206y" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
+    <div class="title"><img class="ic" src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="dirBar"><span class="nbtn btn" id="dirBack" title="뒤로 (Alt+←)"><i class="arr l"></i></span><span class="nbtn btn" id="dirFwd" title="앞으로 (Alt+→)"><i class="arr r"></i></span><span class="nbtn btn" id="dirUp" title="위 폴더로 (Backspace)"><i class="arr u"></i></span><input class="dirPath sunk" id="dirPath" spellcheck="false" autocomplete="off" title="주소를 치고 Enter: 폴더·파일·프로그램 열기"></div>
     <div class="binList sunk" id="dirList"></div>
@@ -696,7 +696,7 @@
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206i" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
-    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/userdir-s.png?v=1206y" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask">새 폴더</span></div>
+    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/userdir-s.png?v=1207a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask">새 폴더</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
     <div class="task btn" data-w="omok" style="display:none"><img src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>5MOK.exe</span></div>
     <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>GAME.exe</span></div>
@@ -1447,7 +1447,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1206y', 'userdir-hover-empty.png?v=1206y', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207a', 'userdir-hover-empty.png?v=1207a', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
@@ -3426,15 +3426,15 @@ setLive(false);
   #deskMenu div:hover { background: #5C7CFF; color: #fff; }
   #deskMenu div.dis { color: #9b92b5; text-shadow: 1px 1px #fff; } #deskMenu div.dis:hover { background: none; color: #9b92b5; }
   /* 폴더·여러 개 고르기·잘라내기·이름 바꾸기·등록 정보 (사용자 2026-12-06) */
-  .dicon.fold .pic img, .dicon.fold .ani { transform: translateX(6px); image-rendering: pixelated; }
-  .dicon.fold .ani { width: 72px; height: 80px; margin: -40px 0 0 -36px; background-image: url(assets/w9x/userdir-hover-empty.png?v=1206y); background-size: 1080px 80px; }
-  .dicon.fold.full .ani { background-image: url(assets/w9x/userdir-hover-full.png?v=1206y); background-size: 1584px 80px; }
-  .dicon.fold:hover .ani { display: block; animation: udEmpty 1.4s steps(14) forwards; }       /* 빈 폴더: 덮개가 들썩 (15칸) */
-  .dicon.fold.full:hover .ani { animation: udFull 2.3s steps(21) forwards; }                   /* 든 폴더: 열리고 종이가 올라와 넘겨지고 팔랑 (22칸) */
+  .dicon.fold .pic img, .dicon.fold .ani { image-rendering: pixelated; }   /* 덮개 연 그림은 가운데에 있어서 옮기지 않음 */
+  .dicon.fold .ani { width: 72px; height: 80px; margin: -40px 0 0 -36px; background-image: url(assets/w9x/userdir-hover-empty.png?v=1207a); background-size: 1008px 80px; }
+  .dicon.fold.full .ani { background-image: url(assets/w9x/userdir-hover-full.png?v=1207a); background-size: 1440px 80px; }
+  .dicon.fold:hover .ani { display: block; animation: udEmpty 1.3s steps(13) forwards; }       /* 빈 폴더: 열린 덮개가 닫혔다 다시 열리며 들썩 (14칸) */
+  .dicon.fold.full:hover .ani { animation: udFull 2.1s steps(19) forwards; }                   /* 든 폴더: 종이가 올라와 넘겨지고 팔랑 (20칸) */
   .dicon.fold.drag .ani { display: none !important; }
   html.hovReady .dicon.fold:not(.drag):hover .pic img { visibility: hidden; }
-  @keyframes udEmpty { from { background-position: 0 0; } to { background-position: -1008px 0; } }
-  @keyframes udFull { from { background-position: 0 0; } to { background-position: -1512px 0; } }
+  @keyframes udEmpty { from { background-position: 0 0; } to { background-position: -936px 0; } }
+  @keyframes udFull { from { background-position: 0 0; } to { background-position: -1368px 0; } }
   .dicon.fold.sel .pic { filter: drop-shadow(0 0 6px #8fb2ff) brightness(1.12); }
   .dicon.cut .pic img, #dirw .bi.cut img { opacity: .45; }
   /* 꺼낸 사진 아이콘: 흰 인화지 테두리 속 작은 사진 */
@@ -3474,7 +3474,8 @@ setLive(false);
   #dirw .binList { height: 180px; margin-top: 3px; padding: 6px; box-sizing: border-box; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow: auto; }
   #dirw.drop .binList { outline: 2px dashed #5C7CFF; outline-offset: -5px; background: #f3f6ff; }
   #dirw .bi { width: 74px; text-align: center; font: 13px/1.2 var(--ui-title); color: #222; cursor: default; padding: 2px 0; }
-  #dirw .bi .ib { display: grid; place-items: center; height: 52px; margin-bottom: 3px; }
+  #dirw .bi img[style] { max-width: none; max-height: none; }   /* 정수 배율로 정한 크기는 줄이지 않음 */
+  #dirw .bi .ib { display: grid; place-items: center; height: 56px; margin-bottom: 3px; }
   #dirw .bi img { display: block; margin: 0 auto; max-width: 52px; max-height: 52px; object-fit: contain; image-rendering: pixelated; }
   #dirw .bi.ph .phm { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #7a5cc8, 2px 2px 0 1px rgba(8, 10, 36, .35); }   /* 사진 = 바탕화면 사진 액자의 작은 판 */
   #dirw .bi.ph .phm img { width: auto; height: auto; max-width: 40px; max-height: 40px; margin: 0; image-rendering: auto; }
@@ -3626,7 +3627,7 @@ setLive(false);
   function mkDir(fid) {
     const k = 'f:' + fid; if (icons[k]) return icons[k];
     const a = document.createElement('a'); a.className = 'dicon fold'; a.id = 'dir_' + fid; a.dataset.id = k; a.href = '#'; a.draggable = false;
-    a.innerHTML = '<span class="pic"><img src="assets/w9x/userdir-empty.png?v=1206y" width="72" height="80" alt="" draggable="false"><i class="ani"></i></span><br><span class="n"></span>'; a.classList.add('alive');
+    a.innerHTML = '<span class="pic"><img src="assets/w9x/userdir-empty.png?v=1207a" width="72" height="80" alt="" draggable="false"><i class="ani"></i></span><br><span class="n"></span>'; a.classList.add('alive');
     a.addEventListener('click', e => { e.preventDefault(); if (window.dirOpen) dirOpen(fid); });
     a.style.display = 'none'; D.appendChild(a); icons[k] = a; return a;
   }
@@ -3692,7 +3693,7 @@ setLive(false);
       if (PHS.loaded()) for (const k of Object.keys(icons)) if (isPh(k) && !outs.includes(k.slice(3))) { icons[k].remove(); delete icons[k]; delete S.pos[k]; delete S.names[k]; delete S.from[k]; S.bin = S.bin.filter(i => i !== k); for (const d of Object.values(S.dirs)) d.items = d.items.filter(i => i !== k); }
       for (const k of Object.keys(icons)) if (isPh(k)) { const ph = PHS.get(k.slice(3)); if (ph) { const im = icons[k].querySelector('img'), src = PHS.thumb(ph); if (im.getAttribute('src') !== src && !ph.gif || ph.still && im.getAttribute('src') !== ph.still) im.src = src; icons[k].querySelector('.n').textContent = PHS.name(ph); } } }
     for (const [k, a] of Object.entries(icons)) { if (isPh(k)) continue; const sp = a.querySelector('.n'), n = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]); if (!sp.isContentEditable && sp.textContent !== n) sp.textContent = n; }
-    for (const [fid, d] of Object.entries(S.dirs)) { const a = icons['f:' + fid], full = d.items.length > 0; if (a.classList.contains('full') !== full) { a.classList.toggle('full', full); a.querySelector('img').src = `assets/w9x/userdir-${full ? 'full' : 'empty'}.png?v=1206y`; } }   // 안에 뭐가 있으면 종이가 삐죽 (사용자 2026-12-06)
+    for (const [fid, d] of Object.entries(S.dirs)) { const a = icons['f:' + fid], full = d.items.length > 0; if (a.classList.contains('full') !== full) { a.classList.toggle('full', full); a.querySelector('img').src = `assets/w9x/userdir-${full ? 'full' : 'empty'}.png?v=1207a`; } }   // 안에 뭐가 있으면 종이가 삐죽 (사용자 2026-12-06)
     const used = new Set(), at = {};
     const ids = Object.keys(icons).filter(k => !out(k));
     for (const k of ids.filter(k => S.pos[k])) { const c = used.has(cellKey(S.pos[k])) ? nearestFree(S.pos[k], used) : S.pos[k]; used.add(cellKey(c)); at[k] = c; }
@@ -4095,9 +4096,10 @@ setLive(false);
     return DOT[key] = r;
   }
   function intSize(k) {                                  // 목록 아이콘을 정수 배율로 (사용자 2026-12-06 '믹셀 안 되게')
-    let w, h; if (isDir(k)) { w = 26; h = 23; } else { const im = icons[k].querySelector('img'); w = im.naturalWidth; h = im.naturalHeight; } if (!w || !h) return '';
+    let w, h; if (isDir(k)) { w = 33; h = 28; } else { const im = icons[k].querySelector('img'); w = im.naturalWidth; h = im.naturalHeight; } if (!w || !h) return '';
     const B = 52; let W, Hh;
-    if (w <= B && h <= B) { const n = Math.max(1, Math.floor(Math.min(B / w, B / h))); W = w * n; Hh = h * n; }
+    if (isDir(k)) { W = w * 2; Hh = h * 2; }   /* 폴더는 바탕화면과 같은 2배 (66x56) */
+    else if (w <= B && h <= B) { const n = Math.max(1, Math.floor(Math.min(B / w, B / h))); W = w * n; Hh = h * n; }
     else { const d = dotOf(icons[k].querySelector('img')), dw = w / d, dh = h / d; if (dw > B || dh > B) return '';   /* 큰 도트 그림(2px·3px 도트): 도트당 n px */
       const n = Math.max(1, Math.floor(Math.min(B / dw, B / dh))); W = dw * n; Hh = dh * n; }
     return ` style="width:${W}px;height:${Hh}px"`;
@@ -4110,10 +4112,10 @@ setLive(false);
       curDir = null; return; }
     $('dirT').textContent = d.n; $('dirTask').textContent = d.n; if (document.activeElement !== $('dirPath')) $('dirPath').value = '바탕 화면\\' + dirPath(curDir); $('dirUp').classList.toggle('dis', !dirOf('f:' + curDir));
     $('dirBack').classList.toggle('dis', !H.back.some(f => S.dirs[f])); $('dirFwd').classList.toggle('dis', !H.fwd.some(f => S.dirs[f]));
-    { const sm = `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1206y`; for (const im of [DW.querySelector('.title .ic'), document.querySelector('.task[data-w=dirw] img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
+    { const sm = `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1207a`; for (const im of [DW.querySelector('.title .ic'), document.querySelector('.task[data-w=dirw] img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
-    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1206z` : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
+    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1207a` : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
     $('dirStat').textContent = `개체 ${d.items.length}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
   }
