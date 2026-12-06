@@ -206,7 +206,7 @@
   #virIc .pic img { image-rendering: auto; }   /* 바이러스 '.' = 누끼 딴 얼굴 사진 그대로(도트 아님, 일부러 이질적) */
   #virCv { position: absolute; left: 0; top: 0; z-index: 2147483000; cursor: default; }
   .dicon .pic .ani { position: absolute; left: 50%; top: 50%; display: none; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }
-  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207f); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
+  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207g); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
   #gameIc:hover .ani { display: block; }
   #gameIc .pic img { width: 96px; height: 64px; image-rendering: pixelated; }   /* 48x32 도트(다른 아이콘과 같은 2px 도트)를 2배 = 아이콘 칸 96 (사용자 2026-12-06 '믹셀 안 되게, 96 규칙, 대칭, 팔레트'). 그림 art/_draw_icon_gamepad2.py */
   #gameIc .ani.buzz { animation: padBuzz .225s steps(1, end) forwards; }   /* 누를 때마다 덜덜 + 누른 버튼 색 불빛 (사용자 2026-12-05: 버튼 순서 항상 랜덤) */
@@ -485,7 +485,7 @@
   <a class="dicon gloss" data-id="fansim" style="left:0px;top:420px" href="https://fancim.me/celeb/profile.aspx?cu_id=RDMdEDPlp1zcJjJ9w5rqgw==" target="_blank"><span class="pic"><img src="assets/w9x/i-fansim-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-fansim-face.png?v=1204t)"></i></span><br><span class="n">팬심</span></a>
   <a class="dicon gloss" data-id="cal" style="left:0px;top:552px" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top"><span class="pic"><img src="assets/w9x/i-cal-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-cal-face.png?v=1204t)"></i></span><br><span class="n">일정표</span></a>
   <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime.png" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
-  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207f" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
+  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207g" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
   <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
   <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">5MOK.exe</span></a>
   <a class="dicon alive" id="donIc" data-id="don" style="left:690px;top:440px" href="#"><span class="pic"><img src="assets/w9x/cheese-app.png" alt="치즈"></span><br><span class="n">DONATE.exe</span></a>
@@ -562,16 +562,25 @@
   <div id="game" class="win raise" data-closed="1" style="display:none">
     <div class="title"><img class="ic" src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">GAME.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="gPick" id="gPick">
+      <p class="gpT">무슨 게임 할래요?</p>
+      <div class="gpRow">
+        <span class="gpC raise" data-g="run" tabindex="0"><i class="gpRun"></i><b>하구 점프</b><em>바위·별똥별 넘고 치즈 먹기</em></span>
+        <span class="gpC raise" data-g="omok" tabindex="0"><img src="assets/w9x/omok.png?v=1206a" width="50" height="42" alt=""><b>5MOK</b><em>다른 시청자와 오목 한 판</em></span>
+        <span class="gpC raise soon"><i class="gpQ">?</i><b>준비 중</b><em>다음 게임이 들어올 자리</em></span>
+      </div>
+    </div>
     <div class="gscr sunk"><canvas id="gameCv" width="600" height="168"></canvas><div id="gameMsg"></div></div>
-    <p class="ghelp">점프: 클릭 · 스페이스 · ↑ (길게 누르면 더 높이)</p>
+    <p class="ghelp"><span class="pbtn btn" id="gPickBack">◀ 게임 고르기</span>점프: 클릭 · 스페이스 · ↑ (길게 누르면 더 높이)</p>
   </div>
   <!-- 오목 창 (사용자 2026-12-06): 접속자 수 + 매칭 잡기·취소·나가기만. 매칭 돌리는 사람끼리 붙음, 닉네임 없음(나만 표시), 글 쓰는 칸 없음 -->
   <div id="omok" class="win raise" data-closed="1" style="display:none">
     <div class="title"><img class="ic" src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">5MOK.exe</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="omLobby" id="omLobby">
-      <div class="omIdle sunk" id="omIdleBox"><canvas id="omIdleCv" width="96" height="96"></canvas><div class="omRingBox"><b id="omRingN"></b></div><div class="omCnt">접속자: <b id="omCount">0</b></div><p id="omIdle"></p>
-        <div class="omRow"><span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div></div>
+      <div class="omIdle sunk" id="omIdleBox"><div class="omHead"><b>5MOK</b><span>가로·세로·대각선으로 다섯 개를 먼저 이으면 이겨요</span></div><div class="omCard raise"><canvas id="omIdleCv" width="96" height="96"></canvas></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omCnt sunk"><i></i>지금 접속자 <b id="omCount">0</b>명</div><p id="omIdle"></p>
+        <div class="omRow"><span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div>
+        <div class="omFoot">매칭을 누른 사람끼리 바로 한 판 · 닉네임 없이 '나'만 보여요 · 렌주 룰</div></div>
     </div>
     <div class="omGame" id="omGame" style="display:none">
       <div class="omPlayers"><span id="omB" class="omP"></span><span id="omTurn"></span><span id="omW" class="omP"></span></div>
@@ -939,10 +948,17 @@ $('don').querySelector('.cb[data-s=close]').addEventListener('click', () => { if
 /* 하구 달리기 창도 같은 방식: '게임' 아이콘으로 켜고, X로 끄면 아이콘으로 날아감 */
 $('gameIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('game'); if (flying) return;
-  if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('gameIc')); }
+  if (w.dataset.closed) { delete w.dataset.closed; w.classList.add('pick'); restore(w, iconRect('gameIc')); }   // 켤 때마다 게임 고르기부터
   else if (w.dataset.min) restore(w); else activate(w);
 });
 $('game').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) { closeWin($('game'), 'gameIc'); window.haguRunReset && haguRunReset(); } });
+/* 게임 고르기 (사용자 2026-12-06): 하구 점프 = 이 창에서 / 5MOK = 오목 창을 띄움(GAME.exe에서 날아 나옴) */
+$('game').classList.add('pick');
+$('gPick').addEventListener('click', e => { const c = e.target.closest('.gpC'); if (!c || c.classList.contains('soon')) return;
+  if (c.dataset.g === 'run') { $('game').classList.remove('pick'); $('game').querySelector('.tt').textContent = 'GAME.exe - 하구 점프'; window.haguRunReset && haguRunReset(); }
+  else if (c.dataset.g === 'omok') $('omokIc').click(); });
+$('gPick').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('gpC')) { e.preventDefault(); e.target.click(); } });
+$('gPickBack').addEventListener('click', () => { $('game').classList.add('pick'); $('game').querySelector('.tt').textContent = 'GAME.exe'; window.haguRunReset && haguRunReset(); });
 /* 하구 사진 폴더도 같은 방식 */
 /* 사진 폴더 저장소 (사용자 2026-12-06 '밖에서 사진 끌어다 넣기, 움짤도, 쭈랭이는 사진 폴더 사진만, 하구 사진도 지울 수 있게'):
    하구 사진(assets/photos/photos.json) + 내가 끌어다 넣은 사진·움짤(이 브라우저의 IndexedDB에만, 다른 사람은 못 봄).
@@ -1061,10 +1077,10 @@ $('phw').querySelector('.cb[data-s=close]').addEventListener('click', () => { if
    보안 규칙은 Firebase 콘솔에 있음 (README 참고: 정해진 칸·길이만 쓸 수 있고, 둔 수는 고칠 수 없음) */
 $('omokIc').addEventListener('click', e => {
   e.preventDefault(); const w = $('omok'); if (flying) return;
-  if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('omokIc')); window.omokOpen && omokOpen(); }
+  if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('gameIc')); window.omokOpen && omokOpen(); }   // 5MOK은 GAME.exe 안 (사용자 2026-12-06)
   else if (w.dataset.min) restore(w); else activate(w);
 });
-$('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (flying) return; const shut = () => { closeWin($('omok'), 'omokIc'); window.omokClose && omokClose(); }; if (!(window.omokAsk && omokAsk(shut))) shut(); });
+$('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (flying) return; const shut = () => { closeWin($('omok'), 'gameIc'); window.omokClose && omokClose(); }; if (!(window.omokAsk && omokAsk(shut))) shut(); });
 (function omok() {
   const CFG = { databaseURL: 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'hagu-omok' }, SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const N = 15, CS = 34, cv = $('omCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;   // 칸 34px, 돌은 쭈랭이 2배 (사용자 2026-12-06 '돌이 너무 작음, 창을 크게')
@@ -1448,7 +1464,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207f', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207g', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
@@ -3085,7 +3101,22 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #game .gscr { position: relative; margin-top: 2px; padding: 2px; background: #f7f7f7; }
   #gameCv { display: block; width: 600px; height: 168px; image-rendering: pixelated; cursor: pointer; touch-action: none; }
   #gameMsg { position: absolute; left: 0; right: 0; top: 58px; text-align: center; font: 14px/1 var(--ui-title); color: #535353; pointer-events: none; }
-  #game .ghelp { margin: 4px 2px 1px; font: 12px/1.2 var(--ui-title); color: #555; }
+  #game .ghelp { margin: 4px 2px 1px; font: 12px/1.2 var(--ui-title); color: #555; display: flex; align-items: center; gap: 10px; }
+  #game #gPickBack { cursor: pointer; padding: 0 8px; font: 12px/20px var(--ui-title); }
+  #game.pick .gscr, #game.pick .ghelp { display: none; } #game:not(.pick) .gPick { display: none; }
+  #game .gPick { margin-top: 2px; height: 196px; box-sizing: border-box; padding: 12px 10px; background-color: #ffecf6;
+    background-image: repeating-linear-gradient(0deg, transparent 0 23px, #f8dcee 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, #f8dcee 23px 24px); box-shadow: inset 1px 1px #8a80a8, inset -1px -1px #fff; }
+  #game .gpT { margin: 0 0 10px; text-align: center; font: bold 15px var(--ui-title); color: #3a2f6b; text-shadow: 1px 1px #fff; }
+  #game .gpRow { display: flex; justify-content: center; gap: 14px; }
+  #game .gpC { width: 168px; height: 132px; box-sizing: border-box; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; background: var(--face); outline: none; }
+  #game .gpC:hover, #game .gpC:focus-visible { background: #fff8fc; } #game .gpC:active { box-shadow: inset 1px 1px #8a80a8, inset -1px -1px #fff; }
+  #game .gpC img, #game .gpC i { display: block; height: 54px; margin-bottom: 4px; image-rendering: pixelated; }
+  #game .gpC img { width: 50px; height: 42px; margin: 6px 0 10px; }
+  #game .gpRun { width: 40px; background: url(assets/w9x/hagu-run.png?v=1205t) 0 9px / 160px 36px no-repeat; }   /* 하구 달리는 그림 첫 칸, 2배 */
+  #game .gpC:hover .gpRun { animation: gpRun .4s steps(4) infinite; } @keyframes gpRun { to { background-position: -160px 9px; } }
+  #game .gpC b { font: bold 14px var(--ui-title); color: #3a2f6b; } #game .gpC em { font: 11px/1.3 var(--ui-title); font-style: normal; color: #6a6090; text-align: center; }
+  #game .gpC.soon { cursor: default; opacity: .55; } #game .gpC.soon:hover { background: var(--face); } #game .gpC.soon:active { box-shadow: none; }
+  #game .gpQ { width: 54px; font: bold 34px/54px var(--ui-title); font-style: normal; color: #b7a6dc; text-align: center; }
 </style>
 
 <script>
@@ -3215,7 +3246,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (st === 'over') { const gw = 9 * 6 - 3, gx = Math.floor((W - gw) / 2); g.fillStyle = BG; g.fillRect(gx - 4, 14, gw + 8, 26); text('GAME OVER', gx, 16, C.D, 3); g.drawImage(ART.again, Math.floor((W - 11) / 2), 26); }   // 가운데 정렬 (사용자: 중앙이 아님)   // 뒤에 지구가 지나가도 글자가 안 겹치게 바탕을 깔아 줌
     ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, W * SC, H * SC);
   }
-  const visible = () => win.style.display !== 'none' && win.style.visibility !== 'hidden' && !win.dataset.closed && !win.dataset.min;
+  const visible = () => win.style.display !== 'none' && win.style.visibility !== 'hidden' && !win.dataset.closed && !win.dataset.min && !win.classList.contains('pick');
   function loop(now) {
     if (visible()) { const dt = last == null ? 0 : Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); }
     else last = null;                                     // 창이 꺼지거나 최소화되면 멈춤
@@ -3376,8 +3407,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #bin { left: 250px; top: 330px; width: 344px; }
   #phw { left: 150px; top: 520px; width: 520px; }
   #omok { left: 150px; top: 760px; width: 542px; }
-  #omok .omIdle { margin-top: 6px; height: 536px; background: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
-  #omok .omIdle canvas { width: 192px; height: 192px; image-rendering: pixelated; }
+  #omok .omIdle { margin-top: 6px; height: 536px; background-color: #ffecf6; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative;
+    background-image: repeating-linear-gradient(0deg, transparent 0 33px, #f8dcee 33px 34px), repeating-linear-gradient(90deg, transparent 0 33px, #f8dcee 33px 34px); background-position: 16px 16px; }   /* 옅은 오목판 줄 */
+  #omok .omIdle canvas { width: 192px; height: 192px; image-rendering: pixelated; display: block; }
+  #omok .omHead { text-align: center; } #omok .omHead b { display: block; font: bold 40px/1 var(--ui-title); letter-spacing: 4px; color: #3a2f6b; text-shadow: 3px 3px #fff, 5px 5px #e8c8f4; }
+  #omok .omHead span { display: block; margin-top: 10px; font: 13px var(--ui-title); color: #6a6090; }
+  #omok .omCard { padding: 10px; background: #fff8fc; }
+  #omok .omIdle .omCnt { display: flex; align-items: center; gap: 6px; padding: 3px 12px; background: #fff; }
+  #omok .omIdle .omCnt i { width: 8px; height: 8px; background: #ff8ac4; box-shadow: 0 0 0 1px #de76ac; } #omok .omIdle .omCnt b { font-size: 15px; }
+  #omok .omIdle #omMatch, #omok .omIdle #omCancel { font: bold 15px var(--ui-title); padding: 5px 30px; }
+  #omok .omFoot { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 12px var(--ui-title); color: #8a80a8; }
+  #omok .omIdle.pre .omHead, #omok .omIdle.pre .omCard, #omok .omIdle.pre .omFoot { display: none; }
   #omok .omIdle p { margin: -6px 0 0; font: 13px/34px var(--ui-title); color: #3a2f6b; height: 34px; }   /* 높이 고정: 큰 글씨로 바뀌어도 그림이 안 움직임 */
   #omok .omIdle p.big { font: bold 26px/34px var(--ui-title); }
   #omok .omIdle .omRow { height: 40px; display: flex; align-items: center; justify-content: center; }   /* 단추 자리 = 매칭 잡힘 땐 초 세기 숫자 자리 (높이 같아서 안 움직임) */
@@ -3387,8 +3427,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok .omIdle.pre #omIdleCv, #omok .omIdle.pre .omCnt, #omok .omIdle.pre .omRow { display: none; }
   #omok .omIdle.pre .omRingBox { display: block; }
   #omok .omIdle.pre p { order: -1; margin: 0; }   /* 매칭이 잡혔어요 (사용자 2026-12-06 '매칭 완료면 폰트 크게') */
-  #omok .omIdle .omCnt { font: 14px var(--ui-title); color: #3a2f6b; } #omok .omIdle .pbtn { cursor: pointer; padding: 2px 18px; }
-  #omok .omLobby.wait .omIdle canvas { animation: omBob 1s steps(2) infinite; }
+  #omok .omIdle .omCnt { font: 14px var(--ui-title); color: #3a2f6b; } #omok .omIdle .pbtn { cursor: pointer; }
+  #omok .omLobby.wait .omIdle .omCard { animation: omBob 1s steps(2) infinite; }
   @keyframes omBob { 50% { transform: translateY(-4px); } }
   #omok .omPlayers { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 8px 2px 6px; font: 15px var(--ui-title); color: #222; }
   #omok .omP { justify-self: start; padding: 3px 10px; border: 1px solid transparent; } #omok #omW { justify-self: end; }
@@ -3679,7 +3719,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   const dirOf = k => { for (const [f, d] of Object.entries(S.dirs)) if (d.items.includes(k)) return f; return null; };
-  const out = k => S.bin.includes(k) || S.gone.includes(k) || !!dirOf(k) || (isPh(k) && !PHS.get(k.slice(3)));   // 사진 자료가 아직 안 왔으면 숨김
+  const out = k => k === 'omok' || S.bin.includes(k) || S.gone.includes(k) || !!dirOf(k) || (isPh(k) && !PHS.get(k.slice(3)));   // 사진 자료가 아직 안 왔으면 숨김
   function canPut(k, fid) {                              // k를 폴더 fid에 넣을 수 있나: 휴지통·쭈랭이 X, 폴더는 자기 자신이나 자기 안의 폴더에는 X (사용자 2026-12-06 '폴더 안에 폴더')
     if (!S.dirs[fid] || NODIR.has(k) || !icons[k]) return false; if (!isDir(k)) return true;
     for (let f = fid; f; f = dirOf('f:' + f)) if (f === k.slice(2)) return false; return true; }
