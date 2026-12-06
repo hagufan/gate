@@ -1666,6 +1666,14 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207g', 'photos-fold
 /* 배경 화면 (디스플레이 등록 정보): 굿즈 그림(기본) / (없음)=단색 / 내 사진. 내 사진은 줄여서(긴 변 1600px, JPEG) 이 브라우저 localStorage에만 저장 */
 window.__liveState = 'wait';
 window.addEventListener('message', e => { if (e.data === 'hagu-wall-ready' && e.source === document.getElementById('liveWall').contentWindow) { window.__liveState = 'ready'; document.getElementById('liveWall').classList.add('on'); } });
+/* 움직이는 배경은 매 프레임 전체를 다시 그려서 제일 무거움 (한 장 약 12ms). 안 보일 땐 그리기를 멈춤 (사용자 2026-12-06 '다른 탭이나 최소화 등 안 볼 땐 리소스 덜 먹게'):
+   다른 탭·최소화·창이 완전히 가려짐 = 브라우저가 알아서 멈춤(requestAnimationFrame). 여기서 더: 카페 글을 내려 대문이 화면 밖이면, 배경을 사진·단색으로 바꿔 안 쓰면 멈춤 */
+(() => {
+  const L = document.getElementById('liveWall'); let seen = true;
+  window.liveSync = () => { try { if (L.contentWindow) L.contentWindow.__off = !seen || L.style.display === 'none' || document.hidden; } catch (_) {} };
+  if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; liveSync(); }).observe(L);
+  L.addEventListener('load', () => liveSync()); document.addEventListener('visibilitychange', () => liveSync());
+})();
 setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fail'; document.getElementById('desktop').classList.remove('liveWait'); } }, 8000);
 (function display() {
   const D = $('desktop'), W = $('dispw'), KEY = 'hagu.wall.v1';
@@ -1751,7 +1759,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   function apply(c) {
     if (c.kind === 'photo' && c.retro && !c.rsrc) { const s0 = c.src, k0 = JSON.stringify(rpOf(c)); retroOf(s0, rpOf(c)).then(r => { if (c.src === s0 && JSON.stringify(rpOf(c)) === k0) { c.rsrc = r; apply(c); } }); }
     D.style.imageRendering = c.kind === 'photo' && c.retro ? 'pixelated' : '';
-    const b = c.kind === 'photo' && c.retro && !c.rsrc ? c.color : bgOf(c, 1); D.style.background = b || '';   // 필터본이 준비될 때까지 원본은 안 보이고 바탕색만 (사용자 2026-12-06) $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
+    const b = c.kind === 'photo' && c.retro && !c.rsrc ? c.color : bgOf(c, 1); D.style.background = b || '';   // 필터본이 준비될 때까지 원본은 안 보이고 바탕색만 (사용자 2026-12-06) $('haguFace').style.display = c.kind === 'goods' ? '' : 'none'; $('liveWall').style.display = c.kind === 'goods' ? '' : 'none'; window.liveSync && liveSync(); D.classList.toggle('liveWait', c.kind === 'goods' && window.__liveState === 'wait');   // 움직이는 배경을 불러오는 동안 정지 그림 대신 남색 바탕 (사용자 2026-12-05: 처음에 멈춘 그림이 먼저 나옴) // 굿즈 그림이 아니면 그림 속 하구 얼굴 누르기 자리도 끔
     showStamp(c);
   }
   function preview() {
