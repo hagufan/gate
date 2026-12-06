@@ -206,9 +206,9 @@
   #virIc .pic img { image-rendering: auto; }   /* 바이러스 '.' = 누끼 딴 얼굴 사진 그대로(도트 아님, 일부러 이질적) */
   #virCv { position: absolute; left: 0; top: 0; z-index: 2147483000; cursor: default; }
   .dicon .pic .ani { position: absolute; left: 50%; top: 50%; display: none; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }
-  #gameIc .ani { width: 100px; height: 64px; margin: -32px 0 0 -50px; background-image: url(assets/w9x/gamepad-press.png?v=1205t); background-size: 1700px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
+  #gameIc .ani { width: 96px; height: 64px; margin: -32px 0 0 -48px; background-image: url(assets/w9x/gamepad-press.png?v=1207c); background-size: 1632px 64px; }   /* 칸: 가만히 + 십자키4 x 버튼4 (순서는 아래 스크립트가 랜덤) */
   #gameIc:hover .ani { display: block; }
-  #gameIc .pic img { width: 100px; height: 64px; max-width: none; max-height: none; image-rendering: pixelated; }   /* 25x16 도트를 정확히 4배 (사용자 2026-12-06 '믹셀 안 되게'; 96에 맞추면 1.92배라 믹셀). 마우스 올림 시트와 같은 크기 */
+  #gameIc .pic img { width: 96px; height: 64px; image-rendering: pixelated; }   /* 24x16 도트를 정확히 4배 = 아이콘 칸 96 (사용자 2026-12-06 '믹셀 안 되게, 96 규칙') */
   #gameIc .ani.buzz { animation: padBuzz .225s steps(1, end) forwards; }   /* 누를 때마다 덜덜 + 누른 버튼 색 불빛 (사용자 2026-12-05: 버튼 순서 항상 랜덤) */
   @keyframes padBuzz { 0% { transform: translate(-1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 22% { transform: translate(1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 44% { transform: translate(-1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 66% { transform: translate(1px, 0); filter: drop-shadow(0 0 4px var(--gc)); } 95% { transform: none; filter: drop-shadow(0 0 2px var(--gc)); } 100% { transform: none; filter: none; } }   /* 한 번만 (사용자: 올렸을 때 반복 말고 통일) */
   @keyframes padPress { from { background-position: 0 0; } to { background-position: -800px 0; } }
@@ -485,7 +485,7 @@
   <a class="dicon gloss" data-id="fansim" style="left:0px;top:420px" href="https://fancim.me/celeb/profile.aspx?cu_id=RDMdEDPlp1zcJjJ9w5rqgw==" target="_blank"><span class="pic"><img src="assets/w9x/i-fansim-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-fansim-face.png?v=1204t)"></i></span><br><span class="n">팬심</span></a>
   <a class="dicon gloss" data-id="cal" style="left:0px;top:552px" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top"><span class="pic"><img src="assets/w9x/i-cal-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-cal-face.png?v=1204t)"></i></span><br><span class="n">일정표</span></a>
   <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime.png" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
-  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1205j" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
+  <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207c" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
   <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
   <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">5MOK.exe</span></a>
   <a class="dicon alive" id="donIc" data-id="don" style="left:690px;top:440px" href="#"><span class="pic"><img src="assets/w9x/cheese-app.png" alt="치즈"></span><br><span class="n">DONATE.exe</span></a>
@@ -1448,7 +1448,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207c', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
@@ -3476,7 +3476,7 @@ setLive(false);
   #dirw.drop .binList { outline: 2px dashed #5C7CFF; outline-offset: -5px; background: #f3f6ff; }
   #dirw .bi { width: 74px; text-align: center; font: 13px/1.2 var(--ui-title); color: #222; cursor: default; padding: 2px 0; }
   #dirw .bi img[style] { max-width: none; max-height: none; }   /* 정수 배율로 정한 크기는 줄이지 않음 */
-  #dirw .bi .ib { display: grid; place-items: center; height: 56px; margin-bottom: 3px; }
+  #dirw .bi .ib { display: grid; place-items: center; height: 52px; margin-bottom: 3px; }
   #dirw .bi img { display: block; margin: 0 auto; max-width: 52px; max-height: 52px; object-fit: contain; image-rendering: pixelated; }
   #dirw .bi.ph .phm { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #7a5cc8, 2px 2px 0 1px rgba(8, 10, 36, .35); }   /* 사진 = 바탕화면 사진 액자의 작은 판 */
   #dirw .bi.ph .phm img { width: auto; height: auto; max-width: 40px; max-height: 40px; margin: 0; image-rendering: auto; }
@@ -3511,7 +3511,7 @@ setLive(false);
 (function padRandom() {
   const ic = $('gameIc'); if (!ic) return; const a = ic.querySelector('.ani'), GC = ['#ff8cc6', '#6fc2ff', '#c79bff', '#6f8cff'];
   let tm = [];
-  const show = (f, b) => { a.style.backgroundPosition = -f * 100 + 'px 0'; a.classList.remove('buzz'); if (b != null) { a.style.setProperty('--gc', GC[b]); void a.offsetWidth; a.classList.add('buzz'); } };
+  const show = (f, b) => { a.style.backgroundPosition = -f * 96 + 'px 0'; a.classList.remove('buzz'); if (b != null) { a.style.setProperty('--gc', GC[b]); void a.offsetWidth; a.classList.add('buzz'); } };
   ic.addEventListener('mouseenter', () => {
     tm.forEach(clearTimeout); tm = []; show(0);
     let pa = -1, pb = -1;
@@ -3873,12 +3873,27 @@ setLive(false);
   function toast(t) { const d = document.createElement('div'); d.className = 'raise'; d.textContent = t;
     d.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 14px;background:#ead8ff;z-index:99999;font-size:12px;white-space:nowrap';
     D.append(d); setTimeout(() => d.remove(), 1800); }
-  function resetAll() { S = MY ? fromMine() : FRESH(); save(); PHS.reset(); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
+  /* 기본 배치로·처음 배치로 해도 내가 만든 폴더는 남김 (사용자 2026-12-06 '기본 배치로 누르니 내가 만든 폴더가 아예 사라짐, 이건 아님').
+     윈도우 '아이콘 정렬'처럼 자리만 되돌림: 대문 아이콘은 기본 자리로(폴더 밖으로), 내 폴더·폴더 속 폴더·이름은 그대로, 휴지통 속 내 폴더도 그대로.
+     꺼낸 사진은 예전처럼 사진 폴더로 돌아감 */
+  function keepMine(s) {
+    const D0 = new Set(Object.values(DEF).map(cellKey));
+    for (const [fid, d] of Object.entries(S.dirs)) {
+      if (!s.dirs[fid]) s.dirs[fid] = { n: d.n, t: d.t, items: [] };
+      for (const k of d.items) if (isDir(k) && S.dirs[k.slice(2)] && !s.dirs[fid].items.includes(k)) s.dirs[fid].items.push(k);
+    }
+    s.dirs = cleanDirs(s.dirs);
+    for (const fid of Object.keys(s.dirs)) { const k = 'f:' + fid;
+      if (S.bin.includes(k) && !s.bin.includes(k)) { s.bin.push(k); if (S.from[k]) s.from[k] = S.from[k]; }
+      if (!s.pos[k] && S.pos[k] && !D0.has(cellKey(S.pos[k]))) s.pos[k] = S.pos[k]; }   /* 대문 아이콘 기본 자리와 안 겹치면 원래 자리 */
+    return s;
+  }
+  function resetAll() { S = keepMine(MY ? fromMine() : FRESH()); save(); PHS.reset(); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
   window.layoutSaveMine = () => {
     const wins = {}; WINS.forEach(id => { const w = $(id); if (w) wins[id] = [w.offsetLeft, w.offsetTop]; });
     MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins, dirs: JSON.parse(JSON.stringify(S.dirs)), names: { ...S.names } }; window.haguMyWin = wins;
     try { localStorage.setItem(MYKEY, JSON.stringify(MY)); toast('지금 배치를 내 기본으로 저장했어요'); } catch (_) { toast('저장하지 못했어요'); } };
-  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = FRESH(); save(); PHS.reset(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
+  window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = keepMine(FRESH()); save(); PHS.reset(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
   window.iconReset = resetAll;   // 시작 메뉴 '아이콘 기본 배치'   // 기본 배치 = '.'도 다시 휴지통 속
   $('binReset').addEventListener('click', resetAll);
   /* 휴지통 창에서 끌어 꺼내기 (사용자 2026-12-05: '휴지통 안에서 드래그해서 꺼내는 기능이 없다'): 목록의 아이콘을 끌면 반투명 그림이 따라오고,
@@ -4099,7 +4114,7 @@ setLive(false);
   function intSize(k) {                                  // 목록 아이콘을 정수 배율로 (사용자 2026-12-06 '믹셀 안 되게')
     let w, h; if (isDir(k)) { w = 33; h = 26; } else { const im = icons[k].querySelector('img'); w = im.naturalWidth; h = im.naturalHeight; } if (!w || !h) return '';
     const B = 52; let W, Hh;
-    if (isDir(k)) { W = w * 2; Hh = h * 2; }   /* 폴더는 바탕화면과 같은 2배 (66x52) */
+    if (isDir(k)) { W = w; Hh = h; }   /* 폴더 = 다른 아이콘처럼 바탕화면의 절반 (33x26, 1배) */
     else if (w <= B && h <= B) { const n = Math.max(1, Math.floor(Math.min(B / w, B / h))); W = w * n; Hh = h * n; }
     else { const d = dotOf(icons[k].querySelector('img')), dw = w / d, dh = h / d; if (dw > B || dh > B) return '';   /* 큰 도트 그림(2px·3px 도트): 도트당 n px */
       const n = Math.max(1, Math.floor(Math.min(B / dw, B / dh))); W = dw * n; Hh = dh * n; }
@@ -4116,7 +4131,7 @@ setLive(false);
     { const sm = `assets/w9x/userdir-s${d.items.length ? '' : '-empty'}.png?v=1207a`; for (const im of [DW.querySelector('.title .ic'), document.querySelector('.task[data-w=dirw] img')]) if (im.getAttribute('src') !== sm) im.src = sm; }   // 빈 폴더면 서류 없는 그림
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
-    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1207b` : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
+    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1207d` : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
     $('dirStat').textContent = `개체 ${d.items.length}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
   }
