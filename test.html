@@ -3322,7 +3322,11 @@ let noT; $('donCancel').addEventListener('click', e => {
   { const TJ = $('trayJor');
     const trayMenu = ev => { openMenu(ev, menuItems()); const tb = $('taskbar'); if (tb) menu.style.top = Math.max(0, Math.min(menu.offsetTop, tb.offsetTop - menu.offsetHeight - 2)) + 'px'; };   // 95처럼 작업 표시줄 바로 위에 열림
     const onDesk = () => J.offsetParent && !J.classList.contains('binned');
-    TJ.addEventListener('click', ev => { if (locked) return trayMenu(ev); if (pet) walkHome(); else if (onDesk()) spawn(); });
+    /* 95 트레이처럼 (사용자 2026-12-07 '95 방식으로'): 한 번 클릭 = 아무것도 안 함, 더블클릭 = 기본 동작(꺼내기, 이미 나와 있으면 그대로 — 끄지 않음), 끄기는 우클릭 메뉴 '집에 돌아가서 쉬기'.
+       전에는 클릭마다 꺼냄/집으로가 바뀌어서 더블클릭하면 나왔다가 바로 들어갔음. 터치는 한 번 누르기가 더블클릭 대신 */
+    const trayRun = ev => { if (locked) return trayMenu(ev); if (!pet && onDesk()) spawn(); };
+    TJ.addEventListener('click', ev => { if (ev.pointerType === 'touch') trayRun(ev); });
+    TJ.addEventListener('dblclick', trayRun);
     TJ.addEventListener('contextmenu', ev => { if (pet || onDesk()) trayMenu(ev); else ev.preventDefault(); });
     /* 나와 있음(켜짐) = 원래 색, 아이콘 속(꺼짐) = 회색 (사용자 2026-12-07 '아이콘에 있으면 꺼진 거, 나온 거면 켜진 거' + '사라지는 것보다 회색이 나음').
        꺼져 있을 때 누르면 꺼냄 (JORAENG.exe가 휴지통·폴더 속이면 안 꺼냄) */
