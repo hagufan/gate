@@ -652,6 +652,14 @@
       <div><p>진짜 JO AGAIN을 종료하시겠습니까?</p></div></div>
     <div class="dbtns"><span class="pbtn btn" id="sdYes">종료(<u>Y</u>)</span><span class="pbtn btn" id="sdNo">취소(<u>N</u>)</span></div>
   </div>
+  <!-- 휴지통의 쭈랭이를 세 번 지우려 하면 (사용자 2026-12-06 '절대 못 지우는 악성 바이러스 느낌'): 95 오류 창 + 창 윗변 뒤에서 쭈랭이가 빼꼼 '...' -->
+  <div id="jorErr" class="win raise act" style="display:none">
+    <div class="jpk"><img src="assets/w9x/joraeng-slime.png" alt="" width="96" height="92"></div><div class="jbb"></div>
+    <div class="title"><span class="tt">파일 삭제 오류</span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="sbody"><img src="assets/w9x/err-x.png?v=1206a" alt="" width="64" height="64">
+      <div><p>JORAENG.exe을(를) 삭제할 수 없습니다.</p><p>액세스가 거부되었습니다.</p></div></div>
+    <div class="dbtns"><span class="pbtn btn def" id="jeOk">확인</span></div>
+  </div>
   <!-- 진짜 종료 누르면 (사용자 2026-12-05): 흰 화면에 하구(라이브2D 캡처) + 빨간 궁서체 '어디가 쭈랭아'. 누르면 다시 켜짐 -->
   <div id="shutOff" class="win raise act" style="display:none">   <!-- 사용자: 화면 가득 말고 가운데 창으로 -->
     <div class="title"><span class="tt">JO AGAIN</span><span class="cb btn gap" data-s="close"></span></div>
@@ -1980,7 +1988,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
   const D = $('desktop'), SM = $('startMenu');
   const shown = el => el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
   function front() {                                                   // 종료 창들이 떠 있으면 그것(다른 창은 못 누름), 아니면 활성 창
-    for (const id of ['shutOff', 'shutw']) if (shown($(id))) return $(id);
+    for (const id of ['jorErr', 'shutOff', 'shutw']) if (shown($(id))) return $(id);
     return [...D.querySelectorAll(':scope > .win.act')].find(shown) || null;
   }
   function flash(el) { el.classList.add('kbd'); setTimeout(() => el.classList.remove('kbd'), 160); }
@@ -1998,9 +2006,9 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     const W = SM.classList.contains('open') ? SM : front(); if (!W) return;
     if (e.key === 'Escape') {
       if (W === SM) { $('start').click(); e.preventDefault(); return; }
-      const b = W.querySelector('#sdNo, #kpNo, #dCancel, #offOk') || W.querySelector('.title .cb[data-s=close]'); if (b && W.id !== 'video') { b.click(); e.preventDefault(); } return;
+      const b = W.querySelector('#sdNo, #kpNo, #dCancel, #offOk, #jeOk') || W.querySelector('.title .cb[data-s=close]'); if (b && W.id !== 'video') { b.click(); e.preventDefault(); } return;
     }
-    if (e.key === 'Enter' && !typing) { const b = W.querySelector('#sdYes, #kpYes, #dOk, #offOk'); if (b) { flash(b); b.click(); e.preventDefault(); } return; }
+    if (e.key === 'Enter' && !typing) { const b = W.querySelector('#sdYes, #kpYes, #dOk, #offOk, #jeOk'); if (b) { flash(b); b.click(); e.preventDefault(); } return; }
     if (!key || (typing && !e.altKey)) return;
     // 시작 메뉴: 하위 메뉴가 열려 있으면 그 안에서 먼저 찾음
     let scope = W;
@@ -3395,7 +3403,18 @@ setLive(false);
   #yeorinMsg .sbody { display: flex; gap: 14px; padding: 16px 14px 6px; font: 14px var(--ui-title); color: #222; align-items: center; }
   #yeorinMsg .sbody p { margin: 0 0 6px; } #yeorinMsg .party { font-size: 36px; line-height: 1; }
   #yeorinMsg .dbtns { display: flex; justify-content: center; padding: 6px 6px 10px; }
-  #shutw, #shutOff { z-index: 2001 !important; }   /* 누르면 다른 창처럼 맨 앞 번호가 다시 매겨져 그늘(2000) 밑으로 내려가던 문제 → 항상 그늘 위 */
+  #shutw, #shutOff, #jorErr { z-index: 2001 !important; }
+  #jorErr { width: 380px; overflow: visible; }
+  #jorErr .sbody { display: flex; align-items: center; gap: 14px; padding: 16px 16px 6px; font: 14px var(--ui-title); color: #222; }
+  #jorErr .sbody img { image-rendering: pixelated; flex: none; } #jorErr .sbody p { margin: 0 0 4px; }
+  #jorErr .dbtns { display: flex; justify-content: center; padding: 8px 6px 12px; }
+  #jorErr .jpk { position: absolute; left: 34px; top: -56px; width: 96px; height: 56px; overflow: hidden; pointer-events: none; }   /* 창 윗변 뒤: 이 칸 밖(아래)은 안 보임 */
+  #jorErr .jpk img { display: block; image-rendering: pixelated; transform: translateY(56px); }
+  #jorErr.peek .jpk img { transform: translateY(6px); transition: transform .36s steps(5); }      /* 빼꼼: 눈까지 올라옴 */
+  #jorErr.duck .jpk img { transform: translateY(56px); transition: transform .24s steps(3); }     /* 닫을 때 쏙 숨음 */
+  #jorErr .jbb { position: absolute; left: 132px; top: -44px; min-width: 14px; padding: 2px 6px; background: #ffffe1; border: 1px solid #000; font: 13px var(--ui-title); color: #000; visibility: hidden; }
+  #jorErr.peek .jbb:not(:empty) { visibility: visible; } #jorErr.duck .jbb { visibility: hidden; }
+  #bin .bi.nope { animation: nope .32s steps(6); }   /* 휴지통 쭈랭이를 지우려 하면 도리도리 */   /* 누르면 다른 창처럼 맨 앞 번호가 다시 매겨져 그늘(2000) 밑으로 내려가던 문제 → 항상 그늘 위 */
   #shutw .sbody { display: flex; gap: 16px; padding: 16px 14px 8px; font: 14px var(--ui-title); color: #222; }
   #shutw .sbody img { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
   #shutw .sbody p { margin: 0 0 10px; }
@@ -3585,6 +3604,7 @@ setLive(false);
   /* 쭈랭이가 든 폴더 (휴지통 놀이와 같은 움직임 jorGulp·jorWig·jorOut + 덮개 열리며 서류 들썩 udFull) */
   .dicon.fold .pic, #dirw .bi .ib { transform-origin: 50% 94%; }
   .dicon.fold.jorGulp .pic, #dirw .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
+  #dirw .bi.jorIn.jorOut .ib { animation: jorOut .56s ease-in forwards; }
   .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig calc(.8s * var(--sqk, 1)) ease-in-out; }
   .dicon.fold.jorOut .pic, #dirw .bi.jorOut .ib { animation: jorOut .8s forwards; }
   .jxl { position: absolute; width: 248px; height: 224px; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }   /* 쭈랭이 탈출 두 겹 (뒤판·덮개) */
@@ -3968,6 +3988,7 @@ setLive(false);
   const rr = (a, b) => a + Math.random() * (b - a);
   const jorEl = () => { if (!jorDir) return null; const fa = icons['f:' + jorDir]; if (fa && fa.offsetParent && !out('f:' + jorDir)) return fa;
     return winUp(DW) ? $('dirList').querySelector(`.bi[data-k="f:${jorDir}"]`) : null; };
+  window.__jorDir = () => ({ into: (f, h) => jorIntoDir(f, h), esc: () => jorEscape(), dir: jorDir });   // 개발 확인용
   function jorFx(cls, ms) { const el = jorEl(); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
   function jorIntoDir(fid, home) {
     const J = icons.jor; if (jorDir || !J || !S.dirs[fid]) return;
@@ -3981,7 +4002,8 @@ setLive(false);
     // 휴지통과 같은 규칙 (사용자 2026-12-06 '휴지통에서 나갈 때랑 규칙 똑같아?'): 첫 꿈틀 2.5~4초 뒤, 한 번 55%·두 번 30%·세 번 15%(빠르기 제각각),
     // 다음 꿈틀은 5~12초 뒤. 탈출은 20초가 지난 뒤부터 약 10초마다 10%, 4분이면 꼭. 폴더를 누르면 바로 펑
     const ok = () => jorDir === fid && !jorEsc, t0 = Date.now();
-    const one = k => { const el = jorEl(); if (el) el.style.setProperty('--sqk', k); jorFx('jorWig', Math.round(800 * k) + 40); jorFx('fsq', Math.round(660 * k) + 40); };
+    const one = k => { const el = jorEl(); if (el) el.style.setProperty('--sqk', k); jorFx('jorWig', Math.round(800 * k) + 40); jorFx('fsq', Math.round(660 * k) + 40);
+      const li = document.querySelector('#dirList .bi.jorIn'); if (li) { li.style.setProperty('--sqk', k); li.classList.remove('jorWig'); void li.offsetWidth; li.classList.add('jorWig'); setTimeout(() => li.classList.remove('jorWig'), Math.round(800 * k) + 40); } };   // 목록의 쭈랭이도 같이 꿈틀
     const seqOnce = () => { const r = Math.random(), seq = r < .55 ? [rr(.8, 1.25)] : r < .85 ? [rr(.6, .78), rr(.95, 1.3)] : [rr(.55, .7), rr(.55, .75), rr(1, 1.35)];
       let at = 0; seq.forEach((k, i) => { jorTm.push(setTimeout(() => ok() && one(k), at)); at += 800 * k * (i < seq.length - 1 ? rr(.75, 1.05) : 1) + (i < seq.length - 1 ? rr(60, 260) : 0); }); return at; };
     const sq = d => jorTm.push(setTimeout(() => { if (ok()) sq(seqOnce() + rr(5000, 12000)); }, d));
@@ -4023,8 +4045,11 @@ setLive(false);
       requestAnimationFrame(step);
     }, 560);
   }
-  D.addEventListener('pointerdown', e => { const el = jorEl(); if (!el || jorEsc || !el.contains(e.target) || e.button !== 0) return;   // 쭈랭이가 든 폴더를 누르면 바로 펑 (휴지통처럼)
+  D.addEventListener('pointerdown', e => { const el = jorEl(), li = e.target.closest && e.target.closest('#dirList .bi.jorIn');
+    if (li && !jorEsc && e.button === 0) { e.preventDefault(); e.stopPropagation(); li.classList.add('jorOut'); return jorEscape(); }   // 폴더 창 목록의 쭈랭이를 눌러도 펑
+    if (!el || jorEsc || !el.contains(e.target) || e.button !== 0) return;   // 쭈랭이가 든 폴더를 누르면 바로 펑 (휴지통처럼)
     e.preventDefault(); e.stopPropagation(); jorEscape(); const sw = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); }; D.addEventListener('click', sw, { capture: true, once: true }); setTimeout(() => D.removeEventListener('click', sw, true), 600); }, true);
+  ['contextmenu', 'dblclick', 'dragstart'].forEach(t => D.addEventListener(t, e => { if (e.target.closest && e.target.closest('#dirList .bi.jorIn')) { e.preventDefault(); e.stopPropagation(); } }, true));   // 목록의 쭈랭이는 진짜 항목이 아님: 메뉴·열기 없음
   function unDir(k) { const f = dirOf(k); if (f) S.dirs[f].items = S.dirs[f].items.filter(i => i !== k); }
   function putIn(k, fid) { if (!canPut(k, fid)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
   function goneAll(ks) {                                 // 영영 지우기: 아이콘 = '비운 것'(기본 배치로가 되살림), 폴더 = 폴더는 없어지고 안의 아이콘은 '비운 것'
@@ -4072,7 +4097,7 @@ setLive(false);
     $('binStat').textContent = `개체 ${items.length}개` + (gn ? ` · 비운 것 ${gn}개 ('기본 배치로'로 되살림)` : '') + (own ? ' · 내 사진은 비우면 되살릴 수 없어요' : '');
     $('binRestore').classList.toggle('dis', !items.length); $('binEmpty').classList.toggle('dis', !S.bin.length && !PHS.binned().length);
     $('binRestore').textContent = sel.size ? '복원' : '모두 복원';
-    $('binDel').classList.toggle('dis', !delKeys().length);
+    $('binDel').classList.toggle('dis', !delKeys().length && !sel.has('jor'));   // 쭈랭이만 골라도 눌림 (눌러도 안 지워짐)
   }
   const delKeys = () => [...sel].filter(k => k !== 'jor');   // 쭈랭이(캐릭터)는 지울 수 없음 — 복원만
   /* 고르기: 누르면 하나, Ctrl+누르기 = 더하기·빼기, Shift+누르기 = 마지막으로 고른 것부터 여기까지. 빈 곳 누르면 다 풀림 (95 탐색기처럼) */
@@ -4085,12 +4110,38 @@ setLive(false);
       else { sel = new Set([k]); last = k; } }
     drawBin(); });
   $('binList').addEventListener('click', e => { const b = e.target.closest('.bi'); if (b && e.detail === 2 && !e.ctrlKey && !e.shiftKey) { sel = new Set([b.dataset.k]); restoreSel(); } });   // 두 번 누르기 = 복원 (dblclick 은 다시 그리기 때문에 안 옴)
-  function delSel() { const ks = delKeys(); if (!ks.length) return;
+  /* 지우려 하면 쭈랭이 칸이 도리도리(도네이트 취소처럼), 세 번째엔 '삭제할 수 없습니다' 오류 창 + 창 위로 쭈랭이가 빼꼼 '...'.
+     확인·X·Enter·Esc로 닫으면 쭈랭이가 먼저 창 뒤로 쏙 숨고 창이 닫힘. 고른 것 중 다른 건 그대로 지워짐 */
+  let jorTry = 0;
+  function jorNope() {
+    if (++jorTry >= 3) { jorTry = 0; return jorErr(); }
+    const b = $('binList').querySelector('.bi[data-k="jor"]'); if (!b) return;
+    b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); b.addEventListener('animationend', () => b.classList.remove('nope'), { once: true });
+  }
+  function jorErr() {
+    const E = $('jorErr'); if (E.style.display !== 'none') return;
+    E.classList.remove('peek', 'duck'); E.style.visibility = 'hidden'; E.style.display = '';
+    const D = $('desktop'), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, vt = Math.max(0, -dr.top * k), vh = Math.min(innerHeight * k, D.offsetHeight);
+    E.style.left = Math.round((D.offsetWidth - E.offsetWidth) / 2) + 'px';
+    E.style.top = Math.round(Math.max(70, Math.min(D.offsetHeight - E.offsetHeight - 40, vt + (vh - E.offsetHeight) / 2))) + 'px'; E.style.visibility = '';
+    if (window.activate) activate(E);
+    const bb = E.querySelector('.jbb'); bb.textContent = '';
+    clearTimeout(E._t); E._t = setTimeout(() => { E.classList.add('peek'); let n = 0;                                    // 0.5초 뒤 빼꼼 → 점이 하나씩
+      const dot = () => { if (!E.classList.contains('peek')) return; bb.textContent = '.'.repeat(++n); if (n < 3) E._t = setTimeout(dot, 380); };
+      E._t = setTimeout(dot, 450); }, 500);
+  }
+  function jorErrClose() {
+    const E = $('jorErr'); if (E.style.display === 'none' || E.classList.contains('duck')) return; clearTimeout(E._t);
+    if (!E.classList.contains('peek')) { E.style.display = 'none'; return; }
+    E.classList.add('duck'); setTimeout(() => { E.style.display = 'none'; E.classList.remove('peek', 'duck'); }, 330);   // 쭈랭이가 먼저 쏙 숨고 창이 닫힘
+  }
+  $('jeOk').addEventListener('click', jorErrClose); $('jorErr').querySelector('.cb[data-s=close]').addEventListener('click', jorErrClose);
+  function delSel() { const ks = delKeys(); if (sel.has('jor')) jorNope(); if (!ks.length) return;
     const phs = ks.filter(k => k.startsWith('ph:') && !S.bin.includes(k)).map(k => k.slice(3)), ic = ks.filter(k => !k.startsWith('ph:') || S.bin.includes(k));   // 꺼낸 사진은 아이콘처럼
     goneAll(ic.filter(k => S.bin.includes(k))); S.bin = S.bin.filter(k => !ic.includes(k)); sel.clear(); last = null; save();
     if (phs.length) PHS.del(phs); layout(); }
   $('binDel').addEventListener('click', delSel);
-  document.addEventListener('keydown', e => { if (e.key === 'Delete' && W.classList.contains('act') && !W.dataset.closed && !W.dataset.min && delKeys().length) { e.preventDefault(); delSel(); } });   // 휴지통 창이 앞에 있을 때 Delete 키
+  document.addEventListener('keydown', e => { if (e.key === 'Delete' && W.classList.contains('act') && !W.dataset.closed && !W.dataset.min && (delKeys().length || sel.has('jor'))) { e.preventDefault(); delSel(); } });   // 휴지통 창이 앞에 있을 때 Delete 키
   function restoreSel() { const ks = sel.size ? [...sel] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); ks.forEach(k => { const f = S.from[k]; delete S.from[k]; if (f && S.dirs[f] && !S.dirs[f].items.includes(k)) S.dirs[f].items.push(k); });   /* 폴더에서 버린 건 그 폴더로 */
     sel.clear(); last = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
   $('binRestore').addEventListener('click', () => { if (binItems().length) restoreSel(); });
@@ -4387,9 +4438,10 @@ setLive(false);
     drawTree();
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
-    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length || jorDir === k.slice(2) ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206e' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
+    const ji = !desk && jorDir === curDir && !jorEsc ? `<div class="bi jorIn" data-k="jorIn" title="누르면 튀어나와요"><i class="ib"><img src="assets/w9x/joraeng-slime.png" alt="" draggable="false"${intSize('jor')}></i><span>JORAENG.exe</span></div>` : '';   // 쭈랭이가 든 폴더 = 목록에도 쭈랭이 (저장되는 항목은 아님)
+    L.innerHTML = (d.items.length || ji) ? ji + d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length || jorDir === k.slice(2) ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206e' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
-    $('dirStat').textContent = `개체 ${d.items.length}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
+    $('dirStat').textContent = `개체 ${d.items.length + (ji ? 1 : 0)}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
   }
   /* 왼쪽 폴더 트리 (사용자 2026-12-06 '폴더 열면 왼쪽에 있는 그거'): 맨 위 '바탕 화면', 그 밑에 바탕화면 폴더들, 폴더 속 폴더는 한 칸씩 들여씀.
      [+]/[-] = 펼치기·접기, 이름 누르기 = 그 폴더 열기, 지금 폴더 = 파란 칸. 연 폴더와 그 윗 폴더들은 저절로 펼침. 휴지통에 든 폴더는 안 보임 */
