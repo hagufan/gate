@@ -218,10 +218,10 @@
   #noteIc:hover .ani { display: block; animation: memoWrite 3.7s steps(74) forwards; }   /* 줄은 그대로, 마지막 줄 끝 커서 깜빡 → 써짐 → 백스페이스로 후다닥 지움, 한 번 (75칸, 끝은 원래 모양) */
   @keyframes memoWrite { from { background-position: 0 0; } to { background-position: -5920px 0; } }
   /* 사진 폴더 마우스 올림 (사용자 2026-12-05): 기본은 덮개 닫힌 폴더에 사진이 껴 있음 → 덮개가 열리며 사진 두 장이 둥실 떠올라 번갈아 오르내림 → 내려앉고 닫힘. 한 번만, 끝은 원래 모양 (25칸, art/_draw_icon_photos_hover.py) */
-  #phIc .pic img, #phIc .ani { transform: translateX(6px); }   /* 폴더 그림이 36px 칸 안에서 왼쪽으로 3px(화면 6px) 치우쳐 있어서 이름 가운데에 맞춤 (사용자 2026-12-05) */
-  #phIc .ani { width: 72px; height: 80px; margin: -40px 0 0 -36px; background-image: url(assets/w9x/photos-folder-hover.png?v=1205e); background-size: 1800px 80px; }
+  #phIc .pic img, #phIc .ani { transform: translateX(7px); image-rendering: pixelated; }   /* 내 폴더와 같은 틀(44x40)·같은 자리 (사용자 2026-12-06 '사진 아이콘이 새 폴더보다 작음') */
+  #phIc .ani { width: 88px; height: 80px; margin: -40px 0 0 -44px; background-image: url(assets/w9x/photos-folder-hover.png?v=1206e); background-size: 2200px 80px; }
   #phIc:hover .ani { display: block; animation: phFloat 2.5s steps(24) forwards; }
-  @keyframes phFloat { from { background-position: 0 0; } to { background-position: -1728px 0; } }
+  @keyframes phFloat { from { background-position: 0 0; } to { background-position: -2112px 0; } }
   /* 휴지통 마우스 올림 (사용자 4차: '도트 애니메이션과 그냥 애니메이션을 합쳐 자연스럽게, 꽉 차 있으면 떨어지는 건 없고 넘치는 것만'). 한 번만, 끝은 원래 모양.
      빈 통 = 종이는 낙엽처럼: 바깥(sheetY)이 일정하게 내려오고, 안쪽(sheet)이 좌우로 흔들리며 기울고 빳빳한 새 종이 도트로 까딱임(trash-sheet-rock.png 8칸, 흔들림과 맞춤) → 입구로 쏙 → 앞벽(front) 뒤로 사라짐 → 통이 말랑하게 꿀렁
      찬 통 = 떨어지는 종이 없음. 종이 더미가 도트로 부글부글 들썩(trash-full-heave.png 30칸)하며 통이 덜덜 떨다 꾹 눌렸다 펑, 구겨진 종이는 도트 4칸으로 데굴데굴(crSpin) → 구겨진 종이 2개가 양옆으로, 종이 한 장이 위로 튀어 나풀거리다 더미로 돌아감
@@ -494,7 +494,7 @@
   <a class="dicon" id="onairIc" data-id="onair" style="left:690px;top:572px" href="https://chzzk.naver.com/live/c9e23f9b2d858601ac5f20f46634cce2" target="_blank"><span class="pic"><img class="off" src="assets/w9x/onair-off.png?v=1204b" alt="ON AIR"><img class="dim" src="assets/w9x/onair-dim.png?v=1204b" alt=""><img class="on" src="assets/w9x/onair-on.png?v=1204b" alt=""><i class="marq"></i></span><br><span class="n">ON AIR</span></a>
   <!-- 휴지통 (사용자 2026-12-04): 아이콘을 끌어다 놓으면 버려지고, 누르면 휴지통 창(복원·비우기·기본 배치로). 그림 art/_draw_icon_trash.py -->
   <!-- 하구 사진 폴더 (사용자 2026-12-05): 추천영상 창 뒤에 숨겨 둠. 그림 art/_draw_icon_photos.py (치즈 창 보라 폴더 + 사진 두 장) -->
-  <a class="dicon alive" id="phIc" data-id="photos" style="left:276px;top:1100px" href="#"><span class="pic"><img src="assets/w9x/photos-folder-closed.png?v=1205e" alt=""><i class="ani"></i></span><br><span class="n">사진</span></a>
+  <a class="dicon alive" id="phIc" data-id="photos" style="left:276px;top:1100px" href="#"><span class="pic"><img src="assets/w9x/photos-folder-closed.png?v=1206e" alt=""><i class="ani"></i></span><br><span class="n">사진</span></a>
   <a class="dicon" id="virIc" data-id="vir" style="left:138px;top:836px" href="#"><span class="pic"><img src="assets/w9x/vir-icon.png?v=1205x" width="72" height="89" alt=""></span><br><span class="n">.</span></a>
   <a class="dicon alive" id="trashIc" data-id="trash" style="left:0px;top:836px" href="#"><span class="pic"><img src="assets/w9x/trash-empty.png?v=1205t" alt="휴지통"><i class="tp sheetY"><i class="sheet"></i></i><i class="tp heave"></i><i class="tp cr1"><i class="crI"></i></i><i class="tp cr2"><i class="crI"></i></i><i class="tp jb"></i><i class="tp jp"></i><img class="tp front" src="assets/w9x/trash-empty-front.png?v=1205t" alt=""><i class="tp jf"></i></span><br><span class="n">휴지통</span></a>
 
@@ -1501,7 +1501,7 @@ document.querySelectorAll('.task').forEach(t => t.addEventListener('click', () =
    터치(휴대폰·태블릿)는 두 번 톡이 확대가 되므로 한 번에 열림. 시작 메뉴 등에서 코드로 보내는 click(isTrusted 아님)은 그대로 통과. */
 /* 마우스 올림 시트 미리 불러오기 (사용자 2026-12-05: 처음 커서 올릴 때 아이콘이 잠깐 투명 → 시트를 그때 처음 불러와서 비었음).
    다 불러오면 html.hovReady → 그때부터 올렸을 때 원래 그림을 숨기고 시트로 바꿈. 그 전엔 원래 그림이 그대로 보임 */
-Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207g', 'photos-folder-hover.png?v=1205e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
+Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207g', 'photos-folder-hover.png?v=1206e', 'userdir-hover-full.png?v=1207b', 'userdir-hover-empty.png?v=1207b', 'trash-full-heave.png?v=1205t', 'trash-sheet-rock.png?v=1205v',
   'trash-sheet-soft.png?v=1205v', 'trash-crumple-spin.png?v=1205x', 'onair-marquee-live.png?v=1204y', 'onair-marquee-hagu.png?v=1204y',
   'i-chzzk-face.png?v=1204t', 'i-yt-face.png?v=1204t', 'i-x-face.png?v=1204t', 'i-fansim-face.png?v=1204t', 'i-cal-face.png?v=1204t']
   .map(n => { const im = new Image(); im.src = 'assets/w9x/' + n; return (im.decode ? im.decode() : Promise.resolve()).catch(() => {}); }))
@@ -3523,6 +3523,13 @@ setLive(false);
   .dicon.fold.full:hover .ani { animation: udFull 2.3s steps(21) forwards; }                   /* 든 폴더: 열리고 종이가 올라와 넘겨지고 팔랑 (22칸) */
   .dicon.fold.drag .ani { display: none !important; }
   html.hovReady .dicon.fold:not(.drag):hover .pic img { visibility: hidden; }
+  /* 쭈랭이가 든 폴더 (휴지통 놀이와 같은 움직임 jorGulp·jorWig·jorOut + 덮개 열리며 서류 들썩 udFull) */
+  .dicon.fold .pic, #dirw .bi .ib { transform-origin: 50% 94%; }
+  .dicon.fold.jorGulp .pic, #dirw .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
+  .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig .8s ease-in-out; }
+  .dicon.fold.jorOut .pic, #dirw .bi.jorOut .ib { animation: jorOut .8s forwards; }
+  .dicon.fold.fsq .ani { display: block; animation: udFull 1.6s steps(21) forwards; } html.hovReady .dicon.fold.fsq .pic img { visibility: hidden; }
+  .dicon.landed .pic { animation: jorLand .26s steps(1); } @keyframes jorLand { 0% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }   /* 튀어나와 착지할 때 한 번 콩 */
   @keyframes udEmpty { from { background-position: 0 0; } to { background-position: -1232px 0; } }
   @keyframes udFull { from { background-position: 0 0; } to { background-position: -1848px 0; } }
   .dicon.fold.sel .pic { filter: drop-shadow(0 0 6px #8fb2ff) brightness(1.12); }
@@ -3721,7 +3728,7 @@ setLive(false);
   const DEF = { chzzk: [0, 0], yt: [0, 1], x: [0, 2], fansim: [0, 3], cal: [0, 4],      // 기본 배치 (사용자 2026-12-05 '지금 같은 위치로'): 왼쪽 = 바깥 링크, 오른쪽 = 우리 프로그램
                 note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8], omok: [5, 7] };   // 오목: 휴지통 밑   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
   const NOTRASH = new Set(['trash', 'jor']);
-  const NODIR = new Set(['trash', 'jor']);   // 폴더에 못 넣음: 휴지통(95도 그럼), 쭈랭이(집이라서 — 쭈랭이 폴더 연출은 다음 단계)
+  const NODIR = new Set(['trash', 'jor']);   // 폴더에 못 넣음: 휴지통(95도 그럼), 쭈랭이(집이 바탕화면 — 넣으면 꿈틀하다 튀어나옴, jorIntoDir)
   const icons = {}; D.querySelectorAll(':scope > .dicon[data-id]').forEach(a => { icons[a.dataset.id] = a; a.draggable = false; a.querySelectorAll('img').forEach(i => i.draggable = false); });
   const ORIG = {}; for (const [k, a] of Object.entries(icons)) ORIG[k] = a.querySelector('.n').textContent;   // 원래 이름 (이름 바꾸기·기본 배치로)
   const isDir = k => k.startsWith('f:');
@@ -3796,7 +3803,7 @@ setLive(false);
       if (PHS.loaded()) for (const k of Object.keys(icons)) if (isPh(k) && !outs.includes(k.slice(3))) { icons[k].remove(); delete icons[k]; delete S.pos[k]; delete S.names[k]; delete S.from[k]; S.bin = S.bin.filter(i => i !== k); for (const d of Object.values(S.dirs)) d.items = d.items.filter(i => i !== k); }
       for (const k of Object.keys(icons)) if (isPh(k)) { const ph = PHS.get(k.slice(3)); if (ph) { const im = icons[k].querySelector('img'), src = PHS.thumb(ph); if (im.getAttribute('src') !== src && !ph.gif || ph.still && im.getAttribute('src') !== ph.still) im.src = src; icons[k].querySelector('.n').textContent = PHS.name(ph); } } }
     for (const [k, a] of Object.entries(icons)) { if (isPh(k)) continue; const sp = a.querySelector('.n'), n = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]); if (!sp.isContentEditable && sp.textContent !== n) sp.textContent = n; }
-    for (const [fid, d] of Object.entries(S.dirs)) { const a = icons['f:' + fid], full = d.items.length > 0; if (a.classList.contains('full') !== full) { a.classList.toggle('full', full); a.querySelector('img').src = `assets/w9x/userdir-${full ? 'full' : 'empty'}.png?v=1207b`; } }   // 안에 뭐가 있으면 종이가 삐죽 (사용자 2026-12-06)
+    for (const [fid, d] of Object.entries(S.dirs)) { const a = icons['f:' + fid], full = d.items.length > 0 || jorDir === fid; if (a.classList.contains('full') !== full) { a.classList.toggle('full', full); a.querySelector('img').src = `assets/w9x/userdir-${full ? 'full' : 'empty'}.png?v=1207b`; } }   // 안에 뭐가 있으면 종이가 삐죽 (사용자 2026-12-06)
     const used = new Set(), at = {};
     const ids = Object.keys(icons).filter(k => !out(k));
     for (const k of ids.filter(k => S.pos[k])) { const c = used.has(cellKey(S.pos[k])) ? nearestFree(S.pos[k], used) : S.pos[k]; used.add(cellKey(c)); at[k] = c; }
@@ -3841,7 +3848,7 @@ setLive(false);
     for (const g of drag.grp) { g.a.style.left = Math.max(-40, Math.min(D.offsetWidth - 100, g.ox + dx)) + 'px'; g.a.style.top = Math.max(-20, Math.min(D.offsetHeight - 160, g.oy + dy)) + 'px'; }
     const ids = drag.grp.map(g => g.id), t = icons.trash, over = !ids.includes('trash') && overTrash(e);
     t.classList.toggle('sel', over && ids.some(k => !NOTRASH.has(k) || k === 'jor'));
-    { const t = over ? null : dirTarget(e, ids); dirHi(t, !!t && ids.some(k => canPut(k, t))); }
+    { const t = over ? null : dirTarget(e, ids); dirHi(t, !!t && ids.some(k => canPut(k, t) || (k === 'jor' && ids.length === 1))); }
     phHi(!over && ids.some(isPh) && overPhotos(e));
   }
   function overTrash(e) { if (out('trash')) return false; const r = icons.trash.querySelector('.pic').getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; }
@@ -3859,7 +3866,8 @@ setLive(false);
       placeGrp(grp); return;
     }
     { const tf = !overTrash(e) && dirTarget(e, ids);
-      if (tf && canPut(g.id, tf)) { putIn(g.id, tf); save(); layout(); return; } }
+      if (tf && canPut(g.id, tf)) { putIn(g.id, tf); save(); layout(); return; }
+      if (tf && g.id === 'jor') { jorIntoDir(tf, [Math.round((g.ox - X0) / CW), Math.round((g.oy - Y0) / RH)]); return; } }
     if (g.id === 'jor' && overTrash(e)) {                 // JORAENG.exe를 휴지통에 → 쭈랭이가 그 자리에서 통 속으로 쏙 (아이콘은 휴지통 목록에 안 넣음, 쭈랭이가 나오면 다시 생김)
       const r = g.a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
       layout(); D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * k, y: (r.top + r.height / 2 - dr.top) * k } })); return;
@@ -3888,6 +3896,47 @@ setLive(false);
   function toBin(ks, from) { ks.forEach(k => { if (NOTRASH.has(k) || S.bin.includes(k)) return; const f = dirOf(k); if (f) { unDir(k); S.from[k] = f; } delete S.pos[k]; S.bin.push(k); }); save(); layout(); }
   function jorToBin() { const a = icons.jor; if (!a.offsetParent) return; const r = a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), kk = D.offsetWidth / dr.width;
     D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
+  /* 쭈랭이(JORAENG.exe)를 폴더에 넣기 (사용자 2026-12-06 '쭈랭이도 폴더에 끌어 넣게', '휴지통처럼 꿈틀거리고 뛰쳐나오게', '쭈랭이가 안에 있으면 뭔가 든 거니까 서류가 있어야'):
+     휴지통 놀이와 같은 흐름 — 쏙 들어감(꿀꺽 jorGulp) → 안에 있는 동안 폴더 = 서류 든 모습, 가끔 꿈틀(통째 말랑 jorWig + 덮개 열리며 서류 들썩 udFull)
+     → 4~9초 뒤(또는 그 폴더를 누르면) 덜덜 → 꾹 → 펑(jorOut) 하는 순간 쭈랭이가 포물선으로 뛰쳐나와 폴더 옆 빈칸에 착지.
+     바탕화면 폴더가 안 보이면 폴더 창 속 그 폴더 칸이 대신 움직임. 쭈랭이는 폴더에 저장되지 않음(새로 고치면 바탕화면) */
+  var jorDir = null; let jorTm = [], jorEsc = false;
+  const rr = (a, b) => a + Math.random() * (b - a);
+  const jorEl = () => { if (!jorDir) return null; const fa = icons['f:' + jorDir]; if (fa && fa.offsetParent && !out('f:' + jorDir)) return fa;
+    return winUp(DW) ? $('dirList').querySelector(`.bi[data-k="f:${jorDir}"]`) : null; };
+  function jorFx(cls, ms) { const el = jorEl(); if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+  function jorIntoDir(fid, home) {
+    const J = icons.jor; if (jorDir || !J || !S.dirs[fid]) return;
+    const fa = icons['f:' + fid], onDesk = fa && fa.offsetParent && !out('f:' + fid);
+    const used = new Set(Object.keys(icons).filter(k => k !== 'jor' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
+    const want = onDesk ? cellOf(fa) : home; const land = used.has(cellKey(want)) ? nearestFree(want, used) : want;
+    S.pos.jor = land; if (DEF.jor && cellKey(DEF.jor) === cellKey(land)) delete S.pos.jor; save();
+    jorDir = fid; jorEsc = false; J.style.visibility = 'hidden'; J.style.pointerEvents = 'none'; layout(); drawDir();   // 폴더가 서류 든 모습으로
+    jorFx('jorGulp', 950);
+    let at = rr(1300, 2000); const end = rr(4200, 9000);
+    while (at < end - 900) { const t = at; jorTm.push(setTimeout(() => { jorFx('jorWig', 800); jorFx('fsq', 1650); }, t)); at += rr(1700, 3000); }
+    jorTm.push(setTimeout(jorEscape, end));
+  }
+  function jorEscape() {
+    if (!jorDir || jorEsc) return; jorEsc = true; jorTm.forEach(clearTimeout); jorTm = [];
+    const el = jorEl(); if (el) { el.classList.remove('jorWig', 'jorGulp', 'fsq'); void el.offsetWidth; el.classList.add('jorOut'); }
+    setTimeout(() => {                                    // 펑 (jorOut 70%) 하는 순간 튀어나옴
+      const J = icons.jor, dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, ctr = n => { const r = n.getBoundingClientRect(); return [(r.left + r.width / 2 - dr.left) * k, (r.top + r.height / 2 - dr.top) * k]; };
+      const im = J.querySelector('.pic img'), w = im.offsetWidth, h = im.offsetHeight, [x1, y1] = ctr(J.querySelector('.pic')), from = el && el.offsetParent ? (el.querySelector('.pic') || el.querySelector('.ib') || el) : null;
+      const [x0, y0] = from ? ctr(from) : [x1, y1 + 40];
+      jorDir = null; layout(); drawDir();                 // 나가면 폴더는 원래 모습(비었으면 빈 폴더)
+      const gh = im.cloneNode(); gh.style.cssText = `position:absolute;z-index:9000;pointer-events:none;width:${w}px;height:${h}px;image-rendering:pixelated;`; D.appendChild(gh);
+      const t0 = performance.now(), T = 560, up = 90 + Math.abs(x1 - x0) * .15;
+      const step = now => { const q = Math.min(1, (now - t0) / T), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - up * 4 * q * (1 - q);
+        gh.style.left = Math.round((x - w / 2) / 2) * 2 + 'px'; gh.style.top = Math.round((y - h / 2) / 2) * 2 + 'px';
+        if (q < 1) return requestAnimationFrame(step);
+        gh.remove(); J.style.visibility = ''; J.style.pointerEvents = ''; J.classList.remove('landed'); void J.offsetWidth; J.classList.add('landed'); setTimeout(() => J.classList.remove('landed'), 300); };
+      requestAnimationFrame(step);
+      setTimeout(() => { if (el) el.classList.remove('jorOut'); }, 300);
+    }, 560);
+  }
+  D.addEventListener('pointerdown', e => { const el = jorEl(); if (!el || jorEsc || !el.contains(e.target) || e.button !== 0) return;   // 쭈랭이가 든 폴더를 누르면 바로 펑 (휴지통처럼)
+    e.preventDefault(); e.stopPropagation(); jorEscape(); const sw = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); }; D.addEventListener('click', sw, { capture: true, once: true }); setTimeout(() => D.removeEventListener('click', sw, true), 600); }, true);
   function unDir(k) { const f = dirOf(k); if (f) S.dirs[f].items = S.dirs[f].items.filter(i => i !== k); }
   function putIn(k, fid) { if (!canPut(k, fid)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
   function goneAll(ks) {                                 // 영영 지우기: 아이콘 = '비운 것'(기본 배치로가 되살림), 폴더 = 폴더는 없어지고 안의 아이콘은 '비운 것'
@@ -4250,7 +4299,7 @@ setLive(false);
     drawTree();
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
-    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206a' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
+    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length || jorDir === k.slice(2) ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206e' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
     $('dirStat').textContent = `개체 ${d.items.length}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
   }
@@ -4355,7 +4404,7 @@ setLive(false);
     const ks = (g.ks || []).filter(k => dItems().includes(k)); if (!ks.length) return;
     if (overTrash(e)) return toBin(ks);
     if (ks.some(isPh) && overPhotos(e)) { ks.filter(isPh).forEach(backToPhotos); return; }
-    const tf = dirTarget(e, ['f:' + curDir, ...ks]); if (tf && tf !== curDir) { ks.forEach(k => putIn(k, tf)); save(); layout(); return; }
+    const tf = dirTarget(e, ['f:' + curDir, ...ks]); if (tf && tf !== curDir) { if (ks.length === 1 && ks[0] === 'jor') return jorIntoDir(tf, cellOf(icons.jor)); ks.forEach(k => putIn(k, tf)); save(); layout(); return; }
     const wr = DW.getBoundingClientRect(), dr = D.getBoundingClientRect();
     if (e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom) return;
     if (e.clientX < dr.left || e.clientX > dr.right || e.clientY < dr.top || e.clientY > dr.bottom) return;
