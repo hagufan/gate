@@ -997,7 +997,7 @@ const PHS = (() => {
   ]).then(() => { if (base.length) { const ids = new Set(all().map(p => p.id)); st.bin = st.bin.filter(i => ids.has(i)); st.gone = st.gone.filter(i => ids.has(i)); st.out = st.out.filter(i => ids.has(i)); } loaded = true; emit(); });
   const loadImg = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => ok(im); im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; });
   async function add(files) {                                           // 끌어다 놓은 파일들 → 내 사진. 움짤(GIF)·작은 파일은 그대로, 큰 사진은 긴 변 900px로 줄여서
-    let n = 0, msg = '';
+    let n = 0, msg = ''; const ids = [];
     for (const f of files) {
       if (!/^image\//.test(f.type)) { msg = '그림 파일만 넣을 수 있어요.'; continue; }
       if (mine.length >= MAXN) { msg = `내 사진은 ${MAXN}장까지 넣을 수 있어요.`; break; }
@@ -1009,11 +1009,11 @@ const PHS = (() => {
         if (!gif && f.size > KEEP) { const k = Math.min(1, 900 / Math.max(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
           c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, 'image/webp', .86)); if (!blob) throw 0; }
         const k2 = Math.min(1, 300 / Math.max(W, H)), r = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), blob, gif, w: Math.max(40, Math.round(W * k2)), h: Math.max(30, Math.round(H * k2)) };
-        await tx('readwrite', s => s.put(r)); mine.push(mk(r)); n++;
+        await tx('readwrite', s => s.put(r)); mine.push(mk(r)); ids.push(r.id); n++;
       } catch (_) { msg = '이 그림은 열 수 없어요.'; }
     }
     if (n) emit();
-    return { n, msg };
+    return { n, msg, ids };
   }
   function del(ids) {
     ids = ids.filter(i => st.bin.includes(i)); if (!ids.length) return; if (window.undoClear) undoClear();   // 영영 지우기는 실행 취소 안 됨 (95 휴지통 비우기처럼)
@@ -4694,6 +4694,25 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       try { drawDir(); } catch (_) {} try { drawBin(); } catch (_) {} }
     finally { undoing = false; pend = null; } }
   const canUndo = () => UNDO.length > 0;
+  /* 내 컴퓨터 사진 끌어다 놓기 (사용자 2026-12-06 '바탕화면이나 폴더 안에 넣는 건 안 되네, 사진 폴더에만'):
+     바탕화면 빈 곳 = 놓은 칸에 사진 아이콘 / 폴더 아이콘·폴더 창(속 폴더 칸 포함) = 그 폴더 안 / 사진 폴더(아이콘·창) = 원래대로 사진 폴더.
+     휴지통·작업 표시줄·다른 프로그램 창 위는 안 받음(윈도우처럼). 바탕 화면을 보고 있는 폴더 창 = 바탕화면 */
+  const hasF = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  function fileDest(e) {
+    const el = e.target.closest ? e.target : document.body;
+    if (el.closest('#phw, #phIc, #taskbar, #startMenu') || overTrash(e)) return null;
+    const f = dirTarget(e, []); if (f) return { f };
+    const w = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('#desktop > .win')).find(Boolean);
+    if (w) { const o = w._dw; return o && winUp(o.el) && (o === BW ? curDir : o.cur) === DESK ? { cell: [0, 0] } : null; }
+    return { cell: cellAt(e.clientX, e.clientY) };
+  }
+  D.addEventListener('dragover', e => { if (!hasF(e) || e.defaultPrevented) return; const d = fileDest(e); dirHi(d && d.f || null, true); if (!d) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  D.addEventListener('dragleave', e => { if (!D.contains(e.relatedTarget)) dirHi(null); });
+  D.addEventListener('drop', async e => { dirHi(null); if (!hasF(e) || e.defaultPrevented) return; const d = fileDest(e); if (!d) return; e.preventDefault();
+    const r = await PHS.add([...e.dataTransfer.files]); if (r.msg) toast(r.msg); if (!r.ids || !r.ids.length) return;
+    const ks = r.ids.map(id => { PHS.takeOut(id); mkPh(id); return 'ph:' + id; });
+    if (d.f && S.dirs[d.f]) { ks.forEach(k => putIn(k, d.f)); save(); layout(); } else placeAt(ks, d.cell);
+    try { drawDir(); } catch (_) {} });
   let copyBusy = false;
   async function pasteCopy(cell, fid) { if (copyBusy) return; copyBusy = true;
     try { const nk = await cloneKs(copyOk(), namesAt(fid && S.dirs[fid] ? fid : null)); if (!nk.length) return;
