@@ -3835,7 +3835,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #marq { position: absolute; z-index: 1001; border: 1px dotted #fff; outline: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
   #dirw { left: 230px; top: 360px; width: 504px; }
   :is(#dirw, #bin) .dirBody { display: flex; margin-top: 3px; }
-  :is(#dirw, #bin) .dirSplit { flex: none; width: 5px; cursor: col-resize; touch-action: none; }   /* 트리·목록 사이 막대: 좌우로 끌어 트리 너비 조절 (사용자 2026-12-06) */ #dirw .dirBody .binList { flex: 1; min-width: 0; margin-top: 0; }
+  :is(#dirw, #bin) .dirSplit { flex: none; width: 5px; cursor: col-resize; touch-action: none; }   /* 트리·목록 사이 막대: 좌우로 끌어 트리 너비 조절 (사용자 2026-12-06) */ :is(#dirw, #bin) .dirBody .binList { flex: 1; min-width: 0; margin-top: 0; }   /* 목록이 남은 폭을 다 채움 (사용자 2026-12-06 '휴지통 오른쪽 영역 고정, 여백') */
   :is(#dirw, #bin) .dirTree { flex: none; width: 160px; box-sizing: border-box; padding: 4px 2px; background: #fff; overflow: auto; font: 12px/18px var(--ui-title); color: #222; white-space: nowrap; }   /* 왼쪽 폴더 트리 (95 탐색기) */
   :is(#dirw, #bin) .tn { display: flex; align-items: center; height: 20px; cursor: default; }
   :is(#dirw, #bin) .tn .tx { flex: none; width: 9px; height: 9px; margin-right: 3px; box-sizing: border-box; border: 1px solid #8a86a8; background: #fff; position: relative; cursor: pointer; }
@@ -3855,7 +3855,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   :is(#dirw, #bin) .arr.r { border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #1b2148; }
   :is(#dirw, #bin) .arr.u { border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #1b2148; }
   #dirw #dirUp, #bin #binUp { margin-right: 3px; }
-  #bin .dirTree { width: 130px; } #bin .bi.cut img { opacity: .45; }
+  #bin .bi.cut img { opacity: .45; }
   .binStat .sep { display: inline-block; width: 2px; height: 14px; margin: 0 9px; vertical-align: -3px; box-shadow: inset 1px 0 var(--sh), inset -1px 0 var(--hi); }   /* 상태 줄 칸 나눔 (사용자 2026-12-06 '7개 항목 | 1개 항목 선택함' 처럼) */
   :is(#dirw, #bin) .dirPath { flex: 1; min-width: 0; height: 22px; box-sizing: border-box; border: 0; outline: none; padding: 2px 6px; background: #fff; cursor: text; font: 12px/18px var(--ui-title); color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #dirw .binList { height: 180px; margin-top: 3px; padding: 6px; box-sizing: border-box; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow: auto; }
@@ -4734,7 +4734,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   $('binSplit').onpointerdown = e => {
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(W);
     const T = $('binTree'), B = W.querySelector('.dirBody'), k = W.offsetWidth / W.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
-    const mv = ev => { T.style.width = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; };
+    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; $('dirTree').style.width = tw; $('binTree').style.width = tw; };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
     document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   };
@@ -4743,6 +4743,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function swapWin(a, b) {
     b.style.left = a.style.left || a.offsetLeft + 'px'; b.style.top = a.style.top || a.offsetTop + 'px'; b.style.width = a.offsetWidth + 'px';
     const la = a.querySelector('.binList'), lb = b.querySelector('.binList'); if (la && lb) lb.style.height = la.offsetHeight + 'px';
+    const ta = a.querySelector('.dirTree'), tb = b.querySelector('.dirTree'); if (ta && tb && ta.offsetWidth) tb.style.width = ta.offsetWidth + 'px';
     a.style.display = 'none'; a.dataset.closed = '1'; delete a.dataset.min; a.classList.remove('act'); taskOf(a).style.display = 'none';
     b.style.display = ''; delete b.dataset.closed; delete b.dataset.min; taskOf(b).style.display = ''; activate(b);
   }
@@ -4756,7 +4757,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   $('dirSplit').onpointerdown = e => {                  // 트리 칸 너비 조절 (사용자 2026-12-06 '트리 칸도 좌우로 조절'): 트리 80px 이상, 목록 120px 이상
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(DW);
     const T = $('dirTree'), B = DW.querySelector('.dirBody'), k = DW.offsetWidth / DW.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
-    const mv = ev => { T.style.width = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; };
+    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; $('dirTree').style.width = tw; $('binTree').style.width = tw; };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
     document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   };
