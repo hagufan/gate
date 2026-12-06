@@ -4462,7 +4462,7 @@ setLive(false);
     if (g.k === 'jor') jorOut();
   });
   window.addEventListener('pointercancel', () => { if (bdrag) { if (bdrag.ghost) bdrag.ghost.remove(); bdrag = null; } });
-  function openBin() { if (flying) return; if (W.dataset.closed) { delete W.dataset.closed; W.dataset.ex = ''; if (typeof binBar === 'function' && treeReady) binBar(); restore(W, iconRect('trashIc')); } else if (W.dataset.min) restore(W); else activate(W); }
+  function openBin() { if (flying) return; if (W.dataset.closed) { delete W.dataset.closed; W.dataset.ex = ''; if (typeof lastTW !== 'undefined' && lastTW) $('binTree').style.width = lastTW; if (typeof binBar === 'function' && treeReady) binBar(); restore(W, iconRect('trashIc')); } else if (W.dataset.min) restore(W); else activate(W); }
   icons.trash.addEventListener('click', e => { e.preventDefault(); openBin(); });
   /* 사진 폴더의 사진 버리기 (사용자 2026-12-06 '하구 사진도 삭제 가능'): 썸네일을 바탕화면 휴지통에 끌어다 놓기 */
   let pdrag = null, pswallow = false;
@@ -4659,7 +4659,7 @@ setLive(false);
      창마다 보는 폴더·고른 것·이동 기록을 따로 가짐. 코드는 '묶인 창' 하나를 DW·curDir·DS·H·id(dirList 등)로 다룸:
      창을 누르면 그 창으로 묶이고, 전부 다시 그릴 땐 창마다 잠깐 묶었다 원래 창으로 돌아옴 (withWin) */
   const RID = ['dirT', 'dirBack', 'dirFwd', 'dirUp', 'dirPath', 'dirTree', 'dirSplit', 'dirList', 'dirStat'];
-  var DWS = [], BW = null, DW0 = null, dwN = 1;
+  var DWS = [], BW = null, DW0 = null, dwN = 1, lastTW = null;   // lastTW = 마지막으로 끌어 맞춘 트리 너비
   function mkInst(el, task) { const o = { el, task, cur: null, ds: { sel: new Set(), last: null }, h: { back: [], fwd: [] } }; DWS.push(o); el._dw = o; return o; }
   function bindWin(o) {
     if (!o || BW === o) return;
@@ -4762,7 +4762,7 @@ setLive(false);
   $('binSplit').onpointerdown = e => {
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(W);
     const T = $('binTree'), B = W.querySelector('.dirBody'), k = W.offsetWidth / W.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
-    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; document.querySelectorAll('.dirwin .dirTree, #binTree').forEach(x => x.style.width = tw); };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
+    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; T.style.width = tw; lastTW = tw;   /* 그 창만. 새로 여는 창은 마지막에 맞춘 너비로 (사용자 2026-12-06 '열려 있는 창은 따로, 새 창만 마지막 범위') */ };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
     document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   };
@@ -4788,7 +4788,7 @@ setLive(false);
   onR('dirSplit', 'pointerdown', e => {                  // 트리 칸 너비 조절 (사용자 2026-12-06 '트리 칸도 좌우로 조절'): 트리 80px 이상, 목록 120px 이상
     if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); activate(DW);
     const T = $('dirTree'), B = DW.querySelector('.dirBody'), k = DW.offsetWidth / DW.getBoundingClientRect().width, x0 = e.clientX, w0 = T.offsetWidth;
-    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; document.querySelectorAll('.dirwin .dirTree, #binTree').forEach(x => x.style.width = tw); };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
+    const mv = ev => { const tw = Math.round(Math.max(80, Math.min(B.clientWidth - 125, w0 + (ev.clientX - x0) * k))) + 'px'; T.style.width = tw; lastTW = tw;   /* 그 창만. 새로 여는 창은 마지막에 맞춘 너비로 (사용자 2026-12-06 '열려 있는 창은 따로, 새 창만 마지막 범위') */ };   /* 트리 너비는 폴더 창·휴지통 창이 같이 씀 (사용자 2026-12-06 '트리 영역 공유') */
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); document.body.style.cursor = ''; };
     document.body.style.cursor = 'col-resize'; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
@@ -4813,7 +4813,7 @@ setLive(false);
     const busy = o => W.dataset.ex === '1' && W.exInst === o && winUp(W);   // 휴지통으로 바뀌어 있는 창은 그대로 둠 (뒤로 가면 돌아올 창)
     const top = DWS.filter(o => winUp(o.el)).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0))[0];
     const o = DWS.find(x => x.el.dataset.closed && x.el.style.display === 'none' && !busy(x)) || newInst();
-    bindWin(o);
+    bindWin(o); if (lastTW) $('dirTree').style.width = lastTW;   // 새 창 = 마지막 트리 너비
     if (top) { let L = top.el.offsetLeft + 26, T = top.el.offsetTop + 26; if (L + top.el.offsetWidth > D.clientWidth - 8 || T + top.el.offsetHeight > D.clientHeight - 40) { L = 40 + (dwN % 6) * 26; T = 60 + (dwN % 6) * 26; }
       o.el.style.left = L + 'px'; o.el.style.top = T + 'px'; }
     curDir = null; H.back = []; H.fwd = []; DS.sel.clear(); DS.last = null;
