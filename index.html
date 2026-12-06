@@ -3162,7 +3162,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       e.addEventListener('lostpointercapture', () => removeEventListener('scroll', onScroll, true), { once: true });   // 어떤 식으로 놓쳐도 휠 따라가기는 끝
     });
     e.addEventListener('contextmenu', ev => { pet.lastAct = now(); pet.homing = false; petMenu(ev); });
-    e.addEventListener('dblclick', e2 => { e2.stopPropagation(); if (!locked) goHome(); });
+    e.addEventListener('dblclick', e2 => e2.stopPropagation());   // 두 번 눌러도 집에 안 감 (사용자 2026-12-07 '클릭은 상호작용이라 연타할 수 있는데 꺼지면 에바, 끄는 건 우클릭으로') → 우클릭 '집에 돌아가서 쉬기'
     raf = requestAnimationFrame(tick);
   }
   /* 누르면 말함 (전 시안처럼: 혼잣말, 3번째마다 쓰담 횟수) */
