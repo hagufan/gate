@@ -540,6 +540,22 @@
     <div class="binStat sunk1" id="phStat">개체 0개</div>
   </div>
 
+  <!-- 내가 만든 폴더 창 (사용자 2026-12-06 '폴더 생성'). 폴더를 열 때마다 이 창 하나에 그 폴더 내용을 보여 줌 -->
+  <div id="dirw" class="win raise" data-closed="1" style="display:none">
+    <div class="title"><img class="ic" src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt" id="dirT">새 폴더</span>
+      <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="binList sunk" id="dirList"></div>
+    <div class="binStat sunk1" id="dirStat">개체 0개</div>
+  </div>
+
+  <!-- 등록 정보 (사용자 2026-12-06 '속성'): 오른쪽 클릭 → 속성 -->
+  <div id="propw" class="win raise" style="display:none">
+    <div class="title"><span class="tt" id="propT">등록 정보</span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="propTab">일반</div>
+    <div class="propPane"><div class="propHead"><img id="propI" src="" alt=""><span id="propN"></span></div><hr><table id="propTbl"></table></div>
+    <div class="propBtns"><span class="pbtn btn" id="propOk">확인</span></div>
+  </div>
+
   <!-- 하구 달리기 게임 창 (사용자 2026-12-04). 처음엔 닫혀 있고 '게임' 아이콘으로 켬 -->
   <div id="game" class="win raise" data-closed="1" style="display:none">
     <div class="title"><img class="ic" src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">GAME.exe</span>
@@ -679,6 +695,7 @@
     <div class="task btn" data-w="video"><img src="assets/w9x/joraeng-icon.png" alt="" style="flex:none"><span>쪼하구 상황판</span></div>
     <div class="task btn" data-w="bin" style="display:none"><img src="assets/w9x/trash-s.png?v=1206i" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>휴지통</span></div>
     <div class="task btn" data-w="phw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>사진</span></div>
+    <div class="task btn" data-w="dirw" style="display:none"><img src="assets/w9x/photos-folder-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span id="dirTask">새 폴더</span></div>
     <div class="task btn" data-w="dispw" style="display:none"><img src="assets/w9x/disp-s.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>디스플레이 등록 정보</span></div>
     <div class="task btn" data-w="omok" style="display:none"><img src="assets/w9x/omok-s.png?v=1206a" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>5MOK.exe</span></div>
     <div class="task btn" data-w="game" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>GAME.exe</span></div>
@@ -891,7 +908,7 @@ function winDrag(w, t, e) {
   const end = () => { t.removeEventListener('pointermove', mv); removeEventListener('scroll', sc, true); };
   t.addEventListener('pointerup', end, { once: true }); t.addEventListener('lostpointercapture', end, { once: true });   // 놓으면 휠 따라가기 끝
 }
-const iconRect = (id = 'donIc') => { if (!$(id).offsetParent) id = 'trashIc';   /* 휴지통에 버린 아이콘이면 휴지통으로 날아감 */ const r = rectOf($(id).querySelector('.pic')); return { left: r.left, top: r.top + r.height / 2 - 10, width: r.width, height: 20 }; };
+const iconRect = (id = 'donIc') => { let el = $(id); if (!el || !el.offsetParent) el = (el && window.iconHome && iconHome(el)) || $('trashIc');   /* 폴더 속이면 폴더로, 휴지통에 버린 아이콘이면 휴지통으로 날아감 */ const r = rectOf(el.querySelector('.pic') || el.querySelector('img') || el); return { left: r.left, top: r.top + r.height / 2 - 10, width: r.width, height: 20 }; };
 function minimize(w, target) {
   const from = rectOf(w.querySelector('.title')), t = taskOf(w);
   w.style.display = 'none'; w.dataset.min = '1'; w.classList.remove('act');
@@ -1401,17 +1418,26 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1205t', 'photos-fold
   const D = $('desktop'); let lastPT = 'mouse', lastT = 0;
   D.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; }, true);
   const unpick = () => { D.querySelectorAll('.dicon.pick').forEach(a => a.classList.remove('pick')); };
+  let anchor = null;
   D.addEventListener('click', e => {
+    if (D.dataset.nopick) { e.preventDefault(); e.stopPropagation(); return; }   // 끌어 옮긴 직후·네모로 고른 직후의 클릭은 선택을 바꾸지 않음
+    if (e.target.isContentEditable) return;                                     // 이름 바꾸는 중
     const a = e.target.closest && e.target.closest('.dicon');
     if (!a || !D.contains(a)) { if (e.isTrusted && !e.target.closest('.win, #taskbar, #startMenu')) unpick(); return; }
     if (!e.isTrusted || lastPT === 'touch' || lastPT === 'pen') { unpick(); return; }   // 코드가 보낸 click·터치 → 원래대로 열림
     e.preventDefault(); e.stopPropagation();
+    /* 여러 개 고르기 (사용자 2026-12-06 '컨트롤·쉬프트로 여러 개'): Ctrl+클릭 = 더하기·빼기, Shift+클릭 = 처음 고른 아이콘부터 여기까지 네모 안 */
+    if (e.ctrlKey || e.metaKey) { a.classList.toggle('pick'); anchor = a; lastT = 0; return; }
+    if (e.shiftKey && anchor && anchor.offsetParent && anchor !== a) {
+      const L = Math.min(anchor.offsetLeft, a.offsetLeft), R = Math.max(anchor.offsetLeft, a.offsetLeft), T = Math.min(anchor.offsetTop, a.offsetTop), B = Math.max(anchor.offsetTop, a.offsetTop);
+      unpick(); D.querySelectorAll(':scope > .dicon[data-id]').forEach(o => { if (o.style.display !== 'none' && o.offsetLeft >= L && o.offsetLeft <= R && o.offsetTop >= T && o.offsetTop <= B) o.classList.add('pick'); });
+      lastT = 0; return; }
     const t = performance.now(), dbl = a.classList.contains('pick') && (e.detail >= 2 || t - lastT < 500); lastT = t;
     if (dbl) { lastT = 0; unpick();
       const h = a.getAttribute('href') || '';   // 바깥 링크는 직접 엶 (사용자 2026-12-05 '하이퍼링크 작동 안 함': 코드로 a.click()을 다시 부르면 브라우저가 막을 수 있음)
       if (/^https?:/.test(h)) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); return; }
       a.click(); return; }   // 같은 아이콘을 0.5초 안에 두 번 = 더블클릭 → 열기 (dblclick 이벤트는 안 씀: 두 번 열리지 않게)
-    unpick(); a.classList.add('pick');   // 풍선 도움말은 뺌 (사용자 2026-12-05 '짜침')
+    unpick(); a.classList.add('pick'); anchor = a;   // 풍선 도움말은 뺌 (사용자 2026-12-05 '짜침')
   }, true);
   D.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.dicon')) e.preventDefault(); });
 })();
@@ -3359,6 +3385,32 @@ setLive(false);
   #deskMenu { display: none; position: absolute; z-index: 1002; min-width: 170px; padding: 3px; background: var(--face, #e2c8ff); font: 14px/1 var(--ui-title); color: #222; }   /* 면 색은 창·시작 메뉴와 같게 (사용자 2026-12-05 색 통일: 창·메뉴·작은 창 = 연하늘, 단추 = 보라) */
   #deskMenu div { padding: 5px 16px 5px 22px; cursor: default; white-space: nowrap; }
   #deskMenu div:hover { background: #5C7CFF; color: #fff; }
+  #deskMenu div.dis { color: #9b92b5; text-shadow: 1px 1px #fff; } #deskMenu div.dis:hover { background: none; color: #9b92b5; }
+  /* 폴더·여러 개 고르기·잘라내기·이름 바꾸기·등록 정보 (사용자 2026-12-06) */
+  .dicon.fold .pic img { transform: translateX(6px); image-rendering: pixelated; }
+  .dicon.fold.sel .pic { filter: drop-shadow(0 0 6px #8fb2ff) brightness(1.12); }
+  .dicon.cut .pic img, #dirw .bi.cut img { opacity: .45; }
+  .dicon span.n.edit, #dirw .bi span.edit { background: #fff !important; color: #111; text-shadow: none; border: 1px solid #1b2148; outline: none; user-select: text; -webkit-user-select: text; cursor: text; min-width: 40px; }
+  #marq { position: absolute; z-index: 1001; border: 1px dotted #fff; outline: 1px dotted #1b2148; background: rgba(92, 124, 255, .18); pointer-events: none; }
+  #dirw { left: 270px; top: 360px; width: 344px; }
+  #dirw .binList { height: 180px; margin-top: 3px; padding: 6px; box-sizing: border-box; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; overflow: auto; }
+  #dirw.drop .binList { outline: 2px dashed #5C7CFF; outline-offset: -5px; background: #f3f6ff; }
+  #dirw .bi { width: 74px; text-align: center; font: 13px/1.2 var(--ui-title); color: #222; cursor: default; padding: 2px 0; }
+  #dirw .bi img { display: block; margin: 0 auto 3px; width: 48px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+  #dirw .bi span { display: inline-block; max-width: 72px; overflow-wrap: anywhere; }
+  #dirw .bi.on span { background: #5C7CFF; color: #fff; }
+  #dirw .bi.on img { filter: brightness(.8) saturate(1.3); }
+  #dirw .binEmptyMsg { width: 100%; margin-top: 66px; text-align: center; font: 13px var(--ui-title); color: #888; }
+  #dirw .binStat { padding: 3px 6px; font: 12px var(--ui-title); color: #333; }
+  #propw { left: 300px; top: 300px; width: 330px; z-index: 50; }
+  #propw .propTab { display: inline-block; margin: 8px 0 0 8px; padding: 3px 12px; background: var(--face); box-shadow: inset 1px 1px var(--hi), inset -1px 0 var(--sh); font: 13px var(--ui-title); position: relative; top: 1px; }
+  #propw .propPane { margin: 0 8px; padding: 12px; box-shadow: inset 1px 1px var(--hi), inset -1px -1px var(--sh), inset -2px -2px var(--dk); font: 13px/1.5 var(--ui-title); color: #222; }
+  #propw .propHead { display: flex; align-items: center; gap: 14px; }
+  #propw .propHead img { width: 48px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+  #propw .propHead span { font-weight: bold; overflow-wrap: anywhere; }
+  #propw hr { border: 0; border-top: 1px solid var(--sh); border-bottom: 1px solid var(--hi); margin: 10px 0; }
+  #propw table { border-collapse: collapse; width: 100%; } #propw th { text-align: left; font-weight: normal; padding: 2px 10px 2px 0; white-space: nowrap; vertical-align: top; color: #4a4070; } #propw td { padding: 2px 0; overflow-wrap: anywhere; word-break: break-all; }
+  #propw .propBtns { display: flex; justify-content: flex-end; margin: 8px; } #propw .propBtns .pbtn { min-width: 74px; justify-content: center; cursor: pointer; }
   #deskMenu hr { border: 0; border-top: 1px solid var(--sh); border-bottom: 1px solid var(--hi); margin: 3px 2px; }
 </style>
 <script>
@@ -3483,20 +3535,47 @@ setLive(false);
   const DEF = { chzzk: [0, 0], yt: [0, 1], x: [0, 2], fansim: [0, 3], cal: [0, 4],      // 기본 배치 (사용자 2026-12-05 '지금 같은 위치로'): 왼쪽 = 바깥 링크, 오른쪽 = 우리 프로그램
                 note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8], omok: [5, 7] };   // 오목: 휴지통 밑   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
   const NOTRASH = new Set(['trash', 'jor']);
+  const NODIR = new Set(['trash', 'jor']);   // 폴더에 못 넣음: 휴지통(95도 그럼), 쭈랭이(집이라서 — 쭈랭이 폴더 연출은 다음 단계)
   const icons = {}; D.querySelectorAll(':scope > .dicon[data-id]').forEach(a => { icons[a.dataset.id] = a; a.draggable = false; a.querySelectorAll('img').forEach(i => i.draggable = false); });
+  const ORIG = {}; for (const [k, a] of Object.entries(icons)) ORIG[k] = a.querySelector('.n').textContent;   // 원래 이름 (이름 바꾸기·기본 배치로)
+  const isDir = k => k.startsWith('f:');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  /* 내가 만든 폴더 (사용자 2026-12-06): 아이콘 키 'f:<번호>', 그림은 사진 폴더와 같은 폴더 그림. 안에 든 아이콘은 바탕화면에서 숨김 */
+  function mkDir(fid) {
+    const k = 'f:' + fid; if (icons[k]) return icons[k];
+    const a = document.createElement('a'); a.className = 'dicon fold'; a.id = 'dir_' + fid; a.dataset.id = k; a.href = '#'; a.draggable = false;
+    a.innerHTML = '<span class="pic"><img src="assets/w9x/photos-folder-closed.png?v=1205e" width="72" height="80" alt="" draggable="false"></span><br><span class="n"></span>';
+    a.addEventListener('click', e => { e.preventDefault(); if (window.dirOpen) dirOpen(fid); });
+    a.style.display = 'none'; D.appendChild(a); icons[k] = a; return a;
+  }
+  function cleanDirs(raw) {                              // 저장된 폴더 읽기 (모양이 이상한 건 버림, 한 아이콘은 한 폴더에만)
+    const dirs = {}, had = new Set(), src = raw && typeof raw === 'object' ? raw : {};
+    for (const [fid, d] of Object.entries(src)) {
+      if (!/^[a-z0-9]{1,16}$/.test(fid) || !d || typeof d.n !== 'string') continue;
+      dirs[fid] = { n: d.n.slice(0, 24) || '새 폴더', t: Number.isFinite(d.t) ? d.t : Date.now(), items: [] }; mkDir(fid);
+    }
+    for (const [fid, d] of Object.entries(src)) if (dirs[fid] && Array.isArray(d.items))
+      for (const k of d.items) if (icons[k] && !isDir(k) && !NODIR.has(k) && !had.has(k)) { had.add(k); dirs[fid].items.push(k); }
+    return dirs;
+  }
   const ok = c => Array.isArray(c) && c.length === 2 && c.every(Number.isInteger) && c[0] >= 0 && c[0] < COLS && c[1] >= 0 && c[1] < ROWS;
-  const FRESH = () => ({ pos: {}, bin: ['vir'], gone: [], seen: ['vir'] });   // '.'(바이러스)는 처음부터 휴지통 속 (사용자 2026-12-05)
+  const FRESH = () => ({ pos: {}, bin: ['vir'], gone: [], seen: ['vir'], dirs: {}, names: {}, from: {} });   // dirs = 내 폴더, names = 바꾼 이름, from = 폴더에서 버린 아이콘이 원래 있던 폴더   // '.'(바이러스)는 처음부터 휴지통 속 (사용자 2026-12-05)
   let S = FRESH();
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (v && typeof v === 'object') {
+      S.dirs = cleanDirs(v.dirs);
+      for (const [k, n] of Object.entries(v.names || {})) if (icons[k] && !isDir(k) && typeof n === 'string' && n.trim()) S.names[k] = n.slice(0, 24);
       for (const [k, c] of Object.entries(v.pos || {})) if (icons[k] && ok(c)) S.pos[k] = c;
       S.bin = (v.bin || []).filter(k => icons[k] && !NOTRASH.has(k));
-      S.gone = (v.gone || []).filter(k => icons[k] && !NOTRASH.has(k) && !S.bin.includes(k));
+      S.gone = (v.gone || []).filter(k => icons[k] && !isDir(k) && !NOTRASH.has(k) && !S.bin.includes(k));
+      for (const d of Object.values(S.dirs)) d.items = d.items.filter(k => !S.bin.includes(k) && !S.gone.includes(k));
+      for (const [k, f] of Object.entries(v.from || {})) if (S.bin.includes(k) && S.dirs[f]) S.from[k] = f;
       S.seen = Array.isArray(v.seen) ? v.seen.filter(k => typeof k === 'string') : [];
       if (!S.seen.includes('vir')) { S.seen.push('vir'); if (!S.bin.includes('vir') && !S.gone.includes('vir')) S.bin.push('vir'); delete S.pos.vir; }   // 예전에 저장된 사람에게도 처음 한 번은 휴지통 속으로
     } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
-  const out = k => S.bin.includes(k) || S.gone.includes(k);
+  const dirOf = k => { for (const [f, d] of Object.entries(S.dirs)) if (d.items.includes(k)) return f; return null; };
+  const out = k => S.bin.includes(k) || S.gone.includes(k) || !!dirOf(k);   // 바탕화면에 없음 = 휴지통 속·비운 것·폴더 속
   const cellKey = c => c[0] + ',' + c[1];
   function nearestFree(c, used) {                       // c에서 가장 가까운 빈칸 (같은 거리면 위·왼쪽 먼저)
     let best = null, bd = 1e9;
@@ -3508,6 +3587,9 @@ setLive(false);
     return best || c;
   }
   function layout() {                                   // 저장된 자리 먼저, 그다음 기본 자리. 겹치면 가까운 빈칸
+    for (const k of Object.keys(icons)) if (isDir(k) && !S.dirs[k.slice(2)]) { icons[k].remove(); delete icons[k]; delete S.pos[k]; }   // 지운 폴더
+    for (const fid of Object.keys(S.dirs)) mkDir(fid);
+    for (const [k, a] of Object.entries(icons)) { const sp = a.querySelector('.n'), n = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]); if (!sp.isContentEditable && sp.textContent !== n) sp.textContent = n; }
     const used = new Set(), at = {};
     const ids = Object.keys(icons).filter(k => !out(k));
     for (const k of ids.filter(k => S.pos[k])) { const c = used.has(cellKey(S.pos[k])) ? nearestFree(S.pos[k], used) : S.pos[k]; used.add(cellKey(c)); at[k] = c; }
@@ -3522,7 +3604,7 @@ setLive(false);
     icons.trash.toggleAttribute('data-full', full);
     $('binIc').src = $('bin').querySelector('img').src = `assets/w9x/trash-${full ? 'full-' : ''}s.png?v=1206i`;
     document.querySelector('.task[data-w=bin] img').src = $('binIc').src;
-    drawBin();
+    drawBin(); drawDir(); markCut();
   }
   const cellOf = a => [Math.round((a.offsetLeft - X0) / CW), Math.round((a.offsetTop - Y0) / RH)];
   const scale = () => D.offsetWidth / D.getBoundingClientRect().width;   // 대문이 줄어 보일 때도 맞게
@@ -3532,7 +3614,7 @@ setLive(false);
   D.addEventListener('click', e => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);   // 끌고 놓은 직후의 클릭은 '열기'가 아님
   D.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.dicon')) e.preventDefault(); });
   D.addEventListener('pointerdown', e => {
-    const a = e.target.closest('.dicon[data-id]'); if (!a || e.button !== 0 || a.parentNode !== D) return;
+    const a = e.target.closest('.dicon[data-id]'); if (!a || e.button !== 0 || a.parentNode !== D || e.target.isContentEditable) return;
     const k = scale(), dr = D.getBoundingClientRect();
     drag = { a, id: a.dataset.id, sx: e.clientX - dr.left, sy: e.clientY - dr.top, ox: a.offsetLeft, oy: a.offsetTop, k, on: false, pid: e.pointerId };
   });
@@ -3543,19 +3625,30 @@ setLive(false);
     if (!drag || e.pointerId !== drag.pid) return;
     drag.last = { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId };
     const dr = D.getBoundingClientRect(), dx = (e.clientX - dr.left - drag.sx) * drag.k, dy = (e.clientY - dr.top - drag.sy) * drag.k;
-    if (!drag.on) { if (dx * dx + dy * dy < 25) return; drag.on = true; drag.a.classList.add('drag'); if (drag.id === 'jor') drag.a.dispatchEvent(new MouseEvent('mouseleave')); }
-    drag.a.style.left = Math.max(-40, Math.min(D.offsetWidth - 100, drag.ox + dx)) + 'px';
-    drag.a.style.top = Math.max(-20, Math.min(D.offsetHeight - 160, drag.oy + dy)) + 'px';
-    const t = icons.trash, over = drag.id !== 'trash' && overTrash(e);
-    t.classList.toggle('sel', over && (!NOTRASH.has(drag.id) || drag.id === 'jor'));
+    if (!drag.on) { if (dx * dx + dy * dy < 25) return; drag.on = true;
+      if (!drag.a.classList.contains('pick')) { D.querySelectorAll(':scope > .dicon.pick').forEach(o => o.classList.remove('pick')); drag.a.classList.add('pick'); }   // 안 고른 아이콘을 끌면 그것만
+      drag.grp = [...D.querySelectorAll(':scope > .dicon.pick')].filter(o => o.dataset.id && o.style.display !== 'none').map(o => ({ a: o, id: o.dataset.id, ox: o.offsetLeft, oy: o.offsetTop }));   // 고른 것 전부 같이 (사용자 2026-12-06)
+      drag.grp.forEach(g => g.a.classList.add('drag')); if (drag.id === 'jor') drag.a.dispatchEvent(new MouseEvent('mouseleave')); }
+    for (const g of drag.grp) { g.a.style.left = Math.max(-40, Math.min(D.offsetWidth - 100, g.ox + dx)) + 'px'; g.a.style.top = Math.max(-20, Math.min(D.offsetHeight - 160, g.oy + dy)) + 'px'; }
+    const ids = drag.grp.map(g => g.id), t = icons.trash, over = !ids.includes('trash') && overTrash(e);
+    t.classList.toggle('sel', over && ids.some(k => !NOTRASH.has(k) || k === 'jor'));
+    dirHi(over ? null : dirTarget(e, ids), ids.some(k => !NODIR.has(k) && !isDir(k)));
   }
   function overTrash(e) { if (out('trash')) return false; const r = icons.trash.querySelector('.pic').getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; }
   window.addEventListener('pointerup', e => {
     if (!drag || e.pointerId !== drag.pid) return;
     const g = drag; drag = null;
     if (!g.on) return;                                   // 그냥 누른 것 → 원래 클릭 동작
-    swallow = true; setTimeout(() => swallow = false, 0);
-    g.a.classList.remove('drag'); icons.trash.classList.remove('sel');
+    swallow = true; setTimeout(() => swallow = false, 0); D.dataset.nopick = '1'; setTimeout(() => delete D.dataset.nopick, 0);
+    const grp = g.grp, ids = grp.map(x => x.id); grp.forEach(x => x.a.classList.remove('drag')); icons.trash.classList.remove('sel'); dirHi(null);
+    if (grp.length > 1 || ids[0] !== g.id) {             // 여러 개를 끈 경우
+      if (!ids.includes('trash') && overTrash(e)) { const ks = ids.filter(k => !NOTRASH.has(k)); if (ks.length) { toBin(ks); if (ids.includes('jor')) jorToBin(); else placeGrp(grp.filter(x => !ks.includes(x.id))); return; } }
+      const tf = dirTarget(e, ids);
+      if (tf) { const ks = ids.filter(k => !NODIR.has(k) && !isDir(k)); ks.forEach(k => putIn(k, tf)); placeGrp(grp.filter(x => !ks.includes(x.id))); return; }
+      placeGrp(grp); return;
+    }
+    { const tf = !overTrash(e) && dirTarget(e, ids);
+      if (tf && !NODIR.has(g.id) && !isDir(g.id)) { putIn(g.id, tf); save(); layout(); return; } }
     if (g.id === 'jor' && overTrash(e)) {                 // JORAENG.exe를 휴지통에 → 쭈랭이가 그 자리에서 통 속으로 쏙 (아이콘은 휴지통 목록에 안 넣음, 쭈랭이가 나오면 다시 생김)
       const r = g.a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
       layout(); D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * k, y: (r.top + r.height / 2 - dr.top) * k } })); return;
@@ -3570,7 +3663,39 @@ setLive(false);
     if (DEF[g.id] && cellKey(DEF[g.id]) === cellKey(S.pos[g.id])) delete S.pos[g.id];
     save(); layout();
   });
-  window.addEventListener('pointercancel', () => { if (drag) { drag.a.classList.remove('drag'); drag = null; layout(); } });
+  window.addEventListener('pointercancel', () => { if (drag) { (drag.grp || [drag]).forEach(x => x.a.classList.remove('drag')); drag = null; dirHi(null); layout(); } });
+  function placeGrp(list) {                              // 끌어 놓은 자리에 가장 가까운 칸으로 (여러 개면 하나씩 차례로)
+    const ids = list.map(x => x.id);
+    const used = new Set(Object.keys(icons).filter(k => !ids.includes(k) && !out(k)).map(k => cellKey(cellOf(icons[k]))));
+    for (const x of list) {
+      const want = [Math.max(0, Math.min(COLS - 1, Math.round((x.a.offsetLeft - X0) / CW))), Math.max(0, Math.min(ROWS - 1, Math.round((x.a.offsetTop - Y0) / RH)))];
+      const c = used.has(cellKey(want)) ? nearestFree(want, used) : want; used.add(cellKey(c)); S.pos[x.id] = c;
+      if (DEF[x.id] && cellKey(DEF[x.id]) === cellKey(c)) delete S.pos[x.id];
+    }
+    save(); layout();
+  }
+  function toBin(ks, from) { ks.forEach(k => { if (NOTRASH.has(k) || S.bin.includes(k)) return; const f = dirOf(k); if (f) { unDir(k); S.from[k] = f; } delete S.pos[k]; S.bin.push(k); }); save(); layout(); }
+  function jorToBin() { const a = icons.jor; if (!a.offsetParent) return; const r = a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), kk = D.offsetWidth / dr.width;
+    D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
+  function unDir(k) { const f = dirOf(k); if (f) S.dirs[f].items = S.dirs[f].items.filter(i => i !== k); }
+  function putIn(k, fid) { if (!S.dirs[fid] || NODIR.has(k) || isDir(k)) return; unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.pos[k]; delete S.from[k]; S.dirs[fid].items.push(k); }
+  function goneAll(ks) {                                 // 영영 지우기: 아이콘 = '비운 것'(기본 배치로가 되살림), 폴더 = 폴더는 없어지고 안의 아이콘은 '비운 것'
+    for (const k of ks) { delete S.from[k];
+      if (isDir(k)) { const fid = k.slice(2), d = S.dirs[fid]; if (d) { S.gone.push(...d.items); delete S.dirs[fid]; } delete S.pos[k]; }
+      else if (!S.gone.includes(k)) S.gone.push(k); }
+  }
+  /* 끄는 중 폴더 위 = 폴더 아이콘이 파랗게, 열린 폴더 창 위 = 창 테두리 */
+  const winUp = w => w && w.style.display !== 'none' && !w.dataset.closed && !w.dataset.min;
+  function dirTarget(e, ids) {
+    for (const k of Object.keys(icons)) { if (!isDir(k) || out(k) || ids.includes(k)) continue;
+      const r = icons[k].querySelector('.pic').getBoundingClientRect(); if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) return k.slice(2); }
+    if (curDir && S.dirs[curDir] && !ids.includes('f:' + curDir) && winUp(DW)) { const r = DW.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return curDir; }
+    return null;
+  }
+  function dirHi(fid, can = true) {
+    for (const k of Object.keys(icons)) if (isDir(k)) icons[k].classList.toggle('sel', can && fid === k.slice(2) && !!icons[k].offsetParent);
+    if (DW) DW.classList.toggle('drop', can && !!fid && fid === curDir && winUp(DW));
+  }
 
   /* 휴지통 창 */
   const W = $('bin'); let sel = new Set(), last = null, jorIn = false;   // 고른 것 여러 개 (사용자 2026-12-06 '하나씩이나 몇 개만 골라서 지우기')
@@ -3584,7 +3709,7 @@ setLive(false);
     const L = $('binList');
     const items = binItems();
     sel = new Set([...sel].filter(k => items.includes(k)));
-    L.innerHTML = items.length ? items.map(k => `<div class="bi${sel.has(k) ? ' on' : ''}" data-k="${k}"><img src="${picOf(k)}"${k.startsWith('ph:') ? ` data-still="${k.slice(3)}"` : ''} alt=""><span>${nameOf(k)}</span></div>`).join('')
+    L.innerHTML = items.length ? items.map(k => `<div class="bi${sel.has(k) ? ' on' : ''}" data-k="${k}"><img src="${picOf(k)}"${k.startsWith('ph:') ? ` data-still="${k.slice(3)}"` : ''} alt=""><span>${esc(nameOf(k))}</span></div>`).join('')
                                : '<div class="binEmptyMsg">휴지통이 비어 있습니다.</div>';
     const gn = S.gone.length + PHS.goneN(), own = PHS.binned().some(p => p.own);
     $('binStat').textContent = `개체 ${items.length}개` + (gn ? ` · 비운 것 ${gn}개 ('기본 배치로'로 되살림)` : '') + (own ? ' · 내 사진은 비우면 되살릴 수 없어요' : '');
@@ -3605,13 +3730,14 @@ setLive(false);
   $('binList').addEventListener('dblclick', e => { const b = e.target.closest('.bi'); if (b) { sel = new Set([b.dataset.k]); restoreSel(); } });
   function delSel() { const ks = delKeys(); if (!ks.length) return;
     const phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)), ic = ks.filter(k => !k.startsWith('ph:'));
-    S.gone.push(...ic.filter(k => S.bin.includes(k))); S.bin = S.bin.filter(k => !ic.includes(k)); sel.clear(); last = null; save();
+    goneAll(ic.filter(k => S.bin.includes(k))); S.bin = S.bin.filter(k => !ic.includes(k)); sel.clear(); last = null; save();
     if (phs.length) PHS.del(phs); layout(); }
   $('binDel').addEventListener('click', delSel);
   document.addEventListener('keydown', e => { if (e.key === 'Delete' && W.classList.contains('act') && !W.dataset.closed && !W.dataset.min && delKeys().length) { e.preventDefault(); delSel(); } });   // 휴지통 창이 앞에 있을 때 Delete 키
-  function restoreSel() { const ks = sel.size ? [...sel] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); sel.clear(); last = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
+  function restoreSel() { const ks = sel.size ? [...sel] : [...binItems()], phs = ks.filter(k => k.startsWith('ph:')).map(k => k.slice(3)); if (phs.length) PHS.restore(phs); S.bin = S.bin.filter(k => !ks.includes(k)); ks.forEach(k => { const f = S.from[k]; delete S.from[k]; if (f && S.dirs[f] && !S.dirs[f].items.includes(k)) S.dirs[f].items.push(k); });   /* 폴더에서 버린 건 그 폴더로 */
+    sel.clear(); last = null; save(); layout(); if (ks.includes('jor')) jorOut(); }   // 복원: 원래 자리(차 있으면 가까운 빈칸)
   $('binRestore').addEventListener('click', () => { if (binItems().length) restoreSel(); });
-  $('binEmpty').addEventListener('click', () => { if (!S.bin.length && !PHS.binned().length) return; S.gone.push(...S.bin); S.bin = []; save(); PHS.empty(); layout(); });
+  $('binEmpty').addEventListener('click', () => { if (!S.bin.length && !PHS.binned().length) return; goneAll(S.bin); S.bin = []; save(); PHS.empty(); layout(); });
   PHS.on(layout);
   /* 내 기본 배치 (사용자 2026-12-05 '자기가 지금 배치를 기본으로 설정하는 버튼'): 시작 → 설정 → '지금 배치를 내 기본으로'.
      아이콘 자리·휴지통 속·창(메모장·도네·상황판) 자리를 이 브라우저에 따로 저장. '기본 배치로 정렬'·휴지통 '기본 배치로'·상황판 □는 이 자리로.
@@ -3623,16 +3749,18 @@ setLive(false);
     if (Array.isArray(c) && c.length === 2 && c.every(Number.isFinite)) { w.style.left = c[0] + 'px'; w.style.top = c[1] + 'px'; } else { w.style.left = ''; w.style.top = ''; } });
   window.haguMyWin = MY && MY.wins;
   if (MY) placeWins();
-  function fromMine() { const s = FRESH();
+  function fromMine() { const s = FRESH(); s.dirs = cleanDirs(MY.dirs);
     for (const [k, c] of Object.entries(MY.pos || {})) if (icons[k] && ok(c)) s.pos[k] = c;
-    s.bin = (MY.bin || []).filter(k => icons[k] && !NOTRASH.has(k)); s.gone = (MY.gone || []).filter(k => icons[k] && !NOTRASH.has(k) && !s.bin.includes(k)); s.seen = [...S.seen]; return s; }
+    s.bin = (MY.bin || []).filter(k => icons[k] && !NOTRASH.has(k)); s.gone = (MY.gone || []).filter(k => icons[k] && !isDir(k) && !NOTRASH.has(k) && !s.bin.includes(k)); s.seen = [...S.seen];
+    for (const d of Object.values(s.dirs)) d.items = d.items.filter(k => !s.bin.includes(k) && !s.gone.includes(k));
+    for (const [k, n] of Object.entries(MY.names || {})) if (icons[k] && typeof n === 'string') s.names[k] = n; return s; }
   function toast(t) { const d = document.createElement('div'); d.className = 'raise'; d.textContent = t;
     d.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:8px 14px;background:#ead8ff;z-index:99999;font-size:12px;white-space:nowrap';
     D.append(d); setTimeout(() => d.remove(), 1800); }
   function resetAll() { S = MY ? fromMine() : FRESH(); save(); PHS.reset(); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
   window.layoutSaveMine = () => {
     const wins = {}; WINS.forEach(id => { const w = $(id); if (w) wins[id] = [w.offsetLeft, w.offsetTop]; });
-    MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins }; window.haguMyWin = wins;
+    MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins, dirs: JSON.parse(JSON.stringify(S.dirs)), names: { ...S.names } }; window.haguMyWin = wins;
     try { localStorage.setItem(MYKEY, JSON.stringify(MY)); toast('지금 배치를 내 기본으로 저장했어요'); } catch (_) { toast('저장하지 못했어요'); } };
   window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} S = FRESH(); save(); PHS.reset(); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
   window.iconReset = resetAll;   // 시작 메뉴 '아이콘 기본 배치'   // 기본 배치 = '.'도 다시 휴지통 속
@@ -3662,13 +3790,13 @@ setLive(false);
     const inWin = e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom;
     const onDesk = e.clientX >= dr.left && e.clientX <= dr.right && e.clientY >= dr.top && e.clientY <= dr.bottom;
     if (inWin || !onDesk || !binItems().includes(g.k)) return;
-    if (g.k.startsWith('ph:')) { if (selId === g.k) selId = null; PHS.restore([g.k.slice(3)]); return; }   // 사진은 사진 폴더로 돌아감
+    if (g.k.startsWith('ph:')) { PHS.restore([g.k.slice(3)]); return; }   // 사진은 사진 폴더로 돌아감
     const k = D.offsetWidth / dr.width, x = (e.clientX - dr.left) * k - 50, y = (e.clientY - dr.top) * k - 40;
     const used = new Set(Object.keys(icons).filter(i => i !== g.k && !out(i)).map(i => cellKey(cellOf(icons[i]))));
     const want = [Math.max(0, Math.min(COLS - 1, Math.round((x - X0) / CW))), Math.max(0, Math.min(ROWS - 1, Math.round((y - Y0) / RH)))];
     S.pos[g.k] = used.has(cellKey(want)) ? nearestFree(want, used) : want;
     if (DEF[g.k] && cellKey(DEF[g.k]) === cellKey(S.pos[g.k])) delete S.pos[g.k];
-    S.bin = S.bin.filter(i => i !== g.k); if (selId === g.k) selId = null; save(); layout();
+    S.bin = S.bin.filter(i => i !== g.k); delete S.from[g.k]; sel.delete(g.k); save(); layout();
     if (g.k === 'jor') jorOut();
   });
   window.addEventListener('pointercancel', () => { if (bdrag) { if (bdrag.ghost) bdrag.ghost.remove(); bdrag = null; } });
@@ -3721,7 +3849,7 @@ setLive(false);
   D.addEventListener('contextmenu', e => {
     if (e.target.closest('.dicon, .win, #taskbar, #pet, #jorMenu, #deskMenu, #pick')) return;
     e.preventDefault();
-    M.innerHTML = '<div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
+    M.innerHTML = '<div data-k="newdir">새 폴더</div><div data-k="paste"' + (clipOk().length ? '' : ' class="dis"') + '>붙여넣기</div><hr><div data-k="wall">배경 화면...</div><hr><div data-k="reset">기본 배치로 정렬</div><div data-k="mine">지금 배치를 내 기본으로</div><div data-k="fresh">처음 배치로 (내 기본 지우기)</div><hr><div data-k="bin">휴지통 열기</div>';   // 시작 메뉴 '설정'과 같은 항목 (사용자 2026-12-06 '설정에 있는 거 우클릭에도')
     M.dataset.x = e.clientX; M.dataset.y = e.clientY;
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
@@ -3729,7 +3857,10 @@ setLive(false);
     M.style.top = Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k) + 'px';
   });
   M.addEventListener('pointerdown', e => e.stopPropagation());
-  M.addEventListener('click', e => { const k = e.target.dataset.k; M.style.display = 'none'; if (k === 'reset') resetAll(); else if (k === 'mine') window.layoutSaveMine(); else if (k === 'fresh') window.layoutFresh(); else if (k === 'bin') openBin(); else if (k === 'wall' && window.dispShow) window.dispShow({ left: +M.dataset.x, top: +M.dataset.y, width: 120, height: 20 }); });   // 우클릭한 자리에서 창이 날아 나옴
+  M.addEventListener('click', e => { const k = e.target.dataset.k; if (e.target.classList.contains('dis')) return; M.style.display = 'none';
+    if (k === 'newdir') return newDir(cellAt(+M.dataset.x, +M.dataset.y));
+    if (k === 'paste') return pasteDesk(cellAt(+M.dataset.x, +M.dataset.y));
+    if (k === 'reset') resetAll(); else if (k === 'mine') window.layoutSaveMine(); else if (k === 'fresh') window.layoutFresh(); else if (k === 'bin') openBin(); else if (k === 'wall' && window.dispShow) window.dispShow({ left: +M.dataset.x, top: +M.dataset.y, width: 120, height: 20 }); });   // 우클릭한 자리에서 창이 날아 나옴
   document.addEventListener('pointerdown', () => M.style.display = 'none');
 
   /* 아이콘 오른쪽 클릭 = 윈도우 95 메뉴 (사용자 2026-12-05): 브라우저 기본 메뉴 대신 '열기'(굵게) / '휴지통으로 보내기'(휴지통 아이콘만 빼고).
@@ -3738,22 +3869,236 @@ setLive(false);
   D.addEventListener('contextmenu', e => {
     const a = e.target.closest && e.target.closest('.dicon'); if (!a || !D.contains(a) || !a.dataset.id) return;
     e.preventDefault(); menuIc = a;
-    D.querySelectorAll('.dicon.pick').forEach(o => o.classList.remove('pick')); a.classList.add('pick');
-    M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>' + (a.dataset.id === 'trash' ? '' : '<hr><div data-k="tobin">휴지통으로 보내기</div>');
+    if (!a.classList.contains('pick')) { D.querySelectorAll('.dicon.pick').forEach(o => o.classList.remove('pick')); a.classList.add('pick'); }   // 고른 것 위에서 누르면 고른 것 전부에
+    /* 95 메뉴 (사용자 2026-12-06 '우클릭 기능들'): 열기 / 잘라내기 / 삭제 · 이름 바꾸기 / 속성. 복사는 같은 아이콘만 늘어나서 뺌 */
+    const id = a.dataset.id, many = pickedIds().length > 1;
+    M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>'
+      + (pickedIds().some(k => !NODIR.has(k)) ? '<hr><div data-k="cut">잘라내기</div>' : '')
+      + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many ? '' : '<div data-k="ren">이름 바꾸기</div>')
+      + (many ? '' : '<hr><div data-k="prop">속성</div>');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
     M.style.left = Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k) + 'px';
     M.style.top = Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k) + 'px';
   });
   M.addEventListener('click', e => {
-    const k = e.target.dataset.k, a = menuIc; if (!a || (k !== 'open' && k !== 'tobin')) return; menuIc = null; a.classList.remove('pick');
-    if (k === 'open') return a.click();
-    const id = a.dataset.id;
-    if (id === 'jor') { const r = a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), kk = D.offsetWidth / dr.width;
-      return D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
-    if (NOTRASH.has(id) || out(id)) return;
-    delete S.pos[id]; S.bin.push(id); save(); layout();
+    const k = e.target.dataset.k, a = menuIc; if (!a || !['open', 'tobin', 'cut', 'ren', 'prop'].includes(k)) return; menuIc = null; M.style.display = 'none';
+    if (k === 'open') { a.classList.remove('pick'); return a.click(); }
+    if (k === 'ren') return renameK(a.dataset.id, a.querySelector('.n'));
+    if (k === 'prop') return showProps(a.dataset.id);
+    const ks = pickedIds();
+    if (k === 'cut') return cutKeys(ks);
+    toBin(ks.filter(i => !NOTRASH.has(i) && !out(i))); if (ks.includes('jor')) jorToBin();
   });
+
+  const pickedIds = () => [...D.querySelectorAll(':scope > .dicon.pick')].filter(a => a.dataset.id && a.style.display !== 'none').map(a => a.dataset.id);
+  const unpickAll = () => D.querySelectorAll('.dicon.pick').forEach(a => a.classList.remove('pick'));
+  function cellAt(cx, cy) { const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, x = (cx - dr.left) * k - 50, y = (cy - dr.top) * k - 40;
+    return [Math.max(0, Math.min(COLS - 1, Math.round((x - X0) / CW))), Math.max(0, Math.min(ROWS - 1, Math.round((y - Y0) / RH)))]; }
+  function placeAt(ks, cell) {                           // 바탕화면 cell 근처 빈칸에 차례로 (폴더 속이면 꺼냄)
+    const used = new Set(Object.keys(icons).filter(i => !out(i) && !ks.includes(i)).map(i => cellKey(cellOf(icons[i]))));
+    for (const k of ks) { unDir(k); S.bin = S.bin.filter(i => i !== k); delete S.from[k]; const c = used.has(cellKey(cell)) ? nearestFree(cell, used) : cell; used.add(cellKey(c)); S.pos[k] = c; }
+    save(); layout();
+  }
+
+  /* ---- 새 폴더 ---- */
+  function newDir(cell) {
+    if (Object.keys(S.dirs).length >= 20) return toast('폴더는 20개까지 만들 수 있어요');
+    const fid = Date.now().toString(36), names = new Set(Object.values(S.dirs).map(d => d.n)); let n = '새 폴더', i = 2; while (names.has(n)) n = `새 폴더 (${i++})`;
+    S.dirs[fid] = { n, t: Date.now(), items: [] }; mkDir(fid); placeAt(['f:' + fid], cell);
+    const a = icons['f:' + fid]; unpickAll(); a.classList.add('pick'); renameK('f:' + fid, a.querySelector('.n'));   // 만들자마자 이름 바꾸기 (95처럼)
+  }
+
+  /* ---- 이름 바꾸기 (오른쪽 클릭·F2): 그 자리에서 글자를 고침. Enter·다른 데 누르기 = 확정, Esc = 취소 ---- */
+  function editName(sp, cur, done) {
+    sp.textContent = cur; sp.contentEditable = 'true'; sp.classList.add('edit'); sp.focus();
+    const r = document.createRange(); r.selectNodeContents(sp); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+    let fin = false;
+    const end = ok => { if (fin) return; fin = true; sp.removeEventListener('keydown', kd); sp.removeEventListener('blur', bl); sp.contentEditable = 'false'; sp.classList.remove('edit');
+      getSelection().removeAllRanges(); const v = sp.textContent.replace(/\s+/g, ' ').trim().slice(0, 24); done(ok && v ? v : null); };
+    const kd = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } };
+    const bl = () => end(true);
+    sp.addEventListener('keydown', kd); sp.addEventListener('blur', bl);
+  }
+  function renameK(k, sp) {
+    if (!icons[k] || !sp) return; const cur = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]);
+    editName(sp, cur, v => { if (v) { if (isDir(k)) { if (S.dirs[k.slice(2)]) S.dirs[k.slice(2)].n = v; } else if (v === ORIG[k]) delete S.names[k]; else S.names[k] = v; save(); } layout(); });
+  }
+
+  /* ---- 잘라내기·붙여넣기 (옮기기). 잘라낸 아이콘은 흐리게 ---- */
+  var clip = [];
+  const clipOk = () => clip.filter(k => icons[k] && !S.bin.includes(k) && !S.gone.includes(k));
+  function cutKeys(ks) { clip = ks.filter(k => icons[k] && !NODIR.has(k)); markCut(); }
+  function markCut() { if (!clip) return; for (const [k, a] of Object.entries(icons)) a.classList.toggle('cut', clip.includes(k)); if (typeof DW !== 'undefined' && DW) $('dirList').querySelectorAll('.bi').forEach(b => b.classList.toggle('cut', clip.includes(b.dataset.k))); }
+  function pasteDesk(cell) { const ks = clipOk(); clip = []; if (ks.length) placeAt(ks, cell); else markCut(); }
+  function pasteDir(fid) { const ks = clipOk().filter(k => !isDir(k)); clip = []; ks.forEach(k => putIn(k, fid)); save(); layout(); }
+
+  /* ---- 네모 끌어 고르기 (사용자 2026-12-06 '실제 윈도우처럼 드래그해서 영역 선택'). Ctrl을 누른 채면 더하기 ---- */
+  var mq = null;
+  D.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('.dicon, .win, #taskbar, #startMenu, #pet, #deskMenu, #pick, #jorMenu, input, textarea, button, select')) return;
+    const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+    mq = { x0: (e.clientX - dr.left) * k, y0: (e.clientY - dr.top) * k, pid: e.pointerId, el: null, add: e.ctrlKey || e.metaKey, base: new Set(D.querySelectorAll(':scope > .dicon.pick')) };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!mq || e.pointerId !== mq.pid) return;
+    const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, x = (e.clientX - dr.left) * k, y = (e.clientY - dr.top) * k;
+    if (!mq.el) { if (Math.hypot(x - mq.x0, y - mq.y0) < 6) return; mq.el = document.createElement('div'); mq.el.id = 'marq'; D.appendChild(mq.el); }
+    const L = Math.max(0, Math.min(x, mq.x0)), T = Math.max(0, Math.min(y, mq.y0)), R = Math.min(D.offsetWidth, Math.max(x, mq.x0)), B = Math.min(D.offsetHeight, Math.max(y, mq.y0));
+    Object.assign(mq.el.style, { left: L + 'px', top: T + 'px', width: R - L + 'px', height: B - T + 'px' });
+    for (const a of Object.values(icons)) { if (a.style.display === 'none') continue;
+      const p = a.querySelector('.pic'), al = a.offsetLeft + p.offsetLeft, at = a.offsetTop + p.offsetTop, ar = a.offsetLeft + a.offsetWidth - p.offsetLeft, ab = a.offsetTop + a.offsetHeight;
+      a.classList.toggle('pick', (al < R && ar > L && at < B && ab > T) || (mq.add && mq.base.has(a))); }
+  });
+  window.addEventListener('pointerup', e => { if (!mq || e.pointerId !== mq.pid) return; if (mq.el) { mq.el.remove(); D.dataset.nopick = '1'; setTimeout(() => delete D.dataset.nopick, 0); } mq = null; });
+  window.addEventListener('pointercancel', () => { if (mq) { if (mq.el) mq.el.remove(); mq = null; } });
+
+  /* ---- 폴더 창 ---- */
+  var DW = $('dirw'), curDir = null; const DS = { sel: new Set(), last: null };
+  const dItems = () => (curDir && S.dirs[curDir] ? S.dirs[curDir].items : []);
+  function multiPick(st, items, k, e) {                 // 95 탐색기처럼: 누르기 = 하나, Ctrl = 더하기·빼기, Shift = 범위, 빈 곳 = 다 풀기
+    if (!k) { st.sel.clear(); st.last = null; return; }
+    if (e.shiftKey && st.last && items.includes(st.last)) { const i = items.indexOf(st.last), j = items.indexOf(k); if (!(e.ctrlKey || e.metaKey)) st.sel.clear(); items.slice(Math.min(i, j), Math.max(i, j) + 1).forEach(x => st.sel.add(x)); }
+    else if (e.ctrlKey || e.metaKey) { st.sel.has(k) ? st.sel.delete(k) : st.sel.add(k); st.last = k; }
+    else { st.sel.clear(); st.sel.add(k); st.last = k; }
+  }
+  function drawDir() {
+    if (!DW || !curDir) return;
+    const d = S.dirs[curDir];
+    if (!d || S.bin.includes('f:' + curDir)) {         // 폴더가 지워지거나 버려지면 창도 닫힘
+      if (!DW.dataset.closed) { DW.style.display = 'none'; DW.dataset.closed = '1'; delete DW.dataset.min; DW.classList.remove('act'); taskOf(DW).style.display = 'none'; }
+      curDir = null; return; }
+    $('dirT').textContent = d.n; $('dirTask').textContent = d.n;
+    const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
+    DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
+    L.innerHTML = d.items.length ? d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}" data-k="${k}"><img src="${esc(icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
+                                 : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
+    $('dirStat').textContent = `개체 ${d.items.length}개` + (DS.sel.size ? ` · ${DS.sel.size}개 고름` : '');
+  }
+  window.dirOpen = fid => {
+    if (flying || !S.dirs[fid]) return; if (curDir !== fid) { DS.sel.clear(); DS.last = null; } curDir = fid; drawDir();
+    const a = icons['f:' + fid];
+    if (DW.dataset.closed) { delete DW.dataset.closed; restore(DW, a && a.offsetParent ? iconRect(a.id) : undefined); }
+    else if (DW.dataset.min) restore(DW); else activate(DW);
+  };
+  window.iconHome = el => {                              // 폴더 속 아이콘의 '집' = 열린 폴더 창의 그 칸, 아니면 폴더 아이콘
+    const k = el && el.dataset && el.dataset.id, f = k && dirOf(k); if (!f) return null;
+    if (curDir === f && winUp(DW)) { const b = $('dirList').querySelector(`.bi[data-k="${k}"]`); if (b) return b; }
+    const fa = icons['f:' + f]; return fa && fa.offsetParent ? fa : null;
+  };
+  DW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin(DW, curDir && icons['f:' + curDir] ? 'dir_' + curDir : 'trashIc'); });
+  function openItem(k) {
+    const a = icons[k]; if (!a) return; const h = a.getAttribute('href') || '';
+    if (/^https?:/.test(h)) { if (a.target === '_top') { try { top.location.href = a.href; } catch (_) { window.open(a.href, '_top'); } } else window.open(a.href, '_blank', 'noopener'); return; }
+    a.click();
+  }
+  const DL = $('dirList');
+  DL.addEventListener('click', e => { if (e.target.isContentEditable) return; const b = e.target.closest('.bi'); multiPick(DS, dItems(), b && b.dataset.k, e); drawDir(); });
+  DL.addEventListener('dblclick', e => { if (e.target.isContentEditable) return; const b = e.target.closest('.bi'); if (b) openItem(b.dataset.k); });
+  DL.addEventListener('dragstart', e => e.preventDefault());
+  /* 폴더 창에서 끌어 꺼내기: 바탕화면 = 그 칸으로, 휴지통 = 버림(복원하면 이 폴더로), 다른 폴더 = 옮김 */
+  var ddrag = null;
+  DL.addEventListener('pointerdown', e => { const b = e.target.closest('.bi'); if (!b || e.button !== 0 || e.target.isContentEditable) return; ddrag = { k: b.dataset.k, sx: e.clientX, sy: e.clientY, pid: e.pointerId, ghost: null }; });
+  window.addEventListener('pointermove', e => {
+    if (!ddrag || e.pointerId !== ddrag.pid) return;
+    if (!ddrag.ghost) { if (Math.hypot(e.clientX - ddrag.sx, e.clientY - ddrag.sy) < 6) return;
+      if (!DS.sel.has(ddrag.k)) { DS.sel = new Set([ddrag.k]); DS.last = ddrag.k; drawDir(); }
+      ddrag.ks = dItems().filter(k => DS.sel.has(k));
+      const gh = ddrag.ghost = document.createElement('img'); gh.src = icons[ddrag.k].querySelector('img').getAttribute('src'); gh.alt = '';
+      gh.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;width:48px;height:40px;object-fit:contain;image-rendering:pixelated;opacity:.7;'; document.body.appendChild(gh); }
+    ddrag.ghost.style.left = e.clientX - 24 + 'px'; ddrag.ghost.style.top = e.clientY - 20 + 'px';
+    const ot = overTrash(e); icons.trash.classList.toggle('sel', ot);
+    const tf = ot ? null : dirTarget(e, ['f:' + curDir]); dirHi(tf && tf !== curDir ? tf : null);
+  });
+  window.addEventListener('pointerup', e => {
+    if (!ddrag || e.pointerId !== ddrag.pid) return;
+    const g = ddrag; ddrag = null; if (!g.ghost) return; g.ghost.remove(); icons.trash.classList.remove('sel'); dirHi(null);
+    const ks = (g.ks || []).filter(k => dItems().includes(k)); if (!ks.length) return;
+    if (overTrash(e)) return toBin(ks);
+    const tf = dirTarget(e, ['f:' + curDir]); if (tf && tf !== curDir) { ks.forEach(k => putIn(k, tf)); save(); layout(); return; }
+    const wr = DW.getBoundingClientRect(), dr = D.getBoundingClientRect();
+    if (e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom) return;
+    if (e.clientX < dr.left || e.clientX > dr.right || e.clientY < dr.top || e.clientY > dr.bottom) return;
+    DS.sel.clear(); placeAt(ks, cellAt(e.clientX, e.clientY));
+  });
+  window.addEventListener('pointercancel', () => { if (ddrag) { if (ddrag.ghost) ddrag.ghost.remove(); ddrag = null; icons.trash.classList.remove('sel'); dirHi(null); } });
+  /* 폴더 창 오른쪽 클릭: 아이콘 = 열기·잘라내기·삭제·이름 바꾸기·속성 / 빈 곳 = 붙여넣기 */
+  let menuD = null;
+  DL.addEventListener('contextmenu', e => {
+    e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'); menuD = b ? b.dataset.k : null;
+    if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
+    const many = DS.sel.size > 1;
+    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div><hr><div data-k="dprop">속성</div>')
+                    : '<div data-k="dpaste"' + (clipOk().filter(k => !isDir(k)).length ? '' : ' class="dis"') + '>붙여넣기</div>';
+    const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+    M.style.display = 'block'; M.style.zIndex = 100000;
+    M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
+    M.style.top = Math.max(2, Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k)) + 'px';
+  });
+  M.addEventListener('click', e => {
+    const k = e.target.dataset.k; if (!['dopen', 'dcut', 'ddel', 'dren', 'dprop', 'dpaste'].includes(k) || e.target.classList.contains('dis')) return;
+    M.style.display = 'none'; M.style.zIndex = ''; const ks = dItems().filter(i => DS.sel.has(i)), one = menuD; menuD = null;
+    if (k === 'dopen' && one) openItem(one);
+    else if (k === 'dcut') cutKeys(ks);
+    else if (k === 'ddel') toBin(ks);
+    else if (k === 'dren' && one) { const sp = DL.querySelector(`.bi[data-k="${one}"] span`); if (sp) renameK(one, sp); }
+    else if (k === 'dprop' && one) showProps(one);
+    else if (k === 'dpaste' && curDir) pasteDir(curDir);
+  });
+
+  /* ---- 키보드: 바탕화면이나 폴더 창을 마지막으로 눌렀을 때 Delete = 삭제, F2 = 이름 바꾸기, Ctrl+X·V = 잘라내기·붙여넣기, Ctrl+A = 모두, Enter = 열기 ---- */
+  var pane = null;
+  document.addEventListener('pointerdown', e => { const t = e.target; pane = !t.closest ? null : t.closest('#dirw') ? 'dir' : t.closest('.win, #taskbar, #startMenu, #deskMenu') ? null : D.contains(t) ? 'desk' : null; }, true);
+  document.addEventListener('keydown', e => {
+    if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey) return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctl = e.ctrlKey || e.metaKey;
+    if (pane === 'desk') {
+      const ks = pickedIds();
+      if (key === 'Delete' && ks.length) { e.preventDefault(); toBin(ks.filter(i => !NOTRASH.has(i))); if (ks.includes('jor')) jorToBin(); }
+      else if (key === 'F2' && ks.length === 1) { e.preventDefault(); renameK(ks[0], icons[ks[0]].querySelector('.n')); }
+      else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
+      else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); pasteDesk([1, 0]); }
+      else if (ctl && key === 'a') { e.preventDefault(); Object.values(icons).forEach(a => { if (a.style.display !== 'none') a.classList.add('pick'); }); }
+    } else if (pane === 'dir' && winUp(DW) && DW.classList.contains('act')) {
+      const ks = dItems().filter(i => DS.sel.has(i));
+      if (key === 'Delete' && ks.length) { e.preventDefault(); toBin(ks); }
+      else if (key === 'F2' && ks.length === 1) { e.preventDefault(); const sp = DL.querySelector(`.bi[data-k="${ks[0]}"] span`); if (sp) renameK(ks[0], sp); }
+      else if (key === 'Enter' && ks.length === 1) { e.preventDefault(); openItem(ks[0]); }
+      else if (ctl && key === 'x' && ks.length) { e.preventDefault(); cutKeys(ks); }
+      else if (ctl && key === 'v' && clipOk().length) { e.preventDefault(); pasteDir(curDir); }
+      else if (ctl && key === 'a') { e.preventDefault(); DS.sel = new Set(dItems()); drawDir(); }
+    }
+  });
+
+  /* ---- 등록 정보 (사용자 2026-12-06 '속성') ---- */
+  const BORN = new Date(2026, 11, 4, 4, 27).getTime();   // 대문을 처음 만든 날
+  const INFO = { chzzk: ['인터넷 바로 가기', '하구 치지직 채널'], yt: ['인터넷 바로 가기', '하구 유튜브 채널'], x: ['인터넷 바로 가기', '하구 트위터(X)'], fansim: ['인터넷 바로 가기', '하구 팬심'],
+    cal: ['인터넷 바로 가기', '카페 일정 게시판'], onair: ['인터넷 바로 가기', '하구 방송. 방송을 켜면 불이 들어와요'], note: ['텍스트 문서', '하구의 한마디'],
+    jor: ['응용 프로그램', '쭈랭이 (데스크탑 펫)'], game: ['응용 프로그램', '달 표면을 달리는 하구'], don: ['응용 프로그램', '치즈 도네. 끝나지 않아요'],
+    omok: ['응용 프로그램', '매칭 잡은 사람끼리 오목 (렌주 룰)'], photos: ['파일 폴더', '하구 사진'], vir: ['알 수 없음', '열지 마세요…'], trash: ['휴지통', '버린 것을 모아 두는 곳'] };
+  const fmtDate = t => { const d = new Date(t), h = d.getHours(); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const PW = $('propw');
+  function showProps(k) {
+    const a = icons[k]; if (!a) return; const dir = isDir(k) ? S.dirs[k.slice(2)] : null, name = a.querySelector('.n').textContent, f = dirOf(k);
+    const [type, desc] = dir ? ['파일 폴더', ''] : (INFO[k] || ['응용 프로그램', '']);
+    const rows = [['종류', type], ['위치', f ? '바탕 화면\\' + S.dirs[f].n : '바탕 화면']];
+    if (/^https?:/.test(a.getAttribute('href') || '')) rows.push(['대상', a.href]);
+    if (dir) rows.push(['내용', `파일 ${dir.items.length}개`]);
+    if (k === 'photos') rows.push(['내용', `사진 ${PHS.list().length}장`]);
+    if (k === 'trash') rows.push(['내용', `개체 ${binItems().length}개`]);
+    if (desc) rows.push(['설명', desc]);
+    if (!dir && S.names[k]) rows.push(['원래 이름', ORIG[k]]);
+    rows.push(['만든 날짜', fmtDate(dir ? dir.t : BORN)]);
+    $('propT').textContent = name + ' 등록 정보'; $('propN').textContent = name; $('propI').src = a.querySelector('img').getAttribute('src');
+    $('propTbl').innerHTML = rows.map(([l, v]) => `<tr><th>${l}:</th><td>${esc(v)}</td></tr>`).join('');
+    const from = a.offsetParent ? a : (winUp(DW) ? DW : null);
+    PW.style.display = ''; const x = from ? from.offsetLeft + (from === DW ? 40 : 120) : 250, y = from ? from.offsetTop + (from === DW ? 40 : 0) : 300;
+    PW.style.left = Math.max(4, Math.min(D.offsetWidth - PW.offsetWidth - 4, x)) + 'px'; PW.style.top = Math.max(4, Math.min(D.offsetHeight - PW.offsetHeight - 60, y)) + 'px';
+    activate(PW);
+  }
+  const propClose = () => { PW.style.display = 'none'; PW.classList.remove('act'); };
+  $('propOk').addEventListener('click', propClose); PW.querySelector('.cb[data-s=close]').addEventListener('click', propClose);
+  document.addEventListener('keydown', e => { if (PW.style.display !== 'none' && PW.classList.contains('act') && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); propClose(); } });
 
   /* 사진 폴더 속 사진 오른쪽 클릭 = '열기'(굵게) / '휴지통으로 보내기' (아이콘 메뉴와 같은 모양) */
   let menuPh = null;
