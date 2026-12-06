@@ -3168,7 +3168,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* 하구 달리기 (사용자 2026-12-04: '알아서 만들어봐', '크롬 공룡겜처럼 간단하게, 땅은 달 표면',
    '죽으면 입 벌리는 표정으로 공중에 떠올랐다 떨어지게 - 도트 애니메이션이 아니라 그 그림을 움직여서').
    화면은 200x56칸, 한 칸 = 3px. 모든 그림은 칸 단위로만 움직여서 도트가 안 깨짐.
-   장애물: 달 바위(작은 것·큰 것, 1~3개 묶음), 점수 150부터 별똥별(낮게 = 뛰어넘기, 높게 = 그냥 지나가기). 가끔 공중 치즈 +50. */
+   장애물: 달 바위(작은 것·큰 것, 1~3개 묶음), 점수 150부터 별똥별(늘 머리 위 높이: 서 있으면 지나가고, 잘못 뛰면 부딪힘). 가끔 공중 치즈 +50. */
 (function haguRun() {
   const $ = id => document.getElementById(id);
   const W = 200, H = 56, SC = 3, GY = 48;                 // 칸 단위 화면, 땅선 높이
@@ -3224,7 +3224,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const release = () => { held = false; };
   function spawn() {
     const x = W + 4 + Math.round(bgX), r = Math.random();   // 세계 좌표 (사용자: 장애물이 땅보다 늦게 따라오는 것 같음 → 땅 무늬와 같은 기준으로 묶음)
-    if (score > 150 && r < .25) { const high = Math.random() < .45; obs.push({ k: 'met', x, y: high ? GY - 24 : GY - 14, w: 11, h: 5 }); }   // 사용자 2026-12-05: 별똥별이 땅에 붙어 보임 → 낮은 것도 땅에서 5칸 떠서 날아옴 (여전히 점프해야 피함)
+    if (score > 150 && r < .25) obs.push({ k: 'met', x, y: GY - 24 - ((Math.random() * 5) | 0), w: 11, h: 5 });   /* 사용자 2026-12-06 '별똥별은 점프할 때만 맞게, 땅 쪽은 이미 바위가 있으니 안 뜨게': 늘 머리 위 높이(서 있으면 지나감, 뛰면 부딪힘) */
     else if (r < .55) { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) obs.push({ k: 'rockS', x: x + i * 7, y: GY - 6, w: 6, h: 7 }); }
     else { obs.push({ k: 'rockL', x, y: GY - 10, w: 9, h: 11 }); if (Math.random() < .35) obs.push({ k: 'rockS', x: x + 10, y: GY - 6, w: 6, h: 7 }); }
     if (Math.random() < .14) obs.push({ k: 'cheese', x: x + 40 + Math.random() * 30, y: GY - 30, w: 9, h: 7 });
