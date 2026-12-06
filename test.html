@@ -3000,6 +3000,16 @@ let noT; $('donCancel').addEventListener('click', e => {
     pet.x = Math.max(g.cx - 40, Math.min(g.cx + 40, ev.detail.x)); pet.y = Math.min(ev.detail.y + 30, g.rim - 6);   // 아이콘을 놓은 자리(그림 발치)에서
     dropIn(); draw();
   });   // 휴지통을 눌러도 튀어나옴
+  /* 폴더 놀이 (사용자 2026-12-06 '폴더에서 뛰쳐나오는 것도 휴지통에서 나오는 것처럼'): 휴지통 '펑' 뒤와 같은 'thrown'(fromBin) — 통 안 크기(K_IN)로 솟구쳐 날며 원래 크기로, 닿으면 말랑 */
+  D.addEventListener('jordirin', () => { if (hov) hoverEnd(); if (pet && !(pet.act && ['inbin', 'burst'].includes(pet.act.type))) goHome(); });
+  D.addEventListener('jordirout', ev => {
+    const d = ev.detail; if (locked || !M) return; if (pet) return;   // 이미 나와 있으면(통 속 등) 그대로
+    spawn('still'); if (!pet) return;
+    pet.mode = 'roam'; pet.homing = false; pet.party = null; pet.surf = null; pet.sl = null; pet.inPic = false; hidePop();
+    pet.x = d.x; pet.y = d.y + PH() * K_IN * .5; pet.k = K_IN; pet.sx = .8; pet.sy = 1.2; pet.dir = d.dir; pet.cancelLift = true; pet.el.style.visibility = '';
+    pet.act = { type: 'thrown', vx: d.dir * rnd(2.6, 4), vy: -rnd(12.5, 14), t: now(), fromBin: true, inside: false };
+    pet.f = HOP() + 15; d.ok = true; draw();
+  });
   function goHome() { hidePop(); menu.style.display = 'none'; clearBin(); if (!pet) return; cancelAnimationFrame(raf); pet.el.remove(); pet = null; J.classList.remove('out', 'binned'); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: false })); }
   J.addEventListener('click', e => e.preventDefault());
   /* 아이콘에 마우스를 올리면 아이콘 자리에서 조랭이가 꼼지락(대기 동작)을 반복하고, 그때 더블클릭하면 그 칸에서 그대로 이어서 나옴 (사용자 2026-12-04) */
@@ -3535,7 +3545,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   .dicon.fold.jorGulp .pic, #dirw .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
   .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig .8s ease-in-out; }
   .dicon.fold.jorOut .pic, #dirw .bi.jorOut .ib { animation: jorOut .8s forwards; }
-  .dicon.fold.fsq .ani { display: block; animation: udFull 1.6s steps(21) forwards; } html.hovReady .dicon.fold.fsq .pic img { visibility: hidden; }
+  .dicon.fold.fsq .ani { display: block; background-image: url(assets/w9x/userdir-jor-sq.png?v=1206a); background-size: 1056px 80px; animation: jorDirSq .66s steps(11) forwards; } html.hovReady .dicon.fold.fsq .pic img { visibility: hidden; }   /* 덮개는 닫힌 채 안의 서류가 들썩 (art/_draw_userdir_jor.py) */
+  @keyframes jorDirSq { from { background-position: 0 0; } to { background-position: -968px 0; } }
   .dicon.landed .pic { animation: jorLand .26s steps(1); } @keyframes jorLand { 0% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }   /* 튀어나와 착지할 때 한 번 콩 */
   @keyframes udEmpty { from { background-position: 0 0; } to { background-position: -1232px 0; } }
   @keyframes udFull { from { background-position: 0 0; } to { background-position: -1848px 0; } }
@@ -3904,8 +3915,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function jorToBin() { const a = icons.jor; if (!a.offsetParent) return; const r = a.querySelector('.pic').getBoundingClientRect(), dr = D.getBoundingClientRect(), kk = D.offsetWidth / dr.width;
     D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
   /* 쭈랭이(JORAENG.exe)를 폴더에 넣기 (사용자 2026-12-06 '쭈랭이도 폴더에 끌어 넣게', '휴지통처럼 꿈틀거리고 뛰쳐나오게', '쭈랭이가 안에 있으면 뭔가 든 거니까 서류가 있어야'):
-     휴지통 놀이와 같은 흐름 — 쏙 들어감(꿀꺽 jorGulp) → 안에 있는 동안 폴더 = 서류 든 모습, 가끔 꿈틀(통째 말랑 jorWig + 덮개 열리며 서류 들썩 udFull)
-     → 4~9초 뒤(또는 그 폴더를 누르면) 덜덜 → 꾹 → 펑(jorOut) 하는 순간 쭈랭이가 포물선으로 뛰쳐나와 폴더 옆 빈칸에 착지.
+     휴지통 놀이와 같은 흐름 — 쏙 들어감(꿀꺽 jorGulp) → 안에 있는 동안 폴더 = 서류 든 모습, 가끔 꿈틀(통째 말랑 jorWig + 덮개는 닫힌 채 안의 서류가 들썩 fsq)
+     → 4~9초 뒤(또는 그 폴더를 누르면) 덜덜 → 꾹 → 펑(jorOut) 하는 순간 휴지통에서처럼 쭈랭이(캐릭터)가 작게 솟구쳐 커지며 날아가 바탕화면을 돌아다님(jordirout).
+     JORAENG.exe 아이콘은 제자리(폴더 옆 빈칸)로 돌아오고 그림은 쭈랭이가 나간 빈 집. 쭈랭이를 고정해 뒀으면 아이콘만 포물선으로 튀어나옴.
      바탕화면 폴더가 안 보이면 폴더 창 속 그 폴더 칸이 대신 움직임. 쭈랭이는 폴더에 저장되지 않음(새로 고치면 바탕화면) */
   var jorDir = null; let jorTm = [], jorEsc = false;
   const rr = (a, b) => a + Math.random() * (b - a);
@@ -3918,10 +3930,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const used = new Set(Object.keys(icons).filter(k => k !== 'jor' && !out(k)).map(k => cellKey(cellOf(icons[k]))));
     const want = onDesk ? cellOf(fa) : home; const land = used.has(cellKey(want)) ? nearestFree(want, used) : want;
     S.pos.jor = land; if (DEF.jor && cellKey(DEF.jor) === cellKey(land)) delete S.pos.jor; save();
+    D.dispatchEvent(new CustomEvent('jordirin'));        // 돌아다니던 쭈랭이는 집으로 (폴더 속에 들어감)
     jorDir = fid; jorEsc = false; J.style.visibility = 'hidden'; J.style.pointerEvents = 'none'; layout(); drawDir();   // 폴더가 서류 든 모습으로
     jorFx('jorGulp', 950);
     let at = rr(1300, 2000); const end = rr(4200, 9000);
-    while (at < end - 900) { const t = at; jorTm.push(setTimeout(() => { jorFx('jorWig', 800); jorFx('fsq', 1650); }, t)); at += rr(1700, 3000); }
+    while (at < end - 900) { const t = at, two = Math.random() < .4; jorTm.push(setTimeout(() => { jorFx('jorWig', 800); jorFx('fsq', 700); if (two) setTimeout(() => jorDir && !jorEsc && jorFx('fsq', 700), 720); }, t)); at += rr(1700, 3000); }
     jorTm.push(setTimeout(jorEscape, end));
   }
   function jorEscape() {
@@ -3932,6 +3945,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const im = J.querySelector('.pic img'), w = im.offsetWidth, h = im.offsetHeight, [x1, y1] = ctr(J.querySelector('.pic')), from = el && el.offsetParent ? (el.querySelector('.pic') || el.querySelector('.ib') || el) : null;
       const [x0, y0] = from ? ctr(from) : [x1, y1 + 40];
       jorDir = null; layout(); drawDir();                 // 나가면 폴더는 원래 모습(비었으면 빈 폴더)
+      const ev = { x: x0, y: from ? from.getBoundingClientRect().top * 0 + y0 - 6 : y0, dir: x1 >= x0 ? 1 : -1, ok: false }; D.dispatchEvent(new CustomEvent('jordirout', { detail: ev }));
+      if (ev.ok) { J.style.visibility = ''; J.style.pointerEvents = ''; setTimeout(() => { if (el) el.classList.remove('jorOut'); }, 300); return; }   // 쭈랭이 캐릭터가 튀어나감
       const gh = im.cloneNode(); gh.style.cssText = `position:absolute;z-index:9000;pointer-events:none;width:${w}px;height:${h}px;image-rendering:pixelated;`; D.appendChild(gh);
       const t0 = performance.now(), T = 560, up = 90 + Math.abs(x1 - x0) * .15;
       const step = now => { const q = Math.min(1, (now - t0) / T), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - up * 4 * q * (1 - q);
