@@ -913,6 +913,7 @@ const rectOf = el => el.getBoundingClientRect();
 /* 창 제목 줄 끌기 (모든 창 공통). 위치는 대문 기준으로 매번 새로 잼 → 끄는 중에 휠로 화면이 움직여도 창이 포인터에 붙어 있음 (사용자 2026-12-05) */
 function winDrag(w, t, e) {
   const D = document.getElementById('desktop'), at = q => { const r = D.getBoundingClientRect(); return [q.clientX - r.left, q.clientY - r.top]; };
+  w.dataset.grab = (+w.dataset.grab || 0) + 1;   // 쭈랭이가 밀던 창을 사용자가 잡음 → 쭈랭이는 그 일을 그만둠 (사용자 2026-12-06)
   const [px, py] = at(e), sx = px - w.offsetLeft, sy = py - w.offsetTop; let last = { clientX: e.clientX, clientY: e.clientY }; t.setPointerCapture(e.pointerId);
   const mv = ev => { last = { clientX: ev.clientX, clientY: ev.clientY }; const [x, y] = at(ev);
     w.style.left = Math.max(-w.offsetWidth + 60, Math.min(800, x - sx)) + 'px'; w.style.top = Math.max(0, Math.min(1300, y - sy)) + 'px'; };
@@ -2307,6 +2308,41 @@ let noT; $('donCancel').addEventListener('click', e => {
     const fresh = c.filter(o => o.w.id !== lastWin);                    // 사용자: 늘 메모장만 침 → 바로 전에 친 창은 다른 데가 있으면 피함
     return fresh.length ? pick(fresh) : c.length ? pick(c) : null;
   }
+  /* 옆으로 밀 창: 쭈랭이가 선 땅 높이에 몸통이 걸치는 창(창이 땅보다 아래로 30px 이상 내려와 있고 몸 높이까지 올라와 있음), 그 옆변이 같은 땅 위 가까이.
+     밀 거리 60~220px (화면·땅 끝까지만) */
+  function sideTarget(big) {
+    const cur = surfById(pet.surf); if (!cur || cur.id === 'home') return null;
+    const DW = D.clientWidth, half = PW() / 2 - 12, c = [];
+    winsOK().forEach(w => {
+      if (w.id === cur.id || w.dataset.side) return;
+      const top = w.offsetTop, bot = top + w.offsetHeight, ww = w.offsetWidth;
+      if (!(top < cur.y - 30 && bot > cur.y - 12)) return;                // 몸통 높이에 창이 있어야
+      for (const s of [1, -1]) {
+        const side = s > 0 ? w.offsetLeft : w.offsetLeft + ww, at = side - s * half;   // 붙어 설 자리
+        if (s * (at - pet.x) < 0 && Math.abs(at - pet.x) > 4) continue;   // 창 반대편 (이미 창을 지나침)
+        if (at < cur.l + 10 || at > cur.r - 10 || at < 20 || at > DW - 20) continue;
+        if (!big && Math.abs(at - pet.x) > 320) continue;
+        const roomWin = s > 0 ? DW - (w.offsetLeft + ww) : w.offsetLeft, roomPet = s > 0 ? cur.r - 10 - at : at - cur.l - 10;
+        const d = Math.min(roomWin, roomPet, rnd(90, 220)); if (d < 60) continue;
+        c.push({ w, s, at, T: Math.round(w.offsetLeft + s * d), L0: w.offsetLeft, cur });
+      }
+    });
+    const fresh = c.filter(o => o.w.id !== lastWin);
+    return fresh.length ? pick(fresh) : c.length ? pick(c) : null;
+  }
+  function sideGo(o, pushing) {
+    lastBonk = now(); lastWin = o.w.id; const s = o.s, floor = o.cur.y, half = PW() / 2 - 12;
+    if (pushing == null) pushing = Math.random() < .5;
+    const sx = pushing ? o.at : o.at - s * (70 + rnd(0, 40));              // 박치기는 70~110px 뒤에서 도움닫기
+    const go = () => { pet.dir = s; pet.surf = o.cur.id; pet.y = floor;
+      if (!o.w.isConnected || !winsOK().includes(o.w)) return idle(decide);
+      const side = s > 0 ? o.w.offsetLeft : o.w.offsetLeft + o.w.offsetWidth;   // 가는 동안 창이 움직였으면 지금 자리에 맞춤
+      if (pushing) pet.x = side - s * half;
+      sidePlay(o.w, s, o.w.offsetLeft + (o.T - o.L0), pushing, floor, o.cur.id); };
+    pet.dir = Math.sign(sx - pet.x) || s;
+    if (Math.abs(sx - pet.x) < 6) return go();
+    hop(Math.max(o.cur.l + 10, Math.min(o.cur.r - 10, sx)), floor, Math.abs(sx - pet.x) > 160 ? 40 : 20, 0, o.cur.id, () => land(go));
+  }
   function bonk(o) {
     lastBonk = now(); const dir = o.tx !== pet.x ? Math.sign(o.tx - pet.x) : (Math.random() < .5 ? -1 : 1);
     pet.dir = dir;
@@ -2512,7 +2548,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const ds = splits(T - y0, 4), v = Math.sqrt(2 * .446 * 130);        // 130px 위에서 떨어진 엉덩이 속도 (엉덩방아와 같은 식)
     pet.el.style.visibility = ''; pet.x = x + ww / 2; pet.y = y0; pet.surf = w.id; pet.sl = null; pet.cancelLift = false;
     const one = i => {
-      if (i >= ds.length || !w.isConnected) return idle(decide);
+      if (i >= ds.length || !w.isConnected || w.dataset.grab) return idle(decide);
       const s = surfById(w.id); if (!s) return fall();
       const tx = Math.max(s.l + 30, Math.min(s.r - 30, pet.x + rnd(-40, 40)));
       hop(tx, w.offsetTop, 130, 0, w.id, () => {
@@ -2530,7 +2566,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     w.style.left = x + 'px'; w.style.top = y0 + 'px'; w.style.zIndex = 29; watch(w, x, T);   // 작업 표시줄(30) 뒤에서 올라옴
     pet.el.style.visibility = 'hidden'; pet.surf = null;
     const bonkUp = i => {
-      if (i >= N || !w.isConnected) return idle(decide);
+      if (i >= N || !w.isConnected || w.dataset.grab) return idle(decide);
       const b = w.offsetTop + wh, tx = Math.max(w.offsetLeft + 30, Math.min(w.offsetLeft + ww - 30, pet.x + rnd(-50, 50)));
       pet.dir = tx >= pet.x ? 1 : -1;
       const after = () => fallFn(() => bonkUp(i + 1), -pet.dir * .8);
@@ -2549,19 +2585,29 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   /* 옆에서: 쾅쾅(몸통 박치기 4번) 또는 영차영차(창에 붙어서 통통 밀기). 창 바깥쪽 = 쭈랭이 자리라 처음엔 화면 밖, 창이 들어올수록 보임 */
   function sideJob(dir, pushing) {
-    const w = photoWin(), DW = D.clientWidth, ww = w.offsetWidth, wh = w.offsetHeight, floor = FLOOR(), s = -dir, half = PW() / 2 - 12;
+    const w = photoWin(), DW = D.clientWidth, ww = w.offsetWidth, wh = w.offsetHeight, floor = FLOOR(), s = -dir, half = PW() / 2 - 12;   // half: 몸 반 폭
     const y = floor - wh, x0 = dir < 0 ? -ww - 6 : DW + 6, T = Math.round(dir < 0 ? rnd(220, DW - ww - 50) : rnd(50, DW - ww - 220));   // 화면 안쪽 깊이까지 밀어야 쭈랭이가 미는 모습이 보임
     w.style.left = x0 + 'px'; w.style.top = y + 'px'; watch(w, T, y);
     pet.el.style.visibility = ''; pet.surf = null; pet.dir = s; pet.cancelLift = true;
+    pet.x = (s > 0 ? x0 : x0 + ww) - s * (pushing ? half : half + 70); pet.y = floor;
+    sidePlay(w, s, T, pushing, floor, 'tb');
+  }
+  /* 옆으로 밀기·몸통 박치기 (사진 끌고 오기 + 사용자 2026-12-06 '박치기·엉덩방아 말고 옆에 있으면 옆으로 밀거나 몸통 박치기'):
+     w = 밀 창, s = 미는 쪽(+1 오른쪽), T = 창 왼쪽 끝 목표, floor = 쭈랭이가 선 땅 높이, surf = 그 땅. 쭈랭이는 미리 자리에 서 있어야 함.
+     사용자가 도중에 창을 잡으면(winDrag가 grab 숫자를 올림) 바로 그만둠 */
+  function sidePlay(w, s, T, pushing, floor, surf) {
+    const DW = D.clientWidth, ww = w.offsetWidth, half = PW() / 2 - 12, g0 = w.dataset.grab;
+    const cut = () => !w.isConnected || w.dataset.grab !== g0;
     const backX = () => s > 0 ? w.offsetLeft : w.offsetLeft + ww;          // 창의 쭈랭이 쪽 옆변
-    const finish = () => { pet.surf = 'tb'; pet.sl = null;
-      if (pet.x < 50 || pet.x > DW - 50) { const tx = Math.max(60, Math.min(DW - 60, backX() - s * rnd(50, 90))); return hop(tx, floor, 30, 0, 'tb', () => land(decide)); }   // 화면 밖에 남았으면 창 쪽으로 깡총
+    const finish = () => { pet.surf = surf; pet.sl = null; pet.follow = null; delete w.dataset.side;
+      const sf = surfById(surf); if (!sf || pet.x < sf.l - 4 || pet.x > sf.r + 4) return surf === 'tb' ? fall() : fall(-s * .6);   // 창 위에서 밀다 끝을 넘었으면 떨어짐
+      if (pet.x < 50 || pet.x > DW - 50) { const tx = Math.max(60, Math.min(DW - 60, backX() - s * rnd(50, 90))); return hop(tx, floor, 30, 0, surf, () => land(decide)); }   // 화면 밖에 남았으면 창 쪽으로 깡총
       land(decide); };
+    w.dataset.side = 1;
     if (pushing) {                                                      // 영차영차 (사용자 2026-12-05): 평소 걷기와 같은 깡총 점프로 길게 가는데, 뛰는 동안 몸에 붙은 창이 같이 밀림. 멈추는 구간 없음
-      pet.x = backX() - s * half; pet.y = floor;
       let wx = w.offsetLeft, wv = 0, lt = now(), lpx = pet.x, cap = 320;   // cap: 한 번에 줄 수 있는 창 속도 (힘 모아 뛸 땐 크게)           // 창도 관성: 쭈랭이가 착지해 있는 짧은 순간에도 미끄러져서 멈추는 구간이 없음
       pet.follow = () => {                                              // 매 칸: 쭈랭이 몸이 닿으면 그 속도로 밀고, 떨어지면 마찰로 천천히 미끄러짐
-        if (!w.isConnected || pet.act.type === 'held' || pet.act.type === 'thrown') { pet.follow = null; return; }   // 잡아채면 그만
+        if (cut() || pet.act.type === 'held' || pet.act.type === 'thrown') { pet.follow = null; return; }   // 잡아채거나 창을 옮기면 그만
         const t = now(), dt = Math.min(.05, (t - lt) / 1000); lt = t;
         const pv = dt > 0 ? s * (pet.x - lpx) / dt : 0; lpx = pet.x;
         const L = s > 0 ? pet.x + half : pet.x - half - ww;
@@ -2571,7 +2617,7 @@ let noT; $('donCancel').addEventListener('click', e => {
         w.style.left = Math.round(wx) + 'px';
       };
       const step = () => {
-        if (s * (T - w.offsetLeft) <= 1 || !w.isConnected) { pet.follow = null; return finish(); }
+        if (s * (T - w.offsetLeft) <= 1 || cut()) { pet.follow = null; return finish(); }   // 창을 옮겼으면 다 민 것처럼 끝
         const off = pet.x < 0 || pet.x > DW;                               // 화면 밖에선 더 멀리 뛰어 빨리 들어옴
         pet.dir = s; const bl = Math.random() < .15;
         if (off) { cap = 320; return hop(pet.x + s * rnd(110, 140), floor, 20, 380, null, () => land(step, false, true), bl, { quick: 1 }); }
@@ -2587,10 +2633,10 @@ let noT; $('donCancel').addEventListener('click', e => {
       return;
     }
     const N = 2 + Math.floor(Math.random() * 4); let k = 0;            // 쾅쾅 2~5번. 매번 세기·간격이 다름 (사용자 2026-12-05: 불규칙하게)
-    pet.x = backX() - s * (half + 70); pet.y = floor;
     const pick = () => { const r = Math.random(); return r < .3 ? 1.6 : r < .6 ? .6 : 1; };   // 세게(힘 모아) / 약하게(톡톡) / 보통
     pet.act = { type: 'fn', ph: 'wait', next: now() + 300, vx: 0, vy: 0, lt: now(), pow: pick(), fn(t, b) {
       const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
+      if (cut()) { pet.y = Math.min(pet.y, floor); if (pet.y >= floor - 1) return finish(); b.ph = 'fall'; }   // 박치기 중 창을 옮기면 그만 (떠 있으면 떨어진 뒤)
       if (b.ph === 'wait') { pet.f = REST; pet.cancelLift = false; if (t >= b.next && !w.dataset.bonk) { b.ph = 'dash'; b.vx = s * 7.5 * b.pow; b.vy = -4.5; pet.cancelLift = true; } return; }
       b.vy += .55 * dt; pet.x += b.vx * dt; pet.y += b.vy * dt;
       if (pet.y >= floor) { pet.y = floor; if (b.ph === 'dash') b.vy = -4.5;                        // 달리는 동안 통통
@@ -2607,7 +2653,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 조랭이를 꺼내서 알맞은 창 옆에 데려다 놓고 바로 함
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 순간이동 없이 '하고 싶음'만 걸어 둠 → 조랭이가 돌아다니다 할 수 있는 자리가 되면 바로 함 (30초 안)
   // (사용자: 버튼 누르면 순간이동함 → 원래 움직임대로 가서 하게)
-  window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape });   // 개발 확인용
+  window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape, sideTarget, sideGo });   // 개발 확인용
   window.joraengTest = kind => {
     if (!pet) { if (locked) return; spawn(); if (!pet) return; }
     pet.homing = false; pet.mode = 'roam'; pet.want = { kind, until: now() + 30000 };
@@ -2626,6 +2672,8 @@ let noT; $('donCancel').addEventListener('click', e => {
       const g = binTarget(true); if (g) { pet.want = null; return dive(g); }
     } else if (pet.want && pet.want.kind.startsWith('photo')) {         // '사진' 버튼: 바로 (photo-top / photo-side / photo-bottom)
       const m = pet.want.kind.split('-')[1]; pet.want = null; return fetchPhoto(m);
+    } else if (pet.want && pet.want.kind.startsWith('side')) {           // '옆 밀기'·'옆 쾅' 버튼: 옆에 밀 창이 있는 자리면 바로
+      const o = sideTarget(true); if (o) { const k = pet.want.kind; pet.want = null; return sideGo(o, k === 'side-push'); }
     } else if (pet.want) {                                              // 버튼으로 부탁받은 것: 할 수 있는 자리면 바로
       const o = pet.want.kind === 'slam' ? slamTarget(true) : bonkTarget(true);
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
@@ -2634,9 +2682,9 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (PHS.list().length && now() - lastPhoto > 420000 && now() - lastBonk > 90000 && Math.random() < .01) {   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
     } else if (now() - lastBonk > 240000 && Math.random() < .03) {     // 박치기·엉덩방아도 드물게 (사용자 2026-12-05): 70초·12% → 4분 지난 뒤 3% (평균 약 5분에 한 번)      // 박치기(위로 날림) 또는 엉덩방아(아래로 쿵), 할 수 있는 것 중 하나
-      const o = bonkTarget(), sw = slamTarget();
-      if (o && sw) return Math.random() < .5 ? bonk(o) : slam(sw);
-      if (o) return bonk(o); if (sw) return slam(sw);
+      const o = bonkTarget(), sw = slamTarget(), sd = sideTarget();     // 옆으로 밀기·몸통 박치기도 같은 자리에서 (사용자 2026-12-06)
+      const can = [o && (() => bonk(o)), sw && (() => slam(sw)), sd && (() => sideGo(sd))].filter(Boolean);
+      if (can.length) return pick(can)();
     }
     const r = pet.want ? Math.random() * .3 + .24 : Math.random();     // 부탁받은 동안엔 주로 다른 창으로 옮겨 다니며 자리를 찾음
     // 사용자 2026-12-05 '너무 많이 움직인다, 보통은 idle로 있다가 좀 움직이고 다시 idle': 꼼지락 14%·쉬기 10% → 대부분(62%)은 4~12초 동안 꼼지락만, 움직임은 가끔
@@ -3061,8 +3109,8 @@ let noT; $('donCancel').addEventListener('click', e => {
   #pet.atHome { z-index: 3; }   /* 아이콘(2) 바로 위, 창(5~) 아래 */
   #pet { transform-origin: 50% 100%; position: absolute; left: 0; top: 0; z-index: 1000; touch-action: none; background: url(assets/w9x/joraeng-pet.png) 0 0 no-repeat; image-rendering: pixelated; cursor: pointer; will-change: transform; }
   #jor.binned { visibility: hidden; }   /* JORAENG.exe 아이콘(파일)을 휴지통에 넣은 동안만 = 아이콘이 휴지통 속. 쭈랭이를 잡아 넣거나 혼자 뛰어든 때는 이름 그대로 (사용자 2026-12-05) */
-  #jor.back .pic, #jor.back .n { animation: jorBack .35s steps(4) both; }   /* 쭈랭이가 튀어나오는 순간 아이콘이 다시 생김: 톡 */
-  @keyframes jorBack { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+  #jor.back .pic, #jor.back .n { animation: jorBack 1.1s ease-out .25s both; }   /* 쭈랭이가 튀어나간 뒤 아이콘(이름)이 서서히 다시 생김 (사용자 2026-12-06 '조랭.exe 이름이 너무 뿅 하고 나타남') */
+  @keyframes jorBack { from { opacity: 0; } to { opacity: 1; } }
   #jor.out .pic img { visibility: hidden; }   /* 조랭이가 밖에 나가 있는 동안 아이콘 그림은 비움 (사용자: 흐린 잔상 없애기). 이름은 남아서 더블클릭으로 불러들일 수 있음 */
 </style>
 <!-- 기능 테스트 판 (대문용 index.html에서는 빠짐, test.html에만) -->
@@ -3071,7 +3119,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   <div class="prow"><b>DONATE.exe</b><span>다음에 날아갈 치즈</span><button class="on" onclick="setCheese(null)">랜덤</button><button data-t="yellow" onclick="setCheese('yellow')">1,000</button><button data-t="pink" onclick="setCheese('pink')">10,000</button><button data-t="fire" onclick="setCheese('fire')">100,000</button><button data-t="holo" onclick="setCheese('holo')">1,000,000</button></div>
   <div class="prow"><b>ON AIR 간판</b><span>방송 켜짐·꺼짐 흉내</span><button id="liveBtn" class="tool" onclick="setLive(!LIVE)">방송 켜기</button></div>
   <div class="prow"><b>하구시</b><span>05:06이 된 것처럼 (1분 동안)</span><button class="tool" onclick="yeorinTest(60)">하구시 켜기</button></div>
-  <div class="prow"><b>쭈랭이</b><span>바탕화면에 나와서 바로 함</span><button class="tool" onclick="joraengTest('bonk')">박치기</button><button class="tool" onclick="joraengTest('slam')">엉덩방아</button><button class="tool" onclick="joraengTest('trash')">휴지통 다이빙</button></div>
+  <div class="prow"><b>쭈랭이</b><span>바탕화면에 나와서 바로 함</span><button class="tool" onclick="joraengTest('bonk')">박치기</button><button class="tool" onclick="joraengTest('side-push')">옆 밀기</button><button class="tool" onclick="joraengTest('side-tackle')">옆 쾅</button><button class="tool" onclick="joraengTest('slam')">엉덩방아</button><button class="tool" onclick="joraengTest('trash')">휴지통 다이빙</button></div>
   <div class="prow"><b>쭈랭이 + 사진</b><span>사진 창을 끌고 옴</span><button class="tool" onclick="joraengTest('photo-top')">위에서↓</button><button class="tool" onclick="joraengTest('photo-tackle')">옆에서 쾅</button><button class="tool" onclick="joraengTest('photo-push')">옆에서 밀기</button><button class="tool" onclick="joraengTest('photo-bottom')">아래에서↑</button></div>
 </details>
 <script>
@@ -3544,12 +3592,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 쭈랭이가 든 폴더 (휴지통 놀이와 같은 움직임 jorGulp·jorWig·jorOut + 덮개 열리며 서류 들썩 udFull) */
   .dicon.fold .pic, #dirw .bi .ib { transform-origin: 50% 94%; }
   .dicon.fold.jorGulp .pic, #dirw .bi.jorGulp .ib { animation: jorGulp .9s ease-out; }
-  .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig .8s ease-in-out; }
+  .dicon.fold.jorWig .pic, #dirw .bi.jorWig .ib { animation: jorWig calc(.8s * var(--sqk, 1)) ease-in-out; }
   .dicon.fold.jorOut .pic, #dirw .bi.jorOut .ib { animation: jorOut .8s forwards; }
-  .jxl { position: absolute; width: 168px; height: 180px; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }   /* 쭈랭이 탈출 두 겹 (뒤판·덮개) */
+  .jxl { position: absolute; width: 248px; height: 224px; pointer-events: none; image-rendering: pixelated; background-repeat: no-repeat; }   /* 쭈랭이 탈출 두 겹 (뒤판·덮개) */
   .dicon.fold.jx .pic img, .dicon.fold.jx .ani { visibility: hidden !important; animation: none !important; }
-  @keyframes jx24 { from { background-position: 0 0; } to { background-position: -3864px 0; } } @keyframes jx12 { from { background-position: 0 0; } to { background-position: -1848px 0; } }
-  .dicon.fold.fsq .ani { display: block; background-image: url(assets/w9x/userdir-jor-sq.png?v=1206a); background-size: 1056px 80px; animation: jorDirSq .66s steps(11) forwards; } html.hovReady .dicon.fold.fsq .pic img { visibility: hidden; }   /* 덮개는 닫힌 채 안의 서류가 들썩 (art/_draw_userdir_jor.py) */
+  @keyframes jx44 { from { background-position: 0 0; } to { background-position: -10664px 0; } } @keyframes jx12 { from { background-position: 0 0; } to { background-position: -2728px 0; } }   /* 칸 248x224 (1배 124x112), solo 44칸 = 서류가 팔랑 떨어지며 서서히 투명 */
+  .dicon.fold.fsq .ani { display: block; background-image: url(assets/w9x/userdir-jor-sq.png?v=1206a); background-size: 1056px 80px; animation: jorDirSq calc(.66s * var(--sqk, 1)) steps(11) forwards; } html.hovReady .dicon.fold.fsq .pic img { visibility: hidden; }   /* 덮개는 닫힌 채 안의 서류가 들썩 (art/_draw_userdir_jor.py) */
   @keyframes jorDirSq { from { background-position: 0 0; } to { background-position: -968px 0; } }
   .dicon.landed .pic { animation: jorLand .26s steps(1); } @keyframes jorLand { 0% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }   /* 튀어나와 착지할 때 한 번 콩 */
   @keyframes udEmpty { from { background-position: 0 0; } to { background-position: -1232px 0; } }
@@ -3920,7 +3968,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     D.dispatchEvent(new CustomEvent('jorbin', { detail: { instant: true, x: (r.left + r.width / 2 - dr.left) * kk, y: (r.top + r.height / 2 - dr.top) * kk } })); }
   /* 쭈랭이(JORAENG.exe)를 폴더에 넣기 (사용자 2026-12-06 '쭈랭이도 폴더에 끌어 넣게', '휴지통처럼 꿈틀거리고 뛰쳐나오게', '쭈랭이가 안에 있으면 뭔가 든 거니까 서류가 있어야'):
      휴지통 놀이와 같은 흐름 — 쏙 들어감(꿀꺽 jorGulp) → 안에 있는 동안 폴더 = 서류 든 모습, 가끔 꿈틀(통째 말랑 jorWig + 덮개는 닫힌 채 안의 서류가 들썩 fsq)
-     → 4~9초 뒤(또는 그 폴더를 누르면) 덜덜 → 꾹 → 펑(jorOut) 하는 순간 휴지통에서처럼 쭈랭이(캐릭터)가 작게 솟구쳐 커지며 날아가 바탕화면을 돌아다님(jordirout).
+     → 휴지통과 같은 빈도로 꿈틀·탈출(또는 그 폴더를 누르면) 덜덜 → 꾹 → 펑(jorOut) 하는 순간 휴지통에서처럼 쭈랭이(캐릭터)가 작게 솟구쳐 커지며 날아가 바탕화면을 돌아다님(jordirout).
      JORAENG.exe 아이콘은 제자리(폴더 옆 빈칸)로 돌아오고 그림은 쭈랭이가 나간 빈 집. 쭈랭이를 고정해 뒀으면 아이콘만 포물선으로 튀어나옴.
      바탕화면 폴더가 안 보이면 폴더 창 속 그 폴더 칸이 대신 움직임. 쭈랭이는 폴더에 저장되지 않음(새로 고치면 바탕화면) */
   var jorDir = null; let jorTm = [], jorEsc = false;
@@ -3937,9 +3985,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     D.dispatchEvent(new CustomEvent('jordirin'));        // 돌아다니던 쭈랭이는 집으로 (폴더 속에 들어감)
     jorDir = fid; jorEsc = false; J.style.visibility = 'hidden'; J.style.pointerEvents = 'none'; layout(); drawDir();   // 폴더가 서류 든 모습으로
     jorFx('jorGulp', 950);
-    let at = rr(1300, 2000); const end = rr(4200, 9000);
-    while (at < end - 900) { const t = at, two = Math.random() < .4; jorTm.push(setTimeout(() => { jorFx('jorWig', 800); jorFx('fsq', 700); if (two) setTimeout(() => jorDir && !jorEsc && jorFx('fsq', 700), 720); }, t)); at += rr(1700, 3000); }
-    jorTm.push(setTimeout(jorEscape, end));
+    // 휴지통과 같은 규칙 (사용자 2026-12-06 '휴지통에서 나갈 때랑 규칙 똑같아?'): 첫 꿈틀 2.5~4초 뒤, 한 번 55%·두 번 30%·세 번 15%(빠르기 제각각),
+    // 다음 꿈틀은 5~12초 뒤. 탈출은 20초가 지난 뒤부터 약 10초마다 10%, 4분이면 꼭. 폴더를 누르면 바로 펑
+    const ok = () => jorDir === fid && !jorEsc, t0 = Date.now();
+    const one = k => { const el = jorEl(); if (el) el.style.setProperty('--sqk', k); jorFx('jorWig', Math.round(800 * k) + 40); jorFx('fsq', Math.round(660 * k) + 40); };
+    const seqOnce = () => { const r = Math.random(), seq = r < .55 ? [rr(.8, 1.25)] : r < .85 ? [rr(.6, .78), rr(.95, 1.3)] : [rr(.55, .7), rr(.55, .75), rr(1, 1.35)];
+      let at = 0; seq.forEach((k, i) => { jorTm.push(setTimeout(() => ok() && one(k), at)); at += 800 * k * (i < seq.length - 1 ? rr(.75, 1.05) : 1) + (i < seq.length - 1 ? rr(60, 260) : 0); }); return at; };
+    const sq = d => jorTm.push(setTimeout(() => { if (ok()) sq(seqOnce() + rr(5000, 12000)); }, d));
+    const chk = d => jorTm.push(setTimeout(() => { if (!ok()) return; const age = Date.now() - t0;
+      if ((age > 20000 && Math.random() < .1) || age > 240000) jorEscape(); else chk(rr(9000, 11000)); }, d));
+    sq(rr(2500, 4000)); chk(rr(900, 1400));
   }
   /* 탈출 (사용자 2026-12-06 '나올 때 폴더가 벌어지면서 안에서 나온 것처럼', '쭈랭이만 있었으면 서류가 날아가 팔랑 떨어지고 사라지게, 다른 게 있으면 들썩였다 원래대로'):
      덜덜(jorOut) → 펑 하는 순간 폴더 그림을 두 겹(뒤판 z999 · 덮개 z1001, art/_draw_userdir_jor_exit.py)으로 바꿔 덮개가 활짝 열리고,
@@ -3955,9 +4010,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (el) el.classList.remove('jorOut');
       if (desk) {                                         // 두 겹 그림 + 쭈랭이가 그 사이에서 솟구침
         const fi = el.querySelector('.pic img'), r = fi.getBoundingClientRect(), L = Math.round((r.left - dr.left) * k), T = Math.round((r.top - dr.top) * k);
-        const solo = !(S.dirs[fid] && S.dirs[fid].items.length), N = solo ? 24 : 12, nm = solo ? 'solo' : 'keep';
+        const solo = !(S.dirs[fid] && S.dirs[fid].items.length), N = solo ? 44 : 12, nm = solo ? 'solo' : 'keep';
         const lay = (key, z) => { const o = document.createElement('i'); o.className = 'jxl';
-          o.style.cssText = `left:${L - 40}px;top:${T - 100}px;z-index:${z};background-image:url(assets/w9x/userdir-jor-exit-${nm}-${key}.png?v=1206a);background-size:${N * 168}px 180px;animation:jx${N} ${N * 50}ms steps(${N - 1}) forwards;`; D.appendChild(o); return o; };
+          o.style.cssText = `left:${L - 80}px;top:${T - 120}px;z-index:${z};background-image:url(assets/w9x/userdir-jor-exit-${nm}-${key}.png?v=1206b);background-size:${N * 248}px 224px;animation:jx${N} ${N * 50}ms steps(${N - 1}) forwards;`; D.appendChild(o); return o; };
         const ob = lay('b', 999), of = lay('f', 1001); el.classList.add('jx');
         setTimeout(() => { ob.remove(); of.remove(); el.classList.remove('jx'); }, N * 50 + 20);
         x0 = L + 36; y0 = T + 80; dg = { cx: L + 36, rim: T + 36, top: T + 24 };
@@ -3965,7 +4020,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       }
       jorDir = null; layout(); drawDir();                 // 나가면 폴더는 원래 모습(비었으면 빈 폴더)
       const ev = { x: x0, y: desk ? y0 : y0 - 6, dir: x1 >= x0 ? 1 : -1, ok: false, g: dg }; D.dispatchEvent(new CustomEvent('jordirout', { detail: ev }));
-      if (ev.ok) { J.style.visibility = ''; J.style.pointerEvents = ''; return; }   // 쭈랭이 캐릭터가 튀어나감
+      if (ev.ok) { J.style.visibility = ''; J.style.pointerEvents = ''; J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); return; }   // 쭈랭이 캐릭터가 튀어나감 → 이름은 서서히
       const gh = im.cloneNode(); gh.style.cssText = `position:absolute;z-index:1000;pointer-events:none;width:${w}px;height:${h}px;image-rendering:pixelated;`; D.appendChild(gh);
       const t0 = performance.now(), TT = 560, up = 90 + Math.abs(x1 - x0) * .15;
       const step = now => { const q = Math.min(1, (now - t0) / TT), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - up * 4 * q * (1 - q);
