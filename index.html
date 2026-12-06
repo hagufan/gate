@@ -169,7 +169,8 @@
     box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
   #tray img { display: block; image-rendering: pixelated; flex: none; }   /* 알림 영역 (사용자 2026-12-07): 쭈랭이(원래 작은 아이콘) · 치지직 방송 상태(꺼짐 회색 / 켜짐 로고 색) · 95 트레이 스피커 색만 바꾼 것. 그림 art/_draw_tray_icons.py */
   #tray #trayJor, #tray #trayChz { cursor: pointer; }
-  #tray { margin-left: auto; height: 22px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 7px; flex: none; white-space: nowrap; }   /* 작업 표시줄 단추가 많아도 시계 칸은 안 줄어듦 → '오후 12:00'이 두 줄로 안 갈림 (사용자 2026-12-06) */
+  #tray { margin-left: auto; height: 22px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 2px; flex: none; white-space: nowrap; }   /* 아이콘끼리는 진짜 95·98처럼 2px로 붙임 (사용자 2026-12-07 '원래는 다닥다닥'), 시계 앞만 띄움 */
+  #tray #clock { margin-left: 5px; }   /* 작업 표시줄 단추가 많아도 시계 칸은 안 줄어듦 → '오후 12:00'이 두 줄로 안 갈림 (사용자 2026-12-06) */
 
   /* ===== 사용자 2026-12-04 수정: 단추는 연보라, 제목 줄 크게, 아이콘 2배 ===== */
   .btn, .cb, .tb, .pbtn, #start, .task { --face: #e2c8ff; --hi: #f6ecff; --lt: #ecdcff; --sh: #a493be; --dk: #3a3550; }
@@ -725,7 +726,7 @@
     <div class="task btn" data-w="omok" style="display:none"><i class="omIc"></i><span>오목</span></div>
     <div class="task btn" data-w="game" style="display:none"><i class="hrIc"></i><span>하구 점프</span></div>
     <div class="task btn" data-w="gsel" style="display:none"><img src="assets/w9x/gamepad-s18.png?v=1206d" width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span>GAME.exe</span></div>
-    <div id="tray" class="sunk1"><img id="trayJor" src="assets/w9x/joraeng-icon.png" width="16" height="17" alt="" title="JORAENG.exe"><img id="trayChz" src="assets/w9x/tray-chzzk-off.png" width="16" height="16" alt="" title="하구 방송 꺼짐"><img id="traySpk" src="assets/w9x/tray-spk.png" width="16" height="16" alt="" title="볼륨"><span id="clock">오후 12:00</span></div>
+    <div id="tray" class="sunk1"><img id="trayJor" src="assets/w9x/joraeng-icon.png" width="16" height="17" alt="" title="JORAENG.exe" style="display:none"><img id="trayChz" src="assets/w9x/tray-chzzk-off.png" width="16" height="16" alt="" title="하구 방송 꺼짐"><img id="traySpk" src="assets/w9x/tray-spk.png" width="16" height="16" alt="" title="볼륨"><span id="clock">오후 12:00</span></div>
   </div>
 </div>
 
@@ -3316,12 +3317,14 @@ let noT; $('donCancel').addEventListener('click', e => {
   // 사용자 2026-12-05: 다른 아이콘처럼 한 번 클릭으로 꺼냄/집으로 (끌어서 옮긴 뒤의 클릭은 아이콘 끌기 쪽에서 막음). 시작 메뉴는 그대로 dblclick 이벤트를 보내므로 둘 다 받음
   const jorToggle = e => { e.preventDefault(); if (locked) return; if (pet) goHome(); else { const i = hov ? hov.i : 0; hoverEnd(); spawn(undefined, i); } };
   J.addEventListener('click', jorToggle);
-  /* 알림 영역 쭈랭이 (사용자 2026-12-07): 누르면 아이콘 속이면 꺼냄, 나와 있으면 걸어서 집으로. 우클릭 = 쭈랭이 메뉴. 고정 중이면 누르기도 메뉴.
-     JORAENG.exe가 휴지통·폴더 속이라 바탕화면에 없으면 꺼내지 않음 */
+  /* 알림 영역 쭈랭이 (사용자 2026-12-07): 누르면 걸어서 집으로. 우클릭 = 쭈랭이 메뉴. 고정 중이면 누르기도 메뉴 */
   { const TJ = $('trayJor');
     const trayMenu = ev => { openMenu(ev, menuItems()); const tb = $('taskbar'); if (tb) menu.style.top = Math.max(0, Math.min(menu.offsetTop, tb.offsetTop - menu.offsetHeight - 2)) + 'px'; };   // 95처럼 작업 표시줄 바로 위에 열림
-    TJ.addEventListener('click', ev => { if (locked) return trayMenu(ev); if (pet) return walkHome(); if (J.offsetParent && !J.classList.contains('binned')) spawn(); });
-    TJ.addEventListener('contextmenu', ev => { if (pet || J.offsetParent) trayMenu(ev); else ev.preventDefault(); }); }   // 마우스는 더블클릭 → (바탕화면 아이콘 규칙이 click을 다시 보냄), 터치는 한 번
+    TJ.addEventListener('click', ev => { if (locked) return trayMenu(ev); if (pet) walkHome(); });
+    TJ.addEventListener('contextmenu', ev => { if (pet) trayMenu(ev); else ev.preventDefault(); });
+    /* 쭈랭이가 나와 있을 때(= 켜져 있을 때)만 알림 영역에 보임. 아이콘 속 = 꺼진 것 → 사라짐 (사용자 2026-12-07 '아이콘에 있으면 꺼진 거, 나온 거면 켜진 거'. 진짜 윈도우도 끄면 사라짐) */
+    const sync = () => { TJ.style.display = document.getElementById('pet') ? '' : 'none'; };
+    new MutationObserver(sync).observe(D, { childList: true }); sync(); }   // 마우스는 더블클릭 → (바탕화면 아이콘 규칙이 click을 다시 보냄), 터치는 한 번
   setLock(locked);
   (function waitM() { if (!M) return setTimeout(waitM, 50); if (locked) spawn(locked); })();   // 고정돼 있으면 처음부터 아이콘 자리에서 꼼지락
 })();
