@@ -3393,6 +3393,7 @@ function onairFlick(seq) {
   document.querySelectorAll('#tray img').forEach(el => {
     el.addEventListener('mouseenter', () => { hide(); cur = el; tm = setTimeout(() => show(el), 400); });
     el.addEventListener('mouseleave', hide); el.addEventListener('pointerdown', hide);
+    if (el.id === 'trayJor') el.addEventListener('click', ev => { if (ev.pointerType === 'touch') return; hide(); cur = el; show(el); });   // 95 지침처럼 한 번 클릭 = 상태 보여 주기: 이름표를 기다림 없이 바로 (사용자 2026-12-07)
     new MutationObserver(() => { if (tip && cur === el) show(el); }).observe(el, { attributes: true, attributeFilter: ['data-tip'] });   // 떠 있는 동안 상태가 바뀌면 글도 바뀜
   });
 })();
