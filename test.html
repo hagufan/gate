@@ -1416,7 +1416,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
       for (let y = oy; y < ch; y += SP) ic.fillRect(0, y, cw, 1);
       const cx = cw >> 1;
       if (!pre && wy != null) { const yy = snap(wy);
-        const k = st % (wait ? 12 : 14); for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); }
+        const k = st % (wait ? 8 : 14);   /* 매칭 중 쉼 짧게 (사용자 2026-12-06 '기다리는 거 좀 줄여') */ for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); }
         /* 대기 = 0.4초/칸 느린 물결 + 긴 쉼 / 매칭 찾는 중 = 0.22초/칸 물결 + 쉼 (사용자 2026-12-06 '매칭 때 너무 빠름, 지금 대기를 매칭으로, 대기는 더 느리게'). 예전: 한 번 주르륵 파도치고 잠깐 쉬었다 다시 (사용자 2026-12-06 '끝에서 바로 반대편이라 너무 빠름') */
       else { const ny = midY($('omRingN')); if (ny != null) { const yy = snap(ny), up = st % 4 < 2; stone(cx - 3 * SP, yy - (up ? 2 : 0), 1, 1, ic, 1); stone(cx + 3 * SP, yy - (up ? 0 : 2), 2, 1, ic, 1); } }
       shown = true;
@@ -3478,6 +3478,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok .omMsg .t { margin: 0; font: bold 20px/26px var(--ui-title); color: #3a2f6b; min-height: 26px; }   /* 제목이 비어 있다가(동전 도는 중) '선공'·'후공'이 생겨도 상자 높이가 안 변하게 (사용자 2026-12-06 '글씨 생기면서 창이 커져 움직임') */ #omok .omMsg .s { margin: 4px 0 0; white-space: nowrap; color: #4a4070; height: 1.5em; }
   #omok .omMsg { width: 380px; box-sizing: border-box; }
   #omok .omMsg.coin { width: auto; min-width: 0; padding: 14px 28px 12px; } #omok .omMsg.coin .s { display: none; }
+  #omok .omMsg.coin #omCoin { margin-top: -30px; }   /* 동전이 튀어 오르는 30px는 상자 위로 넘쳐 나가게: 떨어진 뒤 위 여백이 안 남음 (사용자 2026-12-06) */
   #omok .omMsg .omBtns { justify-content: center; flex-wrap: nowrap; gap: 8px; margin-top: 10px; }
   #omok .omMsg .omBtns .pbtn { width: 104px; padding: 0; justify-content: center; text-align: center; }
   #omok .omMsg .omBtns .pbtn.dis { color: #a8a0c0; text-shadow: 1px 1px #fff; cursor: default; }
