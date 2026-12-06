@@ -978,8 +978,8 @@ $('gPick').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ==
    기본 배치로·처음 배치로를 해도 내 사진은 남음 (초기화가 아님). 쭈랭이는 지금 폴더에 있는 사진만 들고 옴 */
 const PHS = (() => {
   const PV = '1206c', KEY = 'hagu.photos.v1', MAXN = 60, MAXGIF = 5 * 1024 * 1024, KEEP = 1.5 * 1024 * 1024;
-  let base = [], mine = [], st = { bin: [], gone: [], out: [] }, loaded = false;   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
-  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; st.out = Array.isArray(v.out) ? v.out.filter(i => typeof i === 'string') : []; } } catch (_) {}
+  let base = [], mine = [], st = { bin: [], gone: [], out: [], nm: {} }, loaded = false;   // nm = 바꾼 사진 이름 (사진 id → 이름)   // out = 사진 폴더에서 꺼내 바탕화면·내 폴더에 둔 사진 (사용자 2026-12-06 '사진 폴더 안 사진 못 꺼냄') — 쭈랭이는 안 씀
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { st.bin = Array.isArray(v.bin) ? v.bin : []; st.gone = Array.isArray(v.gone) ? v.gone : []; st.out = Array.isArray(v.out) ? v.out.filter(i => typeof i === 'string') : []; if (v.nm && typeof v.nm === 'object') for (const [i, n] of Object.entries(v.nm)) if (typeof n === 'string' && n) st.nm[i] = n.slice(0, 24); } } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
   const subs = [], emit = () => subs.forEach(f => { try { f(); } catch (_) {} });
   let dbp = null;
@@ -988,7 +988,8 @@ const PHS = (() => {
   const mk = r => ({ id: r.id, own: true, who: '내사진', w: r.w, h: r.h, t: r.t, gif: !!r.gif, bytes: r.blob.size, url: URL.createObjectURL(r.blob) });
   const all = () => [...base, ...mine];
   const grp = p => p.name || p.who || '하구';
-  const name = p => { const g = all().filter(q => grp(q) === grp(p)); return grp(p) + '_' + String(g.indexOf(p) + 1).padStart(2, '0') + (p.gif ? '.gif' : '.jpg'); };   // 하구_01·여린_01·젤리_01·내사진_01 (번호는 지워도 안 밀림, 내 사진을 영영 지울 때만)
+  const name0 = p => { const g = all().filter(q => grp(q) === grp(p)); return grp(p) + '_' + String(g.indexOf(p) + 1).padStart(2, '0') + (p.gif ? '.gif' : '.jpg'); };
+  const name = p => st.nm[p.id] || name0(p);                           // 바꾼 이름이 있으면 그것   // 하구_01·여린_01·젤리_01·내사진_01 (번호는 지워도 안 밀림, 내 사진을 영영 지울 때만)
   const out = p => st.bin.includes(p.id) || st.gone.includes(p.id) || st.out.includes(p.id);
   const ready = Promise.all([
     fetch('assets/photos/photos.json?v=' + PV).then(r => r.json()).then(a => { base = a.map(p => ({ ...p, id: p.src, url: `assets/photos/${p.src}?v=${PV}` })); }).catch(() => {}),
@@ -1018,6 +1019,7 @@ const PHS = (() => {
     ids = ids.filter(i => st.bin.includes(i)); if (!ids.length) return;
     const own = ids.filter(i => mine.some(p => p.id === i));
     st.bin = st.bin.filter(i => !ids.includes(i)); st.gone.push(...ids.filter(i => !own.includes(i)));
+    own.forEach(i => delete st.nm[i]);
     if (own.length) { mine.filter(p => own.includes(p.id)).forEach(p => URL.revokeObjectURL(p.url)); mine = mine.filter(p => !own.includes(p.id)); tx('readwrite', s => { own.forEach(i => s.delete(i)); }).catch(() => {}); }
     save(); emit();
   }
@@ -1037,7 +1039,10 @@ const PHS = (() => {
     return BLANK;
   }
   return {
-    ready, all, name, add, on: f => subs.push(f), get: id => all().find(p => p.id === id),
+    ready, all, name, name0, add,
+    rename: (id, v) => { const p = all().find(q => q.id === id); if (!p) return; v = (v || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (!v || v === name0(p)) delete st.nm[id]; else st.nm[id] = v; save(); emit(); },   // 빈 이름·원래 이름이면 원래대로
+    on: f => subs.push(f), get: id => all().find(p => p.id === id),
     list: () => all().filter(p => !out(p)),                            // 지금 폴더에 있는 사진 (쭈랭이도 여기서만 고름)
     binned: () => st.bin.map(i => all().find(p => p.id === i)).filter(Boolean),
     goneN: () => st.gone.length,
@@ -1052,7 +1057,7 @@ const PHS = (() => {
     putBack: id => { if (st.out.includes(id)) { st.out = st.out.filter(i => i !== id); save(); emit(); } },
     drop: id => {                                                       // 꺼낸 사진을 휴지통에서 비움: 하구 사진 = '비운 것'(기본 배치로가 되살림), 내 사진 = 영영
       st.out = st.out.filter(i => i !== id);
-      const m = mine.find(p => p.id === id); if (m) { URL.revokeObjectURL(m.url); mine = mine.filter(p => p !== m); tx('readwrite', s => s.delete(id)).catch(() => {}); } else if (!st.gone.includes(id)) st.gone.push(id);
+      const m = mine.find(p => p.id === id); if (m) { delete st.nm[id]; URL.revokeObjectURL(m.url); mine = mine.filter(p => p !== m); tx('readwrite', s => s.delete(id)).catch(() => {}); } else if (!st.gone.includes(id)) st.gone.push(id);
       save(); emit(); }      // 기본 배치로·처음 배치로: 하구 사진 되살림, 휴지통 속 내 사진도 폴더로. 내 사진은 안 지움
   };
 })();
@@ -2523,7 +2528,8 @@ let noT; $('donCancel').addEventListener('click', e => {
      위 = 화면 위에 걸린 창을 위에서 엉덩방아로 몇 번 찧어 끌어내림 / 옆 = 옆으로 나갔다가 창을 몸통 박치기로 밀고 들어옴 / 밑 = 밑에서 박치기로 밀어 올림.
      사진: assets/photos (art/_make_photos.py). 사진 창은 최대 3개, 더 오면 오래된 것부터 사라짐. X로 닫음. */
   // 사진 판 번호(PV)는 위 PHS 저장소에 있음
-  const pname = p => PHS.name(p);
+  const pname = p => PHS.name(p).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);   // innerHTML용
+  PHS.on(() => D.querySelectorAll('.win.photo[data-pid]').forEach(w => { const p = PHS.get(w.dataset.pid), t = w.querySelector('.tt'); if (p && t) t.textContent = PHS.name(p); }));   // 이름을 바꾸면 열린 사진 창 제목도
   function fillFolder() {                                               // '사진' 폴더 창: 사진 목록 (하구 사진 + 내가 넣은 사진). 누르면 그 사진 창이 썸네일에서 날아 나옴
     const L = document.getElementById('phList'); if (!L) return;
     const items = PHS.list().sort((a, b) => pname(a).localeCompare(pname(b), 'ko'));   // 95 탐색기처럼 이름순 (사용자 '사진 정렬')
@@ -2532,7 +2538,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   PHS.on(fillFolder);
   {
-    document.getElementById('phList').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); photoOpen(a.dataset.id, a.querySelector('.th'), document.getElementById('phw')); });
+    document.getElementById('phList').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (e.target.isContentEditable) return; /* 이름 고치는 중엔 안 열림 */ photoOpen(a.dataset.id, a.querySelector('.th'), document.getElementById('phw')); });
     window.photoOpen = (id, th, F) => { if (flying) return;
       const p = PHS.get(id); if (!p) return;
       const w = photoWin(p), dw = D.offsetWidth, fx = F ? F.offsetLeft + 40 : th.closest('.dicon') ? th.closest('.dicon').offsetLeft + 90 : 200, fy = F ? F.offsetTop - 60 : th.closest('.dicon') ? th.closest('.dicon').offsetTop - 40 : 200;
@@ -2553,7 +2559,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (!p) { const vis = PHS.list(), src = vis.length ? vis : PHS.all(), pool = src.filter(q => q.id !== lastSrc); p = pick(pool.length ? pool : src); } lastSrc = p.id;   // 쭈랭이는 폴더에 있는 사진만 (사용자 2026-12-06)
     const old = [...D.querySelectorAll('.win.photo')]; if (old.length >= 3) old[0].remove();
     const w = document.createElement('div'), k = .85;
-    w.className = 'win raise photo'; w.id = 'photo' + (++photoSeq); w.style.width = Math.round(p.w * k) + 10 + 'px';   // 창 폭 = 사진 폭 (사용자: 여백 없이 딱). 제목이 길면 … 로 줄임
+    w.className = 'win raise photo'; w.id = 'photo' + (++photoSeq); w.dataset.pid = p.id; w.style.width = Math.round(p.w * k) + 10 + 'px';   // 창 폭 = 사진 폭 (사용자: 여백 없이 딱). 제목이 길면 … 로 줄임
     w.innerHTML = `<div class="title"><img class="ic" src="assets/w9x/photo-s.png?v=1206d" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">${pname(p)}</span></div>`
       + `<div class="pv sunk"><img src="${p.url}" width="${Math.round(p.w * k)}" height="${Math.round(p.h * k)}" alt="" draggable="false"></div>`;
     const cb = document.querySelector('#note .cb[data-s=close]').cloneNode(true); w.querySelector('.title').append(cb);
@@ -2595,8 +2601,8 @@ let noT; $('donCancel').addEventListener('click', e => {
       w.style.top = Math.round(y) + 'px'; requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  function slideWin(w, dx, done) {                                      // 확 밀려 미끄러지다 마찰로 딱 dx에서 멈춤
-    const a = 2600, sg = Math.sign(dx), x0 = w.offsetLeft; let v = Math.sqrt(2 * a * Math.abs(dx)), d = 0, t0 = now(); w.dataset.bonk = 1;
+  function slideWin(w, dx, done, a = 2600) {                            // 확 밀려 미끄러지다 마찰로 딱 dx에서 멈춤 (a = 마찰, 작을수록 천천히)
+    const sg = Math.sign(dx), x0 = w.offsetLeft; let v = Math.sqrt(2 * a * Math.abs(dx)), d = 0, t0 = now(); w.dataset.bonk = 1;
     const step = () => { const t = now(), dt = Math.min(.04, (t - t0) / 1000); t0 = t; d += v * dt; v -= a * dt;
       if (v <= 0 || d >= Math.abs(dx)) { w.style.left = Math.round(x0 + dx) + 'px'; delete w.dataset.bonk; return done && done(); }
       w.style.left = Math.round(x0 + sg * d) + 'px'; requestAnimationFrame(step); };
@@ -2719,7 +2725,7 @@ let noT; $('donCancel').addEventListener('click', e => {
         if (w.dataset.bonk && !cut()) { pet.f = REST; pet.act = { type: 'wait', until: now() + 100, next: () => seg(push) }; return; }   // 창이 아직 미끄러지는 중이면 멈출 때까지 (두 번 밀림이 서로 싸우던 것)
         if (cut() || enough()) return done();
         const pw = power(), Ts = Math.round(w.offsetLeft + step(pw)); acts++;
-        const go = () => sidePlay(w, s, Ts, push, floor, 'tb', () => seg(Math.random() < .5), push ? 0 : 1, pw);
+        const go = () => sidePlay(w, s, Ts, push, floor, 'tb', () => seg(Math.random() < .5), push ? 0 : 1, pw, Math.abs(T - Ts) < 2);   // 반동은 마지막 구간에서만
         const gap = s * (side() - (pet.x + s * half));                    // 쭈랭이 앞과 창 옆변 사이 (음수 = 창에 파묻힘)
         if (push && Math.abs(gap) > 6) return hop(side() - s * half, floor, 14, 0, null, () => land(go, false, true), false, { quick: 1 });   // 밀려면 붙고
         if (!push && gap < 50) return hop(pet.x - s * rnd(50, 90), floor, 22, 0, null, () => land(go));   // 박으려면 뒤로 깡총 물러나 도움닫기
@@ -2772,7 +2778,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   /* 옆으로 밀기·몸통 박치기 (사진 끌고 오기 + 사용자 2026-12-06 '박치기·엉덩방아 말고 옆에 있으면 옆으로 밀거나 몸통 박치기'):
      w = 밀 창, s = 미는 쪽(+1 오른쪽), T = 창 왼쪽 끝 목표, floor = 쭈랭이가 선 땅 높이, surf = 그 땅. 쭈랭이는 미리 자리에 서 있어야 함.
      사용자가 도중에 창을 잡으면(winDrag가 grab 숫자를 올림) 바로 그만둠 */
-  function sidePlay(w, s, T, pushing, floor, surf, next, nHits, pw0) {
+  function sidePlay(w, s, T, pushing, floor, surf, next, nHits, pw0, coastOK) {   // coastOK === false: 이번 구간 끝엔 반동 없음 (다음 구간이 이어질 때)
     const DW = D.clientWidth, ww = w.offsetWidth, half = PW() / 2 - 12, g0 = w.dataset.grab;
     const cut = () => !w.isConnected || w.dataset.grab !== g0;
     const backX = () => s > 0 ? w.offsetLeft : w.offsetLeft + ww;          // 창의 쭈랭이 쪽 옆변
@@ -2790,15 +2796,14 @@ let noT; $('donCancel').addEventListener('click', e => {
         const t = now(), dt = Math.min(.05, (t - lt) / 1000); lt = t;
         const pv = dt > 0 ? s * (pet.x - lpx) / dt : 0; lpx = pet.x;
         const L = s > 0 ? pet.x + half : pet.x - half - ww;
-        wv = Math.max(0, wv - 900 * dt); wx += s * wv * dt;
-        if (s * (L - wx) > 0) { wx = L; wv = Math.min(cap, Math.max(wv, pv)); }
+        if (s * (L - wx) > 0) wx = L;                                    // 닿아 있을 때만 (2026-12-06 '안 건드렸는데 이동·두 번씩 이동' → 혼자 미끄러지던 관성 없앰)
         if (s * (wx - T) > 0) wx = T;
         w.style.left = Math.round(wx) + 'px';
       };
       const coast = rnd(30, 75);                                         // 마지막 이만큼은 쭈랭이가 멈추고 창이 반동으로 미끄러져 감 (사용자 2026-12-06)
       const step = () => {
         if (s * (T - w.offsetLeft) <= 1 || cut()) { pet.follow = null; return finish(); }   // 창을 옮겼으면 다 민 것처럼 끝
-        if (s * (T - w.offsetLeft) <= coast && pet.x > 0 && pet.x < DW) { pet.follow = null; slideWin(w, T - w.offsetLeft); pet.f = REST; pet.sx = 1.12; pet.sy = .9;   // 꾹 멈춤
+        if (coastOK !== false && s * (T - w.offsetLeft) <= coast && pet.x > 0 && pet.x < DW) { pet.follow = null; slideWin(w, T - w.offsetLeft, null, 1100); /* 반동은 천천히 (샤샥 X) */ pet.f = REST; pet.sx = 1.12; pet.sy = .9;   // 꾹 멈춤
           pet.act = { type: 'wait', until: now() + rnd(280, 520), next: finish }; return; }
         const off = pet.x < 0 || pet.x > DW;                               // 화면 밖에선 더 멀리 뛰어 빨리 들어옴
         pet.dir = s; const bl = Math.random() < .15;
@@ -4495,7 +4500,7 @@ setLive(false);
     const id = a.dataset.id, many = pickedIds().length > 1;
     M.innerHTML = '<div data-k="open" style="font-weight:bold">열기</div>'
       + (pickedIds().some(k => !NODIR.has(k)) ? '<hr><div data-k="cut">잘라내기</div>' : '')
-      + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many || isPh(id) ? '' : '<div data-k="ren">이름 바꾸기</div>')
+      + '<hr>' + (id === 'trash' ? '' : '<div data-k="tobin">삭제</div>') + (many ? '' : '<div data-k="ren">이름 바꾸기</div>')
       + (many ? '' : '<hr><div data-k="prop">속성</div>');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block';
@@ -4544,8 +4549,9 @@ setLive(false);
     sp.addEventListener('keydown', kd); sp.addEventListener('blur', bl); document.addEventListener('pointerdown', od, true); endEdit = end;
   }
   function renameK(k, sp) {
-    if (!icons[k] || !sp || isPh(k)) return;   /* 사진 이름은 사진 폴더 번호 그대로 */ if (endEdit) { const inList = !!sp.closest('#dirList'); endEdit(true);   /* 다른 이름을 고치던 중이면 그건 먼저 확정 */
+    if (!icons[k] || !sp) return; if (endEdit) { const inList = !!sp.closest('#dirList'); endEdit(true);   /* 다른 이름을 고치던 중이면 그건 먼저 확정 */
       if (!sp.isConnected) sp = inList ? $('dirList').querySelector(`.bi[data-k="${k}"] span`) : icons[k] && icons[k].querySelector('.n'); if (!sp) return; }   // 확정하며 목록을 다시 그렸으면 새 칸으로
+    if (isPh(k)) { const p = PHS.get(k.slice(3)); if (!p) return; return editName(sp, PHS.name(p), v => { if (v) PHS.rename(p.id, v); layout(); }); }   // 사진 (꺼낸 사진·폴더 속 사진)
     const cur = isDir(k) ? S.dirs[k.slice(2)].n : (S.names[k] || ORIG[k]);
     if (k === 'vir') return editName(sp, cur, v => {   // '.'은 이름을 바꿔도 1초쯤 뒤 백스페이스로 한 글자씩 지워지고 다시 '.'이 쳐짐 (사용자 2026-12-06 '악성 바이러스 느낌')
       if (!v || v === ORIG.vir) return layout();
@@ -4766,7 +4772,7 @@ setLive(false);
     e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.bi'); menuD = b ? b.dataset.k : null;
     if (b && !DS.sel.has(menuD)) { DS.sel = new Set([menuD]); DS.last = menuD; drawDir(); }
     const many = DS.sel.size > 1;
-    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : (isPh(menuD) ? '' : '<div data-k="dren">이름 바꾸기</div>') + '<hr><div data-k="dprop">속성</div>')
+    M.innerHTML = b ? '<div data-k="dopen" style="font-weight:bold">열기</div><hr><div data-k="dcut">잘라내기</div><hr><div data-k="ddel">삭제</div>' + (many ? '' : '<div data-k="dren">이름 바꾸기</div>' + '<hr><div data-k="dprop">속성</div>')
                     : '<div data-k="dnew">새 폴더</div><div data-k="dpaste"' + ((curDir === DESK ? clipOk() : clipOk().filter(k => canPut(k, curDir))).length ? '' : ' class="dis"') + '>붙여넣기</div>' + (curDir !== DESK ? '<hr><div data-k="dup">위 폴더로</div>' : '');
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
@@ -4874,6 +4880,7 @@ setLive(false);
     const p = PHS.get(id); if (!p) return; const name = PHS.name(p);
     const rows = [['종류', p.gif ? 'GIF 이미지' : 'JPEG 이미지'], ['위치', where || '바탕 화면\\사진'], ['크기', '…'], ['파일 크기', p.own ? kb(p.bytes || 0) : '…'],
       ['설명', p.own ? '내가 넣은 사진 (이 브라우저에만 저장, 다른 사람은 못 봄)' : (WHO[p.name || p.who] || '하구 사진')], ['만든 날짜', fmtDate(p.own ? p.t : BORN)]];
+    if (name !== PHS.name0(p)) rows.splice(5, 0, ['원래 이름', PHS.name0(p)]);
     propOpen(name, PHS.thumb(p), rows, ic && ic.offsetParent ? ic : ic && winUp(DW) ? DW : winUp($('phw')) ? $('phw') : null);
     const im = new Image(); im.onload = () => { rows[2][1] = `${im.naturalWidth} × ${im.naturalHeight} 픽셀`; if ($('propN').textContent === name) propRows(rows); }; im.src = p.url;
     if (!p.own) fetch(p.url, { method: 'HEAD' }).then(r => { const n = +r.headers.get('content-length'); rows[3][1] = n ? kb(n) : '알 수 없음'; }).catch(() => { rows[3][1] = '알 수 없음'; })
@@ -4887,14 +4894,15 @@ setLive(false);
   let menuPh = null;
   $('phList').addEventListener('contextmenu', e => {
     const a = e.target.closest('a[data-id]'); if (!a) return; e.preventDefault(); e.stopPropagation(); menuPh = a;
-    M.innerHTML = '<div data-k="phopen" style="font-weight:bold">열기</div><hr><div data-k="phdel">휴지통으로 보내기</div><hr><div data-k="phprop">속성</div>';
+    M.innerHTML = '<div data-k="phopen" style="font-weight:bold">열기</div><hr><div data-k="phdel">휴지통으로 보내기</div><div data-k="phren">이름 바꾸기</div><hr><div data-k="phprop">속성</div>';
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     M.style.display = 'block'; M.style.zIndex = 100000;
     M.style.left = Math.max(2, Math.min(D.clientWidth - M.offsetWidth - 4, (e.clientX - dr.left) * k)) + 'px';
     M.style.top = Math.max(2, Math.min(D.clientHeight - M.offsetHeight - 4, (e.clientY - dr.top) * k)) + 'px';
   });
   M.addEventListener('click', e => {
-    const k = e.target.dataset.k, a = menuPh; if (!a || !['phopen', 'phdel', 'phprop'].includes(k)) return; menuPh = null; M.style.display = 'none'; M.style.zIndex = '';
+    const k = e.target.dataset.k, a = menuPh; if (!a || !['phopen', 'phdel', 'phprop', 'phren'].includes(k)) return; menuPh = null; M.style.display = 'none'; M.style.zIndex = '';
+    if (k === 'phren') { const p = PHS.get(a.dataset.id), sp = a.querySelector('.n'); if (p && sp) editName(sp, PHS.name(p), v => { if (v) PHS.rename(p.id, v); if (sp.isConnected) sp.textContent = PHS.name(p); }); return; }
     if (k === 'phopen') a.click(); else if (k === 'phprop') photoProps(a.dataset.id); else PHS.trash(a.dataset.id);
   });
 
