@@ -2191,6 +2191,9 @@ let noT; $('donCancel').addEventListener('click', e => {
       pet.cancelLift = true;
     });
   }
+  /* 힘 모으기 = 뛸 크기만큼 (사용자 2026-12-07 '멀리 있어도 힘 더 모아서, 너무 오래 멈추진 말고' + '힘 모은 시간에 따라 점프 힘이 증가하게'):
+     가로 200px·높이 200px까지는 평소(웅크림 30ms×9 ≈ 0.27초), 그보다 멀거나 높을수록 길게, 가장 크게 뛸 때 60ms×9 ≈ 0.54초 */
+  const FAR = (dx, up) => { const w = 30 + Math.min(30, Math.max(0, (Math.abs(dx) - 200) / 16) + Math.max(0, (up - 200) / 14)); return w > 32 ? { windup: Math.round(w) } : undefined; };
   function land(next, blink, quick) { const s = blink ? BLINK() : HOP(); pet.cancelLift = false; playClip(s, 27, 36, Array(10).fill(quick ? 12 : 30), next); }
   // 화면 밑으로 사라질 때 옆으로 가던 속도(vx)를 기억 → 위에서 나타날 때도 같은 사선으로 이어서 떨어짐 (사용자: 직선 말고 사선이면 사선으로)
   // vy도 기억 → 위에서 나타날 때 떨어지던 속도 그대로 이어서 (사용자: 작업 표시줄 밑으로 떨어진 속도와 천장에서 떨어지는 속도가 이어져야)
@@ -2412,7 +2415,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     };
     const px = Math.max(o.cur.l + 10, Math.min(o.cur.r - 10, o.at));
     if (Math.abs(px - pet.x) < 6) return launch();
-    pet.dir = Math.sign(px - pet.x) || s; hop(px, floor, Math.abs(px - pet.x) > 160 ? 40 : 20, 0, o.cur.id, () => land(launch));
+    pet.dir = Math.sign(px - pet.x) || s; hop(px, floor, Math.abs(px - pet.x) > 160 ? 40 : 20, 0, o.cur.id, () => land(launch), false, FAR(px - pet.x, 0));
   }
   function sideGo(o, pushing) {
     if (o.jump) return jumpGo(o);
@@ -2426,7 +2429,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       sidePlay(o.w, s, o.w.offsetLeft + (o.T - o.L0), pushing, floor, o.cur.id); };
     pet.dir = Math.sign(sx - pet.x) || s;
     if (Math.abs(sx - pet.x) < 6) return go();
-    hop(Math.max(o.cur.l + 10, Math.min(o.cur.r - 10, sx)), floor, Math.abs(sx - pet.x) > 160 ? 40 : 20, 0, o.cur.id, () => land(go));
+    hop(Math.max(o.cur.l + 10, Math.min(o.cur.r - 10, sx)), floor, Math.abs(sx - pet.x) > 160 ? 40 : 20, 0, o.cur.id, () => land(go), false, FAR(sx - pet.x, 0));
   }
   /* 날아와서 쾅 (사용자 2026-12-06 '옆에 붙을 자리가 없으면 화면 밖으로 나갔다가 옆에서 날아와 쾅'): 옆에 붙어 밀 창이 없을 때.
      화면 옆 끝과 창 사이가 80px 이상, 미는 쪽으로 60px 이상 남는 창. 쭈랭이는 그쪽 화면 밖으로 깡총 나가 숨었다가 창 높이에서 옆으로 날아와 몸통 박치기 → 창이 쭉 밀리고 쭈랭이는 튕겨 떨어짐 */
@@ -2472,7 +2475,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     // 점프 힘은 늘 같음(560px 솟을 힘, 멀리 크게 뛸 땐 그보다 조금 더). 올라가는 도중 머리가 닿는 순간 꽝 → 창이 가까울수록 세게, 높이 있을수록 힘이 빠져 약하게 (사용자)
     const rise = o.rise, extra = Math.random() < .3 ? rnd(250, 450) : rnd(60, 200), L = rise + extra, power = Math.min(1, Math.sqrt(extra / 500));   // 2026-12-06 '낮게 뛰어도 많이 이동': power = 머리가 닿을 때 남은 속도 (살짝 뛰면 ~0.35, 힘껏 ~0.95)
     lastWin = o.w.id;
-    hop(o.tx, o.b + apexHead(), L - rise, 0, null, () => fall(), false, { hitB: o.b, hitW: o.w, cx: o.tx, onHit: () => { launch(o.w, dir, power); quake(2 + 5 * power, 220 + 220 * power); fall(-dir * (.8 + 1.4 * power)); } });   // 창은 가던 쪽으로, 조랭이는 반대로 튕김
+    hop(o.tx, o.b + apexHead(), L - rise, 0, null, () => fall(), false, { ...FAR(o.tx - pet.x, L), hitB: o.b, hitW: o.w, cx: o.tx, onHit: () => { launch(o.w, dir, power); quake(2 + 5 * power, 220 + 220 * power); fall(-dir * (.8 + 1.4 * power)); } });   // 창은 가던 쪽으로, 조랭이는 반대로 튕김
   }
   function launch(w, dir, power = 1) {
     w.dataset.bonk = 1; if (window.activate) activate(w);
@@ -2538,7 +2541,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     hop(o.tx, top, H, 0, o.w.id, () => {
       const v = Math.sqrt(2 * .446 * (top - o.apex));                  // 칸/프레임 (중력 .0016px/ms² = .446칸/프레임²)
       dropWin(o.w, v); land(() => idle(decide));                       // 쿵 → 창을 탄 채 같이 내려가며 꼼지락
-    });
+    }, false, FAR(o.tx - pet.x, pet.y - o.apex - 200));
   }
   function dropWin(w, v = 20) {                                       // v = 엉덩이가 닿는 속도(칸/프레임). 길게 떨어질수록 빠르고 → 창이 더 많이, 화면도 더 세게 (사용자)
     const dy = Math.min(dropRoom(w), 20 + .4 * v * v);                   // 2026-12-06 '낮게 뛰어도 많이 떨궈짐' → 떨어진 높이에 비례: 60px 뛰면(속도 ~7) 약 40px, 130px(~11) 약 70px, 220px(~14) 약 100px, 화면 위에서 길게(~25) 약 270px
@@ -2907,26 +2910,28 @@ let noT; $('donCancel').addEventListener('click', e => {
     } else if (pet.want) {                                              // 버튼으로 부탁받은 것: 할 수 있는 자리면 바로
       const o = pet.want.kind === 'slam' ? slamTarget(true) : bonkTarget(true);
       if (o) { const k = pet.want.kind; pet.want = null; return k === 'slam' ? slam(o) : bonk(o); }
-    } else if (now() - lastBin > 240000 && Math.random() < .004 && binTarget()) {   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
+    } else if (now() - lastBin > 180000 && Math.random() < .008 && binTarget()) {   /* 2026-12-07 '확률 좀 올려도 될 듯': 4분·0.4% → 3분·0.8% (평균 약 5분에 한 번) */   // 이스터 에그처럼 드물게 (사용자 2026-12-05 '프리즘 치즈처럼': 프리즘 치즈 ≈ 9분에 한 번) — 나온 뒤 4분 지나야, 행동 고를 때마다(1~2초) 0.4% → 평균 약 10분에 한 번
       return dive(binTarget());
-    } else if (PHS.list().length && now() - lastPhoto > 300000 && now() - lastBonk > 180000 && Math.random() < .012) {   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
+    } else if (PHS.list().length && now() - lastPhoto > 180000 && now() - lastBonk > 90000 && Math.random() < .025) {   /* 2026-12-07: 5분·1.2% → 3분·2.5% */   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
-    } else if (now() - lastBonk > 360000 && now() - lastPhoto > 180000 && Math.random() < .02) {   // 2026-12-06 '정신 사나움': 6분 지난 뒤 · 사진 3분 뒤 · 2% (평균 약 7~8분에 한 번)     // 박치기·엉덩방아도 드물게 (사용자 2026-12-05): 70초·12% → 4분 지난 뒤 3% (평균 약 5분에 한 번)      // 박치기(위로 날림) 또는 엉덩방아(아래로 쿵), 할 수 있는 것 중 하나
-      const o = bonkTarget(), sw = slamTarget(), sd = sideTarget(), fl = !sd && Math.random() < .5 && flyTarget();   // 옆으로 밀기·몸통 박치기도 같은 자리에서 (사용자 2026-12-06), 붙을 창이 없으면 가끔 날아와 쾅
+    } else if ((pet.first && now() > pet.first) || (now() - lastBonk > 150000 && now() - lastPhoto > 90000 && Math.random() < .05)) {   /* 2026-12-07 '손님은 1~2분 보고 나감' → 나오고 20~40초 안에 한 번은 꼭(할 수 있는 자리가 생길 때까지), 그 뒤 2분 반 지나면 5% (평균 약 3~4분에 한 번).
+       멀리 있는 창도 함(big): 힘을 조금 더 모아서 크게 뜀 (사용자 2026-12-07 '멀리 있어도 힘 더 모아서, 너무 오래 멈추진 말고') */   // 2026-12-06 '정신 사나움': 6분 지난 뒤 · 사진 3분 뒤 · 2% (평균 약 7~8분에 한 번)     // 박치기·엉덩방아도 드물게 (사용자 2026-12-05): 70초·12% → 4분 지난 뒤 3% (평균 약 5분에 한 번)      // 박치기(위로 날림) 또는 엉덩방아(아래로 쿵), 할 수 있는 것 중 하나
+      const o = bonkTarget(true), sw = slamTarget(true), sd = sideTarget(true), fl = !sd && Math.random() < .5 && flyTarget();   // 옆으로 밀기·몸통 박치기도 같은 자리에서 (사용자 2026-12-06), 붙을 창이 없으면 가끔 날아와 쾅
       const can = [o && (() => bonk(o)), sw && (() => slam(sw)), sd && (() => sideGo(sd)), fl && (() => flyGo(fl))].filter(Boolean);
-      if (can.length) return pick(can)();
+      if (can.length) { pet.first = 0; return pick(can)(); }
     }
     const r = pet.want ? Math.random() * .3 + .24 : Math.random();     // 부탁받은 동안엔 주로 다른 창으로 옮겨 다니며 자리를 찾음
     // 사용자 2026-12-05 '너무 많이 움직인다, 보통은 idle로 있다가 좀 움직이고 다시 idle': 꼼지락 14%·쉬기 10% → 대부분(62%)은 4~12초 동안 꼼지락만, 움직임은 가끔
-    if (!pet.want && r < .62) { const until = now() + rnd(4000, 12000); const loop = () => now() < until && !pet.party ? idle(loop) : decide(); return idle(loop); }
-    if (r < .74) {                                                      // 다른 창 위로 점프
-      const c = surfaces().filter(s => s.id !== cur.id && s.r - s.l > 90 && Math.abs(s.y - pet.y) > 20 && pet.y - s.y < 340)
+    if (pet.first == null) pet.first = now() + rnd(20000, 40000);
+    if (!pet.want && r < .5) { const until = now() + rnd(3000, 8000);   /* 2026-12-07 꼼지락 62%·4~12초 → 50%·3~8초 (시작 버튼 위에서 한참 안 움직임) */ const loop = () => now() < until && !pet.party ? idle(loop) : decide(); return idle(loop); }
+    if (r < .74) {                                                      // 다른 창 위로 점프 (2026-12-07 12% → 24%, 멀리 있는 창도: 높이 560·거리 640까지, 멀면 힘을 조금 더 모음)
+      const c = surfaces().filter(s => s.id !== cur.id && s.r - s.l > 90 && Math.abs(s.y - pet.y) > 20 && pet.y - s.y < 560)
         .map(s => { const tx = Math.max(s.l + 40, Math.min(s.r - 40, pet.x + rnd(-60, 60))); return { s, tx, d: Math.abs(tx - pet.x) }; })
-        .filter(o => o.d < 360);
+        .filter(o => o.d < 640);
       if (c.length) {
         const o = c[Math.floor(Math.random() * c.length)], up = pet.y - o.s.y;
         pet.dir = o.tx < pet.x ? -1 : 1;
-        return hop(o.tx, o.s.y, 36 + o.d * .08, 0, o.s.id, () => land(decide));
+        return hop(o.tx, o.s.y, 36 + o.d * .08, 0, o.s.id, () => land(decide), false, FAR(o.d, up));
       }
     }
     // 통통 걷기 5~10번
