@@ -588,15 +588,16 @@
     <div class="title"><i class="omIc"></i><span class="tt">오목</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <div class="omLobby" id="omLobby">
-      <div class="omIdle sunk" id="omIdleBox"><canvas id="omIdleCv" width="2" height="2"></canvas><div class="omHead"><b>오목</b></div><div class="omWave" id="omWave"></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omPanel raise"><div class="omCnt"><i></i>지금 접속자 <b id="omCount">0</b>명</div><p id="omIdle"></p>
+      <div class="omIdle sunk" id="omIdleBox"><canvas id="omIdleCv" width="2" height="2"></canvas><div class="omHead"><b>오목</b></div><div class="omWave" id="omWave"></div><div class="omRingBox"><b id="omRingN"></b></div><div class="omPanel raise"><div class="omCnt"><i></i>지금 접속자 <b id="omCount">0</b>명</div><div class="omSub" id="omSub"></div><p id="omIdle"></p>
         <div class="omRow"><span class="pbtn btn" id="omMatch">매칭 시작</span><span class="pbtn btn" id="omCancel" style="display:none">매칭 취소</span></div></div></div>
     </div>
     <div class="omGame" id="omGame" style="display:none">
-      <div class="omPlayers"><span id="omB" class="omP"></span><span id="omTurn"></span><span id="omW" class="omP"></span></div>
-      <div class="omBoard sunk" id="omBoard"><canvas id="omCv" width="510" height="510"></canvas>
+      <div class="omPlayers"><span id="omMe" class="omP"></span><span id="omTurn"></span><span id="omOpp" class="omP"></span></div>
+      <div class="omBoard sunk" id="omBoard"><canvas id="omCv" width="510" height="510"></canvas><div class="omBub me" id="omBubMe"></div><div class="omBub opp" id="omBubOpp"></div>
         <div class="omMsg raise" id="omMsg" style="display:none"><canvas id="omCoin" width="64" height="70" style="display:none"></canvas><p class="t" id="omMsgT"></p><p class="s" id="omMsgS"></p><p class="n" id="omMsgN"></p><div class="omBtns" id="omMsgB"></div></div><div class="omMsg raise" id="omAsk" style="display:none"><p class="t">정말 나갈까요?</p><p class="s">지금 나가면 패배예요</p><div class="omBtns"><span class="pbtn btn" id="omAskY">나가기</span><span class="pbtn btn" id="omAskN">계속하기</span></div></div></div>
     </div>
-    <div class="omBtns omBar" id="omBar"><span class="pbtn btn" id="omLeave" style="display:none">나가기</span></div>
+    <div class="omBtns omBar" id="omBar"><span class="pbtn btn" id="omEmoBtn">감정표현</span><span class="pbtn btn" id="omGiveUp">기권</span><span class="pbtn btn" id="omLeave" style="display:none">나가기</span></div>
+    <div class="omEmo raise" id="omEmo" style="display:none"></div>
   </div>
 
   <!-- 추천영상: 미디어 플레이어 창 -->
@@ -604,12 +605,13 @@
     <div class="title"><img class="ic" src="assets/w9x/joraeng-icon.png" alt=""><span class="tt">쪼하구 상황판</span>
       <span class="cb btn" data-s="min"></span><span class="cb btn" data-s="max"></span><span class="cb btn gap" data-s="close"></span></div>
     <!-- 사용자 2026-12-05: 메모장 메뉴 줄처럼, 항목 = 방송·일정·영상·소식. 누르면 화면이 그 내용으로 바뀜 (지금은 자리만) -->
-    <div class="menu" id="vMenu"><span data-t="live">방송(<u>B</u>)</span><span data-t="sched">일정(<u>S</u>)</span><span data-t="vid" class="on">영상(<u>V</u>)</span><span data-t="news">소식(<u>N</u>)</span></div>
+    <div class="menu" id="vMenu"><span data-t="live">방송(<u>B</u>)</span><span data-t="sched">일정(<u>S</u>)</span><span data-t="vid" class="on">영상(<u>V</u>)</span><span data-t="news">소식(<u>N</u>)</span><span data-t="goods">굿즈(<u>G</u>)</span></div>
     <div class="screen sunk">
       <div class="pane" data-t="live"><span class="hint">방송 자리 — 치지직 ON AIR 상태·방송 보러 가기</span></div>
       <div class="pane" data-t="sched"><span class="hint">일정 자리 — 이번 주 방송 일정</span></div>
       <div class="pane on" data-t="vid"><span data-s="bigplay"></span><span class="hint">유튜브 재생목록 iframe 자리</span></div>
       <div class="pane" data-t="news"><span class="hint">소식 자리 — 카페 공지·X 새 글</span></div>
+      <div class="pane" data-t="goods"><span class="hint">굿즈 자리 — 하구 굿즈 (사용자 2026-12-08 추가)</span></div>
     </div>
     <div class="ctl">
       <span class="tb btn" data-s="play"></span><span class="tb btn" data-s="pause"></span><span class="tb btn" data-s="stop"></span>
@@ -1120,6 +1122,14 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   const CFG = { databaseURL: 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'hagu-omok' }, SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const N = 15, CS = 34, cv = $('omCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;   // 칸 34px, 돌은 쭈랭이 2배 (사용자 2026-12-06 '돌이 너무 작음, 창을 크게')
   let F = null, db = null, me = '', subs = [], waiting = false, wsubs = [], game = null, gsubs = [], board = null, moves = [], over = '', hover = -1;
+  /* 시간 (사용자 2026-12-08): 한 수 30초. 넘기면 근처 빈칸에 자동으로 한 수 (실수·고민일 수 있어 한 번은 봐줌).
+     같은 사람이 연속 2번 넘기면 그 판 끝까지 한 수 10초, 10초 때 또 넘기면 패배. 가운데 = 판 전체 흐른 시간.
+     시계는 서버 시각 기준: games/<판>/g = 시작 시각, s/<i> = i번째 수 둔 시각, a/<i> = 자동 수, q = 끝난 까닭('to:<번호>' 시간 초과·'gu:<번호>' 기권).
+     자동 수는 차례인 사람 창이 0초에, 상대 창이 2.5초 늦게 (잠수 창이 멈춰 있어도 판이 안 멈추게). 먼저 들어간 하나만 남음 */
+  let srvOff = 0, goT = 0, endT = 0, stamps = [], recvAt = [], autos = {}, acted = {}, warnTxt = '', warnUntil = 0, eLast = {}, eCd = 0;
+  const sNow = () => Date.now() + srvOff, LIM = 30000, LIM_FAST = 10000;
+  const plOn = () => { if (!F || !me) return; F.onDisconnect(ref('pl/' + me)).remove(); F.set(ref('pl/' + me), true).catch(() => {}); };
+  const plOff = () => { if (F && me) F.remove(ref('pl/' + me)).catch(() => {}); };
   const top = () => {};   // 창 위 설명 줄은 뺌 (사용자 2026-12-06 '설명 다 빼'). 승패는 판 위 줄(omTurn)에
   const idle = (t, big) => { const P = $('omIdle'); P.textContent = t; P.classList.toggle('big', !!big); };
   const ref = p => F.ref(db, p);
@@ -1140,13 +1150,18 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     try { await F.onDisconnect(mine).remove(); await F.set(mine, true); } catch (_) { idle('연결하지 못했어요. 잠시 뒤에 다시 열어 주세요.'); return; }
     top('매칭 잡기를 누르면 기다리는 사람과 바로 붙어요.'); idle(''); show();
     subs.push(F.onValue(ref('on'), s => { $('omCount').textContent = s.size || 0; }));
+    /* 대국·매칭 인원 (사용자 2026-12-08 '몇 명 대국 중, 몇 명 매칭 돌리는 중') */
+    let plN = 0, wN = 0; const sub = () => { $('omSub').textContent = plN + '명 대국 중 · ' + wN + '명 매칭 중'; }; sub();
+    subs.push(F.onValue(ref('pl'), s => { plN = s.size || 0; sub(); }));
+    subs.push(F.onValue(ref('wait'), s => { wN = s.size || 0; sub(); }));
+    subs.push(F.onValue(ref('.info/serverTimeOffset'), s => { srvOff = s.val() || 0; }));
     subs.push(F.onValue(ref('wait/' + me), s => { if (s.exists() && !waiting) F.remove(ref('wait/' + me)); }));   // 줄에 안 서 있는데 내 자리가 남아 있으면 지움 (남은 자리 때문에 남이 빈 판에 잡히지 않게)
     subs.push(F.onValue(ref('mt/' + me), s => { const gid = s.val(); if (gid && !waiting) { F.remove(ref('mt/' + me)); F.remove(ref('games/' + gid)); } }));   // 줄을 이미 떠났는데 잡힘 → 그 판을 지워 상대가 다시 찾게
   };
   window.omokClose = () => {
     if (!F) return; off(subs); off(wsubs); off(gsubs); msg(null); clearInterval(tTimer); rm = null; ready = false;
     if (game) F.remove(ref('games/' + game.id)); if (waiting) F.remove(ref('wait/' + me));
-    F.remove(ref('mt/' + me)); F.remove(ref('on/' + me));
+    F.remove(ref('mt/' + me)); F.remove(ref('on/' + me)); plOff(); emoMenu(false);
     game = null; waiting = false; show(); F.goOffline(db);
   };
   function show() {
@@ -1155,7 +1170,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     $('omMatch').style.display = !game && !waiting ? '' : 'none';
     $('omCancel').style.display = waiting && !pre ? '' : 'none';
     $('omIdleBox').classList.toggle('pre', pre);
-    $('omLeave').style.display = 'none'; $('omBar').style.display = 'none';   /* 판 밑 나가기 없앰 (사용자 2026-12-06 '탈주 별로') */
+    $('omLeave').style.display = 'none'; $('omBar').style.display = inGame ? '' : 'none'; if (!inGame) emoMenu(false); barState();   /* 판 밑 나가기 없앰 (사용자 2026-12-06 '탈주 별로') */
     $('omLobby').classList.toggle('wait', waiting || pre);
   }
   /* 매칭: 줄(wait) 전체를 한 번에 고쳐서 두 사람이 같은 사람을 동시에 잡지 않게 함 */
@@ -1231,38 +1246,46 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   const ticker = (sec, each, done) => { let n = sec; clearInterval(tTimer); each(n); tTimer = setInterval(() => { n--; if (n <= 0) { clearInterval(tTimer); done(); } else each(n); }, 1000); };
   const colorTxt = c => c === 1 ? '● 흑' : '○ 백';
   function startGame(id, G, opp) {
-    boardFx(''); off(gsubs); game = { id, ...G, opp, mine: G.b === me ? 1 : 2 }; board = new Array(N * N).fill(0); moves = []; over = ''; res = ''; hover = -1; ready = false; rm = null;
+    boardFx(''); off(gsubs); game = { id, ...G, opp, mine: G.b === me ? 1 : 2, known: !!G.rm }; board = new Array(N * N).fill(0); moves = []; over = ''; res = ''; hover = -1; ready = false; rm = null;
+    goT = 0; endT = 0; stamps = []; recvAt = []; autos = {}; acted = {}; warnTxt = ''; eLast = {}; bubble('me'); bubble('opp');
     F.onDisconnect(ref('games/' + id)).remove();
     if (!G.rm) game.pre = true;   // 매칭 잡힘 → 바로 판에 들어가지 않고 대기실에서 3초 (사용자 2026-12-06)
-    show(); const tag = () => { $('omB').textContent = '● 흑' + (game.mine === 1 ? ' (나)' : ''); $('omW').textContent = '○ 백' + (game.mine === 2 ? ' (나)' : ''); };
-    if (G.rm) tag(); else { $('omB').textContent = '● 흑 ?'; $('omW').textContent = '○ 백 ?'; }   // 동전이 떨어지기 전엔 (나)를 숨김
+    show(); const tag = () => { game.known = true; turnText(); };   // 동전이 떨어지기 전엔 내 돌 색을 숨김 (?)
     turnText(); draw();
     const w = $('omok'); if (w.dataset.min) restore(w); else activate(w);
     flashTitle();
     const sub = game.mine === 1 ? '선공' : '후공';
-    const go = () => { if (!game || game.id !== id || over) return; msg(null); ready = true; turnText(); draw(); if (myTurn()) flashTitle(); };
+    const go = () => { if (!game || game.id !== id || over) return; msg(null); ready = true; if (!goT) goT = sNow(); F.set(ref('games/' + id + '/g'), F.serverTimestamp()).catch(() => {}); plOn(); turnText(); draw(); barState(); if (myTurn()) flashTitle(); };
     if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub, null, false, n), go);
     else { idle('');
       ticker(3, n => { idle('매칭이 잡혔어요!', true); $('omRingN').textContent = n; }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
       msg('', '', null, true);   // '매칭 완료!' 제목은 뺌 (사용자 2026-12-06 '이미 매칭 잡힌 건 앎')
       tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, () => msg(sub, '', null, true), go);   /* 초 숫자 없이 3초 (사용자 2026-12-06 '시간초 없애') */ }); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
+    gsubs.push(F.onValue(ref('games/' + id + '/g'), s => { if (s.val()) goT = s.val(); }));
+    gsubs.push(F.onChildAdded(ref('games/' + id + '/s'), s => { stamps[+s.key] = s.val(); }));
+    gsubs.push(F.onChildAdded(ref('games/' + id + '/a'), s => { const i = +s.key; autos[i] = true; if (!game || game.id !== id || over) return;
+      const who = i % 2 ? 2 : 1, fast = isFast(who), mineTO = who === game.mine;
+      setWarn(mineTO ? (fast ? '시간 초과! 이제 10초' : '시간 초과!') : (fast ? '상대 시간 초과 · 10초' : '상대 시간 초과'), 2200); }));
+    gsubs.push(F.onValue(ref('games/' + id + '/q'), s => { if (s.val() && game && game.id === id) endBy(s.val()); }));
+    gsubs.push(F.onValue(ref('games/' + id + '/e'), s => { const v = s.val() || {}; if (!game || game.id !== id) return;
+      for (const p of [me, opp]) { const x = v[p]; if (x == null || x === eLast[p]) continue; eLast[p] = x; if (sNow() - Math.floor(x / 32) < 6000) bubble(p === me ? 'me' : 'opp', EMO[x % 32]); } }));
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (game.pre) {   // 판에 들어가기 전에 상대가 끔 → 매칭만 풀리고 다시 찾기
         off(gsubs); clearInterval(tTimer); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; show(); idle(''); match(); return; }
       clearInterval(tTimer);   // 매칭된 뒤 상대가 나가면 시작 전이어도 남은 사람 승리 (사용자 2026-12-06 '나간 사람 패배, 남은 사람 승리')
       if (over) { over = 'gone'; turnText(); endBox('상대가 떠났어요', false); return; }
-      over = 'left'; res = 'win'; turnText(); draw(); show(); endBox('상대가 나갔어요', false); boardFx('win'); };
+      over = 'left'; res = 'win'; endT = sNow(); plOff(); turnText(); draw(); show(); endBox('상대가 나갔어요', false); boardFx('win'); };
     gsubs.push(F.onValue(ref('games/' + id), s => { if (!s.exists()) gone(); }));
     gsubs.push(F.onValue(ref('on/' + opp), s => { if (!s.exists()) gone(); }));
     gsubs.push(F.onValue(ref('games/' + id + '/r'), s => rematchSeen(s.val() || {})));
     gsubs.push(F.onValue(ref('games/' + id + '/n'), s => { const n = s.val(); if (n && game && game.id === id) F.get(ref('games/' + n)).then(gs => { if (gs.exists() && game && game.id === id) startGame(n, { ...gs.val(), rm: 1 }, opp); }); }));
   }
   function place(v) {
-    const who = moves.length % 2 ? 2 : 1; board[v] = who; moves.push(v);
+    const who = moves.length % 2 ? 2 : 1; board[v] = who; moves.push(v); recvAt[moves.length - 1] = sNow();
     if (win(v, who)) over = who === game.mine ? 'win' : 'lose';
     else if (moves.length === N * N) over = 'draw';
-    if (over) res = over;
+    if (over) { res = over; endT = sNow(); plOff(); }
     turnText(); draw(); show();
     if (over) { endGame(); boardFx(res); } else if (myTurn()) flashTitle();
   }
@@ -1274,10 +1297,83 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   }
   /* 재대결: 판이 끝나고 10초 안에. 한쪽이 신청하면 상대에게 수락·거절, 둘 다 원하면 흑·백을 바꿔 새 판 (id가 작은 쪽이 판을 만듦) */
   let rm = null, res = '';   // rm = { until, sent }, res = 이 판 결과 (상대가 떠나도 승패 글은 그대로)
-  function endGame() {
+  function endGame(note) {
     rm = { until: Date.now() + 15000, sent: false };   // 재대결 15초 (사용자 2026-12-06)
-    afterBox();
+    afterBox(note); barState();
   }
+  /* 시간 초과로 지거나 기권해서 끝남 (q). 기권은 창 닫기(탈주)와 달리 재대결로 이어짐 */
+  function endBy(q) {
+    if (!game || over) return; const [k, pid] = q.split(':');
+    over = res = pid === me ? 'lose' : 'win'; endT = sNow(); plOff(); emoMenu(false);
+    turnText(); draw(); show();
+    endGame(k === 'gu' ? (pid === me ? '기권했어요' : '상대가 기권했어요') : (pid === me ? '시간 초과' : '상대 시간 초과')); boardFx(res);
+  }
+  function isFast(who) {   // 이 사람이 '연속 2번 시간 초과'를 한 적이 있나 → 그 판 끝까지 10초
+    let run = 0; for (let j = who - 1; j < moves.length; j += 2) { run = autos[j] ? run + 1 : 0; if (run >= 2) return true; } return false;
+  }
+  function autoMove(i, who) {   // 근처 빈칸에 한 수 (흑이면 금수 빼고)
+    let pool = [];
+    if (!moves.length) pool = [CENTER];
+    else for (const R of [1, 2, 3]) { const near = new Set();
+      for (let k = Math.max(0, moves.length - 2); k < moves.length; k++) { const v = moves[k], x0 = v % N, y0 = Math.floor(v / N);
+        for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const x = x0 + dx, y = y0 + dy; if (x >= 0 && y >= 0 && x < N && y < N && !board[y * N + x]) near.add(y * N + x); } }
+      pool = [...near].filter(c => who !== 1 || !forbidden(c)); if (pool.length) break; }
+    if (!pool.length) for (let c = 0; c < N * N; c++) if (!board[c] && (who !== 1 || !forbidden(c))) pool.push(c);
+    if (!pool.length) return;
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    F.update(ref('games/' + game.id), { ['m/' + i]: c, ['s/' + i]: F.serverTimestamp(), ['a/' + i]: true }).catch(() => {});
+  }
+  const pidOf = who => who === 1 ? game.b : game.w;
+  const mmss = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const CLOCK = sprite(['..xxxxx..', '.xwwwwwx.', 'xwwwxwwwx', 'xwwwxwwwx', 'xwwwxxxwx', 'xwwwwwwwx', 'xwwwwwwwx', '.xwwwwwx.', '..xxxxx..'], { x: '#3a2f6b', w: '#ffffff' }, 2);
+  /* 사용자 2026-12-08 '말풍선이랑 현 글자 끝에 좌우 여백이 다른거같음' → 💬 이모지(자체 여백) 대신 도트 말풍선 */
+  $('omEmoBtn').innerHTML = sprite(['.xxxxxxx.', 'xwwwwwwwx', 'xwxwxwxwx', 'xwwwwwwwx', '.xxxxxxx.', '..xx.....', '..x......'], { x: '#3a2f6b', w: '#ffffff' }, 2).replace('<svg', '<svg style="vertical-align:-3px;margin-right:4px"') + '감정표현';
+  function setWarn(t, ms) { warnTxt = t; warnUntil = Date.now() + ms; turnText(); }
+  /* 0.25초마다: 가운데 전체 시간, 차례인 쪽 남은 초, 시간이 다 되면 자동 수 / 패배 */
+  function clockTick() {
+    if (!game || game.pre) return;
+    if (warnTxt && Date.now() > warnUntil) { warnTxt = ''; turnText(); }
+    const T = $('omTurn');
+    if (!over && !warnTxt && ready) { const t = goT ? mmss(sNow() - goT) : '00:00'; if (T.dataset.t !== t || !T.classList.contains('clk')) { T.dataset.t = t; T.className = 'clk'; T.innerHTML = CLOCK + '<b>' + t + '</b>'; } }
+    const i = moves.length, who = i % 2 ? 2 : 1;
+    const start = i ? (stamps[i - 1] || recvAt[i - 1]) : goT, lim = isFast(who) ? LIM_FAST : LIM;
+    const left = start && ready && !over ? start + lim - sNow() : null;
+    for (const [el, w] of [[$('omMe'), game.mine], [$('omOpp'), 3 - game.mine]]) { const tm = el.querySelector('.tm'); if (!tm) continue;
+      const t = left != null && w === who ? String(Math.max(0, Math.ceil(left / 1000))) : ''; if (tm.textContent !== t) tm.textContent = t;
+      tm.classList.toggle('low', left != null && w === who && left <= 10000); }
+    if (left == null || left > 0 || acted[i]) return;
+    if (who !== game.mine && left > -2500) return;   // 상대 차례면 상대 창이 먼저 하게 2.5초 기다림
+    acted[i] = 1;
+    if (isFast(who)) F.set(ref('games/' + game.id + '/q'), 'to:' + pidOf(who)).catch(() => {});
+    else autoMove(i, who);
+  }
+  setInterval(clockTick, 250);
+  /* 감정표현 (사용자 2026-12-08: 이모티콘 + 하구 말 + 보통 게임 퀵챗. 글을 쓰는 칸은 없음, 정해진 것만). 3초에 한 번 */
+  const NE = 7;   // 앞 7개 = 이모티콘 (사용자 2026-12-08 '파란 하트 추가', '콧방귀보다 더 화난 거' → 😤 대신 😡)
+  const EMO = ['😊', '😮', '😭', '😡', '👍', '🌙', '🩵', '줴줴이야~', '아 예?', '엄...', '요이~', '넌 나가라~', '아뇨아뇨아뇨', '잘 부탁해요', '좋은 수!', '앗...', '한 판 더?', 'GG'];
+  function canEmo() { return !!(game && !game.pre && ready && over !== 'gone' && over !== 'left'); }
+  function bubble(side, t) {
+    const B = $(side === 'me' ? 'omBubMe' : 'omBubOpp'); clearTimeout(B.tm); B.classList.remove('show');
+    if (t == null) return; B.textContent = t; B.classList.toggle('big', EMO.indexOf(t) < NE); void B.offsetWidth; B.classList.add('show');
+    B.tm = setTimeout(() => B.classList.remove('show'), 2000);
+  }
+  function emoMenu(on) {
+    const M = $('omEmo'); if (!M) return;
+    if (on && !M.children.length) { M.innerHTML = EMO.map((t, k) => (k === NE ? '<hr>' : '') + '<span class="' + (k < NE ? 'e' : 't') + '" data-k="' + k + '">' + t + '</span>').join('');
+      M.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k == null || !canEmo() || Date.now() < eCd) return;
+        eCd = Date.now() + 3000; M.classList.add('cd'); setTimeout(() => M.classList.remove('cd'), 3000); emoMenu(false);
+        F.set(ref('games/' + game.id + '/e/' + me), Math.floor(sNow()) * 32 + +k).catch(() => {}); }); }
+    M.style.display = on ? '' : 'none';
+  }
+  function barState() {
+    const E = $('omEmoBtn'), G = $('omGiveUp'); if (!E) return;
+    E.classList.toggle('dis', !canEmo()); G.classList.toggle('dis', !(game && ready && !over && !game.pre));
+  }
+  $('omEmoBtn').addEventListener('click', e => { e.stopPropagation(); if (!canEmo()) return; emoMenu($('omEmo').style.display === 'none'); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#omEmo, #omEmoBtn')) emoMenu(false); });
+  /* 기권 (사용자 2026-12-08): 확인 한 번 → 상대 승리, 둘 다 재대결 상자로 */
+  $('omGiveUp').addEventListener('click', () => { if (!game || !ready || over || game.pre) return;
+    askOpen('정말 기권할까요?', '기권하면 패배예요', '기권', () => { if (game && !over) F.set(ref('games/' + game.id + '/q'), 'gu:' + me).catch(() => {}); }); });
   const head = () => ({ win: '승리!', lose: '패배...', draw: '무승부' })[res] || '승리!';   /* 사용자 2026-12-06 '승리·패배 때 뭔가 있으면, 패배... 이런 식' */   // 이모지는 뺌 (승리에만 있어 들쭉날쭉)
   /* 판이 끝난 상자: 언제나 같은 모양 = 제목(승리·패배·무승부) + 한 줄 + [재대결][새 상대 찾기] (단추 크기 같음). 재대결이 안 되면 단추만 흐리게.
      나가기 단추는 없앰 (사용자 2026-12-06 '탈주 별로') — 그만두려면 창 X (판 중이면 패배 확인) */
@@ -1368,14 +1464,18 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   function turnText() {
     const T = $('omTurn'), mine = myTurn();
     if (over) $('omAsk').style.display = 'none', $('omMsg').style.visibility = '';   // 판이 끝나면 나가기 확인은 거둠
-    T.textContent = over ? head() : !ready ? '곧 시작' : mine ? '내 차례!' : '상대 차례';
-    T.className = over ? 'end' : ready && mine ? 'mine' : '';
-    const turn = moves.length % 2 ? 2 : 1;
-    $('omB').classList.toggle('on', !over && ready && turn === 1); $('omW').classList.toggle('on', !over && ready && turn === 2);
-    $('omBoard').classList.toggle('mine', !over && ready && mine);
+    if (over) { T.textContent = ({ win: '승리', lose: '패배', draw: '무승부' })[res] || '승리'; T.className = 'end'; }   // 가운데 칸은 '...'·'!' 없이 (사용자 2026-12-08 '가운데로 안 보임') else if (warnTxt) { T.textContent = warnTxt; T.className = 'warn'; }
+    else if (!ready) { T.textContent = '곧 시작'; T.className = ''; } else { T.dataset.t = ''; clockTick(); }
+    /* 왼쪽 = 나, 오른쪽 = 상대 (사용자 2026-12-08). 돌 그림 + 이름 + 남은 초 */
+    if (game) { const st = w => game.known ? '<img src="assets/w9x/omok-st-' + (w === 1 ? 'b' : 'w') + '.png?v=1206b" alt="">' : '<i class="q">?</i>';
+      const M = $('omMe'), O = $('omOpp'), key = game.id + game.known;
+      if (M.dataset.k !== key) { M.dataset.k = O.dataset.k = key; M.innerHTML = st(game.mine) + '<span>나</span><b class="tm"></b>'; O.innerHTML = '<b class="tm"></b><span>상대</span>' + st(3 - game.mine); }
+      const turn = moves.length % 2 ? 2 : 1, live = !over && ready;
+      M.classList.toggle('on', live && turn === game.mine); M.classList.toggle('mine', live && turn === game.mine); O.classList.toggle('on', live && turn !== game.mine); }
+    $('omBoard').classList.toggle('mine', !over && ready && mine); barState();
   }
   function leave() {
-    off(gsubs); msg(null); clearInterval(tTimer); rm = null; if (game && F) { F.remove(ref('games/' + game.id)); F.onDisconnect(ref('games/' + game.id)).cancel(); }
+    off(gsubs); msg(null); clearInterval(tTimer); rm = null; plOff(); emoMenu(false); if (game && F) { F.remove(ref('games/' + game.id)); F.onDisconnect(ref('games/' + game.id)).cancel(); }
     game = null; show(); idle('');
   }
   function again() { leave(); match(); }
@@ -1383,8 +1483,12 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   let askDo = null;
   window.omokAsk = act => {
     if (!game || over || game.pre) return false;
-    askDo = act; $('omMsg').style.visibility = 'hidden'; $('omAsk').style.display = ''; return true;
+    askOpen('정말 나갈까요?', '지금 나가면 패배예요', '나가기', act); return true;
   };
+  function askOpen(t, sub, yes, act) {   // 나가기·기권 확인 상자 (같은 상자, 글만 바꿈)
+    const A = $('omAsk'); A.querySelector('.t').textContent = t; A.querySelector('.s').textContent = sub; $('omAskY').textContent = yes;
+    askDo = act; $('omMsg').style.visibility = 'hidden'; A.style.display = '';
+  }
   const askOff = () => { askDo = null; $('omAsk').style.display = 'none'; $('omMsg').style.visibility = ''; };
   $('omAskY').addEventListener('click', () => { const a = askDo; askOff(); a && a(); });
   $('omAskN').addEventListener('click', askOff);
@@ -1394,9 +1498,9 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
   cv.addEventListener('pointerleave', () => { if (hover !== -1) { hover = -1; draw(); } });
   cv.addEventListener('click', async e => {
     if (!ready || !myTurn()) return; const c = cellAt(e); if (c < 0 || board[c]) return;
-    const why = legal(c); if (why) { const T = $('omTurn'); T.textContent = why === '첫 수는 가운데' ? '흑 첫 수는 가운데' : '금수 (' + why + ')'; T.className = 'warn'; clearTimeout(turnText.t); turnText.t = setTimeout(turnText, 1400); return; }
+    const why = legal(c); if (why) { setWarn(why === '첫 수는 가운데' ? '흑 첫 수는 가운데' : '금수 (' + why + ')', 1400); return; }
     const i = moves.length; hover = -1;
-    try { await F.set(ref('games/' + game.id + '/m/' + i), c); } catch (_) {}   // 둔 수는 서버를 거쳐 양쪽 다 onChildAdded로 그림
+    try { await F.update(ref('games/' + game.id), { ['m/' + i]: c, ['s/' + i]: F.serverTimestamp() }); } catch (_) {}   // 둔 수는 서버를 거쳐 양쪽 다 onChildAdded로 그림
   });
   /* 판 그림: 도트 느낌 (연분홍 판, 연보라 줄). 돌 = 쭈랭이 얼굴 16x17 (사용자 2026-12-06 '두 번째 쭈랭이를 흑돌·백돌로, 흑은 어두운 회색'): art/_draw_omok_stones.py.
      방금 둔 수는 아이콘 테두리 빨간 꺾쇠 */
@@ -3898,7 +4002,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok .omHead { text-align: center; } #omok .omHead b { display: block; font: bold 40px/1 var(--ui-title); letter-spacing: 4px; color: #3a2f6b; text-shadow: 3px 3px #fff, 5px 5px #e8c8f4; }
   #omok .omHead span { display: block; margin-top: 10px; font: 13px var(--ui-title); color: #6a6090; }
   #omok .omCard { padding: 10px; background: #fff8fc; }
-  #omok .omIdle .omPanel { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 232px; box-sizing: border-box; padding: 12px 0 10px; background: var(--face); }   /* 접속자·상태·단추 = 창 색 판 하나 */
+  #omok .omIdle .omPanel { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 232px; box-sizing: border-box; padding: 12px 0 8px; background: var(--face); }   /* 사용자 2026-12-08 '위 아래 글자랑 버튼 여백이 다르잖아' → 단추 줄(40px) 안 빈 칸 9px + 8 = 위 글자까지 16px과 맞춤 */   /* 접속자·상태·단추 = 창 색 판 하나 */
   #omok .omIdle.pre .omPanel { order: -1; background: none; box-shadow: none; padding: 0; width: auto; }
   #omok .omIdle .omCnt { display: flex; align-items: center; gap: 6px; }
   #omok .omIdle .omCnt i { width: 8px; height: 8px; background: #ff8ac4; box-shadow: 0 0 0 1px #de76ac; } #omok .omIdle .omCnt b { font-size: 15px; }
@@ -3918,7 +4022,24 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok .omIdle .omCnt { font: 14px var(--ui-title); color: #3a2f6b; } #omok .omIdle .pbtn { cursor: pointer; }
   @keyframes omBob { 50% { transform: translateY(-4px); } }
   #omok .omPlayers { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 8px 2px 6px; font: 15px var(--ui-title); color: #222; }
-  #omok .omP { justify-self: start; padding: 3px 10px; border: 1px solid transparent; } #omok #omW { justify-self: end; }
+  #omok .omP { justify-self: start; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid transparent; } #omok #omOpp { justify-self: end; }
+  /* 나·상대 표시 + 한 수 남은 초 (사용자 2026-12-08 '(나)는 여백이 안 맞음 → 나 / 상대로', '시간초') */
+  #omok .omP img { width: 16px; height: 17px; image-rendering: pixelated; } #omok .omP .q { display: inline-block; width: 16px; text-align: center; color: #8a80a8; }
+  #omok .omP .tm { display: inline-block; min-width: 24px; text-align: center; font: bold 16px var(--ui-title); } #omok .omP .tm.low { color: #e8304a; }
+  #omok .omP.on .tm.low { animation: omLow .5s steps(2) infinite; } @keyframes omLow { 50% { opacity: .25; } }
+  #omok .omP.on.mine { color: #fff; background: #ff5ca8; border-color: #d23c86; animation: omPulse 1.2s steps(2) infinite; } #omok .omP.on.mine .tm.low { color: #fff; }   /* 내 차례 = 분홍 깜빡 (전엔 가운데 '내 차례!') */
+  #omok #omTurn.clk { display: inline-flex; align-items: center; justify-content: center; gap: 6px; } #omok #omTurn.clk svg { display: block; }
+  /* 감정표현 (사용자 2026-12-08): 말풍선은 말한 쪽(나 = 왼쪽, 상대 = 오른쪽) 이름 밑에서 2초 */
+  #omok .omBub { position: absolute; top: 8px; z-index: 3; display: none; padding: 5px 10px; background: #fff; border: 2px solid #3a2f6b; box-shadow: 2px 2px #c8b8f0; font: bold 15px/20px var(--ui-title), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; color: #3a2f6b; white-space: nowrap; }
+  #omok .omBub.me { left: 10px; } #omok .omBub.opp { right: 10px; } #omok .omBub.show { display: block; animation: omBub .16s steps(2); }
+  #omok .omBub::before { content: ''; position: absolute; top: -9px; width: 10px; height: 8px; background: #3a2f6b; clip-path: polygon(0 100%, 50% 0, 100% 100%, 0 100%); } #omok .omBub.me::before { left: 13px; } #omok .omBub.opp::before { right: 13px; }   /* 꼬리가 테두리에 겹치게 (사용자 2026-12-08 '화살표가 안 붙어 있음') */
+  #omok .omBub.big { font-size: 22px; line-height: 1; padding: 2px 7px 9px; }   /* 이모티콘이 바닥에 붙어 보임 (사용자 2026-12-08) → 위보다 아래 여백을 더 */ @keyframes omBub { 0% { transform: translateY(4px); } }
+  #omok .omBtns.omBar { margin: 0 2px 12px; } /* 사용자 2026-12-08 '밑에 너무 딱 붙어있는데' */ #omok .omBar .pbtn.dis { color: #a8a0c0; text-shadow: 1px 1px #fff; cursor: default; }
+  #omok .omEmo { position: absolute; left: 16px; bottom: 44px; z-index: 6; width: 330px; padding: 4px; background: var(--face); display: grid; grid-template-columns: repeat(14, 1fr); }
+  #omok .omEmo span { padding: 4px 6px; font: 14px/20px var(--ui-title); cursor: pointer; white-space: nowrap; } #omok .omEmo span.e { text-align: center; font: 20px/24px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; padding: 2px 0; }
+  #omok .omEmo span.e { grid-column: span 2; } #omok .omEmo span.t { grid-column: span 7; } #omok .omEmo span:hover { background: #000080; color: #fff; } #omok .omEmo hr { grid-column: 1 / -1; width: 100%; margin: 3px 0; border: 0; border-top: 1px solid #8a80a8; border-bottom: 1px solid #fff; }
+  #omok .omEmo.cd span { color: #a8a0c0; cursor: default; } #omok .omEmo.cd span:hover { background: none; color: #a8a0c0; }
+  #omok .omIdle .omSub { font: 13px var(--ui-title); color: #6a6090; height: 18px; } #omok .omIdle.pre .omSub { display: none; }
   #omok .omP.on { background: #fff; border-color: #8a80a8; box-shadow: inset -1px -1px #c8c0e0, inset 1px 1px #fff; font-weight: bold; color: #3a2f6b; }
   #omok #omTurn { justify-self: center; min-width: 110px; text-align: center; padding: 4px 14px; font: bold 16px var(--ui-title); color: #6a5f8a; background: #ece8f6; border: 1px solid #b8b0d4; }
   #omok #omTurn.mine { color: #fff; background: #ff5ca8; border-color: #d23c86; animation: omPulse 1.2s steps(2) infinite; }
