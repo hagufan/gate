@@ -4701,8 +4701,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const MYKEY = 'hagu.mylayout.v1', WINS = ['note', 'don', 'video'];
   let MY = null;
   try { const v = JSON.parse(localStorage.getItem(MYKEY) || 'null'); if (v && typeof v === 'object' && v.pos) MY = v; } catch (_) {}
+  const RSZIN = { note: '.paper' };   // 기본 배치에 크기도 들어가는 창 (사용자 2026-12-08 '크기 조절하고 기본 배치로 누르니 커진 채로 위치만 바뀜')
   const placeWins = () => WINS.forEach(id => { const w = $(id), c = MY && MY.wins && MY.wins[id]; if (!w || w.dataset.min) return;
-    if (Array.isArray(c) && c.length === 2 && c.every(Number.isFinite)) { w.style.left = c[0] + 'px'; w.style.top = c[1] + 'px'; } else { w.style.left = ''; w.style.top = ''; } });
+    const ok2 = Array.isArray(c) && c.length >= 2 && c.every(Number.isFinite);
+    if (ok2) { w.style.left = c[0] + 'px'; w.style.top = c[1] + 'px'; } else { w.style.left = ''; w.style.top = ''; }
+    const b = RSZIN[id] && w.querySelector(RSZIN[id]); if (b) { if (ok2 && c.length === 4) { w.style.width = c[2] + 'px'; b.style.height = c[3] + 'px'; } else { w.style.width = ''; b.style.height = ''; } } });
   window.haguMyWin = MY && MY.wins;
   if (MY) placeWins();
   function fromMine() { const s = FRESH(); s.dirs = cleanDirs(MY.dirs);
@@ -4737,7 +4740,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const keptPh = () => Object.keys(icons).filter(k => isPh(k) && !S.bin.includes(k)).map(k => k.slice(3));
   function resetAll() { const kp = keptPh(); S = keepMine(MY ? fromMine() : FRESH()); save(); PHS.reset(kp); layout(); jorOut(); placeWins(); }   // 사진 폴더: 하구 사진 되살림, 내 사진은 그대로
   window.layoutSaveMine = () => {
-    const wins = {}; WINS.forEach(id => { const w = $(id); if (w) wins[id] = [w.offsetLeft, w.offsetTop]; });
+    const wins = {}; WINS.forEach(id => { const w = $(id); if (!w) return; wins[id] = [w.offsetLeft, w.offsetTop]; const b = RSZIN[id] && w.querySelector(RSZIN[id]); if (b && (w.style.width || b.style.height)) wins[id].push(w.offsetWidth, b.offsetHeight); });   // 크기를 바꿨으면 크기도 내 기본에
     MY = { pos: JSON.parse(JSON.stringify(S.pos)), bin: [...S.bin], gone: [...S.gone], wins, dirs: JSON.parse(JSON.stringify(S.dirs)), names: { ...S.names } }; window.haguMyWin = wins;
     try { localStorage.setItem(MYKEY, JSON.stringify(MY)); toast('지금 배치를 내 기본으로 저장했어요'); } catch (_) { toast('저장하지 못했어요'); } };
   window.layoutFresh = () => { MY = null; window.haguMyWin = null; try { localStorage.removeItem(MYKEY); } catch (_) {} const kp = keptPh(); S = keepMine(FRESH()); save(); PHS.reset(kp); layout(); jorOut(); placeWins(); toast('처음 배치로 되돌렸어요'); };
