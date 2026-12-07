@@ -3627,7 +3627,7 @@ let glowT = 0;
    바탕화면이 안쪽으로 최대 100px 밀릴 수 있었음(overflow:hidden이어도 포커스·끌기 등으로 밀림) → 그러면 아이콘·창은 올라가 보이고 쭈랭이 위치 계산은 두 배로 어긋남. 밀리는 즉시 0으로 */
 { const D0 = document.getElementById('desktop'); D0.addEventListener('scroll', () => { if (D0.scrollTop || D0.scrollLeft) { D0.scrollTop = 0; D0.scrollLeft = 0; } }); }
 (function chzzkLive() {
-  const RELAY = 'https://hagu-onair.sch1015.workers.dev/';                                                    // Cloudflare Worker 주소 (web/onair-worker/worker.js). 비어 있으면 아무것도 안 물음
+  const RELAY = 'https://hagu-onair.hagu-cafe.workers.dev/';                                                    // Cloudflare Worker 주소 (web/onair-worker/worker.js). 비어 있으면 아무것도 안 물음
   const URL_ = RELAY;
   if (/[?&]live=/.test(location.search)) return;                        // 확인용 주소면 손으로 켠 상태 유지
   if (!URL_) return;
