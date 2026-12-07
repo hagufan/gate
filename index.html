@@ -912,6 +912,15 @@ function activate(w) {
    - 치즈 창: X로 끄면 작업 표시줄 단추도 사라짐. DONATE.exe 아이콘으로만 다시 켜짐. 켜져 있으면 아이콘은 반응 없음(최소화돼 있으면 되살림).
    - 모든 창: _ 단추로 최소화 → 작업 표시줄 단추만 남음. 단추를 누르면 되살아남. 맨 앞 창의 단추를 누르면 다시 최소화. */
 const taskOf = w => document.querySelector(`.task[data-w=${w.id}]`);
+/* 작업 표시줄 단추 순서 = 연 순서 (사용자 2026-12-08 '가장 나중에 킨 게 오른쪽에 와야, 배치가 고정인 것 같다'): 숨어 있던 단추가 다시 보이면 맨 뒤로.
+   최소화했다 되살리는 건 단추가 안 숨으니 자리 그대로. 휴지통 ↔ 폴더 창 바꿔 끼우기는 data-keep으로 그 자리 유지 */
+(() => { const box = document.querySelector('.task') && document.querySelector('.task').parentElement; if (!box) return;
+  const vis = t => t.style.display !== 'none', was = new WeakMap(); box.querySelectorAll('.task').forEach(t => was.set(t, vis(t)));
+  new MutationObserver(ms => { for (const m of ms) {
+    if (m.type === 'childList') { m.addedNodes.forEach(t => t.classList && t.classList.contains('task') && was.set(t, vis(t))); continue; }
+    const t = m.target; if (!t.classList.contains('task')) continue; const v = vis(t), w0 = was.get(t); was.set(t, v);
+    if (v && w0 === false) { if (t.dataset.keep) delete t.dataset.keep; else box.insertBefore(t, document.getElementById('tray')); } } })   // 작업 표시줄 = 시작 · 단추들 · 알림 영역
+    .observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); })();
 /* 윈도우 95 움직임: 제목줄만 한 막대가 창 ↔ 작업 표시줄 단추(또는 바탕화면 아이콘) 사이를 계단처럼 날아감 */
 let flying = 0;
 function fly(w, from, to, done) {
@@ -5202,6 +5211,7 @@ setLive(false);
     const la = a.querySelector('.binList'), lb = b.querySelector('.binList'); if (la && lb) lb.style.height = la.offsetHeight + 'px';
     const ta = a.querySelector('.dirTree'), tb = b.querySelector('.dirTree'); if (ta && tb && ta.offsetWidth) tb.style.width = ta.offsetWidth + 'px';
     a.style.display = 'none'; a.dataset.closed = '1'; delete a.dataset.min; a.classList.remove('act'); taskOf(a).style.display = 'none';
+    taskOf(a).after(taskOf(b)); taskOf(b).dataset.keep = '1';   // 같은 창이 내용만 바뀌는 거라 작업 표시줄 자리 그대로
     b.style.display = ''; delete b.dataset.closed; delete b.dataset.min; taskOf(b).style.display = ''; activate(b);
   }
   function binNav(f) { if (flying || !okDir(f) || f === BIN) return;   // 휴지통에서 다른 곳으로: 휴지통으로 바뀌어 있던 그 폴더 창으로 돌아가고, 없으면 새 폴더 창
