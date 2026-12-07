@@ -1272,7 +1272,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
       for (const p of [me, opp]) { const x = v[p]; if (x == null || x === eLast[p]) continue; eLast[p] = x; if (sNow() - Math.floor(x / 32) < 6000) bubble(p === me ? 'me' : 'opp', EMO[x % 32]); } }));
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (game.pre) {   // 판에 들어가기 전에 상대가 끔 → 매칭만 풀리고 다시 찾기
-        off(gsubs); clearInterval(tTimer); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; show(); idle(''); match(); return; }
+        off(gsubs); clearInterval(tTimer); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; $('omRingN').textContent = ''; show(); idle('상대가 나가서 매칭이 취소됐어요'); return; }   // 사용자 2026-12-08 '닷지하면 바로 메인으로 가던데, 매칭 취소 화면도 나오게' → 바로 다시 줄 서지 않고 취소 알림 + 매칭 시작 단추
       clearInterval(tTimer);   // 매칭된 뒤 상대가 나가면 시작 전이어도 남은 사람 승리 (사용자 2026-12-06 '나간 사람 패배, 남은 사람 승리')
       if (over) { over = 'gone'; turnText(); endBox('상대가 떠났어요', false); return; }
       over = 'left'; res = 'win'; endT = sNow(); plOff(); turnText(); draw(); show(); endBox('상대가 나갔어요', false); boardFx('win'); };
@@ -4027,7 +4027,7 @@ setLive(false);
   #omok .omBub.me { left: 10px; } #omok .omBub.opp { right: 10px; } #omok .omBub.show { display: block; animation: omBub .16s steps(2); }
   #omok .omBub::before { content: ''; position: absolute; top: -9px; width: 10px; height: 8px; background: #3a2f6b; clip-path: polygon(0 100%, 50% 0, 100% 100%, 0 100%); } #omok .omBub.me::before { left: 13px; } #omok .omBub.opp::before { right: 13px; }   /* 꼬리가 테두리에 겹치게 (사용자 2026-12-08 '화살표가 안 붙어 있음') */
   #omok .omBub.big { font-size: 22px; line-height: 1; padding: 2px 7px 9px; }   /* 이모티콘이 바닥에 붙어 보임 (사용자 2026-12-08) → 위보다 아래 여백을 더 */ @keyframes omBub { 0% { transform: translateY(4px); } }
-  #omok .omBtns.omBar { margin: 0 2px 12px; } /* 사용자 2026-12-08 '밑에 너무 딱 붙어있는데' */ #omok .omBar .pbtn.dis { color: #a8a0c0; text-shadow: 1px 1px #fff; cursor: default; }
+  #omok .omBtns.omBar { margin: 0 13px 12px; } /* 사용자 2026-12-08 '밑에 너무 딱 붙어있는데' */ #omok .omBar .pbtn.dis { color: #a8a0c0; text-shadow: 1px 1px #fff; cursor: default; }
   #omok .omEmo { position: absolute; left: 16px; bottom: 44px; z-index: 6; width: 330px; padding: 4px; background: var(--face); display: grid; grid-template-columns: repeat(14, 1fr); }
   #omok .omEmo span { padding: 4px 6px; font: 14px/20px var(--ui-title); cursor: pointer; white-space: nowrap; } #omok .omEmo span.e { text-align: center; font: 20px/24px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; padding: 2px 0; }
   #omok .omEmo span.e { grid-column: span 2; } #omok .omEmo span.t { grid-column: span 7; } #omok .omEmo span:hover { background: #000080; color: #fff; } #omok .omEmo hr { grid-column: 1 / -1; width: 100%; margin: 3px 0; border: 0; border-top: 1px solid #8a80a8; border-bottom: 1px solid #fff; }
