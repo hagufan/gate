@@ -1249,7 +1249,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     boardFx(''); off(gsubs); game = { id, ...G, opp, mine: G.b === me ? 1 : 2, known: !!G.rm }; board = new Array(N * N).fill(0); moves = []; over = ''; res = ''; hover = -1; ready = false; rm = null;
     goT = 0; endT = 0; stamps = []; recvAt = []; autos = {}; acted = {}; warnTxt = ''; eLast = {}; bubble('me'); bubble('opp');
     F.onDisconnect(ref('games/' + id)).remove();
-    if (!G.rm) game.pre = true;   // 매칭 잡힘 → 바로 판에 들어가지 않고 대기실에서 3초 (사용자 2026-12-06)
+    if (!G.rm) game.pre = true;   // 매칭 잡힘 → 바로 판에 들어가지 않고 대기실에서 5초 (사용자 2026-12-06)
     show(); const tag = () => { game.known = true; turnText(); };   // 동전이 떨어지기 전엔 내 돌 색을 숨김 (?)
     turnText(); draw();
     const w = $('omok'); if (w.dataset.min) restore(w); else activate(w);
@@ -1258,7 +1258,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     const go = () => { if (!game || game.id !== id || over) return; msg(null); ready = true; if (!goT) goT = sNow(); F.set(ref('games/' + id + '/g'), F.serverTimestamp()).catch(() => {}); plOn(); turnText(); draw(); barState(); if (myTurn()) flashTitle(); };
     if (G.rm) ticker(3, n => msg('재대결 시작!', '흑·백을 바꿨어요 · ' + sub, null, false, n), go);
     else { idle('');
-      ticker(3, n => { idle('매칭이 잡혔어요!', true); $('omRingN').textContent = n; }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
+      ticker(5, n => { idle('매칭이 잡혔어요!', true);   /* 3 → 5초 (사용자 2026-12-08) */ $('omRingN').textContent = n; }, () => { if (!game || game.id !== id) return; game.pre = false; show(); idle('');
       msg('', '', null, true);   // '매칭 완료!' 제목은 뺌 (사용자 2026-12-06 '이미 매칭 잡힌 건 앎')
       tossCoin(game.mine, id, () => { if (!game || game.id !== id || over) return; tag(); ticker(3, () => msg(sub, '', null, true), go);   /* 초 숫자 없이 3초 (사용자 2026-12-06 '시간초 없애') */ }); }); }
     gsubs.push(F.onChildAdded(ref('games/' + id + '/m'), s => { const i = +s.key, v = s.val(); if (i !== moves.length || board[v]) return; place(v); }));
@@ -1273,7 +1273,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (game.pre) {   // 판에 들어가기 전에 상대가 끔 → 매칭만 풀리고 다시 찾기
         off(gsubs); clearInterval(tTimer); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; $('omRingN').textContent = ' '; $('omIdleBox').dataset.freeze = '1'; idle('', true); $('omIdle').innerHTML = '<span style="visibility:hidden">...</span>상대가 나갔어요...';   /* 사용자 2026-12-08 '중앙에 안 맞으면 알아서' → 왼쪽에 안 보이는 ... 로 글자 본체를 가운데에 */   // 사용자 2026-12-08 '나갔어요...', '흑돌 백돌도 멈추게'. 화면은 그대로(흑·백 쭈랭이 포함) '매칭이 잡혔어요!' 글자만 바꾸고 초 숫자만 지움. 빈칸 = 높이 유지해서 쭈랭이 자리 그대로
-        setTimeout(() => { if (game || waiting) return; idle(''); show(); if (!$('omok').dataset.closed) match(); }, 4000); return; }   /* 사용자 2026-12-08 '자동으로 줄 서게, 메인에서 또 알려주는 건 별로' → 취소 화면 뒤 바로 다시 찾기 */   /* 사용자 2026-12-08 '매칭이 잡혔어요를 텍스트만 바꿔 그자리에서', '상대가 떠났어요'→'나갔어요'로 통일, '너무 짧아' → 4초 */   // 사용자 2026-12-08 '닷지하면 바로 메인으로 가던데, 매칭 취소 화면도 나오게' → 바로 다시 줄 서지 않고 취소 알림 + 매칭 시작 단추
+        setTimeout(() => { if (game || waiting) return; idle(''); show(); if (!$('omok').dataset.closed) match(); }, 5000);   /* 4 → 5초 (사용자 2026-12-08 '닷지도 5초') */ return; }   /* 사용자 2026-12-08 '자동으로 줄 서게, 메인에서 또 알려주는 건 별로' → 취소 화면 뒤 바로 다시 찾기 */   /* 사용자 2026-12-08 '매칭이 잡혔어요를 텍스트만 바꿔 그자리에서', '상대가 떠났어요'→'나갔어요'로 통일, '너무 짧아' → 4초 */   // 사용자 2026-12-08 '닷지하면 바로 메인으로 가던데, 매칭 취소 화면도 나오게' → 바로 다시 줄 서지 않고 취소 알림 + 매칭 시작 단추
       clearInterval(tTimer);   // 매칭된 뒤 상대가 나가면 시작 전이어도 남은 사람 승리 (사용자 2026-12-06 '나간 사람 패배, 남은 사람 승리')
       if (over) { over = 'gone'; turnText(); endBox('상대가 나갔어요', false)   /* 문구 '나갔어요'로 통일 (사용자 2026-12-08 '알아서 정해') */; return; }
       over = 'left'; res = 'win'; endT = sNow(); plOff(); turnText(); draw(); show(); endBox('상대가 나갔어요', false); boardFx('win'); };
@@ -4019,7 +4019,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   #omok .omRingBox b { display: block; text-align: center; font: bold 56px/64px var(--ui-title); color: #3a2f6b; }
   #omok .omIdle.pre .omCnt, #omok .omIdle.pre .omRow { display: none; }
   #omok .omIdle.pre .omRingBox { display: block; }
-  #omok .omIdle.pre p { margin: 0; color: #3a2f6b; }   /* 매칭이 잡혔어요 (사용자 2026-12-06 '매칭 완료면 폰트 크게') */
+  #omok .omIdle.pre p { margin: 0; color: #3a2f6b; text-shadow: -1px -1px #fff, 0 -1px #fff, 1px -1px #fff, -1px 0 #fff, 1px 0 #fff, -1px 1px #fff, 0 1px #fff, 1px 1px #fff, 2px 2px #fff, 3px 3px #e8c8f4; } #omok .omRingBox b { text-shadow: -1px -1px #fff, 0 -1px #fff, 1px -1px #fff, -1px 0 #fff, 1px 0 #fff, -1px 1px #fff, 0 1px #fff, 1px 1px #fff, 3px 3px #fff, 5px 5px #e8c8f4; }   /* 사용자 2026-12-08 '뒤에 선이랑 겹쳐 잘 안 보임, 메인 오목 글자처럼 하얀 그림자' → 1px 하얀 테(선 가림) + 메인 같은 그림자 */   /* 매칭이 잡혔어요 (사용자 2026-12-06 '매칭 완료면 폰트 크게') */
   #omok .omIdle .omCnt { font: 14px var(--ui-title); color: #3a2f6b; } #omok .omIdle .pbtn { cursor: pointer; }
   @keyframes omBob { 50% { transform: translateY(-4px); } }
   #omok .omPlayers { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 8px 2px 6px; font: 15px var(--ui-title); color: #222; }
