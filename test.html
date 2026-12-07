@@ -1169,7 +1169,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
     $('omLobby').style.display = inGame ? 'none' : ''; $('omGame').style.display = inGame ? '' : 'none';
     $('omMatch').style.display = !game && !waiting ? '' : 'none';
     $('omCancel').style.display = waiting && !pre ? '' : 'none';
-    $('omIdleBox').classList.toggle('pre', pre);
+    $('omIdleBox').classList.toggle('pre', pre); delete $('omIdleBox').dataset.freeze;
     $('omLeave').style.display = 'none'; $('omBar').style.display = inGame ? '' : 'none'; if (!inGame) emoMenu(false); barState();   /* 판 밑 나가기 없앰 (사용자 2026-12-06 '탈주 별로') */
     $('omLobby').classList.toggle('wait', waiting || pre);
   }
@@ -1272,7 +1272,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
       for (const p of [me, opp]) { const x = v[p]; if (x == null || x === eLast[p]) continue; eLast[p] = x; if (sNow() - Math.floor(x / 32) < 6000) bubble(p === me ? 'me' : 'opp', EMO[x % 32]); } }));
     const gone = () => { if (!game || game.id !== id || over === 'left' || over === 'gone') return;
       if (game.pre) {   // 판에 들어가기 전에 상대가 끔 → 매칭만 풀리고 다시 찾기
-        off(gsubs); clearInterval(tTimer); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; $('omRingN').textContent = ' '; idle('상대가 나갔어요', true);   // 화면은 그대로(흑·백 쭈랭이 포함) '매칭이 잡혔어요!' 글자만 바꾸고 초 숫자만 지움. 빈칸 = 높이 유지해서 쭈랭이 자리 그대로
+        off(gsubs); clearInterval(tTimer); F.onDisconnect(ref('games/' + id)).cancel(); F.remove(ref('games/' + id)); game = null; $('omRingN').textContent = ' '; $('omIdleBox').dataset.freeze = '1'; idle('', true); $('omIdle').innerHTML = '<span style="visibility:hidden">...</span>상대가 나갔어요...';   /* 사용자 2026-12-08 '중앙에 안 맞으면 알아서' → 왼쪽에 안 보이는 ... 로 글자 본체를 가운데에 */   // 사용자 2026-12-08 '나갔어요...', '흑돌 백돌도 멈추게'. 화면은 그대로(흑·백 쭈랭이 포함) '매칭이 잡혔어요!' 글자만 바꾸고 초 숫자만 지움. 빈칸 = 높이 유지해서 쭈랭이 자리 그대로
         setTimeout(() => { if (game || waiting) return; idle(''); show(); if (!$('omok').dataset.closed) match(); }, 4000); return; }   /* 사용자 2026-12-08 '자동으로 줄 서게, 메인에서 또 알려주는 건 별로' → 취소 화면 뒤 바로 다시 찾기 */   /* 사용자 2026-12-08 '매칭이 잡혔어요를 텍스트만 바꿔 그자리에서', '상대가 떠났어요'→'나갔어요'로 통일, '너무 짧아' → 4초 */   // 사용자 2026-12-08 '닷지하면 바로 메인으로 가던데, 매칭 취소 화면도 나오게' → 바로 다시 줄 서지 않고 취소 알림 + 매칭 시작 단추
       clearInterval(tTimer);   // 매칭된 뒤 상대가 나가면 시작 전이어도 남은 사람 승리 (사용자 2026-12-06 '나간 사람 패배, 남은 사람 승리')
       if (over) { over = 'gone'; turnText(); endBox('상대가 나갔어요', false)   /* 문구 '나갔어요'로 통일 (사용자 2026-12-08 '알아서 정해') */; return; }
@@ -1562,7 +1562,7 @@ $('omok').querySelector('.cb[data-s=close]').addEventListener('click', () => { i
       if (!pre && wy != null) { const yy = snap(wy);
         const k = st % (wait ? 8 : 14);   /* 매칭 중 쉼 짧게 (사용자 2026-12-06 '기다리는 거 좀 줄여') */ for (let n = 0; n < 5; n++) stone(cx + (n - 2) * SP, yy - (k === n ? 2 : 0), col[n], 1, ic, 1); }
         /* 대기 = 0.4초/칸 느린 물결 + 긴 쉼 / 매칭 찾는 중 = 0.22초/칸 물결 + 쉼 (사용자 2026-12-06 '매칭 때 너무 빠름, 지금 대기를 매칭으로, 대기는 더 느리게'). 예전: 한 번 주르륵 파도치고 잠깐 쉬었다 다시 (사용자 2026-12-06 '끝에서 바로 반대편이라 너무 빠름') */
-      else { const ny = midY($('omRingN')); if (ny != null) { const yy = snap(ny), up = st % 4 < 2; stone(cx - 3 * SP, yy - (up ? 2 : 0), 1, 1, ic, 1); stone(cx + 3 * SP, yy - (up ? 0 : 2), 2, 1, ic, 1); } }
+      else { const ny = midY($('omRingN')); if (ny != null) { const yy = snap(ny), fz = box.dataset.freeze, up = st % 4 < 2; stone(cx - 3 * SP, yy - (!fz && up ? 2 : 0), 1, 1, ic, 1); stone(cx + 3 * SP, yy - (!fz && !up ? 2 : 0), 2, 1, ic, 1); } }
       shown = true;
     }
     requestAnimationFrame(frame);
