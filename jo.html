@@ -922,6 +922,35 @@ b,strong,h2,h3{font-weight:400}
 .links a span{white-space:nowrap}
 .links{top:9px}   /* 창 안쪽 틀이 제목줄 밑 2px부터라, 제목줄까지 11px = 방송 칸까지 11px */
 
+/* 2026-12-08 12차: 위 바로가기 = A 바탕화면 왼쪽 아이콘 그대로 (i-*-95x2.png 78px 1배 + 마우스 올리면 빛줄기)
+   78×5 = 390 + 사이 7×4 = 418 → 방송 칸도 폭 418(왼쪽 398 ~ 오른쪽 816)로 맞춤 */
+.links{left:398px;width:418px}
+.links a{position:relative;width:78px}
+.links a+a,.links a:nth-child(3),.links a:nth-child(5){margin-left:7px}
+.links a img{width:78px;height:78px;image-rendering:pixelated}
+.links .shine{position:absolute;left:0;top:2px;width:78px;height:78px;pointer-events:none;
+  background:linear-gradient(135deg,transparent 43%,rgba(255,255,255,.3) 46%,rgba(255,255,255,.62) 48.5%,rgba(255,255,255,.3) 51%,transparent 54%,transparent 57%,rgba(255,255,255,.32) 58.2%,transparent 59.4%) 0 0/300% 300% no-repeat;
+  -webkit-mask:var(--m) 0 0/78px 78px no-repeat;mask:var(--m) 0 0/78px 78px no-repeat}
+.links a:hover .shine{animation:iconShine 1.4s cubic-bezier(.45,0,.3,1) .3s both}
+@keyframes iconShine{from{background-position:100% 100%}to{background-position:0 0}}
+.links a:hover{transform:none}
+.card{left:398px;width:418px}
+.event{left:398px;width:418px}
+
+/* 2026-12-08 13차: 78px는 너무 큼 → A 아이콘의 1배 그림(39px, 78px는 이것의 정확히 2배라 믹셀 없음)을
+   A의 연보라 95 단추 안에. 단추 5개 82px + 사이 2px = 418 = 방송 칸 폭. 위아래 여백 같게 */
+.links{left:398px;width:418px;top:11px}
+.links a,.links a+a,.links a:nth-child(3),.links a:nth-child(5){width:82px;height:62px;margin-left:2px;padding:0;gap:3px;justify-content:center;background:var(--bf);color:var(--bdk);text-shadow:none;
+  box-shadow:inset -1px -1px var(--bdk),inset 1px 1px #fff,inset -2px -2px var(--bsh),inset 2px 2px #f6efff}
+.links a:first-child{margin-left:0}
+.links a img{width:39px;height:39px}
+.links a span{padding:0;border:0;font:12px/1 var(--ui);color:var(--bdk)}
+.links a:hover{background:#f1e6ff}
+.links a:hover span{background:none;border:0;color:var(--bdk)}
+.links a:active{box-shadow:inset 1px 1px var(--bdk),inset -1px -1px #fff,inset 2px 2px var(--bsh)}
+.links .shine{left:21px;top:5px;width:39px;height:39px;-webkit-mask-size:39px 39px;mask-size:39px 39px}
+.links a img{position:relative;left:-.5px}   /* (82-39)/2 = 21.5 → 21px 정수 자리 */
+
 </style>
 </head>
 <body>
@@ -1228,7 +1257,7 @@ const SNOWMAN = '';
 // ---------- 무대: 한 번만 만드는 것 ----------
 const gate = $('gate');
 function stage() {
-  $('links').innerHTML = LINKS.map(([href, label, target, icon]) => `<a href="${href}" target="${target}" rel="noopener" title="${label}"><img src="assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}.png" width="62" height="62" alt=""><span>${label}</span></a>`).join('');
+  $('links').innerHTML = LINKS.map(([href, label, target, icon]) => `<a href="${href}" target="${target}" rel="noopener" title="${label}"><img src="assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}-95.png" width="39" height="39" alt=""><i class="shine" style="--m:url(assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}-face1.png)"></i><span>${label}</span></a>`).join('');
   $('yt-ch').href = YT_CH;
   // 별: 작은 점과 네 갈래 반짝임(하구 머리 장식의 별 모양)
   const r = rng(506); let s = '';
