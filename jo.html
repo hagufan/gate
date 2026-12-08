@@ -910,6 +910,18 @@ b,strong,h2,h3{font-weight:400}
 .ylist p{bottom:22px;padding:0 10px;font:14px/1.3 var(--ui-t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .ylist span{bottom:6px;padding:0 10px;font:12px var(--ui);color:#c9d6ff;z-index:2}
 
+/* 2026-12-08 11차: 위 바로가기 아이콘을 원본 62px(1배, 믹셀 없음)로 키우고, 묶음 폭을 아래 방송 상태 칸(376px)과 맞춤 */
+.links{left:440px;right:auto;top:8px;width:376px;gap:0;justify-content:space-between}
+.links a{width:auto;flex:1;gap:2px;padding:0}
+.links a img{width:62px;height:62px;image-rendering:pixelated}
+/* 아이콘 위치를 정수 px로 (62×5 + 사이 16·17·16·17 = 376), 위 여백(창 제목줄까지)과 아래 여백(방송 칸까지)을 10px로 같게 */
+.links{top:10px;justify-content:flex-start;gap:0}
+.links a{flex:none;width:62px}
+.links a+a{margin-left:16px}
+.links a:nth-child(3),.links a:nth-child(5){margin-left:17px}
+.links a span{white-space:nowrap}
+.links{top:9px}   /* 창 안쪽 틀이 제목줄 밑 2px부터라, 제목줄까지 11px = 방송 칸까지 11px */
+
 </style>
 </head>
 <body>
@@ -1216,7 +1228,7 @@ const SNOWMAN = '';
 // ---------- 무대: 한 번만 만드는 것 ----------
 const gate = $('gate');
 function stage() {
-  $('links').innerHTML = LINKS.map(([href, label, target, icon]) => `<a href="${href}" target="${target}" rel="noopener" title="${label}"><img src="assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}-s.png" width="36" height="36" alt=""><span>${label}</span></a>`).join('');
+  $('links').innerHTML = LINKS.map(([href, label, target, icon]) => `<a href="${href}" target="${target}" rel="noopener" title="${label}"><img src="assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}.png" width="62" height="62" alt=""><span>${label}</span></a>`).join('');
   $('yt-ch').href = YT_CH;
   // 별: 작은 점과 네 갈래 반짝임(하구 머리 장식의 별 모양)
   const r = rng(506); let s = '';
