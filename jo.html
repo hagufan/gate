@@ -969,6 +969,21 @@ b,strong,h2,h3{font-weight:400}
 .links a,.links a+a,.links a:nth-child(3),.links a:nth-child(5){height:58px}
 .links a span{font:12px/15px var(--ui);padding:0 3px 0 2px}
 
+/* 15차 (2026-12-08): 오른쪽 여백 = 왼쪽 제목 여백 24 → 오른쪽 열 398~810 (폭 412)
+   아이콘 '그림' 기준 위아래 같게: 제목줄 밑 → 그림 위 31, 그림 아래 → 방송 칸 31 (그림 top 29, 이름표는 아래 여백 안)
+   굿즈 줄은 방송 칸 안 맨 아래로, 지난 방송처럼 선으로 나눔 */
+.links{left:398px;width:412px;top:29px}
+.links a+a,.links a:nth-child(5){margin-left:54px}
+.links a:nth-child(3){margin-left:55px}
+.card{left:398px;width:412px;height:400px;padding-bottom:47px}
+.event{left:417px;top:449px;width:374px;height:32px;padding:12px 0 0;background:none;box-shadow:none;border-top:1px solid var(--sh);z-index:7}
+.event::before{display:none}
+.event b{margin-left:0}
+a.event[href]:hover{transform:none;box-shadow:none;background:none}
+/* 15차 보정: 굿즈 줄 내용칸 20 (D-12 딱지 반 픽셀 없앰), 방송 칸 아래 안쪽 여백 19 = 좌우 */
+.event{height:33px}
+.card{height:401px;padding-bottom:48px}
+
 </style>
 </head>
 <body>
