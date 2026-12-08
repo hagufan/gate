@@ -951,6 +951,24 @@ b,strong,h2,h3{font-weight:400}
 .links .shine{left:21px;top:5px;width:39px;height:39px;-webkit-mask-size:39px 39px;mask-size:39px 39px}
 .links a img{position:relative;left:-.5px}   /* (82-39)/2 = 21.5 → 21px 정수 자리 */
 
+/* 2026-12-08 14차: 상자 단추 빼고 A 바탕화면 아이콘 모양(그림 + 아래 흰 이름표, 올리면 이름표 선택색).
+   그림 39px 1배. 첫 그림 왼쪽 = 방송 칸 왼쪽(398), 끝 그림 오른쪽 = 방송 칸 오른쪽(816): 39×5 + 사이 56·55·56·56 = 418
+   세로: 그림 39 + 4 + 이름표 14 = 57. 창 위 끝(제목줄)까지 22 = 방송 칸까지 21 (창 안쪽 틀이 제목줄 밑 2px부터라 위 20px) */
+.links{left:398px;width:418px;top:20px;height:57px}
+.links a,.links a+a,.links a:nth-child(3),.links a:nth-child(5){width:39px;height:57px;margin-left:56px;padding:0;gap:4px;justify-content:flex-start;align-items:center;background:none;box-shadow:none;overflow:visible}
+.links a:first-child{margin-left:0}
+.links a:nth-child(3){margin-left:55px}
+.links a img{left:0;width:39px;height:39px}
+.links a span{flex:none;padding:0 2px;font:12px/14px var(--ui);color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b2148;border:0}
+.links a:hover{background:none}
+.links a:hover span{background:var(--sel);color:#fff;text-shadow:none}
+.links a:active{box-shadow:none}
+.links .shine{left:0;top:0}
+/* 14차 보정: 이름표 줄높이 15 → 무리 높이 58. 위 20+2 = 22, 아래 100-(20+58) = 22. 이름표 폭 홀수(좌2 우3)로 반 픽셀 없앰 */
+.links{height:58px}
+.links a,.links a+a,.links a:nth-child(3),.links a:nth-child(5){height:58px}
+.links a span{font:12px/15px var(--ui);padding:0 3px 0 2px}
+
 </style>
 </head>
 <body>
