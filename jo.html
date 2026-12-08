@@ -927,18 +927,14 @@ b,strong,h2,h3{font-weight:400}
     <div class="pcap" id="pcap" aria-hidden="true"></div>
     <section class="panel" id="panel">
       <div class="track" id="track">
-        <div class="page" data-tab="오늘">
-          <header class="ph"><h2>오늘</h2><span class="ps" id="today-date"></span></header>
-          <div id="tnote" style="display:contents"></div>
-          <div class="box memo" id="memo"></div>
-          <div class="t-mid" id="tmid"><div class="box upn" id="upnext"></div><div id="lastv" style="display:contents"></div></div>
-        </div>
         <div class="page" data-tab="이번 주">
           <header class="ph"><h2>이번 주 일정</h2><span class="ps" id="week-range"></span><span class="grow"></span><span id="week-btn"></span></header>
+          <div id="tnote" style="display:contents"></div>
+          <div class="box memo" id="memo"></div>
           <div id="week-wait" style="display:contents"></div>
           <ol class="week" id="week"></ol>
           <div class="box wnext" id="wnext"></div>
-          <div class="box wnote" id="wnote"></div>
+          <div hidden><span id="today-date"></span><div id="tmid"><div class="box upn" id="upnext"></div><div id="lastv"></div></div><div class="box wnote" id="wnote"></div></div>
           <p class="week-foot" id="week-foot"></p>
         </div>
         <div class="page" data-tab="달력">
