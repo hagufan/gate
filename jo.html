@@ -1502,8 +1502,11 @@ function renderNews(g, now) {
   const _seen = new Set((g.hagu || []).map((x) => x.id));
   const _img = Object.fromEntries([...(g.diary || []), ...(g.notices || [])].filter((x) => x.img).map((x) => [x.id, x.img]));
   const _all = [...(g.hagu || []), ...(g.notices || []).filter((x) => !_seen.has(x.id)).map((x) => ({ ...x, menu: '공지사항' }))];
-  const _pin = (x) => x.menu === '공지사항' ? 0 : x.menu === '방송 일정표' ? 1 : 2;
-  const posts = _all.map((x) => ({ ...x, img: x.img || _img[x.id] || null })).sort((a, b) => _pin(a) - _pin(b) || b.at - a.at).slice(0, 15);
+  for (const x of (window.MY_HAGU || [])) if (!_seen.has(x.id)) { _seen.add(x.id); _all.push(x); }   // 우리 데이터(hagu.json, 20개)
+  const _by = (a, b) => b.at - a.at; _all.sort(_by);
+  // 카페처럼 맨 위 고정: 최신 공지 2개 + 최신 일정표 1개, 나머지는 시간순
+  const _top = [..._all.filter((x) => x.menu === '공지사항').slice(0, 2), ..._all.filter((x) => x.menu === '방송 일정표').slice(0, 1)];
+  const posts = [..._top, ..._all.filter((x) => !_top.includes(x))].map((x) => ({ ...x, img: x.img || _img[x.id] || null })).slice(0, 15);
   set($('posts'), posts.length ? '<li class="bh"><span>말머리</span><span>제목</span><span>작성</span></li>' + posts.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CH[x.menu] || ['k-diary'])[0]}">${esc((CH[x.menu] || [, x.menu])[1])}</span><div class="tt"><p>${x.img ? `<i class="pth">${img(x.img.split('?')[0] + '?type=f100_100', '')}</i>` : ''}${esc(x.title)}</p>${x.comments ? `<em class="cm">[${x.comments}]</em>` : ''}<span>${ago(x.at, now)}</span></div></a></li>`).join('')
     : `<li class="empty" style="max-height:none;display:grid"><p>카페 글을 불러오지 못했어요.<br><a href="${CAFE}" target="_top">카페에서 보기</a></p></li>`);
   const fa = (g.fanart || []).slice(0, 8).map((f, i) => { const base = f.img.split('?')[0]; return `<a class="${i ? '' : 'big'}" href="${art(f.id)}" target="_top" title="${esc(f.title)} · ${esc(f.writer)}">${img(base + (i ? '?type=w300' : '?type=w740'), f.title, i ? '' : ` data-alt="${esc(base)}?type=w300"`)}<div class="cp"><p>${esc(f.title)}</p><span>${esc(f.writer)}</span></div></a>`; });
@@ -1766,6 +1769,10 @@ function wire() {
 stage(); pager(); wire(); demoPanel();
 const first = PAGES.findIndex((p) => p.dataset.tab === QS.get('page')); go(first > 0 ? first : +QS.get('page') || 0);
 load();
+const myHagu = () => fetch('https://raw.githubusercontent.com/hagufan/gate/data/hagu.json').then((r) => r.json()).then((d) => {
+  if (!d?.hagu?.length) return; window.MY_HAGU = d.hagu; if (G) renderNews(G, Date.now());
+}).catch(() => {});   // 실패하면 B의 글 그대로
+myHagu(); setInterval(myHagu, 5 * 60e3);
 setInterval(load, 60e3);
 setInterval(render, 20e3);
 document.fonts?.ready.then(() => { caps(); });
