@@ -632,6 +632,98 @@ b,strong,h2,h3{font-weight:400}
 .fan .cp p{color:#fff}
 .fan .cp span{color:#cfd9ff}
 
+/* ===================================================================
+   한눈에 보이게 (사용자 2026-12-08: 글자 크기·강조가 다 같아 보임, 딱지가 안 보임, 오늘 파란 칠 별로, 여백 많음)
+   크기 단계: 12(이름표) · 14(본문) · 28(제목·날짜·방송 제목) · 42(남은 시간). 굵게는 12px(원래 크기)에서만
+   =================================================================== */
+/* 쪽 제목: 크게 + 반짝이 (쭈랭이 아이콘 대신) */
+.ph{height:36px}
+.ph h2{font:28px/1 var(--ui-t);color:var(--dk)}
+.ph h2::before{width:18px;height:18px;margin:0 8px 1px 0;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cpath d='M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z' fill='%237f9cff' stroke='%232b3a8f' stroke-width='1.2'/%3E%3C/svg%3E") center/18px 18px no-repeat}
+.ph .ps{font:12px var(--ui);padding-top:8px}
+/* 그룹 상자 이름: 굵게 */
+.box h3{font:700 12px/16px var(--ui);color:var(--dk)}
+/* 방송 상태: 남은 시간 가장 크게 */
+.st-k{font:700 12px/1.3 var(--ui)}
+.st-big,.st-big.mid{font:42px/1.1 var(--ui-t);color:var(--dk)}
+.st-big small{font:28px var(--ui-t)}
+.st-big.text{font:28px/1.2 var(--ui-t)}
+/* 딱지: 진한 색으로 꽉 채움 */
+.chip{height:20px;padding:0 6px;font:700 12px/1 var(--ui);border:0;background:#8a6bd6;color:#fff}
+.chip.k-collab{background:#5C7CFF;color:#fff}
+.chip.live{background:#ff4d6a;color:#fff}
+.chip.today{background:#2b3a8f;color:#fff}
+.chip.k-notice{background:#ffcf33;color:#3d2c00}
+.chip.k-sched{background:#3fa7f5;color:#fff}
+.chip.k-diary{background:#8a6bd6;color:#fff}
+
+/* 다가오는 방송: 날짜 크게, 언제는 굵은 파란 글자(칠하지 않음) */
+.upn li,.upn ul[data-n="3"] li{padding:10px 12px 12px}
+.upn .dtile b{order:2;font:12px var(--ui);color:#555d8a}
+.upn .dtile span{order:1;font:28px/1.1 var(--ui-t);color:var(--dk)}
+.upn li .wn{display:block;margin:6px 0 0;padding:0;background:none;color:var(--sel);font:700 12px/1.3 var(--ui)}
+
+/* 이번 주: 요일마다 세로 칸 7개 (레퍼런스처럼 날짜 크게). 오늘 = 진한 테두리 + '오늘' 딱지, 파란 칠 없음 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;flex:none;height:300px;padding:0;background:none;box-shadow:none}
+.week li{display:flex;flex-direction:column;max-height:none;min-height:0;padding:10px 8px;background:#fff;border:0;box-shadow:inset 0 0 0 1px #b8c6ee;transition:transform .15s,box-shadow .15s}
+.week li:not(.today):not(.live):hover{background:#fff;transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--sh),0 8px 14px rgba(29,35,80,.2)}
+.week li .dd{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.week li .dd b{font:12px var(--ui);color:#555d8a}
+.week li .dd span{font:28px/1.15 var(--ui-t);color:var(--dk)}
+.week li .ti{margin-top:8px;font:14px/1.4 var(--ui-t);-webkit-line-clamp:5}
+.week li .tm{margin-top:4px;font:12px var(--ui);color:#555d8a}
+.week li .dr{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:auto;padding-top:6px}
+.week li .dr:empty{display:none}
+.week li.today{background:#fff;box-shadow:inset 0 0 0 2px var(--dk)}
+.week li.today::after{content:"오늘";position:absolute;right:6px;top:10px;padding:0 6px;line-height:20px;font:700 12px var(--ui);background:var(--dk);color:#fff}
+.week li.live{background:#fff;box-shadow:inset 0 0 0 2px #ff4d6a}
+.week li.live::after{content:"LIVE";position:absolute;right:6px;top:10px;padding:0 6px;line-height:20px;font:700 12px var(--ui);background:#ff4d6a;color:#fff}
+.week li.today .ti,.week li.today .tm,.week li.live .ti,.week li.live .tm{color:inherit}
+.week li.today .dd b,.week li.today .dd span{color:var(--dk)}
+.week li.today .chip{background:#8a6bd6;color:#fff}
+.week li.today .chip.k-collab{background:#5C7CFF}
+.week .chip.today,.week .zz2{display:none}
+.week li.off{background:transparent;box-shadow:inset 0 0 0 1px #c9d5f0}
+.week li.off .ti{margin:auto 0;text-align:center;color:#8f98c4}
+.week li.off .ti::before{content:"☾";display:block;font:28px/1.1 var(--ui-t)}
+.week li.past{opacity:.6}
+.week .vod{height:20px;padding:0 6px;font:12px var(--ui)}
+.week .vod svg{display:none}
+/* 다음 방송 (남는 자리를 크게) */
+.wnext{flex:1;min-height:0;display:flex;flex-direction:column;padding:20px 16px 14px}
+.wn-b{flex:1;display:flex;align-items:center;gap:20px;min-height:0}
+.wn-d{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:132px;height:132px;background:var(--face);box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh),inset 2px 2px var(--lt)}
+.wn-d span{font:700 12px var(--ui);color:#555d8a}
+.wn-d b{margin-top:6px;font:42px/1 var(--ui-t);color:var(--dk)}
+.wn-t{flex:1;min-width:0}
+.wn-w{font:700 12px var(--ui);color:var(--sel)}
+.wn-t p{margin-top:6px;font:28px/1.25 var(--ui-t);color:var(--ink2);word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wn-t .tg{display:flex;gap:4px;margin-top:8px}
+.wn-none{font:14px var(--ui-t);color:#555d8a}
+.week-foot{margin-top:-6px}
+
+/* 하구 글: 맨 위 새 글은 크게, 나머지는 촘촘한 줄 */
+.posts{gap:0}
+.posts li{flex:1;max-height:64px}
+.posts li:first-child{flex:none;max-height:none;height:104px;border-bottom:1px solid #b8c6ee}
+.posts li:first-child a{grid-template-columns:64px 1fr}
+.posts li:first-child .tt p{font:28px/1.25 var(--ui-t)}
+.posts li:first-child .tt span{margin-top:4px}
+.posts a:hover{background:#eef4ff}
+.posts a:hover .tt p{color:var(--sel)}
+.posts a:hover .tt span{color:#555d8a}
+/* 굿즈: 아래 빈 곳 줄이기 → 그림 더 크게 */
+.goods{grid-template-columns:600px minmax(0,1fr);grid-template-rows:600px auto}
+.gposter{width:600px;height:600px}
+.gt{font:28px/1.2 var(--ui-t)}
+/* 영상 목록 제목 */
+.ylist p{font:14px/1.4 var(--ui-t)}
+.week{height:372px}
+.wn-d{width:148px;height:148px}
+.posts li{max-height:none}
+.goods{grid-template-columns:560px minmax(0,1fr);grid-template-rows:560px auto}
+.gposter{width:560px;height:560px}
+
 </style>
 </head>
 <body>
@@ -680,6 +772,7 @@ b,strong,h2,h3{font-weight:400}
           <header class="ph"><h2>이번 주 일정</h2><span class="ps" id="week-range"></span><span class="grow"></span><span id="week-btn"></span></header>
           <div id="week-wait" style="display:contents"></div>
           <ol class="week" id="week"></ol>
+          <div class="box wnext" id="wnext"></div>
           <p class="week-foot" id="week-foot"></p>
         </div>
         <div class="page" data-tab="달력">
@@ -1017,7 +1110,7 @@ function renderStatus(g, now, S) {
       <div class="st-btns"><a class="btn soft" href="${SCHED_BOARD}" target="_top">일정표 게시판 가기 ${I.go}</a></div>
       <div class="st-grow"></div>${lastHtml}`;
   } else {
-    const n = S.n; const tags = n.tags.filter((t) => !n.title.includes(t)).map((t) => `<span class="chip">${esc(t)}</span>`).join('');   // 제목에 이미 있는 말은 꼬리표로 또 달지 않는다
+    const n = S.n; const tags = n.tags.filter((t) => !n.title.includes(t)).map((t) => `<span class="chip${/합방/.test(t) ? ' k-collab' : ''}">${esc(t)}</span>`).join('');   // 제목에 이미 있는 말은 꼬리표로 또 달지 않는다
     // 시간을 하구가 올린 글에서 읽었으면 그 글로 가는 단추를 붙인다
     const where = n.src ? (n.src.board === '일기장' ? '일기장' : '공지') : '';
     let big, when;
@@ -1134,7 +1227,7 @@ function renderToday(g, now) {
   const solo = !show.length; $('tmid').classList.toggle('solo', solo);   // 남은 방송이 없으면 한 줄로 줄이고 지난 방송을 더 크게 보여 준다
   set($('upnext'), `<h3>다가오는 방송</h3>` + (solo
     ? `<p class="none">${g.empty ? '일정표를 받아 오지 못했어요.' : '이번 일정표의 방송은 여기까지예요. 새 일정표가 올라오면 바로 보여 드릴게요.'}</p><a class="btn soft" href="${SCHED_BOARD}" target="_top">일정표 게시판 ${I.go}</a>`
-    : `<ul data-n="${show.length}">${show.map((d) => `<li title="${esc(d.title)}"><div class="dtile"><b>${d.dow}</b><span>${pd(d.date)}</span></div><div><span class="wn">${far(d)} · ${esc(d.time)}</span><p>${esc(d.title)}</p><div class="tg">${d.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div></div></li>`).join('')}</ul>`));
+    : `<ul data-n="${show.length}">${show.map((d) => `<li title="${esc(d.title)}"><div class="dtile"><b>${d.dow}</b><span>${pd(d.date)}</span></div><div><span class="wn">${far(d)} · ${esc(d.time)}</span><p>${esc(d.title)}</p><div class="tg">${d.tags.map((t) => `<span class="chip${/합방/.test(t) ? ' k-collab' : ''}">${esc(t)}</span>`).join('')}</div></div></li>`).join('')}</ul>`));
   // 지난 방송: 크게 한 장
   const last = lastRow(g, now); let lv;
   if (!last) lv = `<div class="box lastv"><h3>지난 방송</h3><div class="empty"><div><div class="nap">${joraeng('nap')}</div><p>${g.empty ? '지금은 소식을 받아 오지 못했어요.<br>잠시 뒤에 다시 받아 올게요.' : '다시보기가 올라오면 여기에 보여요.'}</p></div></div></div>`;
@@ -1162,7 +1255,7 @@ function renderWeek(g, now) {
   const vod = (v) => `<a class="vod" href="https://chzzk.naver.com/video/${v.no}" target="_blank" rel="noopener">${I.play}다시보기</a>`;
   set($('week'), s.days.map((d) => {
     const isT = d.date === today, past = d.date < today && d.date !== liveDay, v = log[d.date];
-    let r = d.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('');
+    let r = d.tags.map((t) => `<span class="chip${/합방/.test(t) ? ' k-collab' : ''}">${esc(t)}</span>`).join('');
     if (d.date === liveDay) r += '<span class="chip live">LIVE</span>';
     else if (isT && !d.off && doneToday(g, now)) r += v ? vod(v) : '';
     else if (isT) r += d.off ? '<span class="zz2">zZ</span>' : g.live?.on ? '' : '<span class="chip today">TODAY</span>';
@@ -1173,6 +1266,10 @@ function renderWeek(g, now) {
       <div><p class="ti" title="${esc(d.title)}">${esc(d.title)}</p>${!d.off && d.time ? `<p class="tm">${esc(d.time)}</p>` : ''}</div>
       <div class="dr">${r}</div></li>`;
   }).join(''));
+  { const far = (d) => { const n = dayDiff(today, d); return n <= 0 ? '오늘' : n === 1 ? '내일' : n === 2 ? '모레' : `${n}일 뒤`; };
+    const nx = [S.current, S.upcoming].filter(Boolean).flatMap((x) => x.days.map((d) => ({ ...d, time: d.time || x.defaultTime || '오후 5시 언저리' }))).find((d) => !d.off && (d.date > today || (d.date === today && !doneToday(g, now))));
+    const on = g.live?.on;
+    set($('wnext'), nx ? `<h3>${on ? '지금 방송 중' : '다음 방송'}</h3><div class="wn-b"><div class="wn-d"><span>${nx.dow}요일</span><b>${pd(nx.date)}</b></div><div class="wn-t"><span class="wn-w">${on ? 'LIVE' : far(nx.date)} · ${esc(nx.time)}</span><p title="${esc(nx.title)}">${esc(nx.title)}</p>${nx.tags.length ? `<div class="tg">${nx.tags.map((t) => `<span class="chip${/합방/.test(t) ? ' k-collab' : ''}">${esc(t)}</span>`).join('')}</div>` : ''}</div></div>` : `<h3>다음 방송</h3><p class="wn-none">이번 일정표의 방송은 여기까지예요.</p>`); }
   $('week-foot').textContent = `방송시간 ${s.defaultTime || '오후 5시 언저리'} · 방송 일정표를 기반으로 작성됩니다`;
 }
 
