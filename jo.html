@@ -984,6 +984,15 @@ a.event[href]:hover{transform:none;box-shadow:none;background:none}
 .event{height:33px}
 .card{height:401px;padding-bottom:48px}
 
+/* 16차: 아이콘 그림 기준 세 여백 같게 = 32px
+   위: 제목줄 밑(창 안쪽 -2) → 그림 위 30+2 = 32 / 아래: 그림 아래 69 → 방송 칸 101 = 32 / 오른쪽: 칸 끝 802 → 벽 834 = 32
+   오른쪽 열 398~802 (폭 404), 아이콘 사이 52·53·52·52 */
+.links{left:398px;width:404px;top:30px}
+.links a+a,.links a:nth-child(5){margin-left:52px}
+.links a:nth-child(3){margin-left:53px}
+.card{left:398px;top:101px;width:404px}
+.event{top:450px;width:366px}
+
 </style>
 </head>
 <body>
