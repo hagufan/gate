@@ -445,15 +445,180 @@ img.broken{visibility:hidden}
 
 .jr.main{display:none}   /* 오른쪽 위 쭈랭이: 사용자 2026-12-08 '일단 치워' */
 
+/* ===================================================================
+   A 스킨 (사용자 2026-12-08: 'A 같은 UI로 그 겨울버전 창처럼')
+   배치·내용 = 겨울판, 생김새 = A 대문의 창 부품 그대로:
+   창 면 #eef7ff · 입체 테두리 2겹 · 흰 음각 목록 · 연보라 단추(23px) · 95 탭 · 그룹 상자
+   글꼴 = A와 같게 Galmuri11 12px(이름표) / Galmuri14 14px(본문) / Galmuri14 28px(큰 숫자·제목, 2배라 획 고름). 큰 굵은 글씨 없음
+   =================================================================== */
+:root{--ui:'Galmuri11','Malgun Gothic',sans-serif;--ui-t:'Galmuri14','Galmuri11','Malgun Gothic',sans-serif;--ink2:#1b2148}
+body{font:14px/1.5 var(--ui-t);color:var(--ink2)}
+b,strong,h2,h3{font-weight:400}
+.gate{background:var(--face)}
+.gate::before{display:none}
+/* 위쪽 그림 칸: A 바탕화면 같은 남색 밤하늘을 음각 틀 안에 */
+.sky{left:8px;right:8px;top:8px;height:588px;background:linear-gradient(180deg,#1d2350 0,#2b3a8f 62%,#6f6bd0 100%);box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--sh),inset -2px -2px var(--lt),inset 2px 2px var(--dk);overflow:hidden}
+.haku{top:62px;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 98%);mask-image:linear-gradient(180deg,#000 80%,transparent 98%)}
+.brand{left:24px;top:20px}
+.brand small{font:12px/1 var(--ui);text-shadow:1px 1px 0 #1b2148}
+.brand b{margin-top:6px;font:42px/1 var(--ui-t);text-shadow:3px 3px 0 #1b2148,-1px -1px 0 #1b2148,1px -1px 0 #1b2148,-1px 1px 0 #1b2148,1px 1px 0 #1b2148}
+/* 바로가기 = A 바탕화면 아이콘처럼 (그림 + 흰 이름표, 올리면 선택 색 + 점선) */
+.links{right:20px;top:18px;gap:2px}
+.links a{flex-direction:column;gap:3px;width:64px;height:auto;padding:2px 0;background:none;box-shadow:none;color:#fff;font:12px/1 var(--ui);text-shadow:1px 1px 0 #1b2148,0 0 3px rgba(27,33,72,.6);transition:transform .15s}
+.links a img{width:36px;height:36px}
+.links a span{padding:1px 3px;border:1px dotted transparent}
+.links a:hover{background:none;transform:translateY(-2px)}
+.links a:hover span{background:var(--sel);border-color:#fff;text-shadow:none}
+.links a:active{box-shadow:none;padding:2px 0}
+
+/* 말풍선 = A의 하구.txt 메모장 종이 */
+.note95{left:228px;top:92px;width:204px}
+.bubble{font:14px/1.5 var(--ui-t);color:var(--ink2);padding:5px 8px}
+.bubble small{font:12px/1.3 var(--ui);color:var(--sel)}
+
+/* 방송 상태 = A 창 면 (제목줄 없음) */
+.card{left:440px;top:100px;width:376px;height:400px}
+.cbody{padding:12px}
+.onair{right:12px;top:12px}
+.st-k{min-height:20px;font:12px/1.3 var(--ui);color:var(--sel)}
+.st-k span{font:12px var(--ui)}
+.st-big,.st-big.mid{margin-top:6px;font:28px/1.15 var(--ui-t);color:var(--dk)}
+.st-big.text{font-size:28px}
+.st-big small{font:14px var(--ui-t);margin-left:6px;color:var(--sel)}
+.st-when,.st-m{font:14px/1.5 var(--ui-t);color:#555d8a}
+.st-src,.st-call,.st-call i,.st-call b{font-family:var(--ui)}
+.st-t{margin-top:10px;font:28px/1.2 var(--ui-t);color:var(--ink2)}
+.st-tags{gap:4px;margin-top:8px}
+.last{grid-template-columns:96px 1fr;gap:10px;padding-top:10px}
+.last .th{width:96px;height:54px}
+.last .tx b{font:12px var(--ui)}
+.last .tx p{font:14px/1.4 var(--ui-t)}
+.last .tx span{font:12px var(--ui)}
+.event{left:440px;top:512px;width:376px;height:30px;font:14px var(--ui-t)}
+.event b{font:12px var(--ui);height:20px}
+
+/* 탭 + 탭 판 = A '디스플레이 등록 정보'의 탭 */
+.pwin{top:608px;left:8px;right:8px;width:auto;bottom:8px;padding:0;background:none;box-shadow:none}
+.tabs{height:auto;gap:0;padding:0 2px}
+.tabs button{flex:none;height:auto;margin:2px 0 -2px;padding:4px 14px;background:var(--face);font:14px var(--ui-t);color:var(--ink2);box-shadow:inset 1px 1px var(--hi),inset -1px 0 var(--dk),inset -2px 0 var(--sh)}
+.tabs button:hover{background:#f6fbff}
+.tabs button.on{height:auto;margin:0 -2px -2px;padding:6px 16px 6px;background:var(--face);color:var(--ink2);position:relative;z-index:2;box-shadow:inset 1px 1px var(--hi),inset -1px 0 var(--dk),inset -2px 0 var(--sh)}
+.tabs button.on::after{left:1px;right:2px;bottom:0;height:3px;background:var(--face)}
+.panel{margin:0;background:var(--face);box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh),inset 2px 2px var(--lt)}
+.page{padding:14px 16px 16px;gap:14px;background:var(--face)}
+.nav{top:calc(608px + 40px + (100% - 656px) / 2 - 30px);background:var(--bf)}
+.nav.prev{left:0}.nav.next{right:0}
+.ph{height:24px;gap:8px}
+.ph h2{font:14px/1 var(--ui-t);color:var(--ink2)}
+.ph h2::before{content:"";display:inline-block;width:16px;height:16px;margin:0 6px -3px 0;background:url(assets/w9x/joraeng-icon.png) center/16px 17px no-repeat;image-rendering:pixelated}
+.ph .ps{font:12px var(--ui);color:#555d8a;padding-top:2px}
+
+/* 그룹 상자 (95: 홈 파인 선 + 위에 걸친 이름) */
+.box{position:relative;background:transparent;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),1px 1px 0 var(--hi);border:0}
+.box h3{position:absolute;left:10px;top:-8px;padding:0 4px;background:var(--face);font:12px/16px var(--ui);color:var(--ink2);gap:4px}
+.box h3::before{display:none}
+
+/* 단추 = A의 연보라 단추. 주요 단추는 95 '기본 단추'처럼 바깥 진한 테두리 */
+.btn{height:23px;min-width:75px;justify-content:center;padding:0 10px;font:12px var(--ui);color:var(--ink2);box-shadow:inset -1px -1px var(--bdk),inset 1px 1px var(--bhi),inset -2px -2px var(--bsh),inset 2px 2px var(--blt),0 0 0 1px var(--bdk)}
+.btn.soft{box-shadow:inset -1px -1px var(--bdk),inset 1px 1px var(--bhi),inset -2px -2px var(--bsh),inset 2px 2px var(--blt)}
+.btn:active{padding:1px 9px 0 11px}
+.btn.big{height:28px}
+/* 강조 꼬리표: 방송 중 빨강 · 오늘 선택 파랑 · 공지 노랑 · 합방(태그) 연보라 · 일정표 하늘 */
+.chip{height:18px;padding:0 5px;font:12px/1 var(--ui);border:1px solid var(--bsh);background:var(--lav);color:var(--bdk)}
+.chip.live{background:#ff4d6a;border-color:#8a1530;color:#fff}
+.chip.today{background:var(--sel);border-color:var(--dk);color:#fff}
+.chip.k-notice{background:#fff1a8;border-color:#b8941a;color:#5a4300}
+.chip.k-sched{background:var(--sky);border-color:var(--sh);color:var(--dk)}
+.empty{font:14px/1.5 var(--ui-t)}
+
+/* 오늘 */
+.tnote{font:14px var(--ui-t)}
+.memo{grid-template-columns:72px 1fr;gap:12px;min-height:0;padding:14px 14px 12px}
+.memo .av{width:72px;height:72px}
+.memo p{margin:0;font:14px/1.5 var(--ui-t)}
+.t-mid{gap:14px}
+.upn{padding:14px 12px 12px;gap:0}
+.upn ul{gap:8px}
+.upn li,.upn ul[data-n="3"] li{display:block;padding:8px 10px;background:#fff;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
+.upn li>div:last-child,.upn ul[data-n="3"] li>div:last-child{display:block}
+.upn .dtile,.upn ul[data-n="3"] .dtile{display:flex;flex-direction:row;align-items:baseline;gap:6px;width:auto;height:auto;background:none;box-shadow:none}
+.upn .dtile b{font:14px var(--ui-t);color:var(--dk)}
+.upn .dtile span{margin:0;font:12px var(--ui);color:#555d8a}
+.upn li .wn{display:inline-block;margin:6px 0 0;padding:1px 5px;font:12px/1.3 var(--ui);background:var(--sel);color:#fff}
+.upn li p{margin-top:4px;font:14px/1.45 var(--ui-t)}
+.upn .none{font:14px var(--ui-t)}
+.lastv.wide{padding:2px;background:#1d2350;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--sh),inset -2px -2px var(--lt),inset 2px 2px var(--dk)}
+.lastv.wide .th{inset:2px}
+.lastv.wide .ov{left:2px;right:2px;bottom:2px;padding:36px 14px 10px;background:linear-gradient(180deg,transparent,rgba(16,20,56,.9));box-shadow:none}
+.lastv.wide .ov h3{position:static;padding:0;background:none;color:#cfd9ff}
+.lastv.wide .ov p{margin-top:2px;font:28px/1.2 var(--ui-t);color:#fff}
+.lastv.wide .ov span{font:12px var(--ui);color:#cfd9ff}
+
+/* 이번 주 = A 휴지통 목록처럼 흰 음각 목록, 오늘 줄 = 선택 색 */
+.week{padding:2px;gap:0;background:#fff;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--sh),inset -2px -2px var(--lt),inset 2px 2px var(--dk)}
+.week li{grid-template-columns:72px 1fr auto;gap:12px;padding:0 12px 0 10px;border-bottom:1px dotted #c4cdf0;max-height:72px}
+.week li .dd{flex-direction:row;align-items:baseline;gap:6px;width:auto;height:auto;max-height:none;background:none;box-shadow:none}
+.week li .dd b{font:14px var(--ui-t);color:var(--dk)}
+.week li .dd span{margin:0;font:12px var(--ui);color:#555d8a}
+.week li .ti{font:14px/1.45 var(--ui-t)}
+.week li .tm{font:12px var(--ui)}
+.week li.off .ti{font:14px var(--ui-t)}
+.week li.off .dd,.week li.past .dd{background:none;box-shadow:none}
+.week li.today{background:var(--sel)}
+.week li.today .dd b,.week li.today .dd span{color:#fff}
+.week li:not(.today):not(.live):hover{background:#eef4ff}
+.week .vod{height:20px;font:12px var(--ui)}
+.week .zz2{font:12px var(--ui)}
+.week-foot{font:12px var(--ui);color:#555d8a}
+
+/* 달력 */
+.calnav b{font:12px var(--ui);padding:4px}
+.calnav button{width:23px;height:21px}
+.calhead{font:12px var(--ui)}
+.cal .n,.cal .n i{font-family:var(--ui)}
+.cal .lb,.cal .lb em{font-family:var(--ui)}
+.calinfo{height:44px}
+.calinfo b,.calinfo span,.calinfo small{font:12px var(--ui)}
+.calinfo p{font:14px var(--ui-t)}
+
+/* 영상 */
+.screen{width:100%;height:auto;aspect-ratio:16/9}
+.screen .capt{padding:30px 14px 10px;background:linear-gradient(180deg,transparent,rgba(16,20,56,.9));font:28px/1.2 var(--ui-t);text-shadow:none}
+.ylist{flex:none;gap:10px}
+.ylist a{padding:4px 4px 8px}
+.ylist p{margin:6px 2px 0;font:14px/1.4 var(--ui-t)}
+.ylist span{margin:2px 2px 0;font:12px var(--ui)}
+
+/* 하구 글 = 흰 음각 목록 */
+.posts li{max-height:60px}
+.posts a{grid-template-columns:64px 1fr;gap:12px;padding:0 14px 0 10px}
+.posts .tt p{font:14px/1.4 var(--ui-t)}
+.posts .tt span{font:12px var(--ui)}
+
+/* 팬아트 */
+.fan{gap:8px}
+.fan a.big .cp p{font:28px/1.2 var(--ui-t)}
+.fan .cp p{font:14px var(--ui-t)}
+.fan .cp span{font:12px var(--ui)}
+.fan a.more{font:14px/1.4 var(--ui-t)}
+
+/* 굿즈 */
+.gper .gh,.gper .gr,.gper .gs,.gn{font-family:var(--ui)}
+.gper .gd{font:28px/1 var(--ui-t)}
+.gt{font:28px/1.2 var(--ui-t)}
+.gperk p{font:14px/1.5 var(--ui-t)}
+
+/* 대비: 프로그램 바닥은 한 톤 어둡게 → 탭·탭 판의 흰 모서리가 보이게 */
+.gate{background:#d9e7f7}
+.tabs button{box-shadow:inset 1px 1px var(--sh),inset 2px 2px var(--hi),inset -1px 0 var(--dk),inset -2px 0 var(--sh)}
+.tabs button.on{box-shadow:inset 1px 1px var(--sh),inset 2px 2px var(--hi),inset -1px 0 var(--dk),inset -2px 0 var(--sh)}
+.tabs button.on::after{left:2px;right:2px}
+.panel{box-shadow:inset 1px 1px var(--sh),inset 2px 2px var(--hi),inset -1px -1px var(--dk),inset -2px -2px var(--sh)}
+.upn .dtile,.upn ul[data-n="3"] .dtile{justify-content:flex-start}
+
+.week li.today .dd,.week li.live .dd{background:none;box-shadow:none}
+
 /* ===== 사용자 2026-12-08 지적만 반영 ===== */
-/* 바로가기: 상자 없이 그림 + 이름 (바탕화면 아이콘처럼). 올리면 살짝 들리고 이름에 선택 색 */
-.links{right:16px;top:14px;gap:2px}
-.links a{flex-direction:column;gap:4px;width:62px;height:auto;padding:2px 0;background:none;box-shadow:none;color:#fff;font:12px/1 var(--b);text-shadow:1px 1px 0 var(--dk);transition:transform .15s}
-.links a img{width:36px;height:36px;filter:drop-shadow(2px 2px 0 rgba(29,35,80,.45))}
-.links a span{padding:2px 4px}
-.links a:hover{background:none;transform:translateY(-3px)}
-.links a:hover span{background:var(--sel);text-shadow:none}
-.links a:active{box-shadow:none;padding:2px 0;transform:translateY(-1px)}
 /* 커서 올리면 들리고 테두리 진해지고 그림자 */
 .upn li,.ylist a,.posts a,.cal .on,.fan a,.gposter,a.event{transition:transform .15s,box-shadow .15s,background .15s}
 .upn li:hover,.ylist a:hover,.cal .on:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px var(--sel),0 8px 14px rgba(29,35,80,.25)}
