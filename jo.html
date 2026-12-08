@@ -897,6 +897,19 @@ b,strong,h2,h3{font-weight:400}
 .posts .cm{grid-column:4}
 .posts .tt span,.posts li:first-child .tt span{grid-column:5}
 
+/* 2026-12-08 10차: 대문 1400px → 창 안쪽은 창 높이에 맞춤(약 1340px), 탭 판이 그만큼 짧아짐 */
+.gate{height:100vh;min-height:1300px}
+.posts li:nth-child(n+15){display:none}   /* 1400px 판: 머리줄 + 13줄 */
+.goods{grid-template-columns:560px minmax(0,1fr);grid-template-rows:560px auto}
+.gposter{width:560px;height:560px}
+.vrow{display:none}   /* 1400px 판에는 자리가 없음 */
+/* 1400px 판 영상: 아래 3개는 제목을 썸네일 위 그라데이션으로 (팬아트와 같은 방식) → 칸 높이 = 썸네일 높이 */
+.ylist a{position:relative;padding:0;overflow:hidden}
+.ylist p,.ylist span{position:absolute;left:0;right:0;margin:0;color:#fff;z-index:1}
+.ylist a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,transparent,rgba(16,20,56,.9));pointer-events:none}
+.ylist p{bottom:22px;padding:0 10px;font:14px/1.3 var(--ui-t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.ylist span{bottom:6px;padding:0 10px;font:12px var(--ui);color:#c9d6ff;z-index:2}
+
 </style>
 </head>
 <body>

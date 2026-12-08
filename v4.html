@@ -184,7 +184,7 @@
   .dicon .pic img { margin-bottom: -4px; }
 
   /* ===== 굿즈 그림 바탕 버전 (사용자 2026-12-04: '색이 아직 칙칙, 이걸 배경으로 다시 배치', '아이콘 왼쪽 여백 없음') ===== */
-  #desktop { height: 1561px; background: #1d2350 url(assets/wallpaper-goods.png) 0 0 no-repeat; }
+  #desktop { height: 1400px; background: #1d2350 url(assets/wallpaper-goods.png) 0 0 no-repeat; }
   #wall, #hagu { display: none; }
   /* 움직이는 배경 (사용자 2026-12-05 '이걸 카페 대문 기본 배경으로'): live2d-float에서 만든 12초 반복 그림(assets/live-wall, _build_float.py가 만듦).
      정지 그림(wallpaper-goods.png)과 같은 자리·크기(834 폭)라 다 불러올 때까지는 정지 그림이 보이고, 준비되면 부드럽게 바뀜.
@@ -715,7 +715,7 @@
         </div>
       </div>
       <div class="dchkrow"><label class="dchk"><input type="checkbox" id="dRetro"><span>그 시절 사진 느낌(<u>O</u>)</span></label><span class="pbtn btn" id="dRetroSet">설정(<u>T</u>)...</span></div>
-      <div class="dnote" id="dNote">권장 크기 834 × 1561px (세로로 긴 약 8:15). 내 사진은 이 브라우저에만 저장돼요.</div>
+      <div class="dnote" id="dNote">권장 크기 834 × 1400px (세로로 긴 약 3:5). 내 사진은 이 브라우저에만 저장돼요.</div>
       <input type="file" id="dFile" accept="image/*" style="display:none">
     </div>
     <div class="dbtns"><span class="pbtn btn" id="dOk">확인</span><span class="pbtn btn" id="dCancel">취소</span><span class="pbtn btn" id="dApply">적용(<u>A</u>)</span></div>
@@ -1905,7 +1905,7 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     $('dMode').value = edit.mode; $('dColor').value = edit.color; $('dColorBtn').firstChild.style.background = edit.color; $('dMode').disabled = edit.kind !== 'photo'; $('dRetro').checked = !!edit.retro; $('dRetro').disabled = edit.kind !== 'photo'; $('dRetroSet').classList.toggle('dis', !(edit.kind === 'photo' && edit.retro));
     preview();
   }
-  window.dispOpen = () => { edit = { ...cur }; $('dNote').textContent = '권장 크기 834 × 1561px (세로로 긴 약 8:15). 내 사진은 이 브라우저에만 저장돼요.'; list(); };
+  window.dispOpen = () => { edit = { ...cur }; $('dNote').textContent = '권장 크기 834 × 1400px (세로로 긴 약 3:5). 내 사진은 이 브라우저에만 저장돼요.'; list(); };
   $('dList').addEventListener('click', e => { const d = e.target.closest('div[data-k]'); if (!d) return; edit.kind = d.dataset.k; if (edit.kind === 'photo') { edit.src = photo.src; edit.name = photo.name; edit.rsrc = ''; } list(); });
   $('dRetro').addEventListener('change', () => { edit.retro = $('dRetro').checked; $('dRetroSet').classList.toggle('dis', !(edit.kind === 'photo' && edit.retro)); preview(); });
   $('dMode').addEventListener('change', () => { edit.mode = $('dMode').value; preview(); });
@@ -4326,7 +4326,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function iconGrid() {
   const D = $('desktop'), KEY = 'hagu.icons.v1';
-  const CW = 138, RH = 132, X0 = 0, Y0 = 44, COLS = 6, ROWS = 11;
+  const CW = 138, RH = 132, X0 = 0, Y0 = 44, COLS = 6, ROWS = 10;
   const DEF = { chzzk: [0, 0], yt: [0, 1], x: [0, 2], fansim: [0, 3], cal: [0, 4],      // 기본 배치 (사용자 2026-12-05 '지금 같은 위치로'): 왼쪽 = 바깥 링크, 오른쪽 = 우리 프로그램
                 jo: [5, 0], note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8], omok: [5, 7] };   // 오목: 휴지통 밑   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
   const NOTRASH = new Set(['trash', 'jor']);
