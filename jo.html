@@ -846,16 +846,6 @@ b,strong,h2,h3{font-weight:400}
 /* ===================================================================
    사용자 2026-12-08 8차: 전체가 심심함 → A 그림(95 아이콘·조랭이) 창 안으로, 색 강조, 그림 있는 소식
    =================================================================== */
-/* 탭: 앞에 A의 95 아이콘 18px(원본 또는 2배), 고른 탭은 파랑으로 채움 */
-.tabs button{display:inline-flex;align-items:center;gap:6px}
-.tabs button::before{content:"";flex:none;width:18px;height:18px;background:center/18px 18px no-repeat;image-rendering:pixelated}
-.tabs button:nth-child(1)::before{background-image:url(assets/w9x/disp-s.png)}
-.tabs button:nth-child(2)::before{background-image:url(assets/w9x/sm-arrange.png)}
-.tabs button:nth-child(3)::before{background-image:url(assets/w9x/sm-cal.png)}
-.tabs button:nth-child(4)::before{background-image:url(assets/w9x/sm-yt.png)}
-.tabs button:nth-child(5)::before{background-image:url(assets/w9x/memo-s.png)}
-.tabs button:nth-child(6)::before{background-image:url(assets/w9x/photo-s.png)}
-.tabs button:nth-child(7)::before{background-image:url(assets/w9x/cheese-icon-s.png)}
 .tabs button.on{background:linear-gradient(180deg,#7f9cff,#5C7CFF);color:#fff}
 .tabs button.on::after{background:#5C7CFF}
 .panel{box-shadow:inset 0 3px 0 #5C7CFF,inset 1px 1px var(--sh),inset 2px 2px var(--hi),inset -1px -1px var(--dk),inset -2px -2px var(--sh)}
@@ -867,31 +857,6 @@ b,strong,h2,h3{font-weight:400}
 /* 진한 날짜 타일: 다음 방송, 오늘 탭 다가오는 방송 */
 .wn-d{background:linear-gradient(180deg,#7f9cff,#5C7CFF);box-shadow:inset -1px -1px var(--dk),inset 1px 1px #c9d6ff}
 .wn-d span,.wn-d b{color:#fff}
-
-/* 이번 주: 하구의 한마디는 여기에만 (오늘 탭에서는 뺌) */
-.page[data-tab="오늘"] #memo{display:none}
-
-/* 오늘 탭: 지난 방송 대신 새 글 + 새 팬아트 */
-.t-mid{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
-.tnews{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tn-posts,.tn-fan{display:flex;flex-direction:column;min-height:0;padding:18px 12px 12px}
-.tn-posts ul{flex:1;display:flex;flex-direction:column;margin:0;padding:2px;list-style:none;background:#fff;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
-.tn-posts li{flex:1;min-height:0;border-bottom:1px solid #e3e8f5}
-.tn-posts li:last-child{border:0}
-.tn-posts a{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:4px 8px;height:100%;padding:0 10px}
-.tn-posts .chip{grid-row:1/3;align-self:center}
-.tn-posts p{font:14px/1.3 var(--ui-t);color:#1b2148;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tn-posts .ag{font:12px var(--ui);color:#555d8a}
-.tn-posts a:hover{background:#eef4ff}
-.tn-posts a:hover p{color:var(--sel)}
-.tf{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
-.tf a{position:relative;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px #b8c6ee}
-.tf img{width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.3,1)}
-.tf a:hover img{transform:scale(1.08)}
-.tf .cp{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(180deg,transparent,rgba(16,20,56,.85));color:#fff;opacity:0;transition:opacity .2s}
-.tf a:hover .cp{opacity:1}
-.tf .cp p{font:12px/1.3 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tf .cp span{font:12px var(--ui);color:#c9d6ff}
 
 /* 영상: 썸네일 16:9 그대로(안 잘림), 칸 높이는 내용만큼 + 치지직 다시보기 줄 */
 .ylist{flex:none}
@@ -1436,10 +1401,7 @@ function renderToday(g, now) {
     const tag = last.href ? 'a' : 'div'; const nap = `<div class="nap">${joraeng('nap')}</div>`;
     lv = `<${tag} class="box lastv wide"${last.href ? ` href="${last.href}" target="_blank" rel="noopener"` : ''} title="${esc(last.title)}"><div class="th${last.thumb ? '' : ' blank'}">${last.thumb ? img(last.thumb.split('?')[0], '', ` data-alt="${esc(last.thumb)}"`) : nap}${last.href && last.thumb ? `<i>${I.play}</i>` : ''}</div><div class="ov"><h3>${last.href ? '지난 방송 · 다시보기' : '지난 방송'}</h3><p>${esc(last.title)}</p><span>${last.when}${last.href ? '' : ' · 다시보기는 곧 올라와요'}</span></div></${tag}>`;
   }
-  { const CHn = { '공지사항': ['k-notice', '공지'], '방송 일정표': ['k-sched', '일정표'] };
-    const ps = (g.hagu || []).slice(0, 8), fa = (g.fanart || []).slice(0, 4);
-    set($('lastv'), `<div class="tnews"><div class="box tn-posts"><h3>새 글</h3><ul>${ps.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CHn[x.menu] || ['k-diary'])[0]}">${(CHn[x.menu] || [, '일기장'])[1]}</span><p>${esc(x.title)}</p><span class="ag">${ago(x.at, now)}</span></a></li>`).join('')}</ul></div>
-      <div class="box tn-fan"><h3>새 팬아트</h3><div class="tf">${fa.map((f) => `<a href="${art(f.id)}" target="_top" title="${esc(f.title)} · ${esc(f.writer)}">${img(f.img.split('?')[0] + '?type=w300', f.title)}<div class="cp"><p>${esc(f.title)}</p><span>${esc(f.writer)}</span></div></a>`).join('')}</div></div></div>`); }
+  set($('lastv'), lv);
 }
 
 // ---------- 쪽 2: 이번 주 일정 (판단은 지금 대문과 같다) ----------
