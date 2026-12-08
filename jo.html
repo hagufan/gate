@@ -802,6 +802,21 @@ b,strong,h2,h3{font-weight:400}
 .posts .tt span,.posts li:first-child .tt span{grid-column:4}
 .posts li.bh span:nth-child(2){padding-left:14px}
 
+/* ===================================================================
+   사용자 2026-12-08 6차: 게시판 줄이 너무 두꺼움 → 네이버 카페 글 목록 두께(줄 46px, 제목 14px)
+   목록은 글 수만큼만, 공지는 위에 고정된 줄처럼 바탕색
+   =================================================================== */
+.posts{flex:none;padding:0;background:#fff;box-shadow:inset 0 2px 0 var(--dk),inset 0 -1px 0 #b8c6ee}
+.posts li,.posts li:first-child{flex:none;height:46px;border-bottom:1px solid #e3e8f5}
+.posts li.bh{height:40px;padding:2px 16px 0 12px;background:none;border-bottom:1px solid #b8c6ee;font:14px/1 var(--ui-t);color:#1b2148}
+.posts li.bh span:nth-child(2){padding-left:14px;text-align:center}
+.posts li.bh span:last-child{text-align:center}
+.posts .tt p,.posts li:first-child .tt p{font:14px/1.2 var(--ui-t)}
+.posts .cm{font:14px/1 var(--ui-t);margin-left:6px}
+.posts .tt span,.posts li:first-child .tt span{justify-self:center;font:12px/1 var(--ui);color:#555d8a}
+.posts li:has(.k-notice),.posts li:has(.k-sched){background:#f1f5ff}
+.posts li:has(.k-notice) .tt p{color:#d6334f}
+
 </style>
 </head>
 <body>
