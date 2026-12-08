@@ -817,6 +817,32 @@ b,strong,h2,h3{font-weight:400}
 .posts li:has(.k-notice),.posts li:has(.k-sched){background:#f1f5ff}
 .posts li:has(.k-notice) .tt p{color:#d6334f}
 
+
+/* ===================================================================
+   사용자 2026-12-08 7차(다시): 레퍼런스 주간 일정처럼 7칸 유지, 칸 높이는 내용만큼
+   요일 → 큰 날짜 숫자 → 시간 → (썸네일) → 게임 이름 → 합방 상대. 휴방은 가운데 ☾ 휴방
+   =================================================================== */
+.week{flex:none;height:auto;min-height:0;align-items:stretch}
+.week li{padding:12px 10px 10px;min-height:250px}
+.week li .dd{flex-direction:column;align-items:flex-start}
+.week li .dd b{font:14px/1 var(--ui-t);color:#555d8a}
+.week li .dd span{font:42px/1 var(--ui-t);color:var(--dk);margin-top:6px}
+.week li .tm{margin:14px 0 0;font:12px/1.3 var(--ui);color:#1b2148}
+.week li .wth{display:block;margin-top:8px;aspect-ratio:16/9;overflow:hidden;background:#2a3050;box-shadow:inset 0 0 0 1px #b8c6ee}
+.week li .wth img{width:100%;height:100%;object-fit:cover;display:block}
+.week li .ti{margin-top:8px;font:14px/1.35 var(--ui-t);color:#1b2148;-webkit-line-clamp:4}
+.week li .wh{margin-top:4px;font:12px/1.3 var(--ui);color:#6f5bb8}
+.week li.off .ti{margin:auto 0;text-align:center}
+.week li.today::after,.week li.live::after{font-weight:400}
+.week li,.week li .dd{text-align:left;align-items:flex-start}
+.week li .dd{align-self:stretch}
+.week li .tm{white-space:nowrap;letter-spacing:-.5px}
+.week li{min-height:300px}
+.wnote{flex:1;min-height:0;padding:18px 16px 12px}
+.wnote ul{display:flex;flex-direction:column;justify-content:space-evenly;height:100%;margin:0;padding:0;list-style:none}
+.wnote li{position:relative;padding-left:18px;font:14px/1.5 var(--ui-t);color:#1b2148}
+.wnote li::before{content:"";position:absolute;left:2px;top:7px;width:8px;height:8px;background:var(--sel);box-shadow:1px 1px 0 var(--dk)}
+
 </style>
 </head>
 <body>
@@ -866,6 +892,7 @@ b,strong,h2,h3{font-weight:400}
           <div id="week-wait" style="display:contents"></div>
           <ol class="week" id="week"></ol>
           <div class="box wnext" id="wnext"></div>
+          <div class="box wnote" id="wnote"></div>
           <p class="week-foot" id="week-foot"></p>
         </div>
         <div class="page" data-tab="달력">
@@ -1355,14 +1382,15 @@ function renderWeek(g, now) {
     else if (past && v) r += vod(v);
     else if (d.off) r += '<span class="zz2">zZ</span>';
     return `<li class="${d.off ? 'off' : ''} ${past ? 'past' : ''} ${isT ? 'today' : ''} ${d.date === liveDay ? 'live' : ''}">
-      <div class="dd"><b>${d.dow}</b><span>${pd(d.date)}</span></div>
-      <div><p class="ti" title="${esc(d.title)}">${esc(d.title)}</p>${!d.off && d.time ? `<p class="tm">${esc(d.time)}</p>` : ''}</div>
+      <div class="dd"><b>${d.dow}</b><span>${+d.date.slice(8)}</span></div>
+      ${d.off ? '<p class="ti">휴방</p>' : `<p class="tm">${esc(d.time || s.defaultTime || '오후 5시 언저리')}</p>${(() => { const t = v && (g.vods || []).find((x) => x.no === v.no)?.thumb; return t ? `<a class="wth" href="https://chzzk.naver.com/video/${v.no}" target="_blank" rel="noopener">${img(t.split('?')[0] + '?type=w300', '')}</a>` : ''; })()}<p class="ti" title="${esc(d.title)}">${esc(calShort(d.title))}</p>${withWho(d.title) ? `<p class="wh">w.${esc(withWho(d.title))}</p>` : ''}`}
       <div class="dr">${r}</div></li>`;
   }).join(''));
   { const far = (d) => { const n = dayDiff(today, d); return n <= 0 ? '오늘' : n === 1 ? '내일' : n === 2 ? '모레' : `${n}일 뒤`; };
     const nx = [S.current, S.upcoming].filter(Boolean).flatMap((x) => x.days.map((d) => ({ ...d, time: d.time || x.defaultTime || '오후 5시 언저리' }))).find((d) => !d.off && (d.date > today || (d.date === today && !doneToday(g, now))));
     const on = g.live?.on;
     set($('wnext'), nx ? `<h3>${on ? '지금 방송 중' : '다음 방송'}</h3><div class="wn-b"><div class="wn-d"><span>${nx.dow}요일</span><b>${pd(nx.date)}</b></div><div class="wn-t"><span class="wn-w">${on ? 'LIVE' : far(nx.date)} · ${esc(nx.time)}</span><p title="${esc(nx.title)}">${esc(nx.title)}</p>${nx.tags.length ? `<div class="tg">${nx.tags.map((t) => `<span class="chip${/합방/.test(t) ? ' k-collab' : ''}">${esc(t)}</span>`).join('')}</div>` : ''}</div></div>` : `<h3>다음 방송</h3><p class="wn-none">이번 일정표의 방송은 여기까지예요.</p>`); }
+  set($('wnote'), (s.notes || []).length ? `<h3>하구의 한마디</h3><ul>${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''); $('wnote').hidden = !(s.notes || []).length;
   $('week-foot').textContent = `방송시간 ${s.defaultTime || '오후 5시 언저리'} · 방송 일정표를 기반으로 작성됩니다`;
 }
 
