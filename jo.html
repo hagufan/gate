@@ -843,6 +843,87 @@ b,strong,h2,h3{font-weight:400}
 .wnote li{position:relative;padding-left:18px;font:14px/1.5 var(--ui-t);color:#1b2148}
 .wnote li::before{content:"";position:absolute;left:2px;top:7px;width:8px;height:8px;background:var(--sel);box-shadow:1px 1px 0 var(--dk)}
 
+/* ===================================================================
+   사용자 2026-12-08 8차: 전체가 심심함 → A 그림(95 아이콘·조랭이) 창 안으로, 색 강조, 그림 있는 소식
+   =================================================================== */
+/* 탭: 앞에 A의 95 아이콘 18px(원본 또는 2배), 고른 탭은 파랑으로 채움 */
+.tabs button{display:inline-flex;align-items:center;gap:6px}
+.tabs button::before{content:"";flex:none;width:18px;height:18px;background:center/18px 18px no-repeat;image-rendering:pixelated}
+.tabs button:nth-child(1)::before{background-image:url(assets/w9x/disp-s.png)}
+.tabs button:nth-child(2)::before{background-image:url(assets/w9x/sm-arrange.png)}
+.tabs button:nth-child(3)::before{background-image:url(assets/w9x/sm-cal.png)}
+.tabs button:nth-child(4)::before{background-image:url(assets/w9x/sm-yt.png)}
+.tabs button:nth-child(5)::before{background-image:url(assets/w9x/memo-s.png)}
+.tabs button:nth-child(6)::before{background-image:url(assets/w9x/photo-s.png)}
+.tabs button:nth-child(7)::before{background-image:url(assets/w9x/cheese-icon-s.png)}
+.tabs button.on{background:linear-gradient(180deg,#7f9cff,#5C7CFF);color:#fff}
+.tabs button.on::after{background:#5C7CFF}
+.panel{box-shadow:inset 0 3px 0 #5C7CFF,inset 1px 1px var(--sh),inset 2px 2px var(--hi),inset -1px -1px var(--dk),inset -2px -2px var(--sh)}
+
+/* 임시 조랭이 무리 (겨울판 조랭이 자리. 나중에 새로 그림) */
+.jortemp{position:absolute;left:0;top:540px;width:834px;height:66px;pointer-events:none;z-index:5}
+.jortemp i{position:absolute;top:0;width:58px;height:66px;background:url(assets/w9x/joraeng-pet.png) 0 0 no-repeat;image-rendering:pixelated}
+
+/* 진한 날짜 타일: 다음 방송, 오늘 탭 다가오는 방송 */
+.wn-d{background:linear-gradient(180deg,#7f9cff,#5C7CFF);box-shadow:inset -1px -1px var(--dk),inset 1px 1px #c9d6ff}
+.wn-d span,.wn-d b{color:#fff}
+
+/* 이번 주: 하구의 한마디는 여기에만 (오늘 탭에서는 뺌) */
+.page[data-tab="오늘"] #memo{display:none}
+
+/* 오늘 탭: 지난 방송 대신 새 글 + 새 팬아트 */
+.t-mid{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.tnews{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tn-posts,.tn-fan{display:flex;flex-direction:column;min-height:0;padding:18px 12px 12px}
+.tn-posts ul{flex:1;display:flex;flex-direction:column;margin:0;padding:2px;list-style:none;background:#fff;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
+.tn-posts li{flex:1;min-height:0;border-bottom:1px solid #e3e8f5}
+.tn-posts li:last-child{border:0}
+.tn-posts a{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:4px 8px;height:100%;padding:0 10px}
+.tn-posts .chip{grid-row:1/3;align-self:center}
+.tn-posts p{font:14px/1.3 var(--ui-t);color:#1b2148;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-posts .ag{font:12px var(--ui);color:#555d8a}
+.tn-posts a:hover{background:#eef4ff}
+.tn-posts a:hover p{color:var(--sel)}
+.tf{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.tf a{position:relative;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px #b8c6ee}
+.tf img{width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.3,1)}
+.tf a:hover img{transform:scale(1.08)}
+.tf .cp{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(180deg,transparent,rgba(16,20,56,.85));color:#fff;opacity:0;transition:opacity .2s}
+.tf a:hover .cp{opacity:1}
+.tf .cp p{font:12px/1.3 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tf .cp span{font:12px var(--ui);color:#c9d6ff}
+
+/* 영상: 썸네일 16:9 그대로(안 잘림), 칸 높이는 내용만큼 + 치지직 다시보기 줄 */
+.ylist{flex:none}
+.ylist a{padding:6px 6px 8px}
+.ylist .th{flex:none;aspect-ratio:16/9;height:auto}
+.ylist .th img{width:100%;height:100%;object-fit:cover}
+.vrow{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 12px 10px}
+.vl{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:center}
+.vl a{display:flex;gap:8px;align-items:center;min-width:0;padding:6px;background:#fff;box-shadow:inset 0 0 0 1px #b8c6ee;transition:transform .15s,box-shadow .15s}
+.vl a:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--sel),0 8px 14px rgba(29,35,80,.2)}
+.vl .th{flex:none;width:96px;aspect-ratio:16/9;overflow:hidden;background:#2a3050}
+.vl .th img{width:100%;height:100%;object-fit:cover}
+.vl .th.blank{display:grid;place-items:center;background:linear-gradient(180deg,#2b3a8f,#5C7CFF)}
+.jorph{display:block;width:29px;height:33px;background:url(assets/w9x/joraeng-pet-half.png) 0 0 no-repeat;image-rendering:pixelated}
+.vt{min-width:0}
+.vt p{font:12px/1.35 var(--ui);color:#1b2148;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vt span{display:block;margin-top:2px;font:12px var(--ui);color:#555d8a;white-space:nowrap}
+
+/* 하구 글: 사진 있는 글은 제목 앞 작은 썸네일 */
+.posts .pth{display:inline-block;vertical-align:middle;width:28px;height:28px;margin-right:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #b8c6ee}
+.posts .pth img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* 굿즈: 포스터 크게, 오른쪽 D-day 칸 빈 곳 없이 (95 진행 막대 + 임시 조랭이) */
+.goods{grid-template-columns:620px minmax(0,1fr);grid-template-rows:620px auto}
+.gposter{width:620px;height:620px}
+.gper{justify-content:center;gap:8px}
+.gper .gd{font:42px/1 var(--ui-t)}
+.gper::before{content:"";width:58px;height:66px;margin-bottom:6px;background:url(assets/w9x/joraeng-pet.png) -58px 0 no-repeat;image-rendering:pixelated}
+.gbar{display:block!important;position:relative;width:100%;height:20px;margin:6px 0 2px;background:#fff;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
+.gbar i{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px) * var(--p));background:repeating-linear-gradient(90deg,#5C7CFF 0 8px,transparent 8px 10px)}
+.gbar .grun{display:none}
+
 </style>
 </head>
 <body>
@@ -1355,7 +1436,10 @@ function renderToday(g, now) {
     const tag = last.href ? 'a' : 'div'; const nap = `<div class="nap">${joraeng('nap')}</div>`;
     lv = `<${tag} class="box lastv wide"${last.href ? ` href="${last.href}" target="_blank" rel="noopener"` : ''} title="${esc(last.title)}"><div class="th${last.thumb ? '' : ' blank'}">${last.thumb ? img(last.thumb.split('?')[0], '', ` data-alt="${esc(last.thumb)}"`) : nap}${last.href && last.thumb ? `<i>${I.play}</i>` : ''}</div><div class="ov"><h3>${last.href ? '지난 방송 · 다시보기' : '지난 방송'}</h3><p>${esc(last.title)}</p><span>${last.when}${last.href ? '' : ' · 다시보기는 곧 올라와요'}</span></div></${tag}>`;
   }
-  set($('lastv'), lv);
+  { const CHn = { '공지사항': ['k-notice', '공지'], '방송 일정표': ['k-sched', '일정표'] };
+    const ps = (g.hagu || []).slice(0, 8), fa = (g.fanart || []).slice(0, 4);
+    set($('lastv'), `<div class="tnews"><div class="box tn-posts"><h3>새 글</h3><ul>${ps.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CHn[x.menu] || ['k-diary'])[0]}">${(CHn[x.menu] || [, '일기장'])[1]}</span><p>${esc(x.title)}</p><span class="ag">${ago(x.at, now)}</span></a></li>`).join('')}</ul></div>
+      <div class="box tn-fan"><h3>새 팬아트</h3><div class="tf">${fa.map((f) => `<a href="${art(f.id)}" target="_top" title="${esc(f.title)} · ${esc(f.writer)}">${img(f.img.split('?')[0] + '?type=w300', f.title)}<div class="cp"><p>${esc(f.title)}</p><span>${esc(f.writer)}</span></div></a>`).join('')}</div></div></div>`); }
 }
 
 // ---------- 쪽 2: 이번 주 일정 (판단은 지금 대문과 같다) ----------
@@ -1449,14 +1533,20 @@ function renderYoutube(g, now) {
   const top = v[0];
   const changed = set($('yt'), `<div class="screen" id="screen" data-id="${esc(top.id)}">${img(`https://i.ytimg.com/vi/${top.id}/maxresdefault.jpg`, top.title, ` data-min="120" data-alt="https://i.ytimg.com/vi/${top.id}/hqdefault.jpg"`)}<button class="play" type="button" aria-label="재생"><i>${I.play}</i></button><div class="capt">${esc(top.title)}</div></div>
     <div class="ylist">${v.slice(1, 4).map((x) => `<a href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener" title="${esc(x.title)}"><div class="th">${img(`https://i.ytimg.com/vi/${x.id}/mqdefault.jpg`, x.title)}</div><p>${esc(x.title)}</p><span>${ago(x.publishedAt, now)}</span></a>`).join('')}</div>`);
+  { const vs = (g.vods || []).slice(0, 3); const hm = (s) => `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
+    if (vs.length && !$('vrow')) $('yt').insertAdjacentHTML('beforeend', `<div class="box vrow" id="vrow"><h3>치지직 다시보기</h3><div class="vl">${vs.map((v) => `<a href="https://chzzk.naver.com/video/${v.no}" target="_blank" rel="noopener" title="${esc(v.title)}"><div class="th${v.thumb ? '' : ' blank'}">${v.thumb ? img(v.thumb.split('?')[0] + '?type=w300', v.title) : '<i class="jorph"></i>'}</div><div class="vt"><p>${esc(v.title)}</p><span>${ago(v.publishedAt, now)} · ${hm(v.duration)}</span></div></a>`).join('')}</div></div>`); }
   if (changed) $('screen').querySelector('.play').onclick = () => { const s = $('screen'); s.innerHTML = `<iframe src="https://www.youtube.com/embed/${s.dataset.id}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="추천영상"></iframe>`; };
 }
 
 // ---------- 쪽 5, 6: 하구 글과 팬아트 ----------
 function renderNews(g, now) {
   const CH = { '공지사항': ['k-notice', '공지'], '방송 일정표': ['k-sched', '일정표'], '일기장': ['k-diary', '일기장'] };
-  const posts = (g.hagu || []).slice(0, 8);
-  set($('posts'), posts.length ? '<li class="bh"><span>말머리</span><span>제목</span><span>작성</span></li>' + posts.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CH[x.menu] || ['k-diary'])[0]}">${esc((CH[x.menu] || [, x.menu])[1])}</span><div class="tt"><p>${esc(x.title)}</p>${x.comments ? `<em class="cm">[${x.comments}]</em>` : ''}<span>${ago(x.at, now)}</span></div></a></li>`).join('')
+  const _seen = new Set((g.hagu || []).map((x) => x.id));
+  const _img = Object.fromEntries([...(g.diary || []), ...(g.notices || [])].filter((x) => x.img).map((x) => [x.id, x.img]));
+  const _all = [...(g.hagu || []), ...(g.notices || []).filter((x) => !_seen.has(x.id)).map((x) => ({ ...x, menu: '공지사항' }))];
+  const _pin = (x) => x.menu === '공지사항' ? 0 : x.menu === '방송 일정표' ? 1 : 2;
+  const posts = _all.map((x) => ({ ...x, img: x.img || _img[x.id] || null })).sort((a, b) => _pin(a) - _pin(b) || b.at - a.at).slice(0, 15);
+  set($('posts'), posts.length ? '<li class="bh"><span>말머리</span><span>제목</span><span>작성</span></li>' + posts.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CH[x.menu] || ['k-diary'])[0]}">${esc((CH[x.menu] || [, x.menu])[1])}</span><div class="tt"><p>${x.img ? `<i class="pth">${img(x.img.split('?')[0] + '?type=f100_100', '')}</i>` : ''}${esc(x.title)}</p>${x.comments ? `<em class="cm">[${x.comments}]</em>` : ''}<span>${ago(x.at, now)}</span></div></a></li>`).join('')
     : `<li class="empty" style="max-height:none;display:grid"><p>카페 글을 불러오지 못했어요.<br><a href="${CAFE}" target="_top">카페에서 보기</a></p></li>`);
   const fa = (g.fanart || []).slice(0, 8).map((f, i) => { const base = f.img.split('?')[0]; return `<a class="${i ? '' : 'big'}" href="${art(f.id)}" target="_top" title="${esc(f.title)} · ${esc(f.writer)}">${img(base + (i ? '?type=w300' : '?type=w740'), f.title, i ? '' : ` data-alt="${esc(base)}?type=w300"`)}<div class="cp"><p>${esc(f.title)}</p><span>${esc(f.writer)}</span></div></a>`; });
   if (fa.length) fa.push(`<a class="more" href="${FANART_BOARD}" target="_top"><span>팬아트<br>더보기</span>${I.go}</a>`);
@@ -1722,6 +1812,23 @@ setInterval(load, 60e3);
 setInterval(render, 20e3);
 document.fonts?.ready.then(() => { caps(); });
 addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; }), 1500));
+})();
+
+/* ===== 임시 조랭이 무리: 나중에 새로 그릴 자리 ===== */
+(function jorTemp() {
+  const gate = document.getElementById('gate'); if (!gate) return;
+  const SPOTS = [[470, 'idle', 0], [548, 'hop', 7], [626, 'idle', 21], [704, 'hopBlink', 3]];
+  const box = document.createElement('div'); box.className = 'jortemp'; box.setAttribute('aria-hidden', 'true');
+  gate.appendChild(box);
+  fetch('assets/w9x/joraeng-pet.json').then((r) => r.json()).then((J) => {
+    SPOTS.forEach(([x, clip, off]) => {
+      const el = document.createElement('i'); el.style.left = x + 'px'; box.appendChild(el);
+      const C = J.clips[clip]; let k = off % C.dur.length;
+      const show = () => { const f = C.start + k; el.style.backgroundPosition = `${-(f % J.cols) * J.fw}px ${-Math.floor(f / J.cols) * J.fh}px`; };
+      const tick = () => { show(); const d = C.dur[k] * 1.4; k = (k + 1) % C.dur.length; setTimeout(tick, d); };
+      tick();
+    });
+  }).catch(() => {});
 })();
 
 </script>
