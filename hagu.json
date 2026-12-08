@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-08T06:43:37.277Z",
+ "updatedAt": "2026-12-08T08:15:53.297Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12369,
+   "title": "오늘 방송도 6시 입니닷~",
+   "menu": "공지사항",
+   "at": 1796716338750,
+   "comments": 9,
+   "img": null
+  },
   {
    "id": 12346,
    "title": "싸인연습",
@@ -153,14 +161,6 @@
    "at": 1796328802440,
    "comments": 18,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%25EC%258D%25A8%25EB%25A9%2598%25EC%259D%25BC.png"
-  },
-  {
-   "id": 12240,
-   "title": "바조서 고마어 ㅇ////ㅇ",
-   "menu": "일기장",
-   "at": 1796328654710,
-   "comments": 14,
-   "img": null
   }
  ]
 }
