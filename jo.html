@@ -775,6 +775,33 @@ b,strong,h2,h3{font-weight:400}
 .wn-d{width:96px;height:96px}
 .wn-d b{font:28px/1 var(--ui-t)}
 
+/* ===================================================================
+   사용자 2026-12-08 5차: 하구 글은 상자 카드 말고 카페 게시판 목록처럼
+   흰 오목 목록 하나 + 머리줄 + 줄마다 가는 선, 줄이 남은 높이를 나눠 채움
+   =================================================================== */
+.posts{display:flex;flex-direction:column;gap:0;padding:2px;background:#fff;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
+.posts li,.posts li:first-child{flex:1;height:auto;max-height:none;min-height:0;border:0;border-bottom:1px solid #dfe6f7}
+.posts li:last-child{border-bottom:0}
+.posts li.bh{flex:none;display:grid;grid-template-columns:84px 1fr 76px;align-items:center;height:28px;padding:0 16px 0 12px;background:#eef3ff;border-bottom:1px solid #b8c6ee;font:12px/1 var(--ui);color:#555d8a}
+.posts li.bh span:first-child{text-align:center}
+.posts li.bh span:last-child{text-align:right}
+.posts a,.posts li:first-child a{display:grid;grid-template-columns:84px 1fr 76px;grid-template-rows:none;align-items:center;gap:0;height:100%;padding:0 16px 0 12px;background:none;box-shadow:none;transform:none}
+.posts a:hover{background:#eef4ff;transform:none;box-shadow:none}
+.posts .chip{grid-column:auto;grid-row:auto;justify-self:center}
+.posts .tt,.posts li:first-child .tt{display:contents}
+.posts .tt p,.posts li:first-child .tt p{grid-column:2;grid-row:1;align-self:center;display:block;padding-left:14px;font:28px/1.2 var(--ui-t);color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.posts a:has(.cm) .tt p{padding-right:44px}
+.posts .cm{grid-column:2;grid-row:1;justify-self:end;font:14px/1 var(--ui-t);font-style:normal;color:#ff4d6a}
+.posts .tt span,.posts li:first-child .tt span{grid-column:3;grid-row:1;justify-self:end;margin:0;font:12px/1 var(--ui);color:#555d8a}
+.posts a:hover .tt p{color:var(--sel)}
+/* 댓글 수는 제목 바로 뒤에 (카페 목록처럼) */
+.posts li.bh{grid-template-columns:84px 1fr 76px}
+.posts a,.posts li:first-child a{grid-template-columns:84px minmax(0,max-content) minmax(36px,1fr) 76px}
+.posts a:has(.cm) .tt p,.posts .tt p{padding-right:0}
+.posts .cm{grid-column:3;justify-self:start;margin-left:8px}
+.posts .tt span,.posts li:first-child .tt span{grid-column:4}
+.posts li.bh span:nth-child(2){padding-left:14px}
+
 </style>
 </head>
 <body>
@@ -1386,7 +1413,7 @@ function renderYoutube(g, now) {
 function renderNews(g, now) {
   const CH = { '공지사항': ['k-notice', '공지'], '방송 일정표': ['k-sched', '일정표'], '일기장': ['k-diary', '일기장'] };
   const posts = (g.hagu || []).slice(0, 8);
-  set($('posts'), posts.length ? posts.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CH[x.menu] || ['k-diary'])[0]}">${esc((CH[x.menu] || [, x.menu])[1])}</span><div class="tt"><p>${esc(x.title)}</p><span>${ago(x.at, now)}</span></div></a></li>`).join('')
+  set($('posts'), posts.length ? '<li class="bh"><span>말머리</span><span>제목</span><span>작성</span></li>' + posts.map((x) => `<li><a href="${art(x.id)}" target="_top" title="${esc(x.title)}"><span class="chip ${(CH[x.menu] || ['k-diary'])[0]}">${esc((CH[x.menu] || [, x.menu])[1])}</span><div class="tt"><p>${esc(x.title)}</p>${x.comments ? `<em class="cm">[${x.comments}]</em>` : ''}<span>${ago(x.at, now)}</span></div></a></li>`).join('')
     : `<li class="empty" style="max-height:none;display:grid"><p>카페 글을 불러오지 못했어요.<br><a href="${CAFE}" target="_top">카페에서 보기</a></p></li>`);
   const fa = (g.fanart || []).slice(0, 8).map((f, i) => { const base = f.img.split('?')[0]; return `<a class="${i ? '' : 'big'}" href="${art(f.id)}" target="_top" title="${esc(f.title)} · ${esc(f.writer)}">${img(base + (i ? '?type=w300' : '?type=w740'), f.title, i ? '' : ` data-alt="${esc(base)}?type=w300"`)}<div class="cp"><p>${esc(f.title)}</p><span>${esc(f.writer)}</span></div></a>`; });
   if (fa.length) fa.push(`<a class="more" href="${FANART_BOARD}" target="_top"><span>팬아트<br>더보기</span>${I.go}</a>`);
