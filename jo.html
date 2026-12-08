@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>조어게인 (v4 창 안쪽)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@latest/neodgm_pro/style.css">
 <style>
-/* 조어게인 대문 · 윈도우95판 시안 v4 — A 바탕화면의 '조어게인' 프로그램 창 안쪽 (jo.html). 창 안에는 창 모양(제목줄·ㅡ□× 단추) 없음
+/* 조어게인 대문 · 윈도우95판 시안 v3
    배치와 기능은 겨울판(B) 그대로(834×1483 판, 같은 자리·같은 쪽). 보이는 것만 A 대문(윈도우 95) 감성.
    색: A 대문의 창 색(--face #eef7ff, 그림자 #6f8fe6, 테두리 #2b3a8f, 선택 #5C7CFF)과 단추 라벤더(#ead8ff).
    글꼴: 갈무리. 굵은 글자는 Galmuri11 Bold를 12px의 배수(12·24·36·48)로만 써서 도트가 안 뭉개지게. */
@@ -58,11 +59,11 @@ b,strong,h2,h3{font-family:var(--b);font-weight:700}
 .brand small{display:block;font:700 12px/1 var(--b);letter-spacing:.08em;padding-left:3px;text-shadow:1px 1px 0 var(--dk)}
 .brand b{display:block;margin-top:5px;font:700 48px/1 var(--b);color:#fff;text-shadow:3px 3px 0 var(--dk),-1px -1px 0 var(--dk),1px -1px 0 var(--dk),-1px 1px 0 var(--dk)}
 .links{position:absolute;right:22px;top:20px;z-index:8;display:flex;gap:6px}
-.links a{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 4px;background:var(--bf);font:700 12px/1 var(--b);color:var(--bdk);white-space:nowrap;
+.links a{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 9px;background:var(--bf);font:700 12px/1 var(--b);color:var(--bdk);white-space:nowrap;
   box-shadow:inset -1px -1px var(--bdk),inset 1px 1px var(--bhi),inset -2px -2px var(--bsh),inset 2px 2px var(--blt),2px 2px 0 rgba(8,10,36,.35)}
-.links a img{width:36px;height:36px;image-rendering:pixelated}
+.links a img{width:18px;height:18px;image-rendering:pixelated}
 .links a:hover{background:#f1e6ff}
-.links a:active{box-shadow:inset -1px -1px var(--bhi),inset 1px 1px var(--bdk),inset -2px -2px var(--blt),inset 2px 2px var(--bsh);padding:1px 11px 0 5px}
+.links a:active{box-shadow:inset -1px -1px var(--bhi),inset 1px 1px var(--bdk),inset -2px -2px var(--blt),inset 2px 2px var(--bsh);padding:1px 11px 0 10px}
 .cap{display:none}
 
 /* ---------- 창 공통 ---------- */
@@ -178,7 +179,7 @@ a.event[href]{cursor:pointer}
 a.event[href]:hover span{text-decoration:underline}
 
 /* ---------- 상황판 ---------- */
-.pwin{left:24px;top:620px;width:786px;bottom:40px;z-index:6;display:flex;flex-direction:column}
+.pwin{left:24px;top:620px;width:786px;bottom:24px;z-index:6;display:flex;flex-direction:column}
 .tabs{display:flex;gap:2px;height:38px;padding:6px 4px 0;flex:none;position:relative;z-index:2}
 .tabs button{position:relative;flex:1;height:32px;margin-top:2px;background:var(--bf);font:700 12px/1 var(--b);color:var(--bdk);
   box-shadow:inset -1px 0 var(--bdk),inset 1px 1px var(--bhi),inset -2px 0 var(--bsh),inset 2px 2px var(--blt)}
@@ -421,13 +422,14 @@ a.lastv:hover .th i{background:#fff}
 .gbtns{flex:none;display:flex;gap:10px}
 img.broken{visibility:hidden}
 
-/* 상태 줄 (95 프로그램 창 맨 아래): 갱신 시각 */
-.sbar{position:absolute;left:0;right:0;bottom:0;height:26px;z-index:6;display:flex;gap:3px;padding:3px 3px 3px;background:var(--face);box-shadow:inset 0 1px var(--hi)}
-.sbar .sf{display:flex;align-items:center;padding:0 8px;font:12px/1 var(--b);color:var(--ink);white-space:nowrap;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi)}
-.sbar .grow{flex:1}
+/* 작업 표시줄 (맨 아래, 꾸밈 + 갱신 시각) */
+.foot{position:absolute;left:0;right:0;top:1449px;height:34px;z-index:6;display:flex;align-items:center;gap:6px;padding:3px 4px 2px;background:var(--bf);box-shadow:inset 0 1px var(--blt),inset 0 2px var(--bhi)}
+.startb{display:flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 6px;font:700 12px var(--b);color:var(--bdk);box-shadow:inset -1px -1px var(--bdk),inset 1px 1px var(--bhi),inset -2px -2px var(--bsh),inset 2px 2px var(--blt)}
+.startb img,.tray img{image-rendering:pixelated}
+.tray{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 6px;font:12px var(--b);color:var(--bdk);box-shadow:inset 1px 1px var(--bsh),inset -1px -1px var(--bhi)}
 
 /* ---------- 시안 미리보기 패널 (대문 바깥) ---------- */
-#demo{position:fixed;right:12px;bottom:40px;z-index:99;width:240px;max-height:calc(100vh - 24px);overflow:auto;padding:10px;background:var(--bf);font:12px/1.4 var(--b);color:var(--bdk);box-shadow:inset -1px -1px var(--bdk),inset 1px 1px var(--bhi),inset -2px -2px var(--bsh),inset 2px 2px var(--blt),3px 3px 0 rgba(0,0,0,.4)}
+#demo{position:fixed;right:12px;bottom:12px;z-index:99;width:240px;max-height:calc(100vh - 24px);overflow:auto;padding:10px;background:var(--bf);font:12px/1.4 var(--b);color:var(--bdk);box-shadow:inset -1px -1px var(--bdk),inset 1px 1px var(--bhi),inset -2px -2px var(--bsh),inset 2px 2px var(--blt),3px 3px 0 rgba(0,0,0,.4)}
 #demo h4{margin:8px 0 4px;font:700 12px var(--b)}
 #demo h4:first-child{margin-top:0}
 #demo .g{display:flex;flex-wrap:wrap;gap:3px}
@@ -440,6 +442,30 @@ img.broken{visibility:hidden}
 #demo.min .tg{margin:0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.jr.main{display:none}   /* 오른쪽 위 쭈랭이: 사용자 2026-12-08 '일단 치워' */
+
+/* ===== 사용자 2026-12-08 지적만 반영 ===== */
+/* 바로가기: 상자 없이 그림 + 이름 (바탕화면 아이콘처럼). 올리면 살짝 들리고 이름에 선택 색 */
+.links{right:16px;top:14px;gap:2px}
+.links a{flex-direction:column;gap:4px;width:62px;height:auto;padding:2px 0;background:none;box-shadow:none;color:#fff;font:12px/1 var(--b);text-shadow:1px 1px 0 var(--dk);transition:transform .15s}
+.links a img{width:36px;height:36px;filter:drop-shadow(2px 2px 0 rgba(29,35,80,.45))}
+.links a span{padding:2px 4px}
+.links a:hover{background:none;transform:translateY(-3px)}
+.links a:hover span{background:var(--sel);text-shadow:none}
+.links a:active{box-shadow:none;padding:2px 0;transform:translateY(-1px)}
+/* 커서 올리면 들리고 테두리 진해지고 그림자 */
+.upn li,.ylist a,.posts a,.cal .on,.fan a,.gposter,a.event{transition:transform .15s,box-shadow .15s,background .15s}
+.upn li:hover,.ylist a:hover,.cal .on:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px var(--sel),0 8px 14px rgba(29,35,80,.25)}
+/* 팬아트·영상 그림: 커서 올리면 확대 + 아래 그라데이션 위로 글 */
+.fan a{transition:transform .15s,box-shadow .15s}
+.fan a:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px var(--sel),0 8px 14px rgba(29,35,80,.3);background:#fff}
+.fan img,.ylist .th img,.lastv .th img,.gposter img{transition:transform .4s cubic-bezier(.2,.7,.3,1)}
+.fan a:hover img,.ylist a:hover .th img,a.lastv:hover .th img,.gposter:hover img{transform:scale(1.08)}
+.fan .cp{left:3px;right:3px;bottom:3px;padding:28px 10px 8px;background:linear-gradient(180deg,transparent,rgba(16,20,56,.85));box-shadow:none;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.fan a.big .cp,.fan a:hover .cp{transform:none}
+.fan .cp p{color:#fff}
+.fan .cp span{color:#cfd9ff}
 
 </style>
 </head>
@@ -520,8 +546,7 @@ img.broken{visibility:hidden}
   <button class="nav prev" id="prev" type="button" aria-label="앞쪽"><svg viewBox="0 0 16 16"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button>
   <button class="nav next" id="next" type="button" aria-label="다음 쪽"><svg viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button>
 
-  <!-- 상태 줄 (창 아래, 95 프로그램의 상태 표시줄): 갱신 시각 -->
-  <footer class="sbar"><span class="sf grow" id="sbar-l">조어게인</span><span class="sf" id="stamp"></span></footer>
+
 </div>
 </div>
 
@@ -750,7 +775,7 @@ const SNOWMAN = '';
 // ---------- 무대: 한 번만 만드는 것 ----------
 const gate = $('gate');
 function stage() {
-  $('links').innerHTML = LINKS.map(([href, label, target, icon]) => `<a href="${href}" target="${target}" rel="noopener" title="${label}"><img src="assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}-s.png" width="36" height="36" alt="">${label}</a>`).join('');
+  $('links').innerHTML = LINKS.map(([href, label, target, icon]) => `<a href="${href}" target="${target}" rel="noopener" title="${label}"><img src="assets/w9x/i-${{ chzzk: 'chzzk', yt: 'yt', x: 'x', fan: 'fansim', cal: 'cal' }[icon]}-s.png" width="36" height="36" alt=""><span>${label}</span></a>`).join('');
   $('yt-ch').href = YT_CH;
   // 별: 작은 점과 네 갈래 반짝임(하구 머리 장식의 별 모양)
   const r = rng(506); let s = '';
@@ -1251,7 +1276,7 @@ function render() {
   // 맨 위 '일정표' 바로가기: 이번 주 예쁜 일정표가 올라와 있으면 그 글로, 없으면 일정표 게시판으로
   const sl = $('links').querySelector('a[title="일정표"]'); if (sl) sl.href = g.schedule?.pretty ? art(g.schedule.pretty.id) : SCHED_BOARD;
   if (!$('screen') || !$('screen').querySelector('iframe')) renderYoutube(g, now);
-  $('stamp').textContent = `${SAMPLE ? '예시 데이터 · ' : ''}${md(Date.parse(g.updatedAt))} ${hm(Date.parse(g.updatedAt))} 기준`;
+  if ($('stamp')) $('stamp').textContent = `${SAMPLE ? '예시 데이터 · ' : ''}${md(Date.parse(g.updatedAt))} ${hm(Date.parse(g.updatedAt))} 기준`;
   pvSync(g, S);
   go(cur); caps();   // 쪽이 생기거나 사라지면 이름표 너비가 바뀌므로, 쌓인 눈은 그 뒤에 다시 잰다
   VIEW = { g, now };
