@@ -3262,7 +3262,22 @@ let noT; $('donCancel').addEventListener('click', e => {
     spawn('still'); const js = surfaces().filter((q) => q.id.startsWith('jo-') && q.r - q.l > 60), vis = js.filter((q) => q.y > 60 && q.y < innerHeight - 60);   /* 등장 자리 랜덤 (사용자 2026-12-09) — 처음 화면에 보이는 상자 중 하나, 그 위 아무 데나 */
     const pool = vis.length ? vis : js, s = pool[Math.floor(Math.random() * pool.length)];
     pet.mode = 'roam'; pet.behind = false; pet.surf = null; pet.act = null; pet.homing = false;
-    if (s) { pet.x = s.l + 20 + (s.r - s.l - 40) * Math.random(); pet.y = s.y - 120 - Math.random() * 60; } fall(); })(0);
+    /* 등장: 화면 밖 랜덤한 곳에서 랜덤한 방식·속도로 (사용자 2026-12-09 '뿅 말고 화면 밖에서, 점프·돌아다니듯·떨어지며 등등, 속도·범위도 랜덤').
+       알림 영역 쭈랭이 아이콘은 spawn 순간 켜짐 (D에 #pet이 생기면 sync) */
+    const W = D.clientWidth, R = (a, b) => a + Math.random() * (b - a), side = Math.random() < .5 ? -1 : 1;
+    const way = Math.random();   /* 작업 표시줄은 대문 맨 아래(첫 화면 밖)라 거기로 걸어 들어오면 안 보임 → 첫 화면에 보이는 상자로만 */
+    if (!s) { pet.x = R(60, W - 60); pet.y = -PH(); fall(); return; }
+    const tx = s.l + 20 + (s.r - s.l - 40) * Math.random();
+    /* 고른 상자에만 착지하는 비행 (지나가는 길의 다른 상자·화면 위 창 테두리에 걸리지 않게). 중력 0.55/프레임 = 평소 떨어지기와 같음 */
+    const fly = (x0, y0, vy0) => { const fr = (-vy0 + Math.sqrt(vy0 * vy0 + 4 * .275 * (s.y - y0))) / (2 * .275), vx = (tx - x0) / fr;
+      pet.x = x0; pet.y = y0; pet.surf = null; pet.dir = vx >= 0 ? 1 : -1; pet.cancelLift = true;
+      pet.act = { type: 'fn', vy: vy0, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
+        b.vy += .55 * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
+        if (b.vy > 0 && pet.y >= s.y) { pet.y = s.y; pet.x = tx; pet.surf = s.id; pet.sl = null; land(decide); } } }; };
+    if (way < .4) return fly(tx + R(-120, 120), -PH() - R(0, 260), R(0, 4));   // ① 떨어지며: 화면 위 밖에서, 곧게~조금 비스듬히
+    /* ② 옆 화면 밖에서: 낮고 빠르게 휙(대시) ~ 높은 포물선 점프까지 랜덤 */
+    const dash = Math.random() < .4;
+    fly(side < 0 ? -PW() : W + PW(), Math.max(-PH() * 2, s.y - (dash ? R(20, 90) : R(80, 300))), -(dash ? R(1.5, 4.5) : R(6, 14))); })(0);
   window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape, sideTarget, sideGo, flyTarget, flyGo, fetchPhoto });   // 개발 확인용
   window.joraengTest = kind => {
     if (!pet) { if (locked) return; spawn(); if (!pet) return; }
@@ -5793,7 +5808,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209182834');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209183542');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
