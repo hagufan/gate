@@ -2,6 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+(function freezeKit() { const W = window, q = [], sT = W.setTimeout.bind(W), sI = W.setInterval.bind(W), rA = W.requestAnimationFrame.bind(W), pn = performance.now.bind(performance);
+  let off = 0, at = 0; W.__frz = false;
+  performance.now = () => (W.__frz ? at : pn()) - off;
+  W.setTimeout = function (f, ms, ...a) { if (typeof f !== 'function') return sT(f, ms, ...a); return sT(function () { if (W.__frz) { q.push(() => f.apply(W, a)); return; } f.apply(W, a); }, ms); };
+  W.setInterval = function (f, ms, ...a) { if (typeof f !== 'function') return sI(f, ms, ...a); return sI(function () { if (!W.__frz) f.apply(W, a); }, ms); };
+  W.requestAnimationFrame = function (f) { return rA(function () { if (W.__frz) { q.push(() => W.requestAnimationFrame(f)); return; } f(performance.now()); }); };
+  W.__freeze = (on) => { on = !!on; if (on === W.__frz) return; if (on) { at = pn(); W.__frz = true; document.documentElement.classList.add('frz'); }
+    else { off += pn() - at; W.__frz = false; document.documentElement.classList.remove('frz'); q.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); } };
+  const st = document.createElement('style'); st.textContent = 'html.frz *:not(#shutw):not(#shutw *):not(#shutOff):not(#shutOff *):not(#shutDim){animation-play-state:paused !important}'; (document.head || document.documentElement).appendChild(st);
+})();
+</script>
 <title>(v4 시안) (기능 테스트) 하구 카페 대문 시안 · 윈도우 95 + 굿즈 그림 바탕</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
@@ -577,7 +589,7 @@
   #fitw .fw-lk { display: flex; align-items: center; gap: 14px; margin-top: 8px; } #fitw .fw-lk label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
-html, body { margin: 0 !important; padding: 0 !important; overflow: hidden; } #desktop { margin: 0 !important; }
+html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
 </style>
 </head>
 <body>
@@ -861,7 +873,7 @@ html, body { margin: 0 !important; padding: 0 !important; overflow: hidden; } #d
   </div>
   <!-- 진짜 종료 누르면 (사용자 2026-12-05): 흰 화면에 하구(라이브2D 캡처) + 빨간 궁서체 '어디가 쭈랭아'. 누르면 다시 켜짐 -->
   <div id="shutOff" class="win raise act" style="display:none">   <!-- 사용자: 화면 가득 말고 가운데 창으로 -->
-    <div class="title"><span class="tt">JO AGAIN</span><span class="cb btn gap" data-s="close"></span></div>
+    <div class="title"><span class="tt">못가</span><span class="cb btn gap" data-s="close"></span></div>
     <div class="in sunk"><p>어디가 쭈랭아</p><img src="assets/shutdown-hagu.webp?v=1205b" alt=""></div>
     <div class="dbtns"><span class="pbtn btn" id="offOk">...네</span></div>
   </div>
@@ -1164,7 +1176,7 @@ $('donIc').addEventListener('click', e => {
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect()); }
   else if (w.dataset.min) restore(w); else activate(w);
 });
-$('don').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) closeWin($('don')); });
+$('don').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) $('donCancel').click(); });
 /* 하구 달리기 창도 같은 방식: '게임' 아이콘으로 켜고, X로 끄면 아이콘으로 날아감 */
 $('gameIc').addEventListener('click', e => {   // GAME.exe = 게임 고르는 창
   e.preventDefault(); const w = $('gsel'); if (flying) return;
@@ -1917,7 +1929,8 @@ Promise.all(['memo-hover.png?v=1204s', 'gamepad-press.png?v=1207g', 'photos-fold
   $('sdNo').addEventListener('click', hide); W.querySelector('.cb[data-s=close]').addEventListener('click', hide);
   const center = w => { w.style.visibility = 'hidden'; w.style.display = '';
     const dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width, vt = Math.max(0, -dr.top * k), vh = Math.min(innerHeight * k, D.offsetHeight);   // 지금 보이는 화면 한가운데 (대문이 줄어 보일 때도)
-    w.style.top = Math.round(Math.max(0, Math.min(D.offsetHeight - w.offsetHeight - 40, vt + (vh - w.offsetHeight) / 2))) + 'px'; w.style.visibility = ''; };
+    w.style.top = Math.round(Math.max(0, Math.min(D.offsetHeight - w.offsetHeight - 40, vt + (vh - w.offsetHeight) / 2))) + 'px'; w.style.visibility = '';
+    document.querySelectorAll('.win').forEach((x) => x.classList.toggle('act', x === w)); };
   $('sdYes').addEventListener('click', () => {
     W.style.display = 'none'; center(off);                             // 그늘은 그대로, 가운데에 '어디가 쭈랭아' 창
     off.querySelectorAll('p, img').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
@@ -2451,6 +2464,12 @@ let noT; $('donCancel').addEventListener('click', e => {
       const best = segs.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0];
       if (best && best[1] - best[0] >= 50) out.push({ id: w.id, l: best[0], r: best[1], y, ox: w.offsetLeft, el: w });
     });
+    { const V = document.getElementById('video'), F = document.getElementById('joFrame');   // 조어게인 창 안: 상태 카드·D-day 띠·하구.txt·탭 줄·일정 판·오늘 카드 윗변
+      if (V && F && !V.dataset.min && !V.dataset.closed && getComputedStyle(V).display !== 'none') { try { const d = F.contentDocument, fr = F.getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
+        [['card', '#card', 170], ['event', '#event', 0], ['bubble', '#bubble', 0], ['tabs', '.tabs', 0], ['panel', '#panel', 0], ['tday', '#tday', 0]].forEach(([n, q, cut]) => { const e = d && d.querySelector(q); if (!e) return; const r = e.getBoundingClientRect();
+          if (r.width < 60 || r.height < 10 || getComputedStyle(e).display === 'none' || r.top < 0 || r.top > fr.height - 20) return;
+          const l = (fr.left - dr.left) * k + r.left + 6 + cut, rr = (fr.left - dr.left) * k + r.right - 6; if (rr - l < 50) return;
+          out.push({ id: 'jo-' + n, l, r: rr, y: (fr.top - dr.top) * k + r.top, ox: (fr.left - dr.left) * k + r.left }); }); } catch (e) {} } }
     if (pet && pet.homing) { const [hx, hy] = homeXY(); out.push({ id: 'home', l: hx - 40, r: hx + 40, y: hy }); }   // 집 가는 중엔 아이콘 자리에 내려앉을 수 있음
     return out;
   }
@@ -3227,6 +3246,12 @@ let noT; $('donCancel').addEventListener('click', e => {
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 조랭이를 꺼내서 알맞은 창 옆에 데려다 놓고 바로 함
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 순간이동 없이 '하고 싶음'만 걸어 둠 → 조랭이가 돌아다니다 할 수 있는 자리가 되면 바로 함 (30초 안)
   // (사용자: 버튼 누르면 순간이동함 → 원래 움직임대로 가서 하게)
+  /* v4: 처음부터 켜진 상태 — 조어게인 창 안 상태 카드 위로 톡 떨어져서 놂 (사용자 2026-12-09 '시작하자마자 조랭이 exe는 기본이 켜진 상태로') */
+  (function autoOut(n) { if (!M || !document.getElementById('joFrame').contentDocument || !document.getElementById('joFrame').contentDocument.getElementById('card')) return n < 100 && setTimeout(() => autoOut(n + 1), 200);
+    if (pet || locked || J.classList.contains('binned')) return;
+    spawn('still'); const s = surfaces().find((q) => q.id === 'jo-card') || surfaces().find((q) => q.id.startsWith('jo-'));
+    pet.mode = 'roam'; pet.behind = false; pet.surf = null; pet.act = null; pet.homing = false;
+    if (s) { pet.x = s.l + (s.r - s.l) * .6; pet.y = s.y - 140; } fall(); })(0);
   window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape, sideTarget, sideGo, flyTarget, flyGo, fetchPhoto });   // 개발 확인용
   window.joraengTest = kind => {
     if (!pet) { if (locked) return; spawn(); if (!pet) return; }
@@ -5986,5 +6011,64 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     show(SW, from); fill(); }
 })();
 </script>
-</body>
+
+<script>
+/* ===== v4: 기능 테스트 판 하나로 (사용자 2026-12-09 '왜 기능 테스트가 두 곳이야'): 조어게인 창 안 '시안 미리보기'(#demo) 단추를 바깥 판(#pick)으로 옮겨 붙이고,
+   판은 대문 바로 오른쪽 옆에 고정 → 스크롤해도 따라다니고 대문을 안 가림. 단추를 누르면 안쪽 원래 단추를 대신 눌러 줌 ===== */
+(function onePick() {
+  const P = document.getElementById('pick'), f = document.getElementById('joFrame'); if (!P || !f) return;
+  const st = document.createElement('style'); st.textContent = '#pick { left: 840px !important; right: auto !important; top: 12px !important; } #pick .jsec > b { display: block; margin: 10px 0 2px; color: #5a3fb0; }';
+  document.head.appendChild(st);
+  let box = null, mo = null;
+  const build = () => { const d = f.contentDocument, dm = d && d.getElementById('demo'); if (!dm) return;
+    dm.style.display = 'none';
+    if (!box) { box = document.createElement('div'); box.className = 'jsec'; P.querySelector('.pnote') ? P.querySelector('.pnote').after(box) : P.appendChild(box); }
+    let html = '<b>대문 시안 미리보기</b>', rows = [], cur = null;
+    [...dm.children].forEach((e) => { if (e.matches('button.tg')) return;
+      if (e.tagName === 'H4') { cur = { h: e.textContent, bs: [] }; rows.push(cur); }
+      else if (e.querySelectorAll('button').length && !e.matches('.g')) { const lb = [...e.childNodes].find((n) => n.nodeType === 1 ? n.tagName !== 'BUTTON' && !n.querySelector('button') && n.textContent.trim() : n.textContent.trim()); cur = { h: lb ? lb.textContent.trim() : '', bs: [...e.querySelectorAll('button')] }; rows.push(cur); }
+      else if (e.querySelectorAll('button').length) { if (!cur) { cur = { h: '', bs: [] }; rows.push(cur); } cur.bs.push(...e.querySelectorAll('button')); } });
+    box.innerHTML = html; box.__src = [];
+    rows.forEach((r) => { const row = document.createElement('div'); row.className = 'prow'; if (r.h) { const s = document.createElement('span'); s.textContent = r.h; row.appendChild(s); }
+      r.bs.forEach((o) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o.textContent; x.classList.toggle('on', o.classList.contains('on'));
+        x.addEventListener('click', (ev) => { ev.stopPropagation(); o.click(); }); row.appendChild(x); box.__src.push([o, x]); });
+      box.appendChild(row); });
+    if (mo) mo.disconnect(); mo = new MutationObserver(() => { (box.__src || []).forEach(([o, x]) => { x.classList.toggle('on', o.classList.contains('on')); x.textContent = o.textContent; }); });
+    mo.observe(dm, { attributes: true, subtree: true, attributeFilter: ['class'], childList: true, characterData: true }); };
+  f.addEventListener('load', () => setTimeout(build, 300)); setTimeout(build, 300);
+})();
+/* ===== v4: 하구.txt 하나로 (사용자 2026-12-09 '바탕화면 하구.txt를 조어게인의 하구.txt로 통합').
+   바탕화면 아이콘·시작 메뉴·작업 표시줄의 하구.txt = 조어게인 창 안 하구.txt(#bubble). 바탕화면 메모장 창(#note)은 안 씀 ===== */
+(function noteOne() {
+  const f = document.getElementById('joFrame'), T = document.querySelector('#taskbar .task[data-w=note]'), I = document.getElementById('noteIc'), N = document.getElementById('note');
+  if (N) { N.dataset.closed = '1'; N.style.display = 'none'; }
+  const B = () => { try { return f.contentDocument && f.contentDocument.getElementById('bubble'); } catch (e) { return null; } };
+  const sync = () => { const b = B(); if (!T) return; const open = !!b && !b.classList.contains('closed'), min = !!b && b.classList.contains('min');
+    T.style.display = open || min ? '' : 'none'; T.classList.toggle('on', open); T.classList.toggle('btn', !open); };
+  const show = () => { const b = B(); if (!b) return; const v = document.getElementById('video'); if (v && v.dataset.min && window.restore) restore(v); b.classList.remove('closed', 'min'); sync(); };
+  if (I) I.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show(); }, true);
+  if (T) T.addEventListener('click', (e) => { e.stopImmediatePropagation(); const b = B(); if (!b) return; if (b.classList.contains('closed')) show(); else { b.classList.add('closed', 'min'); sync(); } }, true);
+  let mo = null; const hook = () => { const b = B(); if (!b) return; if (mo) mo.disconnect(); mo = new MutationObserver(sync); mo.observe(b, { attributes: true, attributeFilter: ['class'] }); sync(); };
+  /* 창 모양 똑같이 (사용자 2026-12-09 '창들은 똑같이'): 바탕화면 하구.txt 창(#note)의 제목줄·메뉴줄을 계산된 모양 그대로 복사해서 넣음 */
+  const deco = () => { const b = B(); if (!b || !N || b.__title) return; const d = b.ownerDocument;
+    const was = [N.style.display, N.style.visibility, N.className]; N.style.display = 'block'; N.style.visibility = 'hidden'; N.classList.add('act');
+    const SKIP = /^(width|inline-size|min-width|max-width|min-inline-size|max-inline-size|position|left|top|right|bottom|inset.*|z-index|visibility)$/;
+    const copy = (src, keepW) => { const out = d.importNode(src, true);
+      const walk = (s, o, top) => { const c = getComputedStyle(s); let st = ''; for (const p of c) { if (p.startsWith('--') || (SKIP.test(p) && (top || !keepW || /^(position|left|top|right|bottom|inset.*|z-index|visibility)$/.test(p)))) continue; st += p + ':' + c.getPropertyValue(p) + ';'; } o.setAttribute('style', st); o.removeAttribute('id');
+        [...s.children].forEach((k, i) => o.children[i] && walk(k, o.children[i], false)); };
+      walk(src, out, true); return out; };
+    const t = copy(N.querySelector('.title'), true), m = copy(N.querySelector('.menu'), true);
+    const tt = t.querySelector('.tt'); if (tt) { tt.style.width = ''; tt.style.flex = '1 1 auto'; }
+    N.style.display = was[0]; N.style.visibility = was[1]; N.className = was[2];
+    t.classList.add('ntitle'); m.classList.add('nmenu'); b.__title = t; b.__menu = m; b.classList.add('nwin'); b.__deco && b.__deco(); };
+  f.addEventListener('load', () => setTimeout(deco, 50)); setTimeout(deco, 50);
+  f.addEventListener('load', hook); hook(); sync();
+})();
+</script>
+<script>
+/* 종료 그늘(#shutDim)이 보이면 바깥과 조어게인 창 안을 모두 얼림, 없어지면 풀림 */
+(function freezeOnShut() { const dim = document.getElementById('shutDim'), f = document.getElementById('joFrame'); if (!dim) return;
+  const set = () => { const on = getComputedStyle(dim).display !== 'none'; window.__freeze && window.__freeze(on); try { f.contentWindow.__freeze && f.contentWindow.__freeze(on); } catch (e) {} };
+  new MutationObserver(set).observe(dim, { attributes: true, attributeFilter: ['style', 'class'] }); })();
+</script></body>
 </html>

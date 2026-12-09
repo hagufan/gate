@@ -2,6 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+(function freezeKit() { const W = window, q = [], sT = W.setTimeout.bind(W), sI = W.setInterval.bind(W), rA = W.requestAnimationFrame.bind(W), pn = performance.now.bind(performance);
+  let off = 0, at = 0; W.__frz = false;
+  performance.now = () => (W.__frz ? at : pn()) - off;
+  W.setTimeout = function (f, ms, ...a) { if (typeof f !== 'function') return sT(f, ms, ...a); return sT(function () { if (W.__frz) { q.push(() => f.apply(W, a)); return; } f.apply(W, a); }, ms); };
+  W.setInterval = function (f, ms, ...a) { if (typeof f !== 'function') return sI(f, ms, ...a); return sI(function () { if (!W.__frz) f.apply(W, a); }, ms); };
+  W.requestAnimationFrame = function (f) { return rA(function () { if (W.__frz) { q.push(() => W.requestAnimationFrame(f)); return; } f(performance.now()); }); };
+  W.__freeze = (on) => { on = !!on; if (on === W.__frz) return; if (on) { at = pn(); W.__frz = true; document.documentElement.classList.add('frz'); }
+    else { off += pn() - at; W.__frz = false; document.documentElement.classList.remove('frz'); q.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); } };
+  const st = document.createElement('style'); st.textContent = 'html.frz *:not(#shutw):not(#shutw *):not(#shutOff):not(#shutOff *):not(#shutDim){animation-play-state:paused !important}'; (document.head || document.documentElement).appendChild(st);
+})();
+</script>
 <base href="https://hagufan.github.io/gate/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>조어게인 (겨울판 + 95 스킨 시안)</title>
@@ -1716,6 +1728,29 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 /* 맞춘 그림 크기를 칸 크기(cqw/cqh)로 계산하려고 그림 칸을 크기 기준 상자로 */
 .tday .gimg:not(.gicon),.calpop .gimg:not(.gicon),.grp > .gimg:not(.gicon){container-type:size}
 
+/* 하구.txt = 바탕화면 하구.txt와 합친 한 프로그램 (사용자 2026-12-09): 제목줄에 95처럼 _ □ ×. 단추 자리는 build.py noteWin */
+.bubble::before{--nb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='19' shape-rendering='crispEdges'%3E%3Cpath fill='%233a2f6b' d='M0 0h22v19h-22z'/%3E%3Cpath fill='%23ffffff' d='M0 0h21v18h-21z'/%3E%3Cpath fill='%23a98bd6' d='M1 1h20v17h-20z'/%3E%3Cpath fill='%23f4eaff' d='M1 1h19v16h-19z'/%3E%3Cpath fill='%23ead8ff' d='M2 2h18v15h-18z'/%3E%3Cpath fill='%232a64c9' d='M6 12h8v2h-8z'/%3E%3C/svg%3E");--mb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='19' shape-rendering='crispEdges'%3E%3Cpath fill='%233a2f6b' d='M0 0h22v19h-22z'/%3E%3Cpath fill='%23ffffff' d='M0 0h21v18h-21z'/%3E%3Cpath fill='%23a98bd6' d='M1 1h20v17h-20z'/%3E%3Cpath fill='%23f4eaff' d='M1 1h19v16h-19z'/%3E%3Cpath fill='%23ead8ff' d='M2 2h18v15h-18z'/%3E%3Cpath fill='%232a64c9' d='M5 4h12v2h-12z'/%3E%3Cpath fill='%232a64c9' d='M5 6h1v8h-1z'/%3E%3Cpath fill='%232a64c9' d='M16 6h1v8h-1z'/%3E%3Cpath fill='%232a64c9' d='M5 13h12v1h-12z'/%3E%3C/svg%3E");background:var(--xb) right 3px center/22px 19px no-repeat,var(--mb) right 27px center/22px 19px no-repeat,var(--nb) right 49px center/22px 19px no-repeat,var(--tbar) !important}
+.bubble.pn::before{--nb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='19' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M0 0h22v19h-22z'/%3E%3Cpath fill='%233a2f6b' d='M0 0h21v18h-21z'/%3E%3Cpath fill='%23f4eaff' d='M1 1h20v17h-20z'/%3E%3Cpath fill='%23a98bd6' d='M1 1h19v16h-19z'/%3E%3Cpath fill='%23ead8ff' d='M2 2h18v15h-18z'/%3E%3Cpath fill='%232a64c9' d='M7 13h8v2h-8z'/%3E%3C/svg%3E")}
+.bubble.pm::before{--mb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='19' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M0 0h22v19h-22z'/%3E%3Cpath fill='%233a2f6b' d='M0 0h21v18h-21z'/%3E%3Cpath fill='%23f4eaff' d='M1 1h20v17h-20z'/%3E%3Cpath fill='%23a98bd6' d='M1 1h19v16h-19z'/%3E%3Cpath fill='%23ead8ff' d='M2 2h18v15h-18z'/%3E%3Cpath fill='%232a64c9' d='M6 5h12v2h-12z'/%3E%3Cpath fill='%232a64c9' d='M6 7h1v8h-1z'/%3E%3Cpath fill='%232a64c9' d='M17 7h1v8h-1z'/%3E%3Cpath fill='%232a64c9' d='M6 14h12v1h-12z'/%3E%3C/svg%3E")}
+/*없앰*/.bubble.zz-max::before{--mb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='19' shape-rendering='crispEdges'%3E%3Cpath fill='%233a2f6b' d='M0 0h22v19h-22z'/%3E%3Cpath fill='%23ffffff' d='M0 0h21v18h-21z'/%3E%3Cpath fill='%23a98bd6' d='M1 1h20v17h-20z'/%3E%3Cpath fill='%23f4eaff' d='M1 1h19v16h-19z'/%3E%3Cpath fill='%23ead8ff' d='M2 2h18v15h-18z'/%3E%3Cpath fill='%232a64c9' d='M8 3h9v2h-9z'/%3E%3Cpath fill='%232a64c9' d='M8 5h1v2h-1z'/%3E%3Cpath fill='%232a64c9' d='M16 5h1v6h-1z'/%3E%3Cpath fill='%232a64c9' d='M12 10h5v1h-5z'/%3E%3Cpath fill='%232a64c9' d='M5 7h9v2h-9z'/%3E%3Cpath fill='%232a64c9' d='M5 9h1v5h-1z'/%3E%3Cpath fill='%232a64c9' d='M13 9h1v5h-1z'/%3E%3Cpath fill='%232a64c9' d='M5 13h9v1h-9z'/%3E%3C/svg%3E")}
+/*없앰*/.bubble.zz-max.pm::before{--mb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='19' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M0 0h22v19h-22z'/%3E%3Cpath fill='%233a2f6b' d='M0 0h21v18h-21z'/%3E%3Cpath fill='%23f4eaff' d='M1 1h20v17h-20z'/%3E%3Cpath fill='%23a98bd6' d='M1 1h19v16h-19z'/%3E%3Cpath fill='%23ead8ff' d='M2 2h18v15h-18z'/%3E%3Cpath fill='%232a64c9' d='M9 4h9v2h-9z'/%3E%3Cpath fill='%232a64c9' d='M9 6h1v2h-1z'/%3E%3Cpath fill='%232a64c9' d='M17 6h1v6h-1z'/%3E%3Cpath fill='%232a64c9' d='M13 11h5v1h-5z'/%3E%3Cpath fill='%232a64c9' d='M6 8h9v2h-9z'/%3E%3Cpath fill='%232a64c9' d='M6 10h1v5h-1z'/%3E%3Cpath fill='%232a64c9' d='M14 10h1v5h-1z'/%3E%3Cpath fill='%232a64c9' d='M6 14h9v1h-9z'/%3E%3C/svg%3E")}
+.bubble.closed{display:none !important}   /* 닫힘이 위의 display:flex !important에 눌려 안 닫히던 것 */
+.bubble.closed{display:none !important}
+/* 하구.txt 틀 = 바탕화면 하구.txt 창(#note)과 똑같이: 바깥 흰 줄 + 진한 그림자 + 95 두 겹 테두리, 글 칸은 오목한 두 겹 (사용자 2026-12-09 '창의 틀 테두리가 다름') */
+.bubble{background:#eef7ff !important;box-shadow:inset -1px -1px #2b3a8f,inset 1px 1px #f6fbff,inset -2px -2px #6f8fe6,inset 2px 2px #fff,0 0 0 1px #fff,4px 4px 0 1px rgba(8,10,36,.55) !important}
+.bubble:not(:has(small)) > p{box-shadow:inset -1px -1px #fff,inset 1px 1px #6f8fe6,inset -2px -2px #f6fbff,inset 2px 2px #2b3a8f !important}
+.bubble small{box-shadow:inset -1px 0 #fff,inset 1px 1px #6f8fe6,inset -2px 0 #f6fbff,inset 2px 2px #2b3a8f !important;padding-left:9px !important}
+.bubble small + p{box-shadow:inset -1px -1px #fff,inset 1px 0 #6f8fe6,inset -2px -2px #f6fbff,inset 2px 0 #2b3a8f !important;padding-left:9px !important}
+.bubble .rsz{position:absolute;right:3px;bottom:3px;width:12px;height:12px;cursor:nwse-resize;z-index:1;
+  background:linear-gradient(135deg,transparent 0 45%,#fff 45% 52%,#6f8fe6 52% 60%,transparent 60% 70%,#fff 70% 77%,#6f8fe6 77% 85%,transparent 85%)}
+.bubble.nwin::before,.bubble.nwin::after{display:none !important}   /* 제목줄 = 바탕화면 하구.txt 창 제목줄 복사본(.ntitle) */
+.bubble .ntitle{flex:none;user-select:none;touch-action:none}
+.bubble .ntitle .tt{flex:1 1 auto !important;min-width:0 !important;overflow:hidden;white-space:nowrap}
+.bubble .nmenu{flex:none;user-select:none}
+.bubble .ntitle .cb.down{box-shadow:inset 1px 1px #3a2f6b,inset -1px -1px #fff,inset 2px 2px #a98bd6,inset -2px -2px #f4eaff !important}
+.bubble .ntitle .cb.down svg{transform:translate(1px,1px)}
+.bubble .nmenu{display:none !important}   /* 메뉴줄(파일·편집…)은 빼기 (사용자 2026-12-09) */
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
@@ -2773,7 +2808,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
    굵은 글씨(600 이상)는 Galmuri14로 (Galmuri11 Bold는 획이 들쭉날쭉해서 안 씀). */
 (function pixelType() {
   const fit = (el) => {
-    if (el.dataset.px === '1' || el.closest('svg')) return;
+    if (el.dataset.px === '1' || el.closest('svg') || el.closest('.ntitle')) return;   /* 하구.txt 제목줄 = 바깥 창 제목줄 복사본, 글꼴 그대로 (사용자 2026-12-09 '제목줄 폰트 통일') */
     const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), w = parseInt(cs.fontWeight, 10);
     let size, fam;
     if (fs < 14.5) { size = 12; fam = 'Galmuri11'; /* 굵은 작은 글씨도 덧그림 없이 보통으로 (사용자 2026-12-09 '굵게 없는 게 좋음') */ }   // 작은 굵은 글씨 = 12px + 1px 겹침 (획이 고르게 +1px)
@@ -3170,6 +3205,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
 <script>
 /* 하구.txt 글이 바뀌면 (일기장 새 글 등) 예전 시안처럼: 백스페이스로 한 글자씩 지우고, 한글 자판처럼 자모를 조합하며 다시 침 (사용자 2026-12-04 → 2026-12-09 다시)
    윗줄(하구 일기장 · 5일 전)은 바로 바뀌고, 아랫줄 글만 지웠다 침. 치는 도중 또 바뀌면 지금 글에서 바로 다시 지우기 시작 */
+/* 하구.txt 치는 속도 약 2배 빠르게 (사용자 2026-12-09) */
 (function noteType() {
   const b = document.getElementById('bubble'); if (!b) return;
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -3190,8 +3226,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   // 줄바꿈이 치는 도중 튀지 않게: 아직 안 친(또는 지운) 부분을 투명하게 자리만 남겨 둠 → 줄은 처음부터 완성된 글 기준으로 고정. 커서는 친 글 끝에 (사용자 2026-12-09)
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const put = (i, s, ghost = '', cur = false) => { const x = els()[i]; if (x) x.innerHTML = (cur && s ? esc(s.slice(0, -1)) + '<span class="nlast">' + esc(s.slice(-1)) + '<i class="ncur"></i></span>' : esc(s) + (cur ? '<i class="ncur"></i>' : '')) + (ghost ? '<span class="ngh">' + esc(ghost) + '</span>' : ''); shown[i] = s; obs.takeRecords(); };   /* 내가 바꾼 건 감시에 안 걸리게 */
-  const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 38 : 70); } put(i, ''); return true; };   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
-  const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(45 + Math.random() * 55); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(90); } put(i, done); return true; };
+  const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 20 : 38); } put(i, ''); return true; };   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
+  const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(22 + Math.random() * 28); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(45); } put(i, done); return true; };
   async function run(want) {
     const t = ++tok; const keepTop = want[0] === shown[0] || want[0] === null || shown[0] === null;
     shown = shown.slice(); put(0, shown[0] ?? ''); put(1, shown[1] ?? ''); b.classList.add('typing');
@@ -3212,12 +3248,31 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const b = document.getElementById('bubble'); if (!b) return;
   let sx, sy, ox, oy, on = false;
   // 닫기: 제목줄 오른쪽 X 단추(그림은 skin95.css) 자리를 누르면 닫힘. 하구를 누르면 다시 열림
-  const onX = (e) => e.target === b && e.offsetY >= 6 && e.offsetY <= 26 && e.offsetX >= b.offsetWidth - 28 && e.offsetX <= b.offsetWidth - 6;
-  b.addEventListener('click', (e) => { if (onX(e)) b.classList.add('closed'); });
-  const hk = document.getElementById('haku'); if (hk) hk.addEventListener('click', () => b.classList.remove('closed'));
+  /* 제목줄 단추: 오른쪽부터 × □ _ (각 22px). 하구.txt는 바탕화면 하구.txt와 합친 한 프로그램 — 처음엔 닫힘, 하구·바탕화면 아이콘·시작 메뉴로 열고, _ 는 작업 표시줄로 (사용자 2026-12-09) */
+  b.classList.add('closed');
+  const btnAt = (e) => { const c = e.target.closest && e.target.closest('.ntitle .cb'); if (c) return { close: 'x', max: 'm', min: 'n' }[c.dataset.s] || ''; if (b.__title) return ''; if (e.target !== b || e.offsetY < 5 || e.offsetY > 27) return ''; const r = b.offsetWidth - e.offsetX; return r >= 3 && r <= 25 ? 'x' : r >= 27 && r <= 49 ? 'm' : r > 49 && r <= 71 ? 'n' : ''; };
+  const onX = (e) => btnAt(e) !== '';
+  b.addEventListener('click', (e) => { const k = btnAt(e); if (k === 'x') { b.classList.add('closed'); b.classList.remove('min', 'max'); } else if (k === 'n') b.classList.add('closed', 'min'); });   /* □는 바탕화면 하구.txt처럼 눌리기만 하고 기능 없음 — 크기는 테두리·모서리를 끌어서 (사용자 2026-12-09) */
+  /* 크기 조절: 오른쪽·아래 테두리, 오른쪽 아래 모서리(95 손잡이)를 끌기. 최소 = 처음 크기, 최대 = 대문 안 */
+  const grip = document.createElement('i'); grip.className = 'rsz'; b.appendChild(grip);
+  /* 바깥 v4가 바탕화면 하구.txt 창의 제목줄·메뉴줄을 그대로 복사해 b.__title·b.__menu로 넣어 줌. 글이 바뀌면(innerHTML) 지워지니 다시 붙임 */
+  b.__deco = () => { const t = b.__title, m = b.__menu; if (t && t.parentNode !== b) b.prepend(t); if (m && m.parentNode !== b) (t ? t.after(m) : b.prepend(m)); if (grip.parentNode !== b) b.appendChild(grip); };
+  new MutationObserver(() => b.__deco()).observe(b, { childList: true });
+  const W0 = 200, H0 = 91; let rs = null;
+  const edge = (e) => { if (e.target === grip) return 'se'; if (e.target !== b) return ''; const r = e.offsetX >= b.offsetWidth - 5, d = e.offsetY >= b.offsetHeight - 5; return r && d ? 'se' : r ? 'e' : d ? 's' : ''; };
+  b.addEventListener('pointermove', (e) => { if (on || rs) return; const g = edge(e); b.style.cursor = g === 'se' ? 'nwse-resize' : g === 'e' ? 'ew-resize' : g === 's' ? 'ns-resize' : ''; });
+  b.addEventListener('pointerdown', (e) => { const g = e.button === 0 && edge(e); if (!g) return; e.stopImmediatePropagation(); e.preventDefault();
+    rs = { g, x: e.clientX, y: e.clientY, w: b.offsetWidth, h: b.offsetHeight }; b.setPointerCapture(e.pointerId); }, true);
+  b.addEventListener('pointermove', (e) => { if (!rs) return; const p = b.offsetParent; if (!p) return;
+    if (rs.g !== 's') b.style.width = Math.round(Math.max(W0, Math.min(p.clientWidth - b.offsetLeft, rs.w + e.clientX - rs.x))) + 'px';
+    if (rs.g !== 'e') b.style.height = Math.round(Math.max(H0, Math.min(p.clientHeight - b.offsetTop, rs.h + e.clientY - rs.y))) + 'px'; });
+  const rsEnd = () => { rs = null; }; b.addEventListener('pointerup', rsEnd); b.addEventListener('pointercancel', rsEnd);
+  const hk = document.getElementById('haku'); if (hk) hk.addEventListener('click', () => b.classList.remove('closed', 'min'));
   b.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.offsetY > 29 || e.target !== b) return;   // 제목줄(위 29px)만 잡힘
-    if (onX(e)) { b.classList.add('press'); const r = () => { b.classList.remove('press'); removeEventListener('pointerup', r); }; addEventListener('pointerup', r); return; }
+    if (e.button !== 0) return; const cbt = e.target.closest && e.target.closest('.ntitle .cb');
+    if (cbt) { cbt.classList.add('down'); const r = () => { cbt.classList.remove('down'); removeEventListener('pointerup', r); }; addEventListener('pointerup', r); e.preventDefault(); return; }
+    if (b.__title ? !(e.target.closest && e.target.closest('.ntitle')) : (e.offsetY > 29 || e.target !== b)) return;   // 제목줄만 잡힘
+    if (onX(e)) { const c = { x: 'press', m: 'pm', n: 'pn' }[btnAt(e)]; b.classList.add(c); const r = () => { b.classList.remove(c); removeEventListener('pointerup', r); }; addEventListener('pointerup', r); return; }
     on = true; sx = e.clientX; sy = e.clientY; ox = b.offsetLeft; oy = b.offsetTop;
     b.setPointerCapture(e.pointerId); b.classList.add('drag'); e.preventDefault();
   });
