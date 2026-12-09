@@ -3141,7 +3141,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     let acts = 0;
     const power = () => { if (acts >= 3) return 1.6; const r = Math.random(); return r < .35 ? 1.6 : r < .65 ? .6 : 1; };
     const dist = pw => pw > 1.2 ? rnd(240, 380) : pw < .9 ? rnd(70, 130) : rnd(140, 230);
-    const step = pw => { const left = T - w.offsetLeft, d = Math.min(Math.abs(left), dist(pw)); return Math.abs(left) - d < 40 ? left : Math.sign(left) * d; };   // 40px 미만만 남으면 그것까지
+    const step = pw => { const left = T - w.offsetLeft, hx = side() - s * half, seen = hx - PW() / 2 >= 0 && hx + PW() / 2 <= DW; let d = Math.min(Math.abs(left), dist(pw)); if (!seen) return Math.sign(left) * Math.max(1, Math.min(d, Math.abs(left) - 60)); return Math.abs(left) - d < 40 ? left : Math.sign(left) * d; };   /* 쭈랭이가 화면 밖이면 마지막 한 방은 아직 (사용자 2026-12-09) */   // 40px 미만만 남으면 그것까지
     const enough = () => s * (T - w.offsetLeft) <= 1;
     if (low) {
       const first = pref ? pref === 'push' : Math.random() < .5;
@@ -5824,7 +5824,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209184928');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209185242');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
