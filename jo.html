@@ -1762,6 +1762,11 @@ html.nodata .wkbox{display:none !important}
 #goods .gempty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:420px;text-align:center;color:#2b3a8f}
 #goods .gempty p{margin:0;font:400 30px/1.3 'Galmuri14' !important;color:#5C7CFF}
 #goods .gempty span{font:400 15px/1.4 'Galmuri14' !important}
+/* 이번 주 목록 긴 제목 (사용자 2026-12-09 '전처럼 페더처리해서 흐르게'): 가운데 칸이 글 길이만큼 늘어나 태그·다시보기를 밀어내던 것 →
+   칸을 남는 폭(minmax(0,1fr))으로 묶음 → .ti가 넘치면 다른 제목처럼 끝 페더 + 마우스 올리면 흐름 */
+#week li[data-date]{grid-template-columns:64px minmax(0,1fr) auto !important}
+#week li[data-date] > div:not(.dd):not(.dr){min-width:0;overflow:hidden}
+#week li[data-date] .ti{min-width:0;max-width:100%}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}

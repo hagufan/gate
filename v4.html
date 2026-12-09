@@ -2713,7 +2713,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     return headCache[f] = PH() - lift - top * SC;
   }
   const apexHead = () => headAt(HOP() + 17);
-  const winsOK = () => [...document.querySelectorAll('#desktop > .win')].filter(w => w.id !== 'jorPop' && w.id !== 'video' && getComputedStyle(w).display !== 'none' && !w.dataset.min && w.style.visibility !== 'hidden' && !w.dataset.bonk);   // 하구 미디어 플레이어(#video)는 박치기·엉덩방아 안 함 (사용자)
+  const winsOK = () => [...document.querySelectorAll('#desktop > .win')].filter(w => w.id !== 'jorPop' && w.id !== 'video' && (w.id !== 'don' || Math.random() < .5) && !(((v) => v && getComputedStyle(v).display !== 'none' && !v.dataset.min && (+getComputedStyle(w).zIndex || 0) < (+getComputedStyle(v).zIndex || 0))(document.getElementById('video'))) &&   /* 최대화된 조어게인 창 뒤에 숨은 창은 과녁 아님 — 치면 맨 앞으로 튀어나와 '갑자기 생기고 순간이동'처럼 보였음 (사용자 2026-12-09) */ getComputedStyle(w).display !== 'none' && !w.dataset.min && w.style.visibility !== 'hidden' && !w.dataset.bonk);   // 하구 미디어 플레이어(#video)는 박치기·엉덩방아 안 함 (사용자)
   const pick = a => a[Math.floor(Math.random() * a.length)];
   // 박치기 할 곳: 머리 위 창 아랫변. 제자리(바로 위)일 수도, 옆으로 이동하며 크게 뛰어 칠 수도 있음 (사용자)
   function bonkTarget(big) {                                          // big: 버튼으로 부탁받았을 때 → 멀리서도 크게 뛰어서 감 (지금 창 배치는 창끼리 멀어서 평소 거리로는 거의 못 함)
@@ -5808,7 +5808,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209183542');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209184219');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6062,7 +6062,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     '#pick h4, #pick .prow > b { display: block; margin: 8px 0 5px !important; padding: 0 !important; font: 400 12px Galmuri11, sans-serif !important; color: #5C7CFF !important; border: 0 !important; }',
     '#pick .jsec > h4:first-child { margin-top: 0 !important; }',
     '#pick .g, #pick .prow { display: flex !important; flex-wrap: wrap; gap: 4px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }',
-    '#pick .prow > b { flex-basis: 100%; } #pick .prow > span { display: none !important; }',
+    '#pick .prow > b { flex-basis: 100%; } #pick .prow > span { display: block !important; flex-basis: 100%; margin: -3px 0 1px !important; font: 400 12px/1.4 Galmuri11, sans-serif !important; color: #434d8c !important; }',   /* 설명 한 줄은 보임 (없으면 DONATE 단추가 안 되는 것처럼 보임, 사용자 2026-12-09) */
     '#pick button { padding: 4px 8px !important; border-radius: 9px !important; background: #eef2ff !important; border: 1.5px solid #d3e7fb !important; box-shadow: none !important;',
     '  font: 400 12px Galmuri11, sans-serif !important; color: #2b3a8f !important; cursor: pointer; min-width: 0 !important; height: auto !important; }',
     '#pick button.on { background: #5C7CFF !important; border-color: #5C7CFF !important; color: #fff !important; }'].join('\n');
@@ -6081,7 +6081,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (!e.matches('.g')) { const lb = [...e.childNodes].find((n) => n.nodeType === 1 ? n.tagName !== 'BUTTON' && !n.querySelector('button') && n.textContent.trim() : n.textContent.trim());
         if (lb) { const h = document.createElement('h4'); h.textContent = lb.textContent.trim(); box.appendChild(h); } g = null; }
       if (!g) { g = document.createElement('div'); g.className = 'g'; box.appendChild(g); }
-      bs.forEach((o) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o.textContent; x.classList.toggle('on', o.classList.contains('on'));
+      bs.forEach((o) => { if (o.dataset.k === 'other' || o.dataset.k === 'mine') return;   /* '다른 채널로'는 우리 주소에서 못 씀(겨울판 서버 전용) → 뺌 */ const x = document.createElement('button'); x.type = 'button'; x.textContent = o.textContent; x.classList.toggle('on', o.classList.contains('on'));
         x.addEventListener('click', (ev) => { ev.stopPropagation(); o.click(); }); g.appendChild(x); box.__src.push([o, x]); });
       if (!e.matches('.g')) g = null; });
     if (mo && dmSeen === dm) return; if (mo) mo.disconnect(); dmSeen = dm;
