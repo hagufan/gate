@@ -1751,6 +1751,18 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 .bubble .ntitle .cb.down svg{transform:translate(1px,1px)}
 .bubble .nmenu{display:none !important}   /* 메뉴줄(파일·편집…)은 빼기 (사용자 2026-12-09) */
 
+/* 이번 주 목록이 빈 상태(데이터 못 받음·일정표 없음): 요일 칸 격자에 글이 64px 칸으로 끼어 세로로 깨지던 것 → 한 줄 가운데 (사용자 2026-12-09 '예전 흔적') */
+.week li.empty{display:block !important;grid-template-columns:none !important;width:100%;box-sizing:border-box;padding:16px 12px !important;text-align:center;height:auto !important;min-height:0 !important}
+.week li.empty p{margin:0;font:400 15px/1.6 'Galmuri14' !important;white-space:normal;color:#2b3a8f}
+.week li.empty a{color:#5C7CFF;text-decoration:underline}
+/* 일정 카드 달력 아이콘(데이터 못 받음·일정표 없음): 칸 전체로 늘어나던 것 → 달·하트처럼 정수배 3배 크기 가운데 */
+.tday .gimg.gicon i.cal{background-size:84px 90px !important;background-repeat:no-repeat !important}
+/* 데이터 못 받음 (사용자 2026-12-09): 이번 주 칸 숨김, 굿즈 탭은 남기고 안내만 */
+html.nodata .wkbox{display:none !important}
+#goods .gempty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:420px;text-align:center;color:#2b3a8f}
+#goods .gempty p{margin:0;font:400 30px/1.3 'Galmuri14' !important;color:#5C7CFF}
+#goods .gempty span{font:400 15px/1.4 'Galmuri14' !important}
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
@@ -2432,7 +2444,7 @@ function renderCal(g, now) {
   if (!CAL.touched) CAL.sel = (liveDay && liveDay.startsWith(CAL.month) && liveDay) || (today.startsWith(CAL.month) && today) || inMonth[inMonth.length - 1] || Object.keys(plan).filter((d) => d.startsWith(CAL.month)).sort()[0] || null;
   $('cal-month').textContent = `${y}년 ${m}월`;
   $('cal-prev').disabled = CAL.month <= months[0]; $('cal-next').disabled = CAL.month >= months[months.length - 1];
-  $('cal-sum').textContent = inMonth.length ? '' : '이 달에 남아 있는 기록이 없어요';
+  $('cal-sum').textContent = g.empty ? '소식을 못 받아 와서 기록을 못 보여 드려요' : inMonth.length ? '' : '이 달에 남아 있는 기록이 없어요';
   const dim = new Date(Date.UTC(y, m, 0)).getUTCDate(); const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   let h = '';
   for (let i = 0; i < Math.ceil((lead + dim) / 7) * 7; i++) {
@@ -2444,7 +2456,7 @@ function renderCal(g, now) {
     if (lv) h += `<button type="button" class="on lv ${cls}" data-d="${date}" title="${esc(w || g.live.title || '')} · 지금 방송 중"><span class="n"><em class=dn>${day}</em><i>LIVE</i></span>${lb(w || g.live.title, !w)}${((x) => x.length ? `<span class="tgs">${x.map((y) => `<i class="tg">${esc(y)}</i>`).join('')}</span>` : '')(dayTags(g, date, w || g.live.title))}</button>`;
     else if (v) h += `<button type="button" class="on ${cls}" data-d="${date}" title="${esc(w || v.title)}"><span class="n"><em class=dn>${day}</em></span>${lb(w || v.title, !w)}${((x) => x.length ? `<span class="tgs">${x.map((y) => `<i class="tg">${esc(y)}</i>`).join('')}</span>` : '')(dayTags(g, date, w || v.title))}</button>`;
     else if (pl) h += `<button type="button" class="on plan ${cls}" data-d="${date}" title="${esc(pl.title)} · 예정"><span class="n"><em class=dn>${day}</em>${date === today ? "<i class=\"tm tdy\">오늘</i>" : date === new Date(Date.parse(today + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) ? "<i class=\"tm\">내일</i>" : "<i>예정</i>"}</span>${lb(pl.title)}${((x) => x.length ? `<span class="tgs">${x.map((y) => `<i class="tg">${esc(y)}</i>`).join('')}</span>` : '')(dayTags(g, date, pl.title, pl.tags))}</button>`;
-    else if (offs[date] || date <= today) h += `<button type="button" class="on rest ${cls}" data-d="${date}" title="${offs[date] || date < today ? '휴방' : ''}"><span class="n"><em class=dn>${day}</em>${offs[date] || date < today ? '<i class="r">휴방</i>' : ''}</span>${offs[date] ? '<span class="lb rs">휴방</span>' : ''}</button>`;
+    else if (offs[date] || (!g.empty && date <= today)) h += `<button type="button" class="on rest ${cls}" data-d="${date}" title="${offs[date] || date < today ? '휴방' : ''}"><span class="n"><em class=dn>${day}</em>${offs[date] || date < today ? '<i class="r">휴방</i>' : ''}</span>${offs[date] ? '<span class="lb rs">휴방</span>' : ''}</button>`;
     else h += `<div class="${cls}"><span class="n"><em class=dn>${day}</em></span></div>`;
   }
   set($('cal'), h);
@@ -2503,6 +2515,7 @@ function renderGoods(g, now) {
   const pg = PAGES.find((p) => p.dataset.tab === '굿즈'); if (!pg) return;
   const x = g.goods; const today = kDate(now);
   const left = x?.end ? dayDiff(today, x.end) : null;
+  if (g.empty) { delete pg.dataset.off; set($('goods'), '<div class="gempty"><p>굿즈 소식을 불러오지 못했어요</p><span>잠시 뒤에 다시 열어 주세요</span><a class="btn" href="https://cafe.naver.com/johagu" target="_top">카페 가기</a></div>'); return; }   /* 데이터 못 받음이어도 굿즈 탭은 그대로 (사용자 2026-12-09) */
   if (!x || (left != null && left < 0)) { pg.dataset.off = '1'; set($('goods'), ''); return; }
   const was = !!pg.dataset.off; delete pg.dataset.off;
   const before = !!x.start && today < x.start;
@@ -3077,8 +3090,11 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const date = li && li.dataset.date ? lab(li.dataset.date) : (document.getElementById('today-date') || {}).textContent || '';
     const foot = (document.getElementById('week-foot') || {}).textContent || '';
     const time = (foot.match(/방송시간\s*(.+?)\s*·/) || [])[1] || '';
-    let k = date, big, sub, img = null;
-    if (!li || !li.dataset.date) { big = '일정 없음'; sub = '이 주 일정표에 오늘이 없어요'; }
+    let k = date, big, sub, img = null, errA = false;
+    if (!li || !li.dataset.date) { const et = (wk.querySelector('li.empty') || {}).textContent || '';   /* 데이터 못 받음·일정표 없음: 겨울판 문구 대신 상황 그대로 + 달력 아이콘 (사용자 2026-12-09 '예전 흔적') */
+      if (/불러오지 못/.test(et)) { big = '일정표를 불러오지 못했어요'; sub = '잠시 뒤에 다시 열어 주세요'; errA = true; }
+      else { big = '일정표가 아직 없어요'; sub = '이번 주 일정표가 올라오면 바로 채워져요'; }
+      img = { icon: 'cal' }; }
     else {
       const ti = (li.querySelector('.ti') || {}).textContent || '', d = li.dataset.date, past = d < (window.__wkToday || '');
       const v = (window.__wkLog || {})[d];
@@ -3106,7 +3122,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     /* 다시보기 버튼에 손을 올리면 그 방송 썸네일로 바뀜 (그림이 이미 썸네일이면 안 함) */
     const tvo = vno && (window.__wkVods || []).find((x) => x.no === vno && x.thumb), th = tvo && !(img && img.src === tvo.thumb) ? `<i class="th" style="background-image:url(${tvo.thumb})"></i>` : '';
     const html = (img && img.poster ? `<div class="gimg poster"><i class="on" style="background-image:url(${img.poster})"></i><b style="background-image:url(${img.poster})"></b>${th}</div>` : img && img.icon ? `<div class="gimg gicon"><i class="on ${img.icon}"></i></div>` : img ? `<div class="gimg${img.id === 'rest' || img.id === 'default' ? ' cut' : ''}${img.etc ? ' etc' : ''}"><i class="on" style="background-image:url(${img.src});background-position:${img.pos} center${window.__fz ? window.__fz(img) : ''}"></i>${XL.map((x) => `<i style="background-image:url(${x.src});background-position:${x.pos} center${window.__fz ? window.__fz(x) : ''}"></i>`).join('')}${th}${XL.length ? `<b>${[img, ...XL].map((_, k) => `<u class="${k ? '' : 'on'}"></u>`).join('')}</b>` : ''}</div>` : '') +
-      `<p class="td-k">${cl ? `<b class="td-c ${cc}">${cl}</b>` : ''}${esc(k)}</p><p class="td-big">${bigH(big)}</p><p class="td-t">${Array.isArray(sub) ? sub.map((x) => '<span>' + esc(x) + '</span>').join('') : esc(sub)}</p>` + (vno ? `<p class="td-a"><a class="btn" href="https://chzzk.naver.com/video/${vno}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8a1 1 0 0 0-1.5.9z"></path></svg>다시보기</a>${((T) => T ? `<span class="td-vt"><i>“${esc(T)}”</i></span>` : '')(((window.__wkLog || {})[li.dataset.date] || {}).title)}</p>` : '');   /* 다시보기 옆 = 치지직 다시보기 제목 (정보 창과 같게, 사용자 2026-12-09) */
+      `<p class="td-k">${cl ? `<b class="td-c ${cc}">${cl}</b>` : ''}${esc(k)}</p><p class="td-big">${bigH(big)}</p><p class="td-t">${Array.isArray(sub) ? sub.map((x) => '<span>' + esc(x) + '</span>').join('') : esc(sub)}</p>` + (errA ? '<p class="td-a"><a class="btn" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top">일정표 게시판 가기</a></p>' : '') + (vno ? `<p class="td-a"><a class="btn" href="https://chzzk.naver.com/video/${vno}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8a1 1 0 0 0-1.5.9z"></path></svg>다시보기</a>${((T) => T ? `<span class="td-vt"><i>“${esc(T)}”</i></span>` : '')(((window.__wkLog || {})[li.dataset.date] || {}).title)}</p>` : '');   /* 다시보기 옆 = 치지직 다시보기 제목 (정보 창과 같게, 사용자 2026-12-09) */
+    document.documentElement.classList.toggle('nodata', errA);   /* 데이터 못 받음: 이번 주 칸(겨울판 빈 칸·주 넘기기 단추) 숨김 (사용자 2026-12-09) */
     if (box.__h === html) return;
     const first = !box.__h; box.__h = html;
     const swap = () => { box.innerHTML = html; box.classList.remove('hv'); clearInterval(box.__t);
