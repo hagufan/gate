@@ -8,6 +8,8 @@
 //   리그 오브 레전드 → 라이엇 Data Dragon 챔피언 스플래시(1215x717), 다시보기 번호로 챔피언을 고정해서 같은 영상은 늘 같은 그림.
 //   그 밖의 게임 → 스팀 상점 검색. 이름이 정확히 같을 때만(®·™·기호·띄어쓰기·대소문자 무시) 스크린샷 첫 장(1920x1080),
 //   없으면 background_raw → header_image. 애매하면 넣지 않음(사용자: 틀린 그림보다 없는 게 낫다). 마인크래프트는 스팀에 없어서 빠짐.
+//   스팀에 없으면 → 위키데이터에서 그 게임(설명이 '비디오 게임'으로 끝나고 이름이 같은 항목)의 공식 사이트(P856)를 찾아
+//   그 페이지의 og:image / twitter:image. 그림 머리를 읽어 가로가 더 긴 것만 씀 (2026-12-09, 사용자 동의. 나무위키는 쓰지 않음).
 //   ETC(잡담·쿡방 등)은 art 없음. 실패하면 art만 뺌.
 // 썸네일: 이전 파일에 있던 값은 지우지 않는다. null이면 다음 실행 때 다시 받아 본다.
 //   단, 연령 제한(adult: true) 다시보기는 치지직이 로그인 안 한 사람에게 썸네일을 주지 않아서 계속 null이다 (2026-12-09 확인).
@@ -72,6 +74,59 @@ async function steamArt(id, value) {
   }
   return null;
 }
+// 그림 파일 앞부분만 받아 가로·세로를 읽는다 (PNG, GIF, JPEG, WebP). 모르면 null
+async function imageSize(url) {
+  const r = await fetch(url, { headers: { ...HEADERS, Accept: 'image/*', Range: 'bytes=0-131071' } });
+  if (!r.ok) return null;
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.length > 10 && b.toString('ascii', 0, 3) === 'GIF') return { w: b.readUInt16LE(6), h: b.readUInt16LE(8) };
+  if (b.length > 30 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+    const t = b.toString('ascii', 12, 16);
+    if (t === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (t === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (t === 'VP8L') { const n = b.readUInt32LE(21); return { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 }; }
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+const WIKI = { 'User-Agent': 'hagu-gate-data/1.0 (https://github.com/hagufan/gate)', Accept: 'application/json' };
+async function siteArt(id, value) {
+  let q = null;
+  for (const [term, lang] of [[value, 'ko'], [id.replace(/_/g, ' '), 'en']]) {
+    if (!term) continue;
+    const j = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(term)}&language=${lang}&uselang=${lang}&type=item&format=json&limit=10`, { headers: WIKI })).json();
+    // 이름이 같고, 설명이 게임 자체인 것만 ('비디오 게임 대회'·'시리즈' 같은 것은 제외)
+    const c = (j?.search || []).find((x) => norm(x.label) === norm(term) && /((video game|비디오 게임)( developed| published|$)|^(\d{4}\s*)?(video game|비디오 게임)$)/i.test((x.description || '').trim()));
+    if (c) { q = c.id; break; }
+  }
+  if (!q) return null;
+  const e = (await (await fetch(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`, { headers: WIKI })).json())?.entities?.[q];
+  const sites = (e?.claims?.P856 || []).map((c) => c.mainsnak?.datavalue?.value).filter(Boolean);
+  for (const site of sites) {
+    try {
+      const r = await fetch(site, { headers: { ...HEADERS, Accept: 'text/html' }, signal: AbortSignal.timeout(10000) });
+      if (!r.ok) continue;
+      const html = (await r.text()).slice(0, 300000);
+      for (const key of ['og:image', 'twitter:image']) {
+        const tag = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${key}["'][^>]*>`, 'i'))?.[0];
+        const raw = tag?.match(/content=["']([^"']+)/i)?.[1];
+        if (!raw) continue;
+        const url = new URL(raw.replace(/&amp;/g, '&'), r.url).href;
+        const sz = await imageSize(url).catch(() => null);
+        if (sz ? sz.w > sz.h : true) return url; // 크기를 못 읽으면 그대로 받아들임
+      }
+    } catch (err) { console.error('공식 사이트 실패', site, err.message); }
+  }
+  return null;
+}
 let lolChamps = null;
 async function lolArt(no) {
   if (lolChamps === null) {
@@ -87,6 +142,9 @@ for (const v of list) {
   if (prevArt.has(v.videoCategory)) { artOf.set(v.videoCategory, prevArt.get(v.videoCategory)); continue; }
   artOf.set(v.videoCategory, null);
   try { artOf.set(v.videoCategory, await steamArt(v.videoCategory, v.videoCategoryValue)); } catch (e) { console.error('스팀 그림 실패', v.videoCategory, e.message); }
+  if (!artOf.get(v.videoCategory)) {
+    try { artOf.set(v.videoCategory, await siteArt(v.videoCategory, v.videoCategoryValue)); } catch (e) { console.error('공식 사이트 그림 실패', v.videoCategory, e.message); }
+  }
 }
 const lolByNo = new Map();
 for (const v of list) {

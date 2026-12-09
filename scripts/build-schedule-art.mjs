@@ -1,0 +1,107 @@
+// 일정표 제목 → 스팀 게임 그림 (GitHub Actions에서 10분마다, Node 20, 설치할 것 없음) — 2026-12-09
+// 치지직 카테고리가 '잡담'인 날도 일정표에 게임 이름이 있으면 그림을 붙일 수 있게, 일정 제목에서 게임을 찾아 둔다.
+// 일정 제목은 B 서버(/api/gate)의 dayPlan(날짜별 일정 글자)과 이번·다음 주 일정에서 받는다.
+// 규칙 (사용자: 틀린 그림보다 없는 게 낫다)
+//  1) 한 날의 제목을 '/', '+', '&', ' or '로 나누고, 괄호·(w.누구)·켠왕·큔앙·합방·쿡방·시각·'N일차' 같은 꼬리를 뗀다.
+//  2) 검색어: 그 글자 그대로 + 숫자를 로마 숫자로 바꾼 것(5→V) + 위키데이터에서 한국어 이름이 똑같은 비디오 게임 항목의 영어 이름.
+//  3) 스팀 상점 검색(한국어 → 영어). 결과 이름이 검색어 중 하나와 '정확히' 같을 때만(®·™·기호·띄어쓰기·대소문자 무시) 받아들인다.
+//  4) 그림 = 스크린샷 첫 장(1920x1080) → 없으면 background_raw → header_image.
+// 결과: scheduleArt.json → { updatedAt, titles: { "<정리한 이름>": {name, appid, art} }, misses: { "<정리한 이름>": "마지막으로 찾아본 날" } }
+//   대문에서 찾는 법: 일정 글자를 같은 방식으로 나누고 정리한 뒤(아래 cleanItem, keyOf) titles[key]를 본다.
+//   못 찾은 이름은 일주일에 한 번만 다시 찾아본다.
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const GATE = 'https://johagu-gate.vercel.app/api/gate';
+const OUT_DIR = process.env.OUT_DIR ? pathToFileURL(resolve(process.env.OUT_DIR) + '/') : new URL('../data/', import.meta.url);
+const OUT = new URL('scheduleArt.json', OUT_DIR);
+const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', Accept: 'application/json' };
+const WIKI = { 'User-Agent': 'hagu-gate-data/1.0 (https://github.com/hagufan/gate)', Accept: 'application/json' };
+const RETRY_MS = 7 * 864e5;
+
+// ---------- 글자 정리 (대문에서도 똑같이 쓰면 됨) ----------
+export const norm = (t) => String(t || '').toLowerCase().normalize('NFKC').replace(/[®™©:'’"“”\-_.,!?()[\]{}~·\s]/g, '');
+export function splitItems(title) {
+  // 괄호 안('(+카페읽기)', '(w.누구)')은 나누기 전에 먼저 지운다
+  return String(title || '').replace(/\((?:[^()]|\([^()]*\))*\)/g, ' ').split(/\s*(?:\/|\+|&|\bor\b)\s*/i).map(cleanItem).filter(Boolean);
+}
+export function cleanItem(s) {
+  return String(s || '')
+    .replace(/@?휴방@?/g, '')
+    .replace(/\((?:[^()]|\([^()]*\))*\)/g, ' ')                    // 괄호 안 전부 ((w.누구), (큔앙), (오후 8시 오픈~))
+    .replace(/w\.\s*\S+/gi, ' ')
+    .replace(/(?:오전|오후|저녁|낮|밤|새벽)?\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?(?:\s*(?:언저리|쯤|즘|경))?/g, ' ')
+    .replace(/-?\s*시간\s*미정/g, ' ')
+    .replace(/\d+\s*(?:일차|화\s*~\s*\d+\s*화|화|편|트)/g, ' ')
+    .replace(/(?:실버|브\d|골드|마지막)?\s*(?:켠왕|큔앙|큐앙|합방|쿡방|게릴라\??|도전|입성하기|찍먹|오픈런)/g, ' ')
+    .replace(/\s+-\s+.*$/, ' ')                                    // '롤 - 브4 입성하기' 뒤 설명
+    .replace(/\s+/g, ' ').trim();
+}
+export const keyOf = (item) => norm(item);
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' };
+const romanize = (t) => t.replace(/(?<![\d])(10|[1-9])(?![\d])/g, (m) => ROMAN[m]);
+
+// ---------- 찾기 ----------
+async function wikiEnglish(ko) {
+  const j = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(ko)}&language=ko&uselang=ko&type=item&format=json&limit=10`, { headers: WIKI })).json();
+  const ids = (j?.search || []).filter((x) => norm(x.label) === norm(ko) || (x.aliases || []).some((a) => norm(a) === norm(ko))).map((x) => x.id).slice(0, 5);
+  if (!ids.length) return [];
+  const e = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=en|mul&format=json`, { headers: WIKI })).json();
+  const out = [];
+  for (const id of ids) {
+    const it = e?.entities?.[id];
+    const isGame = (it?.claims?.P31 || []).some((c) => c.mainsnak?.datavalue?.value?.id === 'Q7889'); // '비디오 게임'의 한 종류
+    const en = it?.labels?.en?.value || it?.labels?.mul?.value; // 영어 이름이 공통(mul) 칸에만 있는 항목이 많음
+    if (isGame && en) out.push(en);
+  }
+  return out;
+}
+async function steamSearch(term, lang) {
+  const j = await (await fetch(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(term)}&l=${lang}&cc=KR`, { headers: UA })).json();
+  return j?.items || [];
+}
+async function steamArt(appid) {
+  const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=koreana`, { headers: UA })).json())?.[appid]?.data;
+  return (d?.screenshots?.[0]?.path_full || d?.background_raw || d?.header_image || '').split('?')[0] || null;
+}
+export async function find(item) {
+  const terms = new Set([item, romanize(item)]);
+  try { for (const en of await wikiEnglish(item)) { terms.add(en); terms.add(romanize(en)); } } catch (e) { console.error('위키데이터 실패', item, e.message); }
+  const want = new Set([...terms].map(norm));
+  for (const term of terms) {
+    for (const lang of ['koreana', 'english']) {
+      const hit = (await steamSearch(term, lang)).find((x) => want.has(norm(x.name)));
+      if (hit) return { name: hit.name, appid: hit.id, art: await steamArt(hit.id) };
+    }
+  }
+  return null;
+}
+
+// ---------- 실행 ----------
+async function main() {
+  const g = await (await fetch(GATE, { headers: UA })).json();
+  const titles = new Set(Object.values(g.dayPlan || {}));
+  for (const w of [g.schedule?.current, g.schedule?.upcoming, g.schedule?.latest]) for (const d of w?.days || []) if (!d.off && d.title) titles.add(d.title);
+  if (!titles.size) throw new Error('일정 제목 0개 — B 데이터를 못 받음. 이전 파일을 그대로 둠');
+
+  let prev = { titles: {}, misses: {} };
+  if (existsSync(OUT)) { try { prev = { titles: {}, misses: {}, ...JSON.parse(readFileSync(OUT, 'utf8')) }; } catch {} }
+  const out = { titles: { ...prev.titles }, misses: { ...prev.misses } };
+  const now = Date.now();
+  const items = new Map();
+  for (const t of titles) for (const it of splitItems(t)) if (keyOf(it).length >= 2) items.set(keyOf(it), it);
+  for (const [key, item] of items) {
+    if (out.titles[key]) continue;
+    if (out.misses[key] && now - Date.parse(out.misses[key]) < RETRY_MS) continue;
+    try {
+      const r = await find(item);
+      if (r?.art) { out.titles[key] = r; delete out.misses[key]; } else out.misses[key] = new Date(now).toISOString().slice(0, 10);
+    } catch (e) { console.error('찾기 실패', item, e.message); }
+  }
+  mkdirSync(OUT_DIR, { recursive: true });
+  if (JSON.stringify({ titles: prev.titles, misses: prev.misses }) === JSON.stringify(out)) { console.log('변경 없음'); return; }
+  writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), ...out }, null, 1) + '\n');
+  console.log(`scheduleArt: 찾음 ${Object.keys(out.titles).length}개, 못 찾음 ${Object.keys(out.misses).length}개`);
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
