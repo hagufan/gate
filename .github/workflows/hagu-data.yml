@@ -1,6 +1,6 @@
-# 하구 글 목록(data 브랜치의 hagu.json)을 10분마다 새로 만든다.
+# 하구 글 목록(hagu.json)과 치지직 다시보기 목록(vods.json)을 10분마다 data 브랜치에 새로 만든다.
 # 대문 파일이 있는 main 브랜치에는 커밋하지 않는다 (대문 작업과 부딪히지 않게, GitHub Pages가 매번 다시 빌드되지 않게).
-# 읽는 주소: https://raw.githubusercontent.com/hagufan/gate/data/hagu.json
+# 읽는 주소: https://raw.githubusercontent.com/hagufan/gate/data/hagu.json , .../data/vods.json
 name: hagu-data
 on:
   schedule:
@@ -31,6 +31,11 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/build-hagu.mjs
+        continue-on-error: true   # 하나가 실패해도 다른 파일은 갱신
+        env:
+          OUT_DIR: out
+      - run: node scripts/build-vods.mjs
+        continue-on-error: true
         env:
           OUT_DIR: out
       - name: 바뀌었으면 data 브랜치에 커밋
@@ -39,8 +44,8 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name github-actions[bot]
             git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-            git add hagu.json
-            git commit -q -m "hagu.json 갱신"
+            git add -A
+            git commit -q -m "데이터 갱신"
             git push -q origin data
           else
             echo "변경 없음"
