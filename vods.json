@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T02:05:12.720Z",
+ "updatedAt": "2026-12-09T03:00:05.252Z",
  "count": 46,
  "vods": [
   {
@@ -8,7 +8,11 @@
    "publishedAt": 1796750938000,
    "duration": 30005,
    "thumb": "https://video-phinf.pstatic.net/20261209_100/1796751016702XMsAc_JPEG/d8rMAmVhwl_04.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16560099,
@@ -16,7 +20,11 @@
    "publishedAt": 1796664112000,
    "duration": 29525,
    "thumb": null,
-   "adult": true
+   "adult": true,
+   "cat": "마인크래프트",
+   "catId": "Minecraft",
+   "catType": "GAME",
+   "poster": "https://nng-phinf.pstatic.net/MjAyMzEyMTFfMTM3/MDAxNzAyMjgyNjI1MDgw.Ozu1fi3gdfyooyBjO_SGXJBDqRWgDFLlmWAFZg6qYIUg.rlnppQX9tMgn2nvgjhXwqsJhfktN23Gdjj09CgJ--BYg.JPEG/104.%EB%A7%88%EC%9D%B8%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8_%EC%99%84%EC%84%B1%EB%B3%B8_%EC%9D%B4%EB%8B%AC%EB%8B%98.jpg"
   },
   {
    "no": 16546824,
@@ -24,7 +32,11 @@
    "publishedAt": 1796586442000,
    "duration": 37331,
    "thumb": "https://video-phinf.pstatic.net/20261207_288/17965862945917QhaM_JPEG/ZeeNN8qImH_05.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16513969,
@@ -32,7 +44,11 @@
    "publishedAt": 1796416294000,
    "duration": 40547,
    "thumb": "https://video-phinf.pstatic.net/20261205_47/1796416216557nbu0m_JPEG/1xSP0AqKCT_05.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16463434,
@@ -40,7 +56,11 @@
    "publishedAt": 1796149866000,
    "duration": 33662,
    "thumb": "https://video-phinf.pstatic.net/20261202_53/1796149815081xjMrc_JPEG/qZwpfWq5AT_08.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16447558,
@@ -48,7 +68,11 @@
    "publishedAt": 1796063649000,
    "duration": 36110,
    "thumb": "https://video-phinf.pstatic.net/20261201_194/1796063628344sJ8oP_JPEG/TZ1T5c4D4a_07.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16433383,
@@ -56,7 +80,11 @@
    "publishedAt": 1795983352000,
    "duration": 39894,
    "thumb": "https://video-phinf.pstatic.net/20261130_203/1795983382923XeIrn_JPEG/VaF8f4geoR_04.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16416990,
@@ -64,7 +92,11 @@
    "publishedAt": 1795899739000,
    "duration": 40769,
    "thumb": "https://video-phinf.pstatic.net/20261129_16/1795899730022okUDo_JPEG/qWsRvOeaQh_03.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16399620,
@@ -72,7 +104,11 @@
    "publishedAt": 1795812089000,
    "duration": 43238,
    "thumb": "https://video-phinf.pstatic.net/20261128_207/1795812069668tckpi_JPEG/Z43LB4H6Oa_06.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16308707,
@@ -80,7 +116,11 @@
    "publishedAt": 1795339709000,
    "duration": 1567,
    "thumb": "https://video-phinf.pstatic.net/20261122_207/17953397048423Voc3_JPEG/ZYPiEGttfI_01.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16299246,
@@ -88,7 +128,11 @@
    "publishedAt": 1795277366000,
    "duration": 13675,
    "thumb": "https://video-phinf.pstatic.net/20261122_127/17952773675926QJ0p_JPEG/5NJLNpmqT8_05.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16282228,
@@ -96,7 +140,11 @@
    "publishedAt": 1795191458000,
    "duration": 25756,
    "thumb": "https://video-phinf.pstatic.net/20261121_251/1795191451964pCDOK_JPEG/DdUVCeGeOr_06.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16236086,
@@ -104,7 +152,11 @@
    "publishedAt": 1794945927000,
    "duration": 39103,
    "thumb": "https://video-phinf.pstatic.net/20261118_133/1794945782546OvM0t_JPEG/ErTE3sxoLb_05.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16220368,
@@ -112,7 +164,11 @@
    "publishedAt": 1794861506000,
    "duration": 41486,
    "thumb": "https://video-phinf.pstatic.net/20261117_156/1794861666394oKAAR_JPEG/8Q6VDfmWIq_06.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16205035,
@@ -120,7 +176,11 @@
    "publishedAt": 1794771554000,
    "duration": 37582,
    "thumb": "https://video-phinf.pstatic.net/20261116_82/1794771505584Vq3bi_JPEG/StUThFBdg6_10.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16187659,
@@ -128,7 +188,11 @@
    "publishedAt": 1794683168000,
    "duration": 35993,
    "thumb": "https://video-phinf.pstatic.net/20261115_78/1794683158969iLYef_JPEG/KRIfAubndg_03.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16171703,
@@ -136,7 +200,11 @@
    "publishedAt": 1794603741000,
    "duration": 41898,
    "thumb": "https://video-phinf.pstatic.net/20261114_60/1794603672509IGTLs_JPEG/cKS7Fzpmty_03.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16089260,
@@ -144,7 +212,11 @@
    "publishedAt": 1794154580000,
    "duration": 25693,
    "thumb": "https://video-phinf.pstatic.net/20261109_63/1794154623709XIdc2_JPEG/nrYVRIktGu_06.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16073971,
@@ -152,7 +224,11 @@
    "publishedAt": 1794072974000,
    "duration": 8616,
    "thumb": "https://video-phinf.pstatic.net/20261108_175/1794072985339dgaQH_JPEG/UrOrpLfQ5n_03.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 16059682,
@@ -168,7 +244,11 @@
    "publishedAt": 1793710305000,
    "duration": 10234,
    "thumb": "https://video-phinf.pstatic.net/20261103_140/1793715823154n3ASG_JPEG/4wbFFOcllk_03.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15994172,
@@ -176,7 +256,11 @@
    "publishedAt": 1793649794000,
    "duration": 39231,
    "thumb": "https://video-phinf.pstatic.net/20261103_115/17936499412022MESU_JPEG/IJ0a6KspHJ_03.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15978569,
@@ -184,7 +268,11 @@
    "publishedAt": 1793559640000,
    "duration": 35598,
    "thumb": "https://video-phinf.pstatic.net/20261102_48/1793559737807cEwG3_JPEG/9yLmqmjRSE_03.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15963395,
@@ -192,7 +280,11 @@
    "publishedAt": 1793485122000,
    "duration": 43783,
    "thumb": "https://video-phinf.pstatic.net/20261101_47/1793485265286ouLH2_JPEG/52jTtsn1Zo_05.jpg?type=o500x280_blur",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15945604,
@@ -200,7 +292,11 @@
    "publishedAt": 1793398950000,
    "duration": 48727,
    "thumb": null,
-   "adult": true
+   "adult": true,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15896455,
@@ -208,7 +304,11 @@
    "publishedAt": 1793131899000,
    "duration": 39740,
    "thumb": "https://video-phinf.pstatic.net/20261101_60/1793468819506qULrq_JPEG/LqXiT2pSV6_01.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15878895,
@@ -216,7 +316,11 @@
    "publishedAt": 1793034391000,
    "duration": 30534,
    "thumb": "https://video-phinf.pstatic.net/20261101_34/1793474747135pWB32_JPEG/l6qs1UI6pu_08.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15866369,
@@ -224,7 +328,11 @@
    "publishedAt": 1792962838000,
    "duration": 43384,
    "thumb": null,
-   "adult": true
+   "adult": true,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15849673,
@@ -232,7 +340,11 @@
    "publishedAt": 1792875154000,
    "duration": 42110,
    "thumb": null,
-   "adult": true
+   "adult": true,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15832420,
@@ -240,7 +352,11 @@
    "publishedAt": 1792788096000,
    "duration": 42670,
    "thumb": "https://video-phinf.pstatic.net/20261119_33/1795066530623P2x6e_JPEG/dZlp5n7qRO_04.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15783316,
@@ -248,7 +364,11 @@
    "publishedAt": 1792527834000,
    "duration": 42325,
    "thumb": "https://video-phinf.pstatic.net/20261120_161/1795144198314OwWA7_JPEG/MBRj1efWRL_08.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15767532,
@@ -256,7 +376,11 @@
    "publishedAt": 1792445056000,
    "duration": 46961,
    "thumb": "https://video-phinf.pstatic.net/20261119_65/1795062008000VN3sG_JPEG/liH20VEznk_09.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15523630,
@@ -264,7 +388,11 @@
    "publishedAt": 1791135707000,
    "duration": 33974,
    "thumb": "https://video-phinf.pstatic.net/20261119_142/1795062712668J6Pwh_JPEG/VaMHCFnx0J_09.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15491104,
@@ -272,7 +400,11 @@
    "publishedAt": 1790970435000,
    "duration": 41784,
    "thumb": "https://video-phinf.pstatic.net/20261118_245/1794964963397qlTuI_JPEG/KQ8daoDZ52_05.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15442678,
@@ -280,7 +412,11 @@
    "publishedAt": 1790713602000,
    "duration": 14277,
    "thumb": "https://video-phinf.pstatic.net/20261117_19/1794897157907xBTRq_JPEG/PtlmGcvouj_06.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15411763,
@@ -288,7 +424,11 @@
    "publishedAt": 1790537182000,
    "duration": 40840,
    "thumb": "https://video-phinf.pstatic.net/20261117_164/1794894489772Wj7pv_JPEG/bCjV7Gh2Xw_10.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15388176,
@@ -296,7 +436,11 @@
    "publishedAt": 1790430809000,
    "duration": 35221,
    "thumb": "https://video-phinf.pstatic.net/20261117_153/1794891699015esmeu_JPEG/XltizuN5vw_06.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15375970,
@@ -304,7 +448,11 @@
    "publishedAt": 1790353823000,
    "duration": 43392,
    "thumb": "https://video-phinf.pstatic.net/20261117_136/1794891063841OE7aL_JPEG/f20jR6PUct_04.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15357132,
@@ -312,7 +460,11 @@
    "publishedAt": 1790252598000,
    "duration": 30041,
    "thumb": "https://video-phinf.pstatic.net/20261117_270/1794888836099B9vKB_JPEG/KLIRQJIBDq_01.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15347261,
@@ -320,7 +472,11 @@
    "publishedAt": 1790183661000,
    "duration": 31649,
    "thumb": "https://video-phinf.pstatic.net/20261117_210/1794887667489zN7FX_JPEG/9NKd7Kkrhe_02.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15324925,
@@ -328,7 +484,11 @@
    "publishedAt": 1790081024000,
    "duration": 17501,
    "thumb": "https://video-phinf.pstatic.net/20261117_103/1794885664339IftDl_JPEG/p0Y0HNreYN_02.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15202327,
@@ -336,7 +496,11 @@
    "publishedAt": 1789409170000,
    "duration": 32478,
    "thumb": "https://video-phinf.pstatic.net/20261116_229/1794812484548T8KRN_JPEG/80Gs9hhO0n_09.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15155078,
@@ -344,7 +508,11 @@
    "publishedAt": 1789158432000,
    "duration": 44525,
    "thumb": null,
-   "adult": true
+   "adult": true,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15075041,
@@ -352,7 +520,11 @@
    "publishedAt": 1788719358000,
    "duration": 30270,
    "thumb": "https://video-phinf.pstatic.net/20261116_218/1794799363793OeT6E_JPEG/0JaEgbXTTm_09.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15058846,
@@ -360,7 +532,11 @@
    "publishedAt": 1788637272000,
    "duration": 41572,
    "thumb": "https://video-phinf.pstatic.net/20261116_252/1794797012880WN90g_JPEG/WB2ys3KAyO_02.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   },
   {
    "no": 15036804,
@@ -368,7 +544,11 @@
    "publishedAt": 1788538152000,
    "duration": 36988,
    "thumb": "https://video-phinf.pstatic.net/20261113_150/1794556148776u6FQk_JPEG/nBc9DmL19v_02.jpg",
-   "adult": false
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
   }
  ]
 }
