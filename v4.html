@@ -2713,7 +2713,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     return headCache[f] = PH() - lift - top * SC;
   }
   const apexHead = () => headAt(HOP() + 17);
-  const winsOK = () => [...document.querySelectorAll('#desktop > .win')].filter(w => w.id !== 'jorPop' && w.id !== 'video' && getComputedStyle(w).display !== 'none' && !w.dataset.min && w.style.visibility !== 'hidden' && !w.dataset.bonk);   // 하구 미디어 플레이어(#video)는 박치기·엉덩방아 안 함 (사용자)
+  const hiddenBy = (w) => { const r = w.getBoundingClientRect(), zw = +getComputedStyle(w).zIndex || 0; return [...document.querySelectorAll('#desktop > .win')].some(v => v !== w && getComputedStyle(v).display !== 'none' && !v.dataset.min && v.style.visibility !== 'hidden' && (+getComputedStyle(v).zIndex || 0) > zw && ((q) => q.left <= r.left && q.top <= r.top && q.right >= r.right && q.bottom >= r.bottom)(v.getBoundingClientRect())); };
+  const winsOK = () => [...document.querySelectorAll('#desktop > .win')].filter(w => w.id !== 'jorPop' && w.id !== 'video' && !hiddenBy(w) && getComputedStyle(w).display !== 'none' && !w.dataset.min && w.style.visibility !== 'hidden' && !w.dataset.bonk);   // 하구 미디어 플레이어(#video)는 박치기·엉덩방아 안 함 (사용자)
   const pick = a => a[Math.floor(Math.random() * a.length)];
   // 박치기 할 곳: 머리 위 창 아랫변. 제자리(바로 위)일 수도, 옆으로 이동하며 크게 뛰어 칠 수도 있음 (사용자)
   function bonkTarget(big) {                                          // big: 버튼으로 부탁받았을 때 → 멀리서도 크게 뛰어서 감 (지금 창 배치는 창끼리 멀어서 평소 거리로는 거의 못 함)
@@ -2966,6 +2967,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   const bandY = (b, wh, floor) => { const lo = 20, span = Math.max(1, floor - wh - lo); return Math.round(lo + span * (b + rnd(.08, .92)) / 3); };
   const FLOOR = () => D.clientHeight - TB.offsetHeight;
   function photoWin(p) {
+    if (pet.fetchWin) { const w = pet.fetchWin; pet.fetchWin = null; w.__got = true; w.style.transition = ''; activate(w); return w; }   // 가려졌던 창을 끌고 오는 중: 새 사진 창 대신 그 창 (화면 밖에 있을 때 맨 앞으로)
     if (!p) { const vis = PHS.list(), src = vis.length ? vis : PHS.all(), pool = src.filter(q => q.id !== lastSrc); p = pick(pool.length ? pool : src); } lastSrc = p.id;   // 쭈랭이는 폴더에 있는 사진만 (사용자 2026-12-06)
     const old = [...D.querySelectorAll('.win.photo')]; if (old.length >= 3) old[0].remove();
     const w = document.createElement('div'), k = .85;
@@ -3024,6 +3026,18 @@ let noT; $('donCancel').addEventListener('click', e => {
     pet.act = { type: 'fn', vy: 0, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
       b.vy += .55 * dt; pet.y += b.vy * dt; pet.x += vx * dt; pet.f = HOP() + 20;
       if (pet.y >= floor) { pet.y = floor; const tb = surfById('tb'); pet.surf = tb && pet.x >= tb.l && pet.x <= tb.r ? 'tb' : null; pet.sl = null; land(next); } } };   // 화면 밖(작업 표시줄 끝 너머)에 떨어졌으면 땅에 안 올림 → 끝에서 떨어져 위에서 나타나던 것 막음
+  }
+  function fetchHidden(w) {                                            // 가려진 창을 화면 밖으로 (앞 창 뒤로 미끄러지듯) 뺐다가, 쭈랭이가 옆에서 끌고/밀고 들어옴
+    const DW = D.clientWidth, dir = pet.x < DW / 2 ? -1 : 1, x1 = dir < 0 ? -w.offsetWidth - 6 : DW + 6, dist = Math.abs(x1 - w.offsetLeft);
+    w.dataset.job = 1; w.__slid = false;
+    w.style.transition = `left ${Math.round(Math.max(350, dist / .9))}ms cubic-bezier(.45,0,.55,1)`;   // 순서는 그대로 → 앞 창에 안 가려진 곳에서는 그 뒤로 지나가는 게 보임
+    requestAnimationFrame(() => { w.style.left = x1 + 'px'; });
+    setTimeout(() => { w.style.transition = ''; w.__slid = true; }, Math.max(350, dist / .9) + 60);
+    setTimeout(() => { if (!w.__got && w.isConnected) { delete w.dataset.job; w.__slid = true; w.style.left = Math.max(0, Math.min(D.clientWidth - w.offsetWidth, dir < 0 ? 20 : D.clientWidth - w.offsetWidth - 20)) + 'px'; } }, 25000);   // 쭈랭이가 붙잡혀서 못 끌고 오면 창이 화면 밖에 남지 않게
+    photoBand = nextBand(); lastPhoto = now(); lastBonk = now(); hidePop(); pet.dir = dir; pet.fetchWin = w;
+    const go = () => { if (!w.__slid) return setTimeout(go, 80); sideJob(dir, null); };
+    pet.photoJob = go;
+    return hop(dir < 0 ? -90 : DW + 90, pet.y, 60, 0, null, () => gone(0, 0));
   }
   function fetchPhoto(mode) {
     if (!PHS.list().length) return idle(decide);
@@ -3307,11 +3321,12 @@ let noT; $('donCancel').addEventListener('click', e => {
       pet.curious = { until: now() + 70000 };
     } else if (PHS.list().length && now() - lastPhoto > 180000 && now() - lastBonk > 90000 && Math.random() < .025) {   /* 2026-12-07: 5분·1.2% → 3분·2.5% */   /* 2026-12-06 '사진 배달 좀 더': 5분 지난 뒤 1.2% (평균 약 13분에 한 번) */   // 2026-12-06 '너무 자주 정신 사나움': 10분 지난 뒤 · 다른 창 놀이 3분 뒤 · 0.7%   // 사진 창 끌고 오기: 드물게 (사용자 2026-12-05 '시도 때도 없이 쾅쾅') — 7분 지난 뒤, 행동 고를 때마다 1% → 평균 약 9~10분에 한 번
       return fetchPhoto();
-    } else if ((pet.first && now() > pet.first) || (now() - lastBonk > 180000 && now() - lastPhoto > 90000 && Math.random() < .025)) {   /* 2026-12-07 '손님은 1~2분 보고 나감' → 나오고 20~40초 안에 한 번은 꼭(할 수 있는 자리가 생길 때까지), 그 뒤 2분 반 지나면 5% (평균 약 3~4분에 한 번).
+    } else if ((pet.first && now() > pet.first) || (now() - lastBonk > 150000 && now() - lastPhoto > 90000 && Math.random() < .05)) {   /* 2026-12-07 '손님은 1~2분 보고 나감' → 나오고 20~40초 안에 한 번은 꼭(할 수 있는 자리가 생길 때까지), 그 뒤 2분 반 지나면 5% (평균 약 3~4분에 한 번).
        멀리 있는 창도 함(big): 힘을 조금 더 모아서 크게 뜀 (사용자 2026-12-07 '멀리 있어도 힘 더 모아서, 너무 오래 멈추진 말고') */   // 2026-12-06 '정신 사나움': 6분 지난 뒤 · 사진 3분 뒤 · 2% (평균 약 7~8분에 한 번)     // 박치기·엉덩방아도 드물게 (사용자 2026-12-05): 70초·12% → 4분 지난 뒤 3% (평균 약 5분에 한 번)      // 박치기(위로 날림) 또는 엉덩방아(아래로 쿵), 할 수 있는 것 중 하나
       const o = bonkTarget(true), sw = slamTarget(true), sd = sideTarget(true), fl = !sd && Math.random() < .5 && flyTarget();   // 옆으로 밀기·몸통 박치기도 같은 자리에서 (사용자 2026-12-06), 붙을 창이 없으면 가끔 날아와 쾅
       const can = [o && (() => bonk(o)), sw && (() => slam(sw)), sd && (() => sideGo(sd)), fl && (() => flyGo(fl))].filter(Boolean);
-      if (pet.first && PHS.list().length && Math.random() < .5) { pet.first = 0; return fetchPhoto(); }
+      const hid = [...D.querySelectorAll(':scope > .win')].filter(w => w.id !== 'jorPop' && w.id !== 'video' && getComputedStyle(w).display !== 'none' && !w.dataset.min && !w.dataset.job && !w.dataset.bonk && !w.dataset.grab && hiddenBy(w));
+      if (hid.length && (!can.length || Math.random() < .5)) { pet.first = 0; return fetchHidden(pick(hid)); }
       if (can.length) { pet.first = 0; return pick(can)(); }
     }
     if (pet.curious && !pet.want) {                                     // 휴지통이 궁금함: 통 쪽으로 옮겨 다님 (가끔 멈칫하며). 70초 안에 못 가면 잊어버림
@@ -5809,7 +5824,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209184351');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209184928');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
