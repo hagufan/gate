@@ -2722,7 +2722,7 @@ async function load() {
     const j = await r.json(); if (!j || j.error) throw 0;
     G = j; SAMPLE = false;
   } catch {
-    if (!G) { if (window.SAMPLE_GATE) { G = window.SAMPLE_GATE; SAMPLE = true; } else G = EMPTY(); }
+    if (!G) { if (location.protocol !== 'https:' && window.SAMPLE_GATE) { G = window.SAMPLE_GATE; SAMPLE = true; } else G = EMPTY(); }
   }
   render();
 }
