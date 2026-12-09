@@ -6045,9 +6045,18 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const B = () => { try { return f.contentDocument && f.contentDocument.getElementById('bubble'); } catch (e) { return null; } };
   const sync = () => { const b = B(); if (!T) return; const open = !!b && !b.classList.contains('closed'), min = !!b && b.classList.contains('min');
     T.style.display = open || min ? '' : 'none'; T.classList.toggle('on', open); T.classList.toggle('btn', !open); };
-  const show = () => { const b = B(); if (!b) return; const v = document.getElementById('video'); if (v && v.dataset.min && window.restore) restore(v); b.classList.remove('closed', 'min'); sync(); };
-  if (I) I.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show(); }, true);
-  if (T) T.addEventListener('click', (e) => { e.stopImmediatePropagation(); const b = B(); if (!b) return; if (b.classList.contains('closed')) show(); else { b.classList.add('closed', 'min'); sync(); } }, true);
+  /* 나타나기·최소화 = 바탕화면 창들과 같은 95 날아가기 (제목줄이 뚝뚝 커지며 날아감, 사용자 2026-12-09 '딱 하고 나타나지 말고 자연스럽게') */
+  const inFrame = (r) => { const f0 = f.getBoundingClientRect(); return { left: f0.left + r.left, top: f0.top + r.top, width: r.width, height: r.height }; };
+  const target = (b) => { b.__deco && b.__deco(); b.style.visibility = 'hidden'; b.classList.remove('closed', 'min'); const r = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed');   /* 바탕화면 창처럼 제목줄 크기로 날아감 (창 전체로 하면 제목줄이 두꺼워짐) */ b.style.visibility = ''; return r; };
+  const show = (from) => { const b = B(); if (!b) return; const v = document.getElementById('video'); if (v && v.dataset.min && window.restore) restore(v);
+    if (!from || !from.width || typeof fly !== 'function' || !N) { b.classList.remove('closed', 'min'); sync(); return; }
+    const to = target(b); fly(N, from, to, () => { b.classList.remove('closed', 'min'); sync(); }); };
+  const hide = () => { const b = B(); if (!b || b.classList.contains('closed')) return; b.__deco && b.__deco(); const from = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed', 'min'); sync();
+    if (typeof fly === 'function' && N && T) fly(N, from, T.getBoundingClientRect()); };
+  window.__noteOpen = (r) => { { const b = B(); if (b && b.classList.contains('min') && T && T.style.display !== 'none') return show(T.getBoundingClientRect()); }   /* 최소화돼 있으면 작업 표시줄 단추에서, 닫혀 있으면 하구에게서 (사용자 2026-12-09) */
+    if (r && r.width > 120) { const cx = r.left + r.width / 2, cy = r.top + r.height * .3; r = { left: cx - 40, top: cy - 13, width: 80, height: 26 }; } show(r ? inFrame(r) : null); };   /* 하구 그림 전체 말고 얼굴쯤 작은 칸에서 */ window.__noteMin = hide;   /* 조어게인 창 안(하구 누르기·_ 단추)에서 부름 */
+  if (I) I.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show(I.getBoundingClientRect()); }, true);
+  if (T) T.addEventListener('click', (e) => { e.stopImmediatePropagation(); const b = B(); if (!b) return; if (b.classList.contains('closed')) show(T.getBoundingClientRect()); else hide(); }, true);
   let mo = null; const hook = () => { const b = B(); if (!b) return; if (mo) mo.disconnect(); mo = new MutationObserver(sync); mo.observe(b, { attributes: true, attributeFilter: ['class'] }); sync(); };
   /* 창 모양 똑같이 (사용자 2026-12-09 '창들은 똑같이'): 바탕화면 하구.txt 창(#note)의 제목줄·메뉴줄을 계산된 모양 그대로 복사해서 넣음 */
   const deco = () => { const b = B(); if (!b || !N || b.__title) return; const d = b.ownerDocument;

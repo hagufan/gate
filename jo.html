@@ -3252,7 +3252,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   b.classList.add('closed');
   const btnAt = (e) => { const c = e.target.closest && e.target.closest('.ntitle .cb'); if (c) return { close: 'x', max: 'm', min: 'n' }[c.dataset.s] || ''; if (b.__title) return ''; if (e.target !== b || e.offsetY < 5 || e.offsetY > 27) return ''; const r = b.offsetWidth - e.offsetX; return r >= 3 && r <= 25 ? 'x' : r >= 27 && r <= 49 ? 'm' : r > 49 && r <= 71 ? 'n' : ''; };
   const onX = (e) => btnAt(e) !== '';
-  b.addEventListener('click', (e) => { const k = btnAt(e); if (k === 'x') { b.classList.add('closed'); b.classList.remove('min', 'max'); } else if (k === 'n') b.classList.add('closed', 'min'); });   /* □는 바탕화면 하구.txt처럼 눌리기만 하고 기능 없음 — 크기는 테두리·모서리를 끌어서 (사용자 2026-12-09) */
+  b.addEventListener('click', (e) => { const k = btnAt(e); if (k === 'x') { b.classList.add('closed'); b.classList.remove('min', 'max'); } else if (k === 'n') { let P = null; try { P = window.parent !== window && window.parent.__noteMin; } catch (e) {} if (P) P(); else b.classList.add('closed', 'min'); } });   /* □는 바탕화면 하구.txt처럼 눌리기만 하고 기능 없음 — 크기는 테두리·모서리를 끌어서 (사용자 2026-12-09) */
   /* 크기 조절: 오른쪽·아래 테두리, 오른쪽 아래 모서리(95 손잡이)를 끌기. 최소 = 처음 크기, 최대 = 대문 안 */
   const grip = document.createElement('i'); grip.className = 'rsz'; b.appendChild(grip);
   /* 바깥 v4가 바탕화면 하구.txt 창의 제목줄·메뉴줄을 그대로 복사해 b.__title·b.__menu로 넣어 줌. 글이 바뀌면(innerHTML) 지워지니 다시 붙임 */
@@ -3267,7 +3267,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (rs.g !== 's') b.style.width = Math.round(Math.max(W0, Math.min(p.clientWidth - b.offsetLeft, rs.w + e.clientX - rs.x))) + 'px';
     if (rs.g !== 'e') b.style.height = Math.round(Math.max(H0, Math.min(p.clientHeight - b.offsetTop, rs.h + e.clientY - rs.y))) + 'px'; });
   const rsEnd = () => { rs = null; }; b.addEventListener('pointerup', rsEnd); b.addEventListener('pointercancel', rsEnd);
-  const hk = document.getElementById('haku'); if (hk) hk.addEventListener('click', () => b.classList.remove('closed', 'min'));
+  const hk = document.getElementById('haku'); if (hk) hk.addEventListener('click', () => { if (!b.classList.contains('closed')) return; let P = null; try { P = window.parent !== window && window.parent.__noteOpen; } catch (e) {} if (P) P(hk.getBoundingClientRect()); else b.classList.remove('closed', 'min'); });   /* 바깥 v4가 95처럼 날아오게 */
   b.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return; const cbt = e.target.closest && e.target.closest('.ntitle .cb');
     if (cbt) { cbt.classList.add('down'); const r = () => { cbt.classList.remove('down'); removeEventListener('pointerup', r); }; addEventListener('pointerup', r); e.preventDefault(); return; }
