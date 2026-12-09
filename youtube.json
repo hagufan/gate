@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T05:25:52.434Z",
+ "updatedAt": "2026-12-09T15:02:52.568Z",
  "count": 24,
  "videos": [
   {
@@ -75,62 +75,52 @@
   {
    "id": "UW22bttMUYQ",
    "title": "정말 \"홀룡\"하다",
-   "publishedAt": 1778649945005,
-   "approx": true
+   "publishedAt": 1778124630000
   },
   {
    "id": "cSOczvOgIx8",
    "title": "일루미나티 ASMR",
-   "publishedAt": 1778649945005,
-   "approx": true
+   "publishedAt": 1776828624000
   },
   {
    "id": "3e1H514clxs",
    "title": "갈보 언박싱",
-   "publishedAt": 1778649945005,
-   "approx": true
+   "publishedAt": 1776310202000
   },
   {
    "id": "IAFczMFurWI",
    "title": "마크 하코런 1일차",
-   "publishedAt": 1778649945005,
-   "approx": true
+   "publishedAt": 1775876415000
   },
   {
    "id": "JHlkXwgI8y8",
    "title": "무한 과학 토론",
-   "publishedAt": 1776057945005,
-   "approx": true
+   "publishedAt": 1775444415000
   },
   {
    "id": "GEEaSgfg_e0",
    "title": "버튜버 히토미(눈동자) 맞추기",
-   "publishedAt": 1776057945005,
-   "approx": true
+   "publishedAt": 1775123412000
   },
   {
    "id": "34PfE-wK7j0",
    "title": "버튜버의 디진다 돈까스 먹방",
-   "publishedAt": 1776057945005,
-   "approx": true
+   "publishedAt": 1774708546000
   },
   {
    "id": "L9tO2KDY02I",
    "title": "눈물이란 걸 흘려본 적이 없는 사람",
-   "publishedAt": 1776057945005,
-   "approx": true
+   "publishedAt": 1774522560000
   },
   {
    "id": "FpfSiHdzbDM",
    "title": "버츄얼 30 문답",
-   "publishedAt": 1776057945005,
-   "approx": true
+   "publishedAt": 1774439083000
   },
   {
    "id": "y2BmQQUoyhc",
    "title": "나는야 꿔다놓은 보릿자루 우주ver.",
-   "publishedAt": 1702185945005,
-   "approx": true
+   "publishedAt": 1687908133000
   }
  ]
 }
