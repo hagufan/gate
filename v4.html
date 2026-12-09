@@ -3249,9 +3249,10 @@ let noT; $('donCancel').addEventListener('click', e => {
   /* v4: 처음부터 켜진 상태 — 조어게인 창 안 상태 카드 위로 톡 떨어져서 놂 (사용자 2026-12-09 '시작하자마자 조랭이 exe는 기본이 켜진 상태로') */
   (function autoOut(n) { if (!M || !document.getElementById('joFrame').contentDocument || !document.getElementById('joFrame').contentDocument.getElementById('card')) return n < 100 && setTimeout(() => autoOut(n + 1), 200);
     if (pet || locked || J.classList.contains('binned')) return;
-    spawn('still'); const s = surfaces().find((q) => q.id === 'jo-card') || surfaces().find((q) => q.id.startsWith('jo-'));
+    spawn('still'); const js = surfaces().filter((q) => q.id.startsWith('jo-') && q.r - q.l > 60), vis = js.filter((q) => q.y > 60 && q.y < innerHeight - 60);   /* 등장 자리 랜덤 (사용자 2026-12-09) — 처음 화면에 보이는 상자 중 하나, 그 위 아무 데나 */
+    const pool = vis.length ? vis : js, s = pool[Math.floor(Math.random() * pool.length)];
     pet.mode = 'roam'; pet.behind = false; pet.surf = null; pet.act = null; pet.homing = false;
-    if (s) { pet.x = s.l + (s.r - s.l) * .6; pet.y = s.y - 140; } fall(); })(0);
+    if (s) { pet.x = s.l + 20 + (s.r - s.l - 40) * Math.random(); pet.y = s.y - 120 - Math.random() * 60; } fall(); })(0);
   window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape, sideTarget, sideGo, flyTarget, flyGo, fetchPhoto });   // 개발 확인용
   window.joraengTest = kind => {
     if (!pet) { if (locked) return; spawn(); if (!pet) return; }
@@ -6015,27 +6016,45 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 <script>
 /* ===== v4: 기능 테스트 판 하나로 (사용자 2026-12-09 '왜 기능 테스트가 두 곳이야'): 조어게인 창 안 '시안 미리보기'(#demo) 단추를 바깥 판(#pick)으로 옮겨 붙이고,
    판은 대문 바로 오른쪽 옆에 고정 → 스크롤해도 따라다니고 대문을 안 가림. 단추를 누르면 안쪽 원래 단추를 대신 눌러 줌 ===== */
-(function onePick() {
+(function onePick() {   /* 2026-12-09 사용자 '대문 안에 있던 버전으로': 모양은 조어게인 창 안 #demo 그대로 (흰 둥근 판, 갈무리, 파란 제목, 하늘색 단추), 자리는 대문 바로 옆 */
   const P = document.getElementById('pick'), f = document.getElementById('joFrame'); if (!P || !f) return;
-  const st = document.createElement('style'); st.textContent = '#pick { left: 840px !important; right: auto !important; top: 12px !important; } #pick .jsec > b { display: block; margin: 10px 0 2px; color: #5a3fb0; }';
+  const st = document.createElement('style'); st.textContent = [
+    '#pick { position: fixed !important; left: 840px !important; right: auto !important; top: 12px !important; bottom: auto !important; z-index: 99; width: 232px !important; max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box;',
+    '  margin: 0 !important; padding: 12px !important; border: 0 !important; border-radius: 16px !important; background: #fff !important; box-shadow: 0 10px 30px rgba(20,50,110,.3) !important;',
+    '  font: 400 12px/1.4 Galmuri11, sans-serif !important; color: #2b3a8f !important; }',
+    '#pick > summary, #pick > .pnote { display: none !important; }',
+    '#pick .tg2 { display: block; width: 100%; margin: 0 0 4px; text-align: center; }',
+    '#pick.min { width: auto !important; padding: 6px !important; } #pick.min > *:not(.tg2) { display: none !important; } #pick.min .tg2 { margin: 0; }',
+    '#pick h4, #pick .prow > b { display: block; margin: 8px 0 5px !important; padding: 0 !important; font: 400 12px Galmuri11, sans-serif !important; color: #5C7CFF !important; border: 0 !important; }',
+    '#pick .jsec > h4:first-child { margin-top: 0 !important; }',
+    '#pick .g, #pick .prow { display: flex !important; flex-wrap: wrap; gap: 4px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }',
+    '#pick .prow > b { flex-basis: 100%; } #pick .prow > span { display: none !important; }',
+    '#pick button { padding: 4px 8px !important; border-radius: 9px !important; background: #eef2ff !important; border: 1.5px solid #d3e7fb !important; box-shadow: none !important;',
+    '  font: 400 12px Galmuri11, sans-serif !important; color: #2b3a8f !important; cursor: pointer; min-width: 0 !important; height: auto !important; }',
+    '#pick button.on { background: #5C7CFF !important; border-color: #5C7CFF !important; color: #fff !important; }'].join('\n');
   document.head.appendChild(st);
-  let box = null, mo = null;
+  P.open = true; P.addEventListener('toggle', () => { if (!P.open) P.open = true; });
+  const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'tg2'; tg.textContent = '시안 미리보기 접기/펴기';
+  tg.addEventListener('click', (e) => { e.preventDefault(); P.classList.toggle('min'); }); P.prepend(tg);
+  let box = null, mo = null, dmSeen = null, tmr = 0;
   const build = () => { const d = f.contentDocument, dm = d && d.getElementById('demo'); if (!dm) return;
     dm.style.display = 'none';
-    if (!box) { box = document.createElement('div'); box.className = 'jsec'; P.querySelector('.pnote') ? P.querySelector('.pnote').after(box) : P.appendChild(box); }
-    let html = '<b>대문 시안 미리보기</b>', rows = [], cur = null;
+    if (!box) { box = document.createElement('div'); box.className = 'jsec'; tg.after(box); }
+    box.innerHTML = ''; box.__src = []; let g = null;
     [...dm.children].forEach((e) => { if (e.matches('button.tg')) return;
-      if (e.tagName === 'H4') { cur = { h: e.textContent, bs: [] }; rows.push(cur); }
-      else if (e.querySelectorAll('button').length && !e.matches('.g')) { const lb = [...e.childNodes].find((n) => n.nodeType === 1 ? n.tagName !== 'BUTTON' && !n.querySelector('button') && n.textContent.trim() : n.textContent.trim()); cur = { h: lb ? lb.textContent.trim() : '', bs: [...e.querySelectorAll('button')] }; rows.push(cur); }
-      else if (e.querySelectorAll('button').length) { if (!cur) { cur = { h: '', bs: [] }; rows.push(cur); } cur.bs.push(...e.querySelectorAll('button')); } });
-    box.innerHTML = html; box.__src = [];
-    rows.forEach((r) => { const row = document.createElement('div'); row.className = 'prow'; if (r.h) { const s = document.createElement('span'); s.textContent = r.h; row.appendChild(s); }
-      r.bs.forEach((o) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o.textContent; x.classList.toggle('on', o.classList.contains('on'));
-        x.addEventListener('click', (ev) => { ev.stopPropagation(); o.click(); }); row.appendChild(x); box.__src.push([o, x]); });
-      box.appendChild(row); });
-    if (mo) mo.disconnect(); mo = new MutationObserver(() => { (box.__src || []).forEach(([o, x]) => { x.classList.toggle('on', o.classList.contains('on')); x.textContent = o.textContent; }); });
+      if (e.tagName === 'H4') { const h = document.createElement('h4'); h.textContent = e.textContent; box.appendChild(h); g = null; return; }
+      const bs = [...e.querySelectorAll('button')]; if (!bs.length) return;
+      if (!e.matches('.g')) { const lb = [...e.childNodes].find((n) => n.nodeType === 1 ? n.tagName !== 'BUTTON' && !n.querySelector('button') && n.textContent.trim() : n.textContent.trim());
+        if (lb) { const h = document.createElement('h4'); h.textContent = lb.textContent.trim(); box.appendChild(h); } g = null; }
+      if (!g) { g = document.createElement('div'); g.className = 'g'; box.appendChild(g); }
+      bs.forEach((o) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = o.textContent; x.classList.toggle('on', o.classList.contains('on'));
+        x.addEventListener('click', (ev) => { ev.stopPropagation(); o.click(); }); g.appendChild(x); box.__src.push([o, x]); });
+      if (!e.matches('.g')) g = null; });
+    if (mo && dmSeen === dm) return; if (mo) mo.disconnect(); dmSeen = dm;
+    mo = new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && m.target === dm)) { clearTimeout(tmr); tmr = setTimeout(build, 100); return; }   /* 단추가 늦게 생겨도 다시 만듦 */
+      (box.__src || []).forEach(([o, x]) => { x.classList.toggle('on', o.classList.contains('on')); x.textContent = o.textContent; }); });
     mo.observe(dm, { attributes: true, subtree: true, attributeFilter: ['class'], childList: true, characterData: true }); };
-  f.addEventListener('load', () => setTimeout(build, 300)); setTimeout(build, 300);
+  f.addEventListener('load', () => { mo && mo.disconnect(); mo = null; setTimeout(build, 300); }); setTimeout(build, 300);
 })();
 /* ===== v4: 하구.txt 하나로 (사용자 2026-12-09 '바탕화면 하구.txt를 조어게인의 하구.txt로 통합').
    바탕화면 아이콘·시작 메뉴·작업 표시줄의 하구.txt = 조어게인 창 안 하구.txt(#bubble). 바탕화면 메모장 창(#note)은 안 씀 ===== */
