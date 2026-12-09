@@ -2589,7 +2589,7 @@ function pager() {
     track.classList.remove('drag'); dragging = false;
     const eat = (c) => { c.preventDefault(); c.stopPropagation(); };          // 끌고 난 직후의 누름은 삼킨다
     panel.addEventListener('click', eat, true); setTimeout(() => panel.removeEventListener('click', eat, true), 80);
-    if (Math.abs(dx) > 70) move(dx < 0 ? 1 : -1); else go(cur);
+    if (Math.abs(dx) > 70) move(dx < 0 ? 1 : -1); go(cur);   /* 맨 앞·맨 뒤면 move()가 아무것도 안 해서 끌린 자리가 남음 → 항상 제자리 맞춤 (#1) */
   };
   panel.addEventListener('pointerup', end); panel.addEventListener('pointercancel', end);
   panel.addEventListener('dragstart', (e) => e.preventDefault());   // 글이나 그림 위에서 끌어도 브라우저의 "링크 끌어 옮기기"가 끼어들지 않게
