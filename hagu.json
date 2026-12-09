@@ -1,13 +1,21 @@
 {
- "updatedAt": "2026-12-09T15:02:42.513Z",
+ "updatedAt": "2026-12-09T16:53:22.925Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12403,
+   "title": "오늘은 비교적 여유롭다 ㅇㅅㅇ",
+   "menu": "일기장",
+   "at": 1796833204483,
+   "comments": 10,
+   "img": null
+  },
   {
    "id": 12400,
    "title": "오늘으ㅏ 저녁은 바로바로",
    "menu": "일기장",
    "at": 1796824336770,
-   "comments": 23,
+   "comments": 25,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDlfNTkg/MDAxNzk2ODI0MzM0OTA1.-yhD9E0PmCeBrgINHZXAp8ThplYHyapkPYCF0vWS8XIg.akEK3NuJOcL_NYOegbNCgS7hJ1NznmFCWbaQfSjgrh8g.JPEG/IMG%25EF%25BC%25BF0126.jpg"
   },
   {
@@ -15,7 +23,7 @@
    "title": "바지하나삿어유",
    "menu": "일기장",
    "at": 1796823194653,
-   "comments": 24,
+   "comments": 26,
    "img": null
   },
   {
@@ -153,14 +161,6 @@
    "at": 1796477701633,
    "comments": 32,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDVfODMg/MDAxNzk2NDc3NzAwNzEz.RYxb7auX9RyQc-r9XdmU-KADlNdg_9KNBD9E-Sm2dTwg.0LX8ItTIGnRCbyB5EJGCJEOK_Gt3bXsnXrYSwujbg7Ug.JPEG/IMG%25EF%25BC%25BF0105.jpg"
-  },
-  {
-   "id": 12296,
-   "title": "쭈쿵이의 혈압을 올리기위해서",
-   "menu": "일기장",
-   "at": 1796471294670,
-   "comments": 26,
-   "img": null
   }
  ]
 }
