@@ -2475,7 +2475,11 @@ let noT; $('donCancel').addEventListener('click', e => {
         [['card', '#card', 170], ['event', '#event', 0], ['bubble', '#bubble', 0], ['tabs', '.tabs', 0], ['panel', '#panel', 0], ['tday', '#tday', 0]].forEach(([n, q, cut]) => { const e = d && d.querySelector(q); if (!e) return; const r = e.getBoundingClientRect();
           if (r.width < 60 || r.height < 10 || getComputedStyle(e).display === 'none' || r.top < 0 || r.top > fr.height - 20) return;
           const l = (fr.left - dr.left) * k + r.left + 6 + cut, rr = (fr.left - dr.left) * k + r.right - 6; if (rr - l < 50) return;
-          out.push({ id: 'jo-' + n, l, r: rr, y: (fr.top - dr.top) * k + r.top, ox: (fr.left - dr.left) * k + r.left }); }); } catch (e) {} } }
+          const yy = (fr.top - dr.top) * k + r.top, zv = +getComputedStyle(V).zIndex || 0; let segs = [[l, rr]];
+          wins.forEach((o) => { if (o === V || (+getComputedStyle(o).zIndex || 0) <= zv || o.dataset.min) return; if (!(o.offsetTop < yy && o.offsetTop + o.offsetHeight > yy - 4)) return;
+            const a = o.offsetLeft - 4, b = o.offsetLeft + o.offsetWidth + 4; segs = segs.flatMap(([p, q]) => [[p, Math.min(q, a)], [Math.max(p, b), q]].filter(([p2, q2]) => q2 - p2 > 0)); });
+          const best = segs.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0]; if (!best || best[1] - best[0] < 50) return;
+          out.push({ id: 'jo-' + n, l: best[0], r: best[1], y: yy, ox: (fr.left - dr.left) * k + r.left }); }); } catch (e) {} } }
     if (pet && pet.homing) { const [hx, hy] = homeXY(); out.push({ id: 'home', l: hx - 40, r: hx + 40, y: hy }); }   // 집 가는 중엔 아이콘 자리에 내려앉을 수 있음
     return out;
   }
@@ -2658,6 +2662,23 @@ let noT; $('donCancel').addEventListener('click', e => {
     const nx = pet.x + pet.dir * rnd(60, 120);                         // 신나서 통통 크게 뛰어 감
     if (nx < cur.l + 20 || nx > cur.r - 20) return offEdge(cur, nx);
     hop(nx, pet.y, rnd(30, 70), 0, cur.id, () => land(decide, false, true), Math.random() < .15, { quick: 1 });
+  }
+  function homeBuried() {                                              // 집 아이콘을 덮은 창 중 바탕화면 폭을 거의 다 덮는 창이 있나
+    const ir = J.getBoundingClientRect(), zj = 3;
+    return [...D.querySelectorAll(':scope > .win')].some(w => { if (w.id === 'jorPop' || getComputedStyle(w).display === 'none' || w.dataset.min || w.style.visibility === 'hidden') return false;
+      const r = w.getBoundingClientRect(); if ((+getComputedStyle(w).zIndex || 0) <= zj) return false;
+      return w.offsetWidth >= D.clientWidth - 12 && r.left <= ir.left && r.right >= ir.right && r.top <= ir.top && r.bottom >= ir.bottom; });
+  }
+  function leaveOff() {                                                 // 화면 밖으로 퇴장 → 다 나가면 집에 들어간 것으로 (알림 영역 아이콘도 꺼짐)
+    const W = D.clientWidth, R = (a, b) => a + Math.random() * (b - a), way = Math.random();
+    let vx, vy, G = .55;
+    if (way < .35) { vx = R(-2.5, 2.5); vy = -R(16, 22); }               // 위로 크게 점프해서 화면 위로
+    else if (way < .6) { vx = (pet.dir || 1) * R(.5, 2.5); vy = -R(2, 5); }   // 발판에서 톡 뛰어내려 아래로 쭉
+    else { const s = pet.x < W / 2 ? -1 : 1; vx = s * R(6, 12); vy = -R(4, 10); G = R(.35, .55); }   // 옆으로 뛰어나감 (낮게 휙 ~ 높게 포물선)
+    pet.homing = false; pet.surf = null; pet.sl = null; pet.cancelLift = true; pet.dir = vx >= 0 ? 1 : -1;
+    pet.act = { type: 'fn', vy, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
+      b.vy += G * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
+      if (pet.x < -PW() * 1.5 || pet.x > W + PW() * 1.5 || pet.y < -PH() * 1.5 || pet.y > D.clientHeight + PH() * 1.5) { pet.el.style.visibility = 'hidden'; b.fn = () => {}; setTimeout(goHome, 0); } } };
   }
   function homeStep(cur) {
     if (cur.id === 'home') {                                            // 집 도착
@@ -3440,7 +3461,8 @@ let noT; $('donCancel').addEventListener('click', e => {
     const t = now(), a = pet.act;
     // 올라탄 창이 움직이면 같이, 사라지면 떨어짐
     if (pet.mode === 'roam' && !pet.homing && !locked && t - pet.lastAct > IDLE_HOME_MS && pet.surf && (a.type === 'clip' || a.type === 'wait')) {
-      pet.homing = true; say(Math.random() < .5 ? '심심해… 집 갈래' : '졸려… 들어가서 잘래'); pet.cancelLift = false; decide();
+      if (homeBuried()) { say(Math.random() < .5 ? '심심해… 집 갈래' : '졸려… 들어가서 잘래'); leaveOff(); } else {
+      pet.homing = true; say(Math.random() < .5 ? '심심해… 집 갈래' : '졸려… 들어가서 잘래'); pet.cancelLift = false; decide(); }
       if (!pet) return;
     }
     if (pet.surf && a.type !== 'air') {
@@ -5824,7 +5846,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209185242');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209190025');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
