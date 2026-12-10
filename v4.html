@@ -76,6 +76,7 @@
   .cb:active svg { transform: translate(1px, 1px); }
   #video .cb[data-s=close] { }   /* 상황판은 못 닫는 창 (사용자 2026-12-05: 돌아갈 아이콘이 없어서 닫으면 다시 못 엶) → 95의 비활성 단추처럼 흐린 X + 흰 음각, 눌리지 않음 */
   
+  #omokIc, #omok, #gsel, .task[data-w=omok], .task[data-w=gsel] { display: none !important; }   /* 오목·게임 고르기 창 뺌 (2026-12-11) */
   :is(#gsel, #game, #omok) .cb[data-s=max] { pointer-events: none; }   /* 게임 창은 크기가 정해져 있어 최대화 안 됨 → 95처럼 □는 있되 흐리게 (사용자 2026-12-06 '최대화는 있는데 흐리게') */
   :is(#gsel, #game, #omok) .cb[data-s=max] svg { filter: grayscale(1) opacity(.45) drop-shadow(1px 1px 0 #fff); }
   .menu { display: flex; height: 19px; align-items: center; padding: 1px 0; }
@@ -1235,7 +1236,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
           <label class="ev-act"><input type="checkbox" data-a="hagu"> 하구가 말해요</label><input class="sunk" name="hsay" maxlength="60" placeholder="비우면 하구 인사말 그대로">
           <label class="ev-act"><input type="checkbox" data-a="pet"> 쭈랭이가 말해요</label><input class="sunk" name="pet" maxlength="60" placeholder="비우면 자동 · 예) 축하해!">
           <label class="ev-act"><input type="checkbox" data-a="tab"> 탭 열기</label><select class="sunk" name="gotab"><option value="일정">일정</option><option value="달력">달력</option><option value="영상">영상</option><option value="하구 글">하구 글</option><option value="팬아트">팬아트</option><option value="굿즈">굿즈</option></select>
-          <label class="ev-act"><input type="checkbox" data-a="win"> 창 열기</label><select class="sunk" name="gowin"><option value="note">하구.txt</option><option value="photos">사진</option><option value="game">GAME.exe</option><option value="omok">5MOK.exe</option><option value="don">DONATE.exe</option></select>
+          <label class="ev-act"><input type="checkbox" data-a="win"> 창 열기</label><select class="sunk" name="gowin"><option value="note">하구.txt</option><option value="photos">사진</option><option value="game">GAME.exe</option><option value="don">DONATE.exe</option></select>
           <label class="ev-act"><input type="checkbox" data-a="link"> 링크 열기</label><input class="sunk" name="link" placeholder="https://">
           <label class="ev-act ev-apost"><input type="checkbox" data-a="post"> 맞는 공지 글 (자동)</label><span class="ev-apost"></span>
         </div></div>
@@ -1585,8 +1586,8 @@ $('donIc').addEventListener('click', e => {
 });
 $('don').querySelector('.cb[data-s=close]').addEventListener('click', () => { if (!flying) $('donCancel').click(); });
 /* 하구 달리기 창도 같은 방식: '게임' 아이콘으로 켜고, X로 끄면 아이콘으로 날아감 */
-$('gameIc').addEventListener('click', e => {   // GAME.exe = 게임 고르는 창
-  e.preventDefault(); const w = $('gsel'); if (flying) return;
+$('gameIc').addEventListener('click', e => {   // GAME.exe = 하구 점프 바로 (고르는 창·오목 뺌, 2026-12-11)
+  e.preventDefault(); return runOpen(); const w = $('gsel'); if (flying) return;
   if (w.dataset.closed) { delete w.dataset.closed; restore(w, iconRect('gameIc')); }
   else if (w.dataset.min) restore(w); else activate(w);
 });
@@ -6273,7 +6274,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211063638');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211064316');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };

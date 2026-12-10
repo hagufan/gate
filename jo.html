@@ -2027,6 +2027,10 @@ html.nodata .wkbox{display:none !important}
 .pl-time #onair-len:empty{opacity:1}
 #gate .pxd,.pxd{display:inline-block !important;width:3px !important;height:3px !important;margin:0 !important;padding:0 !important;text-overflow:clip !important}   /* 지난 방송 칸의 'span{display:block}' 등에 끌려 점이 한 줄을 차지했음 (2026-12-11) */
 #gate:not(.gready){opacity:0 !important}#gate.gready{transition:opacity .15s ease-out}   /* 처음 그려질 때 원본 글꼴·탭 자리가 잠깐 보였다가 바뀌던 것 → 도트 글꼴·자리 잡힌 뒤 한 번에 (사용자 2026-12-11) */
+/* 눈밭 그림자 지움 (사용자 2026-12-11): 앞 눈더미 아래로 번지던 파란 그림자 없앰 */
+.hill.front{filter:none !important}
+/* 하구 그림 맨 아래가 앞 눈더미 물결 사이로 비치던 구멍 (사용자 2026-12-11 '구멍 뚫려 있어서 뒤에 하구가 보임'): 하구를 눈더미 아랫선(물결 가장 높은 곳)보다 위에서 자름 */
+#haku{clip-path:inset(-200px -200px 12px -200px)}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -2084,7 +2088,7 @@ html.nodata .wkbox{display:none !important}
   <svg class="hill front" viewBox="0 0 834 140" preserveAspectRatio="none" aria-hidden="true">
     <!-- 눈밭은 이름표 줄 위에서 눈더미처럼 물결치며 끝난다 (아래로 번지는 그림자는 gate.css) -->
     <path d="M0 80c100-10 240-8 400 4s200 24 300 4 100-18 134-14V130c-30 4-52 3-80-1s-52-6-84-2-58 6-92 2-60-7-96-3-64 6-100 2-58-7-92-3-66 6-102 2-56-6-90-2-62 5-98 2z" fill="#fff"/>
-    <ellipse cx="150" cy="112" rx="30" ry="6" fill="#e6f2fd"/><ellipse cx="486" cy="118" rx="20" ry="4.500" fill="#e6f2fd"/><ellipse cx="716" cy="119" rx="13" ry="3.500" fill="#e6f2fd"/><ellipse cx="322" cy="118" rx="12" ry="3" fill="#e6f2fd"/>
+    
   </svg>
   <div class="snow" id="snow" aria-hidden="true"></div>
 
