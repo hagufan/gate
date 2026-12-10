@@ -618,6 +618,8 @@
   #schedw .sw-b .sw-msg { white-space: pre-line; }
   #schedw .sw-pnote span { white-space: nowrap; }
   #schedw .sw-grid button.tx span { word-break: keep-all; }
+  /* 따로 정하기 단추 자리 미리 (사용자 2026-12-10 '따로 정하기 누르면 단추가 생겨서 창이 움직임'): 숨길 때도 자리는 차지 → 줄 높이 안 바뀜 */
+  #fitw .fw-tgt[hidden] { display: inline-flex !important; visibility: hidden; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -3473,7 +3475,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (bangonDone) return; bangonDone = true;
     const kind = bangKind();
     const go = () => {
-      if (!M) return setTimeout(go, 100);
+      if (!M || !(window.__petImg && (window.__petImg.ok || now() - window.__petImg.t > 4000))) return setTimeout(go, 100);
       const first = kind === 'on' ? pick(ONAIR) : PARTY[0];   /* 방송 중도 '킴'과 똑같이 10초 방방, 대사만 '방송 중' (사용자 2026-12-07 '방송 중도 똑같이, 방송 킬 때랑') */
       if (locked) { if (!pet) spawn(locked); if (pet) say(first); return; }
       if (pet && pet.act && pet.act.type === 'inbin') binEscape();
@@ -3645,6 +3647,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     raf = requestAnimationFrame(tick);
   }
 
+  window.__petImg || (() => { const im = new Image(), o = window.__petImg = { t: now(), ok: false }; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { o.ok = true; }); }; im.onerror = () => { o.ok = true; }; im.src = 'assets/w9x/joraeng-pet.png'; })();
   function spawn(home, from = 0) {                                      // from: 아이콘에 마우스 올려 꼼지락하던 칸 → 그 칸부터 이어서                                                // home: 'idle' | 'still' → 집(아이콘 자리)에 고정된 채로 나옴
     if (!M || pet) return;
     const e = document.createElement('div'); e.id = 'pet';
@@ -5887,7 +5890,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210214640');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210215244');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
