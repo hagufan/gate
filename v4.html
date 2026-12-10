@@ -875,6 +875,17 @@
   #sayw .sy-msg { margin: 0 auto 0 0; color: #c0304f; } #sayw .sy-msg.ok { color: #2b3a8f; }
   #sayw button.btn { min-width: 72px; height: 28px; padding: 0 12px; border: 0; background: var(--face); font: 14px var(--ui-title); color: #222; cursor: pointer; }
   #sayw .sy-list li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 하구 말 창 2판 (사용자 2026-12-11 '선택 색 진함, 번호 붙은 한 줄씩, 기본 문장이 칸에') */
+  #sayw .sy-list li.on, #sayw .sy-list li.on:hover { background: var(--sel, #5C7CFF); color: #fff; }
+  #sayw .sy-rows { margin: 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 4px; color: #5c6fc8; }
+  #sayw .sy-rows li { display: flex; gap: 4px; align-items: center; }
+  #sayw .sy-rows li.sy-add { list-style: none; margin-left: -22px; }
+  #sayw .sy-rows input { flex: 1; min-width: 0; height: 26px; padding: 0 6px; font: 14px var(--ui-title); color: #222; }
+  #sayw .sy-rows .sy-x { min-width: 26px; width: 26px; padding: 0; }
+  #sayw .sy-rows .sy-add .btn { min-width: 0; }
+  #sayw .sy-msg { margin: 0; min-height: 20px; }
+  #sayw .sy-b { justify-content: flex-end; }
+  #sayw .sy-list { height: auto; min-height: 300px; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1139,11 +1150,10 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
       <ul class="sy-list sunk"></ul>
       <div class="sy-right">
         <p class="sy-h"></p>
-        <p class="sy-def"></p>
-        <label class="sy-chk"><input type="checkbox" name="sydef"> 기본 문장도 섞어 쓰기</label>
-        <textarea class="sunk" name="sytx" rows="7" placeholder="한 줄에 한 문장씩 · 대문에 올 때마다 그중 하나"></textarea>
+        <ol class="sy-rows"></ol>
         <p class="sy-help"></p>
-        <div class="sy-b"><p class="sy-msg" aria-live="polite"></p><button class="btn" type="button" data-sysave>저장</button></div>
+        <p class="sy-msg" aria-live="polite"></p>
+        <div class="sy-b"><button class="btn" type="button" data-sydef>기본으로 되돌리기</button><button class="btn" type="button" data-sysave>저장</button></div>
       </div>
     </div>
   </div>
@@ -6225,7 +6235,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211050214');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211050610');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6525,26 +6535,36 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 하구 말 창 (#sayw, 사용자 2026-12-11 '하구 평소 말 관리'): 하구.txt 윗줄에 나오는 상황별 말.
      서버 gev/_say_<상황> = JSON 글자 {l: [문장…], h: 1이면 기본 문장은 안 씀} (규칙: 600자까지 → 한 상황 8문장까지).
      {요일} = 다음 방송 요일, {시간} = 오늘 방송 시간. 대문은 올 때마다 그중 하나를 골라 그동안 같은 말(build.py SAY 감쌈) */
-  const SYW = $('sayw'), SYL = SYW.querySelector('.sy-list'), SYT = SYW.querySelector('[name=sytx]'), SYD = SYW.querySelector('[name=sydef]'), SYM = SYW.querySelector('.sy-msg');
-  const SYK = [['live', '방송 중', ''], ['justoff', '방금 꺼짐', ''], ['soon', '곧 켬', ''], ['today', '오늘 방송 예정', '{시간} = 오늘 방송 시간'], ['late', '시간 지났는데 아직', ''], ['shaky', '시간 불확실', ''],
-    ['done', '오늘 방송 끝', '{요일} = 다음 방송 요일'], ['off', '오늘 휴방', '{요일} = 다음 방송 요일'], ['rest', '방송 없는 날', '{요일} = 다음 방송 요일'], ['none', '다음 일정 없음', '']];
+  const SYW = $('sayw'), SYL = SYW.querySelector('.sy-list'), SYR = SYW.querySelector('.sy-rows'), SYM = SYW.querySelector('.sy-msg');
+  /* 상황 · 이름 · 도움말 · 기본 문장(B님 SAY를 {요일}·{시간} 꼴로) — 칸에 기본 문장이 처음부터 들어 있음 (사용자 2026-12-11) */
+  const SYK = [['live', '방송 중', '', '지금 방송 중이에용! 얼른 와용~'], ['justoff', '방금 꺼짐', '', '어라, 방금 꺼졌어용. 잠깐만용!'], ['soon', '곧 켬', '', '곧 켜유~!'],
+    ['today', '오늘 방송 예정', '{시간} = 오늘 방송 시간', '오늘 {시간}에 킬게용~'], ['late', '시간 지났는데 아직', '', '조금만 기다려 주세용!'], ['shaky', '시간 불확실', '', '오늘 방송은 공지를 봐 주세용!'],
+    ['done', '오늘 방송 끝', '{요일} = 다음 방송 요일', '오늘 방송 끝! {요일}에 또 만나용'], ['off', '오늘 휴방', '{요일} = 다음 방송 요일', '오늘은 휴방이에용. {요일}에 만나용'],
+    ['rest', '방송 없는 날', '{요일} = 다음 방송 요일', '{요일}에 만나용~'], ['none', '다음 일정 없음', '', '다음 일정은 곧 올릴게용']];
   let SYC = 'live';
-  const syGet = (k) => { const o = evParse(GEVA['_say_' + k]); return { l: Array.isArray(o.l) ? o.l : [], h: !!o.h }; };
-  const syDef = (k) => { try { const w = joW(), f = w && w.__SAYDEF && w.__SAYDEF[k]; if (!f) return ''; return f({ dow: '목', timeText: '오후 5시 언저리', src: {} }, {}, {}); } catch (_) { return ''; } };
+  const syK = (k) => SYK.find((x) => x[0] === k);
+  /* 서버 값: 옛날 꼴 {l, h 없음} = 기본 + l, 새 꼴은 늘 h:1(칸에 있는 문장이 전부) */
+  const syGet = (k) => { const o = evParse(GEVA['_say_' + k]), d = syK(k)[3]; if (!Array.isArray(o.l)) return [d]; return o.h ? o.l : [d, ...o.l]; };
   const symsg = (t, ok) => { SYM.textContent = t || ''; SYM.classList.toggle('ok', !!ok); };
-  const syDraw = () => { SYL.innerHTML = SYK.map(([k, n]) => { const o = syGet(k); return `<li data-k="${k}"${k === SYC ? ' class="on"' : ''}><span>${n}</span>${o.l.length ? `<em>${o.l.length}</em>` : ''}</li>`; }).join(''); };
-  const syFill = (k) => { SYC = k; const [, n, h] = SYK.find((x) => x[0] === k), o = syGet(k), d = syDef(k);
-    SYW.querySelector('.sy-h').textContent = n; SYW.querySelector('.sy-def').textContent = d ? '기본: ' + d : ''; SYD.checked = !o.h; SYT.value = o.l.join('\n');
-    SYW.querySelector('.sy-help').innerHTML = '한 줄에 한 문장 · 8문장까지<br>' + (h || '{요일}·{시간}을 넣으면 그 자리에 바뀌어 들어가요'); symsg(''); syDraw(); };
+  const syDraw = () => { SYL.innerHTML = SYK.map(([k, n]) => `<li data-k="${k}"${k === SYC ? ' class="on"' : ''}><span>${n}</span>${GEVA['_say_' + k] ? '<em>바꿈</em>' : ''}</li>`).join(''); };
+  const syRow = (s) => `<li><input class="sunk" maxlength="60" value="${String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"><button class="btn sy-x" type="button" title="이 문장 빼기">×</button></li>`;
+  const syRows = (l) => { SYR.innerHTML = l.map(syRow).join('') + (l.length < 8 ? '<li class="sy-add"><button class="btn" type="button" data-syadd>+ 문장 더하기</button></li>' : ''); };
+  const syNow = () => [...SYR.querySelectorAll('input')].map((x) => x.value);
+  const syFill = (k) => { SYC = k; const [, n, h] = syK(k); SYW.querySelector('.sy-h').textContent = n; syRows(syGet(k));
+    SYW.querySelector('.sy-help').innerHTML = '대문에 올 때마다 이 중 하나가 나와요<br>' + (h || '{요일}·{시간}을 넣으면 그 자리에 바뀌어 들어가요'); symsg(''); syDraw(); };
   SYL.addEventListener('click', (e) => { const li = e.target.closest('li[data-k]'); if (li) syFill(li.dataset.k); });
-  SYW.querySelector('[data-sysave]').addEventListener('click', async () => { if (!user) return;
-    const l = SYT.value.split('\n').map((s) => s.trim().slice(0, 60)).filter(Boolean);
-    if (l.length > 8) return symsg('8문장까지 넣을 수 있어요.'); if (!l.length && !SYD.checked) return symsg('기본 문장을 빼려면 문장을 하나 이상 넣어 주세요.');
-    const key = '_say_' + SYC, s = !l.length ? null : JSON.stringify({ l, ...(SYD.checked ? {} : { h: 1 }) });
-    if (s && s.length > 600) return symsg('너무 길어요. 문장을 줄여 주세요.');
-    try { if (s) await F.set(F.ref(db, 'gev/' + key), s); else await F.remove(F.ref(db, 'gev/' + key)); if (s) GEVA[key] = s; else delete GEVA[key]; evSync(); syFill(SYC); symsg('저장했어요. 대문에 다시 들어오면 나와요.', true); }
-    catch (err) { symsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } });
-  const sayOpen = () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SYW.style.display !== 'none') syDraw(); }); syFill(SYC); show(SYW); setTimeout(() => SYT.focus(), 0); };
+  SYR.addEventListener('click', (e) => { const l = syNow();
+    if (e.target.closest('[data-syadd]')) { l.push(''); syRows(l); const I = SYR.querySelectorAll('input'); I[I.length - 1].focus(); return; }
+    const x = e.target.closest('.sy-x'); if (x) { const i = [...SYR.children].indexOf(x.parentElement); l.splice(i, 1); syRows(l.length ? l : ['']); } });
+  SYR.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !e.target.matches('input') || e.isComposing) return; e.preventDefault(); const I = [...SYR.querySelectorAll('input')], i = I.indexOf(e.target);
+    if (I[i + 1]) I[i + 1].focus(); else if (I.length < 8) SYR.querySelector('[data-syadd]').click(); });
+  const sySave = async (l) => { if (!user) return; const key = '_say_' + SYC, d = syK(SYC)[3];
+    const s = l.length === 1 && l[0] === d ? null : JSON.stringify({ l, h: 1 }); if (s && s.length > 600) return symsg('너무 길어요. 문장을 줄여 주세요.');
+    try { if (s) await F.set(F.ref(db, 'gev/' + key), s); else await F.remove(F.ref(db, 'gev/' + key)); if (s) GEVA[key] = s; else delete GEVA[key]; evSync(); syFill(SYC); symsg(s ? '저장했어요. 대문에 다시 들어오면 나와요.' : '기본 문장으로 돌렸어요.', true); }
+    catch (err) { symsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } };
+  SYW.querySelector('[data-sysave]').addEventListener('click', () => { const l = syNow().map((s) => s.trim().slice(0, 60)).filter(Boolean); if (!l.length) return symsg('문장을 하나 이상 넣어 주세요.'); sySave(l); });
+  SYW.querySelector('[data-sydef]').addEventListener('click', () => sySave([syK(SYC)[3]]));
+  const sayOpen = () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SYW.style.display !== 'none') syDraw(); }); syFill(SYC); show(SYW); };
   SYW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(SYW));
     /* 그림 관리 창 (#picw, 사용자 2026-12-11 '일정에서 그림 고르기와 그림 정보 고치기를 나눔'):
      일정 관리 [그림] → 왼쪽 모든 그림(찾기), 누르면 하나만 고름 → 오른쪽 큰 그림 + 이름·별명 고치기 + 숨기기 + 쓰인 날.
