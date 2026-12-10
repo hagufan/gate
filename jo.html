@@ -1997,6 +1997,9 @@ html.nodata .wkbox{display:none !important}
    친 부분은 윗줄, 안 친 부분(.ngh)은 아랫줄로 갈라졌다가 다 치면 낱말째 내려감 → 커서를 글자 위에 띄워(absolute) 줄 나눔에 안 끼게 */
 .bubble .nlast{position:relative}
 .bubble .nlast .ncur{position:absolute;right:-2px;top:3px;margin:0}
+/* 다 치고 나면 아랫줄 글이 윗줄로 올라가던 것 (사용자 2026-12-11): 글 끝 깜빡 커서(::after, inline-block)가 생기면서
+   줄 나눔(text-wrap: balance) 계산이 달라짐 → 끝 커서도 띄워서(absolute, 자리는 그대로) 줄 나눔에 안 끼게 */
+.bubble p:last-of-type::after{position:absolute !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
