@@ -1843,6 +1843,14 @@ html.nodata .wkbox{display:none !important}
 /* 2026-12-10 라이브 화면 테두리 = 예정 칸과 똑같이: 연보라 1px 선 + 안쪽 흰 1px 선 (여백 2px 대신) */
 #pv{background:#fff !important}
 #pv img{left:0 !important;top:0 !important;width:calc(100% - 2px) !important;height:calc(100% - 2px) !important;margin:1px !important}
+/* 2026-12-10 그림 테두리 두 가지로 정리 (사용자 '통일성 있으면서 지금보다 눈에 띄게'):
+   ① 큰 그림 = 홈 선: 팻말 테두리와 같은 진한 남보라 1px(#5c6fc8) + 안쪽 흰 1px — 라이브 화면·오늘 예정·굿즈 포스터
+   ② 칸 안 그림 = 연보라 파인 칸 — 팬아트 큰 그림·게시판 칸의 윈도우95 회색(#80808c)을 우리 색으로 */
+#pv,.grp{border-color:#5c6fc8 !important}
+.gposter{border:1px solid #5c6fc8 !important;padding:1px !important;background:#fff !important;box-shadow:1px 1px #fff !important;border-radius:0 !important}
+.gposter img{display:block}
+.big{box-shadow:inset 1px 1px #8fa3e6,inset -1px -1px #fff,inset 2px 2px #1d2350 !important}
+.more{box-shadow:inset 1px 1px #8fa3e6,inset -1px -1px #fff,inset 2px 2px #1d2350,inset -2px -2px #d6dcf4 !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
