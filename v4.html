@@ -637,6 +637,10 @@
   #schedw .sw-grid button:not(.hid):hover .x, #schedw .sw-grid button:not(.hid):focus-visible .x { opacity: 1; pointer-events: auto; }
   #schedw .sw-st, #schedw .sw-find, #schedw .sw-nick { column-gap: 6px; }
   #schedw .sw-st { margin-bottom: 3px; }
+  /* ✕ 가운데 (사용자 2026-12-10 'x 네모랑 x가 중앙에 안 맞음'): 글자 대신 8×8 도트 X를 16칸 정가운데(4~12)에. 숨긴 그림 ↺는 글자 그대로 */
+  #schedw .sw-grid button:not(.hid) .x { font-size: 0; background: #fff url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23c0304f' shape-rendering='crispEdges'><rect x='4' y='4' width='2' height='2'/><rect x='10' y='4' width='2' height='2'/><rect x='5' y='5' width='2' height='2'/><rect x='9' y='5' width='2' height='2'/><rect x='6' y='6' width='2' height='2'/><rect x='8' y='6' width='2' height='2'/><rect x='7' y='7' width='2' height='2'/><rect x='7' y='7' width='2' height='2'/><rect x='8' y='8' width='2' height='2'/><rect x='6' y='8' width='2' height='2'/><rect x='9' y='9' width='2' height='2'/><rect x='5' y='9' width='2' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='4' y='10' width='2' height='2'/></svg>") no-repeat 0 0 / 16px 16px; }
+  /* 칸 너비가 96.5px라 ✕가 반 픽셀에 걸려 흐리고 어긋났음 → 정수 칸(96px) 가운데 정렬 */
+  #schedw .sw-grid { grid-template-columns: repeat(4, 96px); justify-content: center; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -5909,7 +5913,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210221650');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210222005');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6042,7 +6046,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const GR = SW.querySelector('.sw-grid');
   const drawGrid = () => { const P = picks(); if (!SEL.length) SEL = ['']; GR.innerHTML = P.map((p) => `<button type="button" role="option" data-v="${p.v.replace(/"/g, '&quot;')}" class="${p.src ? '' : 'tx'}"${p.src ? ` style="background-image:url('${p.src.replace(/'/g, '%27')}')"` : ''}><span></span>${p.del ? `<b class="x" title="${p.del === 'up' ? '목록에서 빼기 (쓰던 날은 그대로)' : '이 날에서 빼기'}" aria-label="목록에서 빼기">✕</b>` : ''}<em class="no"></em></button>`).join('');
     GR.querySelectorAll('button').forEach((b, i) => { b.querySelector('span').textContent = P[i].t; b.title = P[i].t; }); nkFind(); mark(); };
-  const mark = () => { GR.querySelectorAll('button').forEach((b) => { const i = SEL.indexOf(b.dataset.v); b.classList.toggle('on', i >= 0); b.querySelector('.no').textContent = i >= 0 && b.dataset.v ? i + 1 : ''; });   /* 한 장만 골라도 1번 (사용자 2026-12-09) */
+  const mark = () => { const OK = selOk(); GR.querySelectorAll('button').forEach((b) => { const i = OK.indexOf(b.dataset.v); b.classList.toggle('on', i >= 0); b.querySelector('.no').textContent = i >= 0 && b.dataset.v ? i + 1 : ''; });   /* 한 장만 골라도 1번 (사용자 2026-12-09) */
     SF.pick.value = SEL.join('\n'); stat(); };
   /* 지금 그림 (#16): 직접 고름 / 자동 · 찾은 그림 / 자동 · 못 찾음. 자동은 대문과 같은 찾기(__gMatch, 없으면 예전 낱말 찾기) */
   const pname = (p) => { const w = joW(), L = ((w && w.__GLIB) || []).find((g) => g.id === p.id); return p.name || LN[p.id] || NAME[p.id] || (L ? String(L.keys[0] || L.id).trim() : '스팀 그림'); };
@@ -6053,10 +6057,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const nkEnc = (v) => String(v).replace(/[.#$[\]/%]/g, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
   /* 자동으로 고른 그림도 바둑판에 표시 (사용자 2026-12-10 '제목으로 자동이 되면 밑에 그 그림이 선택되도록'): 파란 테두리 + '자동' 딱지.
      직접 고른 게 아니라서 번호 대신 '자동'. 별명 칸도 자동 그림에 달림 */
+  /* 고른 그림 = 바둑판에 실제로 있는 것만 (사용자 2026-12-10 '선택한 게 없는데 6, 7로 건너뜀'): 지워져서 파일이 없는 그림이 번호를 먹고 저장까지 되던 것 */
+  const selOk = () => SEL.filter((v) => v && GR.querySelector(`[data-v="${CSS.escape(v)}"]`));
   let AUTOV = [];
   const nkAuto = (m) => { AUTOV = (m || []).map((p) => /^nk/.test(p.id) ? 'up:' + p.id.slice(2) : 'lib:' + p.id).filter((v) => GR.querySelector(`[data-v="${CSS.escape(v)}"]`));
     GR.querySelectorAll('button').forEach((b) => { const a = AUTOV.includes(b.dataset.v); b.classList.toggle('auto', a); if (a) { b.classList.add('on'); b.querySelector('.no').textContent = '자동'; } }); nkShow(); };
-  const nkTarget = () => { const v = SEL.filter(Boolean)[0] || AUTOV[0] || ''; return /^(lib|up):/.test(v) ? v : ''; };
+  const nkTarget = () => { const v = selOk()[0] || AUTOV[0] || ''; return /^(lib|up):/.test(v) ? v : ''; };
   const nkShow = () => { const I = SW.querySelector('.sw-nick input'), B = SW.querySelector('[data-nick]'); if (!I) return; const v = nkTarget();
     if (I.dataset.v !== v || document.activeElement !== I) { I.value = v ? GNICK[nkEnc(v)] || '' : ''; I.dataset.v = v; }
     I.disabled = B.disabled = !v; I.placeholder = v ? '예) 쿰쿰, 다이아서버' : '그림을 고르면 달 수 있어요'; I.title = '일정 제목에 이 말이 있으면 자동으로 이 그림이 나와요 (쉼표로 여러 개)'; };
@@ -6083,12 +6089,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       b.style.display = !q || nkNorm(b.title).includes(q) || nkNorm(nk).includes(q) ? '' : 'none'; });
     const L = SW.querySelector('#swFindL'); if (L) L.innerHTML = [...new Set(names.filter(Boolean))].map((s) => `<option value="${s.replace(/[&"<]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}">`).join('');
     const H = SW.querySelector('[data-showh]'), n = Object.keys(HIDE).length; if (H) { H.textContent = SHOWH ? '숨긴 그림 닫기' : `숨긴 그림 ${n}`; H.hidden = !n && !SHOWH; } };
-  const libHide = async (v) => { const k = hkey(v); try { await F.set(F.ref(db, 'shide/' + k), true); HIDE[k] = true; drawGrid(); smsg(SEL.includes(v) ? '숨겼어요. 이 날은 계속 이 그림을 써요.' : '바둑판에서 숨겼어요. 쓰던 날은 그대로예요.', true); } catch (_) { smsg('숨기지 못했어요.'); } };
+  const libHide = async (v) => { const k = hkey(v); try { await F.set(F.ref(db, 'shide/' + k), true); HIDE[k] = true; SEL = SEL.filter((x) => x !== v); if (!SEL.length) SEL = ['']; drawGrid(); smsg('바둑판에서 숨겼어요. 저장한 날은 그대로예요.', true); } catch (_) { smsg('숨기지 못했어요.'); } };
   const unHide = async (v) => { const k = hkey(v); try { await F.remove(F.ref(db, 'shide/' + k)); delete HIDE[k]; drawGrid(); smsg('다시 보이게 했어요.', true); } catch (_) { smsg('되돌리지 못했어요.'); } };
   SW.querySelector('.sw-find input').addEventListener('input', () => nkFind());
   SW.querySelector('.sw-find input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = [...GR.querySelectorAll('button')].find((x) => x.style.display !== 'none' && /^(lib|up):/.test(x.dataset.v || '')); if (b) b.click(); } else if (e.key === 'Escape' && e.currentTarget.value) { e.preventDefault(); e.stopPropagation(); e.currentTarget.value = ''; nkFind(); } });
   SW.querySelector('[data-showh]').addEventListener('click', () => { SHOWH = !SHOWH; drawGrid(); });
-  const stat = () => { nkAuto([]); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = SEL.filter(Boolean);
+  const stat = () => { nkAuto([]); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = selOk();
     if (picked.length) { const P = picks(); T.textContent = '직접 고름 · ' + picked.map((v) => { const p = P.find((x) => x.v === v); return p ? p.t : '그림'; }).join(', '); B.disabled = false; T.title = T.textContent; return; }
     B.disabled = true; if (SF.off.checked) { T.textContent = '휴방 · 휴방 그림'; T.title = ''; return; }
     const w = joW(), t = SF.title.value || '', m = w && w.__gMatch ? w.__gMatch(t) : ((w && w.__GLIB) || []).filter((g) => g.keys.some((k) => t.toLowerCase().includes(k)));
@@ -6103,7 +6109,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       for (const k of Object.keys(s)) { const o = s[k]; if (!o) continue; for (const x of Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []) if (/^up:/.test(x)) used.add(x.slice(3)); }
       for (const id of Object.keys(HIDE)) if (!/^lib/.test(id) && !used.has(id)) { await F.remove(F.ref(db, 'simg/' + id)); await F.remove(F.ref(db, 'shide/' + id)); } } catch (_) {} };
   const delUp = async (v) => { const id = v.slice(3);
-    try { await F.set(F.ref(db, 'shide/' + id), true); HIDE[id] = true; drawGrid(); smsg(SEL.includes(v) ? '목록에서 뺐어요. 이 날은 계속 이 그림을 써요.' : '목록에서 뺐어요. 이 그림을 쓰던 날은 그대로예요.', true); gc(); } catch (_) { smsg('빼지 못했어요.'); } };
+    try { await F.set(F.ref(db, 'shide/' + id), true); HIDE[id] = true; SEL = SEL.filter((x) => x !== v); if (!SEL.length) SEL = ['']; drawGrid(); smsg('목록에서 뺐어요. 저장한 날은 그대로예요.', true); gc(); } catch (_) { smsg('빼지 못했어요.'); } };
   GR.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v;
     if (e.target.closest('.x')) { e.stopPropagation(); if (/^(lib|up):/.test(v) && HIDE[hkey(v)]) { unHide(v); return; } if (v.startsWith('lib:')) { libHide(v); return; } if (v.startsWith('up:')) delUp(v); else { URLS = URLS.filter((x) => x !== v); SEL = SEL.filter((x) => x !== v); drawGrid(); } return; }
     if (v === 'file') { FI.click(); return; } if (v === 'more') { UPN += 8; upSub(); return; } toggle(v); });
@@ -6206,7 +6212,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   FW.querySelector('[data-fx]').addEventListener('click', () => fitClose(false));
   FW.querySelector('.cb[data-s=close]').addEventListener('click', () => fitClose(false));
   SF.addEventListener('submit', async (e) => { e.preventDefault(); if (!cur || !user) return;
-    const imgs = SEL.filter(Boolean).map((x) => x.slice(0, 500));
+    const imgs = selOk().map((x) => x.slice(0, 500));
     const v = SF.off.checked ? { off: true } : { off: false, title: SF.title.value.trim().slice(0, 80), time: SF.time.value.trim().slice(0, 40), tags: SF.tags.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean).slice(0, 4) };
     if (imgs.length) { v.img = imgs[0]; v.imgs = imgs; const fs = imgs.map((x) => fitOf(x) || 0); if (fs.some(Boolean)) v.fits = fs; } v.by = idName(user.email); v.at = F.serverTimestamp();
     smsg('저장하는 중…');
