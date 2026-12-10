@@ -3162,7 +3162,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     let acts = 0;
     const power = () => { if (acts >= 3) return 1.6; const r = Math.random(); return r < .35 ? 1.6 : r < .65 ? .6 : 1; };
     const dist = pw => pw > 1.2 ? rnd(240, 380) : pw < .9 ? rnd(70, 130) : rnd(140, 230);
-    const step = pw => { const left = T - w.offsetLeft, hx = side() - s * half, seen = hx - PW() / 2 >= 0 && hx + PW() / 2 <= DW; let d = Math.min(Math.abs(left), dist(pw)); if (!seen) return Math.sign(left) * Math.max(1, Math.min(d, Math.abs(left) - 60)); return Math.abs(left) - d < 40 ? left : Math.sign(left) * d; };   /* 쭈랭이가 화면 밖이면 마지막 한 방은 아직 (사용자 2026-12-09) */   // 40px 미만만 남으면 그것까지
+    const step = pw => { const left = T - w.offsetLeft, hx = side() - s * half, seen = hx - PW() / 2 >= 0 && hx + PW() / 2 <= DW; let d = Math.min(Math.abs(left), dist(pw)); if (!seen) { const need = (hx < PW() / 2 ? PW() / 2 - hx : hx + PW() / 2 - DW) + 12; return Math.sign(left) * Math.max(1, Math.min(Math.max(d, need), Math.abs(left) - 60)); } return Math.abs(left) - d < 40 ? left : Math.sign(left) * d; };   /* 쭈랭이가 화면 밖이면 마지막 한 방은 아직 (사용자 2026-12-09). 화면 밖 박치기는 한 번에 크게 밀어 다음 자리부터 쭈랭이가 보이게 — 안 보이는 박고 떨어지고 걷기를 되풀이하지 않음 (사용자 2026-12-10) */   // 40px 미만만 남으면 그것까지
     const enough = () => s * (T - w.offsetLeft) <= 1;
     if (low) {
       const first = pref ? pref === 'push' : Math.random() < .5;
@@ -3192,6 +3192,7 @@ let noT; $('donCancel').addEventListener('click', e => {
           if (bodyIn(pet.y, w.offsetTop, w.offsetTop + wh)) {             // 몸 대부분이 창 높이 안 = 옆면에 닿음
             const d = step(b.pw || 1); acts++; miss = 0;
             slideWin(w, Math.round(d)); quake(Math.abs(d) > 300 ? 7 : Math.abs(d) > 160 ? 5 : 3, 240); pet.f = HOP() + 20;   /* 떨어질 땐 평소 모습 */
+            if (pet.x + PW() / 2 < 0 || pet.x - PW() / 2 > DW) { pet.y = floor; pet.surf = null; pet.f = REST; pet.__qk = 1; pet.act = { type: 'wait', until: now() + 120, next: after }; return; }   // 화면 밖이면 떨어지는 걸 안 보여 줘도 됨
             return fallFn(after, -s * rnd(1.8, 3));
           }
           miss++; return fallFn(after, -s * .8);                          // 안 닿으면 그냥 떨어짐 (허공 박치기 없음)
@@ -3207,7 +3208,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       hop(s > 0 ? -90 : DW + 90, floor, 40, 0, null, () => gone(0, 0)); };
     const jump = () => {                                                  // 바닥에서 뛰어올라 옆구리 박치기
       const px = Math.max(-50, Math.min(DW + 50, side() - s * (half + rnd(80, 130))));   // 도움닫기 자리 (작업 표시줄 끝 안쪽)
-      const launch = () => { pet.act = { type: 'wait', until: now() + rnd(150, 900), next: () => {   // 뜸 들이기 제각각
+      const launch = () => { pet.act = { type: 'wait', until: now() + (pet.__qk ? (pet.__qk = 0, 120) : rnd(150, 900)), next: () => {   // 뜸 들이기 제각각
         if (cut()) return done();
         const pw = power(), yi = impactY(), G = .55, vy = -Math.sqrt(2 * G * (floor - yi + rnd(8, 30))), ta = -vy / G, gx = s * (side() - s * half - pet.x);
         hit(s * Math.max(2, gx / (ta * (pw > 1.2 ? .62 : pw < .9 ? .92 : .8))), vy, G, next, pw); } }; pet.f = REST; };   // 세게 = 빠르게 날아가 박음
@@ -5841,12 +5842,21 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   layout();
 })();
 </script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="petDim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".78 0 0 0 .0259  0 .78 0 0 .0345  0 0 .78 0 .0949  0 0 0 1 0"/></filter></svg>
+<script>
+/* 어두운 막(.cp-dim)과 똑같이: 색 = 원래색×0.78 + rgb(30,40,110)×0.22, 투명한 곳은 그대로 */
+(() => { const F = document.getElementById('joFrame'); let was = false;
+  setInterval(() => { const j = window.__joraeng && window.__joraeng(), el = j && j.pet && j.pet.el; if (!el) { was = false; return; }
+    let on = false; try { on = !!(F && F.contentDocument && F.contentDocument.querySelector('.cp-dim.open')); } catch (e) {}
+    if (on) { const a = F.getBoundingClientRect(), b = el.getBoundingClientRect(), cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2; on = cx > a.left && cx < a.right && cy > a.top && cy < a.bottom; }
+    if (on !== was) { was = on; el.style.filter = on ? 'url(#petDim)' : ''; } }, 80); })();
+</script>
 
 <script>
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210183715');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210184812');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };

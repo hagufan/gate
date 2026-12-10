@@ -1799,6 +1799,13 @@ html.nodata .wkbox{display:none !important}
 .mq:not(.run) > .mqi{display:inline !important}
 /* 영상 탭 유튜브 목록 제목: '넘치면 …'(!important)이 흐름(.mq)보다 세서 흐림 + … 이 같이 보였음 */
 #gate .mq{text-overflow:clip !important}
+/* 2026-12-10 달력 LIVE 딱지: 예정 딱지 색(연보라)에 덮여 있던 것 → 주간 일정 LIVE 칩과 같은 주황→분홍 */
+.cal .lv .n i:not(.r):not(.tm){background:linear-gradient(90deg,#ff8a4c,#ff4d6a) !important;color:#fff !important;box-shadow:none !important;text-shadow:none !important}
+/* 2026-12-10 방송 중 경과 시간: 도트 글꼴은 '1'만 6px(다른 숫자 8px)이라 초가 바뀔 때마다 폭이 변해 뒤 '스트리밍 중'이 옆으로 흔들림 → 가장 넓은 00:00:00 폭으로 고정 */
+#onair-len{display:inline-block;min-width:56px;text-align:left}
+/* 2026-12-10 달력 딱지 글자 가운데: 도트 글꼴은 글자 뒤에 1px 빈칸이 붙어 오른쪽이 넓어 보임 → 오른쪽 여백 1px 덜. LIVE는 원본 글자 간격(.04em)이 소수점이라 흐리고 오른쪽이 더 넓었음 → 0 */
+.cal .n i{padding-left:4px !important;padding-right:3px !important}
+.cal .lv .n i{letter-spacing:0 !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
