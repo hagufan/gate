@@ -1,13 +1,21 @@
 {
- "updatedAt": "2026-12-09T23:26:06.384Z",
+ "updatedAt": "2026-12-10T00:39:45.909Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12412,
+   "title": "킥킥...드디어 1등해봤다..",
+   "menu": "일기장",
+   "at": 1796861261790,
+   "comments": 15,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTBfNzYg/MDAxNzk2ODYxMjM1ODE0.WYH013H-Yde1GKT28DvSYBw1txG2WBjYhqEEJ4-n55Qg.OIunjox2Wv5SbtNOr2FLE43acFbDdsFd9D8Vs7k_Ubcg.PNG/%25EC%258A%25A4%25ED%2581%25AC%25EB%25A6%25B0%25EC%2583%25B7_2026-12-10_090633.png"
+  },
   {
    "id": 12409,
    "title": "여리니 자다인낫는데 맥날 비상 먼딩",
    "menu": "일기장",
    "at": 1796855299340,
-   "comments": 14,
+   "comments": 17,
    "img": null
   },
   {
@@ -153,14 +161,6 @@
    "at": 1796487313130,
    "comments": 20,
    "img": null
-  },
-  {
-   "id": 12307,
-   "title": "ㄱ-…",
-   "menu": "일기장",
-   "at": 1796484128713,
-   "comments": 30,
-   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDZfNDgg/MDAxNzk2NDg0MTI2NTIx.03TwM51uWetsg-KYA7Rgf-YQwsVVxNAfrNm3gCHwI_4g.bG-Fw4MEo7-8wAB0W9ajrQBuwpnSgr_-SGxhNyMNtOUg.JPEG/IMG%25EF%25BC%25BF0108.jpg"
   }
  ]
 }
