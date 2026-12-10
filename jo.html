@@ -1977,8 +1977,10 @@ html.nodata .wkbox{display:none !important}
 /* 이벤트 꼬리표: 올리면 밝아지고 95 풍선 도움말 (사용자 2026-12-11) */
 #event{cursor:pointer}
 #event:hover{background:#fff !important}
-.evtip{position:fixed;z-index:9999;display:flex;flex-direction:column;gap:1px;padding:3px 6px;background:#f6ecff;border:1px solid #2b3a8f;color:#1b2148;font:12px/1.4 'Galmuri11','Malgun Gothic',sans-serif;white-space:nowrap;pointer-events:none}
-.evtip b{font-weight:400}.evtip i{font-style:normal;color:#6a70a0}
+.evmenu{position:fixed;z-index:9999;display:flex;flex-direction:column;padding:3px;background:#eef2ff;box-shadow:inset -1px -1px #1d2350,inset 1px 1px #fff,inset -2px -2px #8fa3e6,inset 2px 2px #f7f9ff,3px 3px rgba(29,35,80,.28)}
+.evmenu button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;height:26px;padding:0 8px;border:0;background:none;color:#1b2148;font:12px 'Galmuri11','Malgun Gothic',sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.evmenu button b{font-weight:400;color:#2b3a8f;min-width:34px}.evmenu button i{font-style:normal;color:#6a70a0}
+.evmenu button:hover,.evmenu button:focus-visible{background:#2b3a8f;color:#fff;outline:0}.evmenu button:hover b,.evmenu button:hover i,.evmenu button:focus-visible b,.evmenu button:focus-visible i{color:#fff}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -2519,8 +2521,8 @@ function evAll() { const G = (window.__GEV && window.__GEV()) || {}, out = [];
 window.__EVENTS = EVENTS;
 function eventList(now, g) {
   const today = kDate(now); const y = +today.slice(0, 4); const out = [];
-  const gd = g?.goods;   // 굿즈 판매 기간: 누르면 굿즈 쪽으로 넘어간다
-  for (const e of [...(gd?.start && gd?.end ? [{ id: 'goods', name: '굿즈 판매', short: '굿즈 판매', from: gd.start, to: gd.end, page: '굿즈' }] : []), ...evAll()]) {
+  const gd = g?.goods; window.__evGoods = gd || null;   // 굿즈 판매 기간: 누르면 굿즈 쪽으로 넘어간다
+  for (const e of [...(gd?.start && gd?.end && !((((window.__GEV && window.__GEV()) || {}).goods) || {}).hide ? [{ id: 'goods', name: '굿즈 판매', short: '굿즈 판매', from: gd.start, to: gd.end, page: '굿즈' }] : []), ...evAll()]) {
     let from, to;
     if (e.from) { from = e.from; to = e.to; }
     else if (e.md) { from = `${y}-${e.md}`; if (from < today) from = `${y + 1}-${e.md}`; to = from; }
@@ -2533,7 +2535,7 @@ function eventList(now, g) {
 const eventPost = (e, g) => { if (e.link) return e.link; if (!e.post) return null; const x = [...(g.notices || []), ...(g.noticeIndex || []), ...(g.hagu || [])].find((n) => e.post.test(n.title)); return x ? art(x.id) : null; };
 let tickNewYear = 0;
 function renderEvent(evs, g, now) {
-  const el = $('event'); const e = evs.find((x) => x.active) || evs.find((x) => x.dday <= (x.pre != null ? x.pre : 21));
+  const el = $('event'); el.__all = evs.map((x) => ({ ...x, href: x.page ? '' : eventPost(x, g) })); const e = evs.find((x) => x.active) || evs.find((x) => x.dday <= (x.pre != null ? x.pre : 21));
   clearInterval(tickNewYear); tickNewYear = 0;
   if (!e) { el.hidden = true; return; }
   let badge, text;
@@ -2971,7 +2973,7 @@ async function load() {
 function wire() {
   let li = 0;
   $('haku').onclick = () => { const d = VIEW?.g?.diary || []; if (!d.length) return; const x = d[li++ % d.length]; bubble(`<small>하구 일기장 · ${ago(x.at, VIEW.now)}</small><p>${esc(x.title)}</p>`, 60000); };
-  $('event').onclick = (e) => { const t = $('event').dataset.page; if (!t) return; e.preventDefault(); const i = PAGES.findIndex((p) => p.dataset.tab === t); if (i >= 0) go(i); };
+  window.__evGo = (t) => { const i = PAGES.findIndex((p) => p.dataset.tab === t); if (i >= 0) go(i); }; $('event').onclick = (e) => { const t = $('event').dataset.page; if (!t) return; e.preventDefault(); const i = PAGES.findIndex((p) => p.dataset.tab === t); if (i >= 0) go(i); };
   $('cal').onclick = (e) => { const b = e.target.closest('button[data-d]'); if (!b || !VIEW) return; CAL.sel = b.dataset.d; CAL.touched = true; renderCal(VIEW.g, VIEW.now); window.__calOpen && window.__calOpen(b.dataset.d); }; window.__calShort = calShort; window.__withWho = withWho;
   const step = (n) => () => { const ms = CAL.data?.months || []; const i = ms.indexOf(CAL.month) + n; if (ms[i]) { CAL.month = ms[i]; CAL.touched = false; renderCal(VIEW.g, VIEW.now); } };
   $('cal-prev').onclick = step(-1); $('cal-next').onclick = step(1);
@@ -3710,22 +3712,27 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 })();
 </script>
 <script>
-/* 꼬리표 (사용자 2026-12-11 '글자 바뀌는 것보단 커서 올렸을 때 달라졌으면'): 올리면 바탕이 밝아지고 아래에 95 풍선 도움말(날짜·남은 날·누르면 어디로).
-   누르면: 연결된 곳이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 (눌림 효과는 뺌) */
+/* 꼬리표 (사용자 2026-12-11 '올렸을 때 꼬리표와 같은 정보 말고'): 마우스 올리면 95 메뉴처럼 아래로 '다른 이벤트' 목록이 펼쳐짐 (진행 중 + 60일 안, 최대 4개).
+   목록 줄 누르면: 탭이면 그 탭, 공지면 그 글, 없으면 쭈랭이가 그 이벤트 말을 함. 다른 이벤트가 없으면 꼬리표만 밝아짐 */
 (function evTap() { const el = document.getElementById('event'); if (!el) return; const W = '일월화수목금토';
-  const md = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`, dw = (s) => W[new Date(s + 'T12:00:00').getDay()];
-  let tip = null, tm = 0;
-  const off = () => { clearTimeout(tm); if (tip) { tip.remove(); tip = null; } };
-  const line1 = (e) => e.active ? (e.from !== e.to ? `${md(e.from)} ~ ${md(e.to)} (${dw(e.to)}) 까지` : `오늘 ${md(e.from)} (${dw(e.from)})`) : `${md(e.from)} (${dw(e.from)}) · ${e.dday}일 남음`;
-  const line2 = () => el.dataset.page ? '누르면 그 탭으로 가요' : el.getAttribute('href') ? '누르면 공지 글로 가요' : '누르면 쭈랭이가 알려 줘요';
-  el.addEventListener('mouseenter', () => { off(); tm = setTimeout(() => { const e = el.__e; if (!e || !e.from) return;
-    tip = document.createElement('div'); tip.className = 'evtip'; tip.innerHTML = '<b></b><i></i>'; tip.firstChild.textContent = line1(e); tip.lastChild.textContent = line2();
-    document.body.appendChild(tip); const r = el.getBoundingClientRect(), w = tip.offsetWidth;
-    tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, Math.round(r.right - w))) + 'px'; tip.style.top = Math.round(r.bottom + 4) + 'px'; }, 300); });
-  el.addEventListener('mouseleave', off);
-  el.addEventListener('click', () => { const e = el.__e; off(); if (!e || el.dataset.page || el.getAttribute('href')) return;
-    const msg = e.active ? (e.from !== e.to ? `${e.short || e.name} ${md(e.to)}까지!` : (e.hello || `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${md(e.from)})`;
-    try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} }); })();
+  const md = (s) => `${+s.slice(5, 7)}.${+s.slice(8, 10)}`, mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`, dw = (s) => W[new Date(s + 'T12:00:00').getDay()];
+  const say = (e) => { const msg = e.active ? (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : (e.hello || `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`;
+    try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} };
+  const act = (e) => { if (e.page) { window.__evGo && window.__evGo(e.page); return; } if (e.href) { window.open(e.href, /^https?:\/\/(m\.)?cafe\.naver\.com/.test(e.href) ? '_top' : '_blank'); return; } say(e); };
+  let menu = null, tm = 0;
+  const close = () => { clearTimeout(tm); if (menu) { menu.remove(); menu = null; } };
+  const later = () => { clearTimeout(tm); tm = setTimeout(close, 220); };
+  const open = () => { clearTimeout(tm); if (menu) return; const cur = el.__e, all = (el.__all || []).filter((x) => !(cur && x.id === cur.id) && (x.active || x.dday <= 60)).slice(0, 4); if (!all.length) return;
+    menu = document.createElement('div'); menu.className = 'evmenu'; menu.setAttribute('role', 'menu');
+    for (const e of all) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
+      b.innerHTML = '<b></b><span></span><i></i>'; b.children[0].textContent = e.active ? (e.from !== e.to ? '진행 중' : '오늘') : `D-${e.dday}`; b.children[1].textContent = e.name;
+      b.children[2].textContent = e.from !== e.to && e.active ? `${md(e.to)}까지` : `${md(e.from)} (${dw(e.from)})`; b.addEventListener('click', () => { close(); act(e); }); menu.appendChild(b); }
+    document.body.appendChild(menu); const r = el.getBoundingClientRect(), w = Math.max(menu.offsetWidth, Math.round(r.width));
+    menu.style.minWidth = Math.round(r.width) + 'px'; menu.style.left = Math.max(4, Math.min(innerWidth - w - 4, Math.round(r.right - w))) + 'px'; menu.style.top = Math.round(r.bottom + 2) + 'px';
+    menu.addEventListener('mouseenter', () => clearTimeout(tm)); menu.addEventListener('mouseleave', later); };
+  el.addEventListener('mouseenter', () => { clearTimeout(tm); tm = setTimeout(open, 150); });
+  el.addEventListener('mouseleave', later);
+  el.addEventListener('click', () => { const e = el.__e; close(); if (!e || el.dataset.page || el.getAttribute('href')) return; say(e); }); })();
 </script>
 </body>
 </html>
