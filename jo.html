@@ -1899,6 +1899,20 @@ html.nodata .wkbox{display:none !important}
 /* 카테고리·시간 사이 점 (사용자 2026-12-10 '점이 잘 안 보여서 애매한 여백', '네모면 어색'): 1px 연한 점 → 3px 동그란 도트 점(+ 모양, 모서리 빼서 둥글게)을 테두리 남보라로, 양옆은 띄어쓰기 한 칸(5px) */
 .pl-meta{gap:5px !important}
 .pl-time::before{content:"" !important;display:inline-block;width:3px;height:3px;margin:0 5px 0 0 !important;vertical-align:top;position:relative;top:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235c6fc8' d='M1 0h1v3h-1zM0 1h3v1h-3z'/%3E%3C/svg%3E") no-repeat}
+/* 굿즈 판매 칸 (사용자 2026-12-10 '판매 중 타원이 너무 둥긂, 게이지도 우리 분위기로, 끝 동그라미는 왜 끝에'):
+   판매 중 = 각진 95 딱지, 막대 = 95 진행 표시줄(움푹한 칸 + 파란 네모 블록), 끝의 동그라미는 지움 → 지금 위치에 ▼ 표시.
+   쭈랭이 그림(JR95.sled)이 생기면 ▼ 대신 그 그림이 지금 위치 위에 섬 */
+.gper .gh{height:22px !important;padding:0 10px !important;border-radius:0 !important;background:#3d55d6 !important;font:12px Galmuri11 !important;text-shadow:none !important;box-shadow:inset -1px -1px 0 #1d2350,inset 1px 1px 0 #8fa3e6}
+.gper.before .gh{background:#7d74d0 !important}
+.gper.last .gh{background:#d8475c !important;box-shadow:inset -1px -1px 0 #7a1f2e,inset 1px 1px 0 #f0a0ac}
+.gbar{width:140px !important;height:16px !important;border-radius:0 !important;background:#fff !important;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #e3e9ff,0 0 0 1px #c9d3f5 !important;margin:44px 0 10px !important}
+.gbar i{left:3px !important;top:3px !important;bottom:3px !important;border-radius:0 !important;min-width:0 !important;width:min(calc(100% - 6px),round(up,calc(var(--p) * (100% - 6px)),8px)) !important;background:repeating-linear-gradient(90deg,#3d55d6 0 6px,transparent 6px 8px) !important}
+.gbar::after{content:none !important}
+.gbar:has(.jri.spot){margin-top:20px !important}
+.gbar .grun:has(.jri.spot){width:9px;height:5px;margin-left:-4px;bottom:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' fill='%233d55d6' shape-rendering='crispEdges'%3E%3Crect width='9' height='1'/%3E%3Crect x='1' y='1' width='7' height='1'/%3E%3Crect x='2' y='2' width='5' height='1'/%3E%3Crect x='3' y='3' width='3' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3C/svg%3E") no-repeat}
+.gbar .grun .jri.px{position:static;display:block;width:54px}
+.gbar .grun .jri.px img{display:block;width:100%;image-rendering:pixelated}
+.gbar .grun:has(.jri.spot){left:round(calc(var(--p) * 100%),1px) !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -2257,8 +2271,16 @@ const JR = {
 };
 // o.w 너비, o.x·o.y 놓을 자리, o.show 보이는 높이(그 아래는 잘린다: 무엇인가의 뒤에서 내다보는 조랭이), o.flip 좌우 뒤집기, o.hop 뛰는 높이, o.cls 덧붙일 이름.
 // 너비를 주지 않으면 담긴 칸의 너비를 따른다
+/* 쭈랭이 그림 붙이는 곳 (사용자 2026-12-10 '나중에 썰매 쭈랭이나 다른 그림 생기면 붙일 수 있게'):
+   그림이 생기면 assets/w9x/ 에 넣고 여기 한 줄 → 그 자리에 바로 나옴. 없으면 '쭈랭이 자리'(숨김).
+   종류: sled(굿즈 판매 막대 위를 달림), scarf·glow·nap(카드 오른쪽 위) 등 = B님 JR 목록 이름 그대로 */
+const JR95 = {
+  // sled: 'assets/w9x/joraeng-sled.png',
+};
 function joraeng(kind, o = {}) {
   const st = [];
+  if (JR95[kind]) { if (o.w) st.push(`width:${o.w}px`); if (o.x != null) st.push(`left:${o.x}px`, `top:${o.y}px`);
+    return `<span class="jri px jr-${kind}"${st.length ? ` style="${st.join(';')}"` : ''} aria-hidden="true"><img src="${JR95[kind]}" alt="" draggable="false"></span>`; }
   if (o.w) st.push(`width:${o.w}px`, `height:${o.show ?? Math.round(o.w * 0.9)}px`);
   if (o.x != null) st.push(`left:${o.x}px`, `top:${o.y}px`);
   return `<span class="jri spot"${st.length ? ` style="${st.join(';')}"` : ''} aria-hidden="true">쭈랭이<br>자리</span>`;
