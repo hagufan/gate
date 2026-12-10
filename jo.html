@@ -39,8 +39,9 @@
   /* 굿즈 판매(자동)도 관리자가 고치기·지우기 (사용자 2026-12-11) — 저장 때 적은 판매 시작일(sale)과 같은 판매에만 */
   const same = (o, gd) => !o.sale || o.sale === gd.start;
   window.__gevGoodsOk = (gd) => { const o = G.goods; return !(o && o.hide && same(o, gd)); };
+  window.__gevPin = () => (G._pin && G._pin.pin) || '';
   window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello };
-    if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return x; };
+    if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.type === 'on' || o.type === 'md') x.to = x.from; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return x; };
   window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
   fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
 })();
@@ -2542,7 +2543,7 @@ function eventList(now, g) {
 const eventPost = (e, g) => { if (e.link) return e.link; if (!e.post) return null; const x = [...(g.notices || []), ...(g.noticeIndex || []), ...(g.hagu || [])].find((n) => e.post.test(n.title)); return x ? art(x.id) : null; };
 let tickNewYear = 0;
 function renderEvent(evs, g, now) {
-  const el = $('event'); el.__all = evs.map((x) => ({ ...x, href: x.page ? '' : eventPost(x, g) })); const e = evs.find((x) => x.active) || evs.find((x) => x.dday <= (x.pre != null ? x.pre : 21));
+  const el = $('event'); el.__all = evs.map((x) => ({ ...x, href: x.page ? '' : eventPost(x, g) })); const e = (window.__gevPin && window.__gevPin() && evs.find((x) => x.id === window.__gevPin())) || evs.find((x) => x.active) || evs.find((x) => x.dday <= (x.pre != null ? x.pre : 21));
   clearInterval(tickNewYear); tickNewYear = 0;
   if (!e) { el.hidden = true; return; }
   let badge, text;
