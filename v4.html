@@ -913,6 +913,7 @@
   #evw .ev-actw > :disabled { opacity: .45; }
   #evw .ev-actw [hidden] { display: none; }
   #evw .ev-cd { display: inline-flex; align-items: center; gap: 4px; margin-left: 16px; cursor: pointer; }   /* 미리 보이기 줄 안으로 (사용자 2026-12-11 '아래 체크와 구분 안 됨') */
+  #evw .ev-tag > b { display: grid !important; align-items: center !important; }   /* 미리보기 딱지 글자 세로 가운데 (대문과 같게, 사용자 2026-12-11 '위로 치우침') */
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1223,6 +1224,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <p class="ev-now" aria-live="polite"></p>
         <div class="ev-pv"><span class="ev-pvl">미리보기:</span><a class="ev-tag"><b></b><span></span></a><em class="ev-pvn"></em></div>
         <label><span>이름:</span><input class="sunk" name="name" maxlength="30" placeholder="예) 오리지널 Live2D 100일"></label>
+        <label><span>딱지 글:</span><input class="sunk" name="badge" maxlength="10"></label>
         <label><span>꼬리표 글:</span><span class="ev-tagw"><input class="sunk" name="tag" maxlength="30"><button class="btn" type="button" data-etagend>+ 끝 날짜</button></span></label>
         <label><span>종류:</span><select class="sunk" name="type"><option value="on">하루</option><option value="range">기간 (부터 ~ 까지)</option><option value="md">해마다 같은 날</option></select></label>
         <label><span class="ev-fromL">날짜:</span><input class="sunk ev-date" name="from" readonly placeholder="날짜 고르기"></label>
@@ -6271,7 +6273,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211055603');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211060136');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6491,7 +6493,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* (사용자 2026-12-11 '숨기기는 뭐냐, 만들어 둔 것 지우기 왜 없냐'): 숨기기 없앰. 모든 이벤트(기본 포함)에 [고치기][지우기].
      기본 이벤트를 고치면 같은 id로 덮어씀, 지우면 {hide:1} (코드 목록이라 진짜로는 못 지움 → [지운 기본 되살리기 N]). 굿즈(자동)는 [지우기]만 = 이번 판매 꼬리표 안 띄움 */
   let EDEL = [];
-  const baseObj = (e) => { const y = evToday().slice(0, 4); return e.md ? { name: e.name, type: 'md', from: `${y}-${e.md}`, md: e.md, hello: e.hello, hsay: e.hsay, pet: e.pet, tag: e.tag, countdown: e.countdown ? 1 : 0 } : e.from ? { name: e.name, type: 'range', from: e.from, to: e.to, hello: e.hello, hsay: e.hsay, pet: e.pet, tag: e.tag } : { name: e.name, type: 'on', from: e.on, hello: e.hello, hsay: e.hsay, pet: e.pet, tag: e.tag, countdown: e.countdown ? 1 : 0 }; };
+  const baseObj = (e) => { const y = evToday().slice(0, 4); return e.md ? { name: e.name, type: 'md', from: `${y}-${e.md}`, md: e.md, hello: e.hello, hsay: e.hsay, pet: e.pet, tag: e.tag, badge: e.badge, countdown: e.countdown ? 1 : 0 } : e.from ? { name: e.name, type: 'range', from: e.from, to: e.to, hello: e.hello, hsay: e.hsay, pet: e.pet, tag: e.tag, badge: e.badge } : { name: e.name, type: 'on', from: e.on, hello: e.hello, hsay: e.hsay, pet: e.pet, tag: e.tag, badge: e.badge, countdown: e.countdown ? 1 : 0 }; };
   const evDraw = () => { const B = evBase(), td = evToday(), rows = [], w = joW(), gd = w && w.__evGoods; EDEL = [];
     let shownId = ''; try { const el = w && w.document.getElementById('event'); shownId = el && !el.hidden && el.__e ? el.__e.id : ''; } catch (_) {}   /* 지금 대문 꼬리표에 나오는 것 (사용자 2026-12-11) */
     const gsale = (o) => !o.sale || (gd && o.sale === gd.start);   /* 굿즈 고친 것·지운 것은 그 판매(시작일)에만 */
@@ -6517,7 +6519,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const evFill = (id) => { EID = id || ''; let o = id ? evParse(GEVA[id]) : {}; if (id && !o.name) { const e = evBase().find((x) => x.id === id); if (e) o = baseObj(e); }
     const auto = id === 'goods'; if (auto) { const w = joW(), gd = (w && w.__evGoods) || {}, go = evParse(GEVA.goods); o = go.name && (!go.sale || go.sale === gd.start) ? { type: 'range', ...go } : { name: '굿즈 판매', type: 'range', from: gd.start || '', to: gd.end || '' }; }   /* 굿즈도 고칠 수 있음 (사용자 2026-12-11 '굿즈는 왜 수정 못함') — 이번 판매에만 적용 */
     EF.name.value = o.name || ''; EF.type.value = o.type || 'on'; EF.from.value = o.from || ''; EF.to.value = o.to || ''; EF.pre.value = o.pre != null ? o.pre : 21;
-    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; evGoSet(id, o); EF.hello.value = o.hello || ''; EF.pet.value = o.pet || ''; EF.hsay.value = o.hsay || ''; EF.tag.value = o.tag || ''; EF.querySelector('[type=submit]').textContent = '저장'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? `‘${o.name}’ 고치는 중 (굿즈 공지에서 자동)` : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); setTimeout(() => evPv()); };
+    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; evGoSet(id, o); EF.hello.value = o.hello || ''; EF.pet.value = o.pet || ''; EF.hsay.value = o.hsay || ''; EF.badge.value = o.badge || ''; EF.tag.value = o.tag || ''; EF.querySelector('[type=submit]').textContent = '저장'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? `‘${o.name}’ 고치는 중 (굿즈 공지에서 자동)` : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); setTimeout(() => evPv()); };
   EF.type.addEventListener('change', evType);
   EW.querySelector('[data-enew]').addEventListener('click', () => { evFill(''); emsg(''); EF.name.focus(); });
   EF.addEventListener('submit', async (e) => { e.preventDefault(); if (!user) return;
@@ -6525,7 +6527,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!name) return emsg('이름을 적어 주세요.'); if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return emsg('날짜를 골라 주세요.');
     if (type === 'range' && (!/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from)) return emsg('끝 날을 시작 날 뒤로 골라 주세요.');
     const goV = evGoGet(), link = evA('link').checked ? EF.link.value.trim() : ''; if (evA('link').checked && !/^https?:\/\/\S+/.test(link)) return emsg('링크 주소는 https:// 로 시작해야 해요.');
-    const o = { name, type, from, ...(to ? { to } : {}), ...(type === 'md' ? { md: from.slice(5) } : {}), pre: Math.max(0, Math.min(60, +EF.pre.value || 0)), ...(EF.countdown.checked ? { countdown: 1 } : {}), ...(link ? { link: link.slice(0, 300) } : {}), go: goV, ...(EF.hello.value.trim() ? { hello: EF.hello.value.trim().slice(0, 60) } : {}), ...(EF.pet.value.trim() ? { pet: EF.pet.value.trim().slice(0, 60) } : {}), ...(EF.hsay.value.trim() ? { hsay: EF.hsay.value.trim().slice(0, 60) } : {}), ...(EF.tag.value.trim() ? { tag: EF.tag.value.trim().slice(0, 30) } : {}) };
+    const o = { name, type, from, ...(to ? { to } : {}), ...(type === 'md' ? { md: from.slice(5) } : {}), pre: Math.max(0, Math.min(60, +EF.pre.value || 0)), ...(EF.countdown.checked ? { countdown: 1 } : {}), ...(link ? { link: link.slice(0, 300) } : {}), go: goV, ...(EF.hello.value.trim() ? { hello: EF.hello.value.trim().slice(0, 60) } : {}), ...(EF.pet.value.trim() ? { pet: EF.pet.value.trim().slice(0, 60) } : {}), ...(EF.hsay.value.trim() ? { hsay: EF.hsay.value.trim().slice(0, 60) } : {}), ...(EF.badge.value.trim() ? { badge: EF.badge.value.trim().slice(0, 10) } : {}), ...(EF.tag.value.trim() ? { tag: EF.tag.value.trim().slice(0, 30) } : {}) };
     const id = EID || 'u' + Date.now().toString(36); if (id === 'goods') { const w = joW(), gd = (w && w.__evGoods) || {}; o.sale = gd.start || ''; } const s = JSON.stringify(o);
     try { await F.set(F.ref(db, 'gev/' + id), s); GEVA[id] = s; evSync(); evFill(id); emsg('저장했어요. 대문 아래 꼬리표에 바로 나와요.', true); }
     catch (err) { emsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } });
@@ -6619,6 +6621,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       else if (from <= td) { badge = '오늘'; text = name; }
       else { badge = EF.countdown.checked && dd === 1 ? '00:00:00' : `D-${dd}`; text = EF.countdown.checked && dd === 1 ? '새해까지' : name; if (dd > pre) note = `지금은 안 보여요 · ${epvPd(new Date(Date.parse(from) - pre * 864e5).toISOString().slice(0, 10))}부터 이렇게 보여요`; } }
     { const auto = text, own = EF.tag.value.trim(); EF.tag.placeholder = auto ? '비워 두면 자동: ' + auto : '비워 두면 이름이 나와요'; if (own && badge && text !== '새해까지') text = own.replace(/\s*\{끝\s?날?\}/g, (m, i) => pvTo(to) ? (i > 0 ? ' ' : '') + pvTo(to) + '까지' : ''); }
+    { const ab = badge, ob = EF.badge.value.trim(); EF.badge.placeholder = ab ? `비우면 자동: ${ab} · {D} 쓰면 ${ab}` : '비우면 자동 (D-23 같은 날짜)'; if (ob && badge && text !== '새해까지') badge = ob.replace(/\{D\}/gi, ab); }   /* 딱지 글 직접 (사용자 2026-12-11 'D-day 말고 다른 말도') */
     EPVT.hidden = !badge; if (badge) { EPVT.querySelector('b').textContent = badge; EPVT.querySelector('span').innerHTML = text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/·/g, '<span class="pxd">·</span>'); }
     EPVN.textContent = note; EPVN.hidden = !note; };
   EF.addEventListener('input', () => evPv()); EF.addEventListener('change', () => evPv()); EW.addEventListener('click', () => setTimeout(evPv), true);
