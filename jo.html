@@ -3116,10 +3116,10 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const al = (s) => { const m = /,\s*([\d.]+)\s*\)/.exec(s || ''); return m ? +m[1] : (/rgb\(/.test(s || '') ? 1 : 0); };
     const step = (t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; const s = t / 1000;
       const base = al(getComputedStyle(ic).getPropertyValue('--st-glow'));
-      const tg = hot ? .92 + .05 * Math.sin(s * 2 * Math.PI / 2.2) + .015 * Math.sin(s * 2 * Math.PI / .7) : base;
+      const tg = hot ? .97 + .025 * Math.sin(s * 2 * Math.PI / 2.2) + .01 * Math.sin(s * 2 * Math.PI / .7) : base;   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
       const a = 1 - Math.exp(-dt / .42); u += (tg - u) * a; v += (u - v) * a;
       const k = Math.max(0, Math.min(1, (v - LO) / (1 - LO)));
-      pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 4 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 4px rgba(255,226,204,${(.9 * k).toFixed(3)}))`, 'important');
+      pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 7 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 ${(3 + 3 * k).toFixed(2)}px rgba(255,226,204,${(.95 * k).toFixed(3)}))`, 'important');
       if (!hot && Math.abs(v - base) < .004 && Math.abs(u - base) < .004) { pl.style.removeProperty('filter'); raf = 0; return; } raf = requestAnimationFrame(step); };
     const kick = () => { hot = over && ok && ic.dataset.s === 'on'; if (hot && !raf) { v = u = LO; last = performance.now(); raf = requestAnimationFrame(step); } };
     new MutationObserver(() => { ok = false; clearTimeout(okT); if (ic.dataset.s === 'on') okT = setTimeout(() => { ok = true; kick(); }, 400); kick(); }).observe(ic, { attributes: true, attributeFilter: ['data-s'] });
