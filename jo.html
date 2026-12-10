@@ -28,6 +28,19 @@
 })();
 </script>
 <script>
+/* 관리자 이벤트 (사용자 2026-12-10): 서버 gev/<id> 를 받아 B님 EVENTS 목록에 합침 (build.py가 eventList를 evAll()로 바꿈).
+   기본 이벤트는 {hide:1}이면 빠짐. 새 이벤트 = {name, type: on|range|md, from, to, pre, countdown, link, hello}.
+   이 브라우저에 두고(hagu-gev) 바로 씀 → 서버 값이 오면 바꿔 쓰고 다시 그림 */
+(function gev() {
+  const DB = 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app/';
+  const parse = (m) => { const o = {}; for (const [k, v] of Object.entries(m || {})) { try { o[k] = typeof v === 'string' ? JSON.parse(v) : v; } catch (_) {} } return o; };
+  let G = {}; try { G = JSON.parse(localStorage.getItem('hagu-gev') || '{}') || {}; } catch (_) {}
+  window.__GEV = () => G;
+  window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
+  fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
+})();
+</script>
+<script>
 (function freezeKit() { const W = window, q = [], sT = W.setTimeout.bind(W), sI = W.setInterval.bind(W), rA = W.requestAnimationFrame.bind(W), pn = performance.now.bind(performance);
   let off = 0, at = 0; W.__frz = false;
   performance.now = () => (W.__frz ? at : pn()) - off;
@@ -1961,6 +1974,10 @@ html.nodata .wkbox{display:none !important}
 .gbar .grun:has(.jri.spot){background:#f4f6ff !important;box-shadow:inset -1px -1px 0 #7f92dc,inset 1px 1px 0 #fff,inset -2px -2px 0 #c9d3f5 !important}
 /* 지난 방송·다시보기 칸 (사용자 2026-12-10 '원래 상태로 하고 하얀색 말고 밝은 색'): 원래 움푹한 테두리 그대로, 바탕만 흰색 → 아주 연한 하늘빛(#f7f9ff, 단추 밝은 줄 색) */
 #status .last{background:#f7f9ff !important}   /* 다시보기 칸 바탕: 사용자 2026-12-10 최종 = 흰색 말고 이전 색(#f7f9ff). 링크 있을 때(a)·없을 때(div) 둘 다 */
+/* 이벤트 꼬리표 누르면 95 단추처럼 눌림 (사용자 2026-12-10) */
+#event{cursor:pointer}
+#event.evpop{animation:evpop .3s steps(1) 1}
+@keyframes evpop{0%{translate:2px 2px;box-shadow:inset 1px 1px 0 #1d2350,inset -1px -1px 0 #fff,inset 2px 2px 0 #8fa3e6 !important}100%{translate:0 0}}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -2491,10 +2508,18 @@ function renderBubble(S, evs, sky, g) {
   bubbleBase = `${hello ? `<small>${hello}</small>` : ''}<p>${esc(SAY[S.key](S.n, g, S))}</p>`;
   if (!bubbleHold) bubble(bubbleBase);
 }
+function evAll() { const G = (window.__GEV && window.__GEV()) || {}, out = [];
+  for (const e of EVENTS) { const o = G[e.id]; if (!(o && o.hide)) out.push(e); }
+  for (const [id, o] of Object.entries(G)) { if (!o || o.hide || !o.name || EVENTS.some((e) => e.id === id)) continue;
+    const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, link: o.link, pre: o.pre, countdown: !!o.countdown };
+    if (o.type === 'range' && o.from) { e.from = o.from; e.to = o.to || o.from; } else if (o.type === 'md' && (o.md || o.from)) e.md = o.md || o.from.slice(5); else if (o.from) e.on = o.from; else continue;
+    out.push(e); }
+  return out; }
+window.__EVENTS = EVENTS;
 function eventList(now, g) {
   const today = kDate(now); const y = +today.slice(0, 4); const out = [];
   const gd = g?.goods;   // 굿즈 판매 기간: 누르면 굿즈 쪽으로 넘어간다
-  for (const e of [...(gd?.start && gd?.end ? [{ id: 'goods', name: '굿즈 판매', short: '굿즈 판매', from: gd.start, to: gd.end, page: '굿즈' }] : []), ...EVENTS]) {
+  for (const e of [...(gd?.start && gd?.end ? [{ id: 'goods', name: '굿즈 판매', short: '굿즈 판매', from: gd.start, to: gd.end, page: '굿즈' }] : []), ...evAll()]) {
     let from, to;
     if (e.from) { from = e.from; to = e.to; }
     else if (e.md) { from = `${y}-${e.md}`; if (from < today) from = `${y + 1}-${e.md}`; to = from; }
@@ -2504,10 +2529,10 @@ function eventList(now, g) {
   }
   return out.sort((a, b) => (a.active !== b.active ? (a.active ? -1 : 1) : a.from < b.from ? -1 : 1));
 }
-const eventPost = (e, g) => { if (!e.post) return null; const x = [...(g.notices || []), ...(g.noticeIndex || []), ...(g.hagu || [])].find((n) => e.post.test(n.title)); return x ? art(x.id) : null; };
+const eventPost = (e, g) => { if (e.link) return e.link; if (!e.post) return null; const x = [...(g.notices || []), ...(g.noticeIndex || []), ...(g.hagu || [])].find((n) => e.post.test(n.title)); return x ? art(x.id) : null; };
 let tickNewYear = 0;
 function renderEvent(evs, g, now) {
-  const el = $('event'); const e = evs.find((x) => x.active) || evs.find((x) => x.dday <= 21);
+  const el = $('event'); const e = evs.find((x) => x.active) || evs.find((x) => x.dday <= (x.pre != null ? x.pre : 21));
   clearInterval(tickNewYear); tickNewYear = 0;
   if (!e) { el.hidden = true; return; }
   let badge, text;
@@ -2520,8 +2545,8 @@ function renderEvent(evs, g, now) {
     tickNewYear = setInterval(() => { const b = el.querySelector('b'); if (b) b.textContent = left(); }, 1000);
   } else { badge = `D-${e.dday}`; text = esc(e.name); }
   const href = e.page ? '#' + e.page : eventPost(e, g);
-  el.hidden = false; el.dataset.page = e.page || '';
-  if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = '_top'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
+  el.__e = e; el.hidden = false; el.dataset.page = e.page || '';
+  if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = /^https?:\/\/(m\.)?cafe\.naver\.com/.test(href) ? '_top' : '_blank'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
   const html = `<b>${String(badge).replace(/^D-(.*)$/, '<span class="ddw">D<i class="dd">-</i>$1</span>')}</b><span>${text}</span>`;
   if (el.__t !== html) { el.__t = html; el.querySelector(':scope > .cap')?.remove(); el.__capw = 0; el.innerHTML = html; }
 }
@@ -3682,6 +3707,13 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   B = B0; db = B.getDatabase(A.initializeApp({ databaseURL: 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'hagu-omok' }, 'sched'));
   B.onValue(B.ref(db, 'sched'), (s) => { RAW = s.val() || {}; ingest(cp(RAW)); keep(); }); } catch (_) {} })();
 })();
+</script>
+<script>
+/* 꼬리표 누르면 (사용자 2026-12-10 '눌렀을 때도 인터랙트'): 꼬리표가 95 단추처럼 눌렸다 튀어나오고, 대문의 쭈랭이가 그 이벤트 말을 함 */
+(function evTap() { const el = document.getElementById('event'); if (!el) return; const md = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
+  el.addEventListener('click', () => { const e = el.__e; if (!e) return; el.classList.remove('evpop'); void el.offsetWidth; el.classList.add('evpop');
+    const msg = e.active ? (e.from !== e.to ? `${e.short || e.name} ${md(e.to)}까지!` : (e.hello || `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${md(e.from)})`;
+    try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} }); })();
 </script>
 </body>
 </html>
