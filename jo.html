@@ -36,6 +36,11 @@
   const parse = (m) => { const o = {}; for (const [k, v] of Object.entries(m || {})) { try { o[k] = typeof v === 'string' ? JSON.parse(v) : v; } catch (_) {} } return o; };
   let G = {}; try { G = JSON.parse(localStorage.getItem('hagu-gev') || '{}') || {}; } catch (_) {}
   window.__GEV = () => G;
+  /* 굿즈 판매(자동)도 관리자가 고치기·지우기 (사용자 2026-12-11) — 저장 때 적은 판매 시작일(sale)과 같은 판매에만 */
+  const same = (o, gd) => !o.sale || o.sale === gd.start;
+  window.__gevGoodsOk = (gd) => { const o = G.goods; return !(o && o.hide && same(o, gd)); };
+  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello };
+    if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return x; };
   window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
   fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
 })();
@@ -2524,7 +2529,7 @@ window.__EVENTS = EVENTS;
 function eventList(now, g) {
   const today = kDate(now); const y = +today.slice(0, 4); const out = [];
   const gd = g?.goods; window.__evGoods = gd || null;   // 굿즈 판매 기간: 누르면 굿즈 쪽으로 넘어간다
-  for (const e of [...(gd?.start && gd?.end && !((((window.__GEV && window.__GEV()) || {}).goods) || {}).hide ? [{ id: 'goods', name: '굿즈 판매', short: '굿즈 판매', from: gd.start, to: gd.end, page: '굿즈' }] : []), ...evAll()]) {
+  for (const e of [...(gd?.start && gd?.end && (!window.__gevGoodsOk || window.__gevGoodsOk(gd)) ? [(window.__gevGoodsFix || ((x) => x))({ id: 'goods', name: '굿즈 판매', short: '굿즈 판매', from: gd.start, to: gd.end, page: '굿즈' }, gd)] : []), ...evAll()]) {
     let from, to;
     if (e.from) { from = e.from; to = e.to; }
     else if (e.md) { from = `${y}-${e.md}`; if (from < today) from = `${y + 1}-${e.md}`; to = from; }
