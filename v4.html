@@ -6274,7 +6274,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211064316');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211082807');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6304,7 +6304,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const app = A.initializeApp(CFG, 'admin'); db = B.getDatabase(app); auth = C.getAuth(app); F = B; AU = C;
     await new Promise((r) => { const u = C.onAuthStateChanged(auth, (x) => { user = x; u(); r(); }); }); };
   const rect = (el) => el.getBoundingClientRect();
-  const show = (w, from) => { const t = task(w); if (t) t.style.display = ''; if (w.dataset.min) { if (!flying) restore(w); return; } w.style.visibility = 'hidden'; w.style.display = ''; activate(w); const to = rect(w.querySelector('.title')); if (from && !flying) fly(w, from, to, () => { w.style.visibility = ''; }); else w.style.visibility = ''; };
+  /* 관리자 창은 작업 표시줄 바로 위에 띄움 (사용자 2026-12-11 '시작 버튼 누르려고 스크롤 내렸는데 창은 위에 떠서 불편') */
+  const place = (w) => { const tb = $('taskbar'), op = w.offsetParent; if (!tb || !op) return; const y = tb.getBoundingClientRect().top - op.getBoundingClientRect().top; w.style.top = Math.max(4, Math.round(y - w.offsetHeight - 8)) + 'px'; };
+  const show = (w, from) => { const t = task(w); if (t) t.style.display = ''; if (w.dataset.min) { if (!flying) restore(w); return; } w.style.visibility = 'hidden'; w.style.display = ''; activate(w); place(w); const to = rect(w.querySelector('.title')); if (from && !flying) fly(w, from, to, () => { w.style.visibility = ''; }); else w.style.visibility = ''; };
   const task = (w) => document.querySelector(`.task[data-w=${w.id}]`);
   const hide = (w) => { const t = task(w); if (t) t.style.display = 'none'; if (w.style.display === 'none') return; const from = rect(w.querySelector('.title')); w.style.display = 'none'; if (!flying) fly(w, from, rect($('start'))); };
   const joW = () => { try { return $('joFrame').contentWindow; } catch (_) { return null; } };
@@ -6624,7 +6626,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     { const auto = text, own = EF.tag.value.trim(); EF.tag.placeholder = auto ? '비워 두면 자동: ' + auto : '비워 두면 이름이 나와요'; if (own && badge && text !== '새해까지') text = own.replace(/\s*\{끝\s?날?\}/g, (m, i) => pvTo(to) ? (i > 0 ? ' ' : '') + pvTo(to) + '까지' : ''); }
     { const ab = badge, ob = EF.badge.value.trim(); EF.badge.placeholder = ab ? `비우면 자동: ${ab} · {D} 쓰면 ${ab}` : '비우면 자동 (D-23 같은 날짜)'; if (ob && badge && text !== '새해까지') badge = ob.replace(/\{D\}/gi, ab); }   /* 딱지 글 직접 (사용자 2026-12-11 'D-day 말고 다른 말도') */
     EPVT.hidden = !badge; if (badge) { EPVT.querySelector('b').textContent = badge; EPVT.querySelector('span').innerHTML = text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/·/g, '<span class="pxd">·</span>'); }
-    EPVN.textContent = note; EPVN.hidden = !note; };
+    EPVN.textContent = note || '\u00a0'; EPVN.hidden = false;   /* 안내 줄은 비어도 자리 차지 → 이벤트 바꿔도 창 높이 안 움직임 (사용자 2026-12-11) */
+    EPVT.hidden = false; EPVT.style.visibility = badge ? '' : 'hidden'; };
   EF.addEventListener('input', () => evPv()); EF.addEventListener('change', () => evPv()); EW.addEventListener('click', () => setTimeout(evPv), true);
   /* 누르면 (사용자 2026-12-11 '누르면 갈 곳에서 설정, 대문 탭·창·링크'): go = pet | tab:<탭> | win:<v4 아이콘> | link (+주소). 안 고르면 원래대로(굿즈 = 굿즈 탭, 기본 이벤트 = 맞는 공지 글, 나머지 = 쭈랭이) */
   /* 누르면 여러 개 (사용자 2026-12-11 '창 하나 뜨고 링크로 가고 탭 전환하고 여러 개'): go = 'pet,hagu,tab:굿즈,win:photos,link,post' (쉼표). 아무것도 안 고르면 'none'
