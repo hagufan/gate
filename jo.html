@@ -2026,6 +2026,7 @@ html.nodata .wkbox{display:none !important}
 .pl-time:has(#onair-len:empty){opacity:0}
 .pl-time #onair-len:empty{opacity:1}
 #gate .pxd,.pxd{display:inline-block !important;width:3px !important;height:3px !important;margin:0 !important;padding:0 !important;text-overflow:clip !important}   /* 지난 방송 칸의 'span{display:block}' 등에 끌려 점이 한 줄을 차지했음 (2026-12-11) */
+#gate:not(.gready){opacity:0 !important}#gate.gready{transition:opacity .15s ease-out}   /* 처음 그려질 때 원본 글꼴·탭 자리가 잠깐 보였다가 바뀌던 것 → 도트 글꼴·자리 잡힌 뒤 한 번에 (사용자 2026-12-11) */
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3787,6 +3788,12 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 })();
 </script>
 <script>
+(function gateReady() { const g = document.getElementById('gate'); if (!g) return; let done = false;
+  const show = () => { if (done) return; done = true; g.classList.add('gready'); };
+  setTimeout(show, 2500);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(show)), 60));
+})();
+</script><script>
 /* 꼬리표 (사용자 2026-12-11 '기념일 다 뜨게 하지 말고 자연스럽고 부드러운 애니메이션'): 마우스 올리면 판이 살짝 들리고 빛이 한 번 스쳐 지나감 (CSS, skin95).
    누르면: 연결된 곳(탭·공지)이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 */
 (function evTap() { const el = document.getElementById('event'); if (!el) return;
