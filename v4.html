@@ -733,6 +733,9 @@
   /* (사용자 2026-12-11 '너무 연함, 고른 줄 색과 같게') 꼬리표에 나오는 중 = 고른 줄과 같은 #5C7CFF 바탕 + 흰 글씨 딱지 */
   #evw .ev-list .ev-st.hot { display: inline-block; padding: 0 6px; background: var(--sel, #5C7CFF); color: #fff; line-height: 20px; }
   #evw .ev-list li.on .ev-st.hot { background: #fff; color: #5C7CFF; }
+  /* (사용자 2026-12-11 '글자색만') 딱지 뺌: 꼬리표에 나오는 중 = 진한 파랑 글자만 */
+  #evw .ev-list .ev-st.hot { display: inline; padding: 0; background: none; color: #3d55d6; line-height: inherit; }
+  #evw .ev-list li.on .ev-st.hot { background: none; color: #fff; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1002,7 +1005,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <label><span>누르면 갈 곳:</span><input class="sunk" name="link" placeholder="카페 글 주소 (없으면 비워 두기)"></label>
         <label><span>그날 인사말:</span><input class="sunk" name="hello" maxlength="60" placeholder="예) 100일이에용! (쭈랭이·하구가 말해요)"></label>
         <div class="ev-cal" hidden></div>
-        <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-epin disabled>꼬리표에 띄우기</button><button class="btn" type="submit">저장</button><button class="btn" type="button" data-ex>닫기</button></div>
+        <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-epin disabled>꼬리표에 띄우기</button><button class="btn" type="submit">저장</button></div>
       </form>
     </div>
   </div>
@@ -6033,7 +6036,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211034653');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211034927');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6254,7 +6257,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     evBtns();
     EL.querySelectorAll('li[data-id]').forEach((li, i) => { const r = rows[i]; const B2 = li.querySelector('b'); B2.textContent = r.name + (r.tag ? ' · ' + r.tag : '');
       /* 상태 = 글자색 (일정 관리 목록의 빨간 * 처럼, 사용자 2026-12-11): 꼬리표에 나오는 것 = 빨강 '꼬리표에 나오는 중', 그 밖에 진행 중 = 파랑 */
-      const st = r.id === shownId ? (r.id === pin ? '꼬리표에 띄움' : '꼬리표에 나오는 중') : r.now ? '진행 중' : ''; if (st) { const m = document.createElement('em'); m.className = r.id === shownId ? 'ev-st hot' : 'ev-st'; m.textContent = r.id === shownId ? st : ' · ' + st; if (r.id === shownId) B2.append(' '); B2.append(m); } li.querySelector('i').textContent = r.d + (r.past ? ' · 지남' : ''); li.classList.toggle('shown', r.id === shownId); }); };
+      const st = r.id === shownId ? (r.id === pin ? '꼬리표에 띄움' : '꼬리표에 나오는 중') : r.now ? '진행 중' : ''; if (st) { const m = document.createElement('em'); m.className = r.id === shownId ? 'ev-st hot' : 'ev-st'; m.textContent = ' · ' + st; B2.append(m); } li.querySelector('i').textContent = r.d + (r.past ? ' · 지남' : ''); li.classList.toggle('shown', r.id === shownId); }); };
   EW.querySelector('[data-erest]').addEventListener('click', async () => { if (!EDEL.length) return;
     try { const u = {}; for (const id of EDEL) u['gev/' + id] = null; await F.update(F.ref(db), u); for (const id of EDEL) delete GEVA[id]; evSync(); evDraw(); emsg('되살렸어요.', true); } catch (_) { emsg('되살리지 못했어요.'); } });
   EW.querySelector('[data-epast]').addEventListener('click', async () => { if (!EPAST.length) return; const prev = {}; for (const id of EPAST) prev[id] = GEVA[id] ?? null;
@@ -6296,7 +6299,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       evSync(); evDraw(); emsg(on ? '꼬리표에 이 이벤트를 띄웠어요.' : '꼬리표를 다시 자동으로 골라요.', true); } catch (_) { emsg('바꾸지 못했어요.'); } });
   SW.querySelector('[data-ev]').addEventListener('click', () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); }); evFill(''); emsg(''); show(EW); });   /* 서버 목록을 늘 받아 둠 (안 받은 채로 고치면 빈 목록이 대문에 들어감) */
   EW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(EW));
-  EW.querySelector('[data-ex]').addEventListener('click', () => hide(EW));
+  /* 아래 [닫기] 뺌 — 다른 창처럼 제목줄 X로 닫음 (사용자 2026-12-11) */
   /* 날짜 칸 = 우리 95 달력 (사용자 2026-12-11 '달력도 우리 버전으로'): 일정 관리 창 달력과 같은 모양(월요일 시작, ◀ ▶, 오늘 테두리, 고른 날 파랑).
      기간이면 시작~끝 사이를 옅게. 아래 [오늘] [지우기] */
   const EC = EW.querySelector('.ev-cal'); let ecF = null, ecM = '';
