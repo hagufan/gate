@@ -3542,7 +3542,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   // 윗줄(파란 글, small)과 아랫줄(p) 둘 다: 아랫줄 지움 → 윗줄이 바뀌면 윗줄도 지움 → 윗줄 침 → 아랫줄 침 (사용자 2026-12-09)
   const els = () => [b.querySelector('small'), b.querySelector('p:last-of-type')];
   const read = () => els().map((x) => (x ? x.textContent : null));
-  let shown = null, tok = 0;
+  let shown = null, tok = 0, NXT = null;
   const obs = new MutationObserver(() => {
     const want = read(); if (want[1] === null) return;
     if (shown === null || matchMedia('(prefers-reduced-motion: reduce)').matches) { shown = want; return; }
@@ -3552,10 +3552,10 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   // 줄바꿈이 치는 도중 튀지 않게: 아직 안 친(또는 지운) 부분을 투명하게 자리만 남겨 둠 → 줄은 처음부터 완성된 글 기준으로 고정. 커서는 친 글 끝에 (사용자 2026-12-09)
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const put = (i, s, ghost = '', cur = false) => { const x = els()[i]; if (x) x.innerHTML = (cur && s && !/\s$/.test(s) ? esc(s.slice(0, -1)) + '<span class="nlast">' + esc(s.slice(-1)) + '<i class="ncur"></i></span>' : esc(s) + (cur ? '<i class="ncur"></i>' : '')) + (ghost ? '<span class="ngh">' + esc(ghost) + '</span>' : ''); shown[i] = s; obs.takeRecords(); };   /* 내가 바꾼 건 감시에 안 걸리게 */
-  const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 20 : 38); } put(i, ''); return true; };   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
+  const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 20 : 38); } put(i, '', (NXT && NXT[i]) || ''); return true; };   /* 다 지우면 새 글을 숨긴 칸으로 미리 깔아 둠 → 높이는 그 순간 한 번만 새 글 높이로 (사용자 2026-12-11 '치는 도중 세로가 늘어남') */   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
   const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(12 + Math.random() * 13); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(25); } put(i, done); return true; };
   async function run(want) {
-    const t = ++tok; const keepTop = want[0] === shown[0] || want[0] === null;   /* 윗줄이 없던 글(평소 말) → 일기장: 윗줄도 쳐야 함 (전엔 건너뛰어 '하구 일기장 · …'이 안 나왔음, 사용자 2026-12-11) */
+    const t = ++tok; NXT = want; const keepTop = want[0] === shown[0] || want[0] === null;   /* 윗줄이 없던 글(평소 말) → 일기장: 윗줄도 쳐야 함 (전엔 건너뛰어 '하구 일기장 · …'이 안 나왔음, 사용자 2026-12-11) */
     shown = shown.slice(); put(0, shown[0] ?? ''); put(1, shown[1] ?? ''); b.classList.add('typing');
     await sleep(120);
     if (!(await back(1, t))) return;
