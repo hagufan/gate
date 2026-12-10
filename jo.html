@@ -1768,7 +1768,7 @@ html.nodata .wkbox{display:none !important}
 #week li[data-date] > div:not(.dd):not(.dr){min-width:0;overflow:hidden}
 #week li[data-date] .ti{min-width:0;max-width:100%}
 /* 2026-12-10 공지 띠: 주간 칸과 같은 40px, 오늘 칸 줄 사이 14px(바깥 간격과 같게) → 지난 방송+버튼+공지에도 제목 안 잘림 */
-.tnote{height:40px !important}
+#tnote .tnote{height:40px}   /* !important 쓰면 나타남·사라짐 높이 움직임이 막힘 */
 .tday{row-gap:14px !important}
 /* 공지 띠가 생길 때 오늘 칸이 스르륵 줄도록 */
 @keyframes tnoteIn{from{height:0;margin-top:-14px;opacity:0;border-width:0}to{height:40px;margin-top:0;opacity:1;border-width:1px}}
@@ -1784,9 +1784,11 @@ html.nodata .wkbox{display:none !important}
 .tnote>*{animation:tnoteFade .35s .3s ease-out both}
 @media (prefers-reduced-motion:reduce){.tnote,.tnote>*{animation:none !important}}
 /* 테두리: 다른 칸(오늘 칸·하구의 한마디)과 같은 옅은 선 */
-.tnote{border:1px solid var(--line) !important}
+#tnote .tnote{border:1px solid var(--line)}
 /* 딱지: 큔왕·합방·TODAY 칩과 같은 22px, 좌우 9px */
 .tnote b{height:22px !important;line-height:22px !important;padding:0 9px !important;font:400 12px/22px 'Galmuri11' !important}
+/* 공지 띠 나타남·사라짐은 build.py 스크립트가 1px 단위로 직접 움직임 → CSS 애니메이션은 끔 */
+.tnote,.tnote>*{animation:none !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3049,7 +3051,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   let scanT = 0;
   const scanAll = () => { scanT = 0; if (!gateEl) return;
     for (const e of gateEl.querySelectorAll('p, span, a, b, div, h3, em')) {
-      if (e.closest('#demo') || e.closest('.mqi') || e.closest('.tghost') || !e.offsetWidth) continue;
+      if (e.closest('#demo') || e.closest('.mqi') || !e.offsetWidth) continue;
       if (!e.classList.contains('mq')) { const s = getComputedStyle(e); if (s.textOverflow !== 'ellipsis' || s.whiteSpace !== 'nowrap') continue; if (e.scrollWidth <= e.clientWidth + 1) continue; }
       marq(e);
     } };
@@ -3331,33 +3333,57 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
 /* 다시보기 단추에 손을 올리면 옆에 치지직 다시보기 제목 상자, 길면 흘러감 (사용자 2026-12-09) */
 /* 다시보기 제목: 대문 공통 흐름(한 방향, 끝 페더)과 똑같이. 단추에 손을 올리면 서서히 나타나 흐르고, 떼면 사라짐.
    일정 탭 카드·달력 정보 창(단추 오른쪽 .td-vt), 주간 목록(단추 왼쪽 .wk-vt) 모두 같은 규칙 (사용자 2026-12-09 '모든거에 공통') */
-/* 오늘 칸이 공지 띠 때문에 줄어 두 줄 제목이 안 들어가면: 둘째 줄을 잘라 버리지 않고 한 줄로 바꿔 끝 페더 + 마우스 올리면 흐름. 공지가 사라져 자리가 생기면 다시 두 줄 (사용자 2026-12-10)
-   바뀔 때 번쩍이지 않게: 옛 제목 복사본이 그 자리에서 서서히 사라지고(새 제목은 겹쳐서 서서히 나타남), 밑 줄들은 1px씩 미끄러져 새 자리로 */
+/* 오늘 칸 + 공지 띠 움직임 (사용자 2026-12-10 '다 자연스럽게')
+   - 공지가 생길 때: 줄어든 칸에 두 줄 제목이 안 들어갈 것 같으면 먼저 제목을 서서히 지웠다가 한 줄(끝 페더, 마우스 올리면 흐름)로 바꿔 서서히 보이고, 그다음 공지 띠가 0에서 40px로 자라남 → 둘째 줄이 밑 칸에 깎이는 모습 없음
+   - 공지가 사라질 때: 띠가 40px에서 0으로 접히고, 자리가 생기면 제목을 같은 방식으로 두 줄로 되돌림
+   - 겹친 잔상 없음(옛 글과 새 글을 동시에 안 보임). 높이·위치는 1px 단위로만 움직여 도트 글자가 안 흐려짐 */
 (() => {
   const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const swap = (box, bg, apply) => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  let busy = 0;
+  const rowsOf = (box) => [...box.children].filter((c) => !c.classList.contains('gimg') && c.offsetHeight);
+  const free = (box) => { const cs = getComputedStyle(box), r = rowsOf(box); return box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - r.reduce((s, c) => s + c.offsetHeight, 0) - (r.length - 1) * parseFloat(cs.rowGap); };
+  const bigOf = () => { const box = document.getElementById('tday'); return [box, box && box.querySelector('.td-big')]; };
+  const toOne = (bg) => { bg.classList.add('one', 'fitone'); bg.__mqk = null; window.__scanAll && window.__scanAll(); };
+  const toTwo = (bg) => { const o = bg.querySelector(':scope > .mqi'); if (o) o.replaceWith(...o.childNodes); bg.classList.remove('one', 'fitone', 'mq', 'run'); ['--mq', '--mqn', '--mqd'].forEach((v) => bg.style.removeProperty(v)); bg.__mqk = null; };
+  /* 제목 바꾸기: 지우고(0.14초) → 바꾸고 → 다른 줄은 1px씩 새 자리로 → 제목 서서히 보임(0.2초). 둘이 동시에 보이는 순간 없음 */
+  const swapTitle = async (box, bg, apply) => {
     if (RM()) { apply(); return; }
-    const rows = () => [...box.children].filter((c) => !c.classList.contains('gimg') && !c.classList.contains('tghost') && c.offsetHeight);
-    const before = rows(), top0 = before.map((c) => c.getBoundingClientRect().top);
-    const gh = bg.cloneNode(true); gh.classList.add('tghost'); gh.setAttribute('aria-hidden', 'true'); gh.removeAttribute('id');
-    gh.style.cssText = `position:absolute;left:${bg.offsetLeft}px;top:${bg.offsetTop}px;width:${bg.offsetWidth}px;height:${bg.offsetHeight}px;margin:0;pointer-events:none;z-index:2`;
-    apply(); box.appendChild(gh);
-    before.forEach((c, n) => { const dy = Math.round(top0[n] - c.getBoundingClientRect().top); if (dy) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }], { duration: 300, easing: `steps(${Math.min(Math.abs(dy), 12)}, end)` }); });
-    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
-    gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished.then(() => gh.remove(), () => gh.remove()); };
-  const fit = () => { const box = document.getElementById('tday'); const bg = box && box.querySelector('.td-big:not(.tghost)'); if (!bg) return;
-    if (bg.classList.contains('fitone')) {
-      const cs = getComputedStyle(box), rows = [...box.children].filter((c) => !c.classList.contains('gimg') && !c.classList.contains('tghost') && c.offsetHeight);
-      const free = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - rows.reduce((s, c) => s + c.offsetHeight, 0) - (rows.length - 1) * parseFloat(cs.rowGap);
-      if (free < 36) return;
-      swap(box, bg, () => { const o = bg.querySelector(':scope > .mqi'); if (o) o.replaceWith(...o.childNodes);
-        bg.classList.remove('one', 'fitone', 'mq', 'run'); ['--mq', '--mqn', '--mqd'].forEach((v) => bg.style.removeProperty(v)); bg.__mqk = null; }); return; }
+    const out = bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }); await out.finished.catch(() => 0);
+    const rows = rowsOf(box).filter((c) => c !== bg), y0 = rows.map((c) => c.getBoundingClientRect().top);
+    apply();
+    rows.forEach((c, n) => { const dy = Math.round(y0[n] - c.getBoundingClientRect().top); if (dy) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }], { duration: 220, easing: `steps(${Math.min(Math.abs(dy), 12)}, end)` }); });
+    out.cancel(); await bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'backwards' }).finished.catch(() => 0); };
+  /* 띠 높이: 1px 단위 정수 키프레임(부드러운 가속·감속) */
+  const band = (el, show, ms) => { const N = 40, k = [];
+    for (let i = 0; i <= N; i++) { const e = ease(i / N), v = show ? e : 1 - e; k.push({ offset: i / N, height: Math.round(40 * v) + 'px', marginTop: Math.round(-14 * (1 - v)) + 'px', borderWidth: (Math.round(40 * v) >= 3 ? 1 : 0) + 'px', opacity: Math.min(1, v * 1.4).toFixed(2), easing: 'step-end' }); }
+    return el.animate(k, { duration: ms, fill: 'forwards' }).finished.catch(() => 0); };
+  /* now: 날을 바꿔 내용이 새로 그려질 때는 어차피 내용 전체가 떠오르므로 제목만 따로 깜빡이지 않게 바로 바꿈 */
+  const fit = async (now) => { if (busy) return; const [box, bg] = bigOf(); if (!bg) return;
+    const sw = (f) => now === true ? (f(), 0) : swapTitle(box, bg, f);
+    if (bg.classList.contains('fitone')) { if (free(box) >= 36) { busy++; await sw(() => toTwo(bg)); busy--; } return; }
     if (bg.classList.contains('one')) return;
-    if (bg.clientHeight < Math.round(bg.scrollHeight / 36) * 36 - 1)   /* 1px만 눌려도 바로 한 줄로 → 둘째 줄이 밑 칸에 깎이는 모습이 안 보임 */
-      swap(box, bg, () => { bg.classList.add('one', 'fitone'); bg.__mqk = null; window.__scanAll && window.__scanAll(); }); };
-  const go = () => { const box = document.getElementById('tday'); if (!box) return setTimeout(go, 300);
-    new ResizeObserver(() => requestAnimationFrame(fit)).observe(box);
-    new MutationObserver(() => requestAnimationFrame(fit)).observe(box, { childList: true }); fit(); };
+    if (bg.clientHeight < Math.round(bg.scrollHeight / 36) * 36 - 1) { busy++; await sw(() => toOne(bg)); busy--; } };
+  const appear = async (el) => {
+    if (RM()) return;
+    el.style.cssText += ';height:0;margin-top:-14px;opacity:0;border-width:0';   /* 그려지기 전에 접어 둠 → 뿅 없음 */
+    busy++; const [box, bg] = bigOf();
+    if (box && bg && !bg.classList.contains('one') && free(box) - 54 < -1) await swapTitle(box, bg, () => toOne(bg));
+    el.style.height = el.style.marginTop = el.style.opacity = el.style.borderWidth = '';
+    await band(el, true, 520); busy--; fit(); };
+  const vanish = async (tn, old) => {
+    if (RM()) { fit(); return; }
+    busy++; skip++; tn.appendChild(old); await band(old, false, 420); skip++; old.remove(); busy--; fit(); };
+  let skip = 0;
+  const go = () => { const box = document.getElementById('tday'), tn = document.getElementById('tnote'); if (!box || !tn) return setTimeout(go, 300);
+    new ResizeObserver(() => requestAnimationFrame(() => fit()))  .observe(box);
+    new MutationObserver(() => fit(true)).observe(box, { childList: true });
+    new MutationObserver((ms) => { if (skip) { skip = Math.max(0, skip - ms.length); return; }
+      let added = null, removed = null;
+      for (const m of ms) { m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('tnote')) added = n; }); m.removedNodes.forEach((n) => { if (n.classList && n.classList.contains('tnote')) removed = n; }); }
+      if (added && !removed) appear(added); else if (removed && !added && !tn.querySelector('.tnote')) vanish(tn, removed); }).observe(tn, { childList: true });
+    fit(); };
   go();
 })();
 window.__mqGo = (t, host) => { if (t.classList.contains('run') || t.__mqT) return; t.__mqT = setTimeout(() => { t.__mqT = 0; if (host.matches(':hover')) t.classList.add('run'); }, 800); };   /* 흐르기 시작을 0.8초 미룸 (사용자 2026-12-09 '손 올리고 조금 이따'): 그동안은 앞 글자 흐림 없이 그대로 보임 */
