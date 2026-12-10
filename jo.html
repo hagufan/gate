@@ -46,9 +46,12 @@
   window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, tag: o.tag };
     if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.type === 'on' || o.type === 'md') x.to = x.from; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return window.__gevGo(x, o); };
   /* 누르면 (사용자 2026-12-11): go = pet(쭈랭이 말) | tab:<대문 탭> | win:<v4 창> | link. 없으면 원래대로 */
-  window.__gevGo = (x, o) => { const g = o && o.go; if (!g) return x; delete x.win; delete x.say;
-    if (g === 'pet' || g === 'hagu') { delete x.page; delete x.link; delete x.post; if (g === 'hagu') x.say = 'hagu'; } else if (g.startsWith('tab:')) { x.page = g.slice(4); delete x.link; delete x.post; }
-    else if (g.startsWith('win:')) { x.win = g.slice(4); delete x.page; delete x.link; delete x.post; } else if (g === 'link') { delete x.page; delete x.post; } return x; };
+  /* 누르면 (사용자 2026-12-11, 여러 개): go = 'pet,hagu,tab:굿즈,win:photos,link,post' | 'none' | 옛 한 개짜리. 안 정해져 있으면 원래대로.
+     탭만 하나면 B님 방식(page) 그대로, 여러 개면 x.acts로 꼬리표 누를 때 한꺼번에 (build.py evTap). 링크는 다른 동작과 같이면 새 창 */
+  window.__gevGo = (x, o) => { const g = o && o.go; if (!g) return x; delete x.win; delete x.say; delete x.acts;
+    const A = {}; for (const s0 of g === 'none' ? [] : String(g).split(',')) { const s = s0 === 'auto' ? 'post' : s0; const k = s.split(':')[0]; A[k] = s.includes(':') ? s.slice(s.indexOf(':') + 1) : 1; }
+    if (!A.link) delete x.link; if (!A.post) delete x.post; delete x.page;
+    const n = Object.keys(A).length; if (n === 1 && A.tab) x.page = A.tab; else x.acts = A; return x; };
   window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
   fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
 })();
@@ -2597,7 +2600,7 @@ function renderEvent(evs, g, now) {
   if (e.tag && text !== '새해까지') text = esc(String(e.tag)).replace(/\s*\{끝\s?날?\}/g, (m, i) => (i > 0 ? ' ' : '') + pd(e.to) + '까지');   /* 꼬리표 글 직접 (사용자 2026-12-11 '이름이랑 내용 따로') */
   const href = e.page ? '#' + e.page : eventPost(e, g);
   el.__e = e; el.hidden = false; el.dataset.page = e.page || '';
-  if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = /^https?:\/\/(m\.)?cafe\.naver\.com/.test(href) ? '_top' : '_blank'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
+  if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = /^https?:\/\/(m\.)?cafe\.naver\.com/.test(href) && !(e.acts && Object.keys(e.acts).length > 1) ? '_top' : '_blank'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
   const html = `<b>${String(badge).replace(/^D-(.*)$/, '<span class="ddw">D<i class="dd">-</i>$1</span>')}</b><span>${text}</span>`;
   if (el.__t !== html) { el.__t = html; el.querySelector(':scope > .cap')?.remove(); el.__capw = 0; el.innerHTML = html; }
 }
@@ -3786,7 +3789,13 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
    누르면: 연결된 곳(탭·공지)이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 */
 (function evTap() { const el = document.getElementById('event'); if (!el) return;
   const mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
+  const hagu = (e) => { if (!window.__bubble) return; const h = e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    window.__bubble(`<small>하구 · ${q(e.name)}</small><p>${q(h)}</p>`, 60000); };
+  const post = (m) => { try { if (parent !== window) parent.postMessage(m, '*'); } catch (_) {} };
+  /* 누르면 여러 개 (사용자 2026-12-11): 링크는 a 태그가 그대로 엶(build.py가 다른 동작과 같이면 새 창으로), 나머지는 여기서 한꺼번에 */
   el.addEventListener('click', () => { const e = el.__e;
+    if (e && e.acts) { const A = e.acts; if (A.tab && window.__evGo) window.__evGo(A.tab); if (A.win) post({ hagu: 'open', id: A.win });
+      if (A.hagu) hagu(e); if (A.pet) post({ hagu: 'ev', msg: e.active ? (e.pet || (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : `오늘은 ${e.name}!`)) : (e.pet || `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`) }); return; }
     if (e && e.say === 'hagu' && !el.dataset.page && !el.getAttribute('href') && window.__bubble) {   /* 누르면 하구가 하구.txt에 '하구 인사말' (사용자 2026-12-11) */
       const h = e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       window.__bubble(`<small>하구 · ${q(e.name)}</small><p>${q(h)}</p>`, 60000); return; }

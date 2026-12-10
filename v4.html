@@ -904,6 +904,14 @@
   #evw .ev-tagw .btn { flex: none; min-width: 0; padding: 0 8px; }
   #evw .ev-pvn[hidden] { display: none; }
   #evw .ev-tagw .btn { height: 26px; padding: 0 10px; font: 13px var(--ui-title); color: #222; }   /* 위 [새 이벤트][지우기]와 같은 글꼴·크기 (사용자 2026-12-11 '폰트 다름') */
+  /* 누르면: 여러 개 고르기 (체크 + 그 옆 칸) */
+  #evw .ev-acts { display: grid; grid-template-columns: 96px 1fr; align-items: start; }
+  #evw .ev-acts > span { line-height: 26px; }
+  #evw .ev-actw { display: grid; grid-template-columns: 128px 1fr; gap: 4px 6px; align-items: center; min-width: 0; }
+  #evw .ev-act { display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; }
+  #evw .ev-actw > input, #evw .ev-actw > select { min-width: 0; width: 100%; box-sizing: border-box; }
+  #evw .ev-actw > :disabled { opacity: .45; }
+  #evw .ev-actw [hidden] { display: none; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1220,9 +1228,14 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <label class="ev-to dis"><span>끝:</span><input class="sunk ev-date" name="to" readonly placeholder="날짜 고르기"></label>
         <label><span>미리 보이기:</span><span class="ev-pre"><input class="sunk" type="number" name="pre" min="0" max="60" value="21"> 일 전부터</span></label>
         <label class="ev-chk"><input type="checkbox" name="countdown"> 전날엔 남은 시간을 초까지 세기</label>
-        <label><span>누르면:</span><span class="ev-go"><select class="sunk" name="go"><option value="auto" hidden>맞는 공지 글 (자동)</option><option value="pet">쭈랭이가 말하기</option><option value="hagu">하구가 말하기 (하구.txt)</option><optgroup label="대문 탭 열기"><option value="tab:일정">일정 탭</option><option value="tab:달력">달력 탭</option><option value="tab:영상">영상 탭</option><option value="tab:하구 글">하구 글 탭</option><option value="tab:팬아트">팬아트 탭</option><option value="tab:굿즈">굿즈 탭</option></optgroup><optgroup label="창 열기"><option value="win:note">하구.txt</option><option value="win:photos">사진</option><option value="win:game">GAME.exe</option><option value="win:omok">5MOK.exe</option><option value="win:don">DONATE.exe</option></optgroup><option value="link">링크 (주소 붙이기)</option></select><input class="sunk" name="link" placeholder="https://"></span></label>
-        <label><span>하구 인사말:</span><input class="sunk" name="hello" maxlength="60" placeholder="하구.txt 윗줄 · 예) 100일이에용!"></label>
-        <label><span>쭈랭이 말:</span><input class="sunk" name="pet" maxlength="60" placeholder="예) 100일 축하해!"></label>
+        <div class="ev-acts"><span>누르면:</span><div class="ev-actw">
+          <label class="ev-act"><input type="checkbox" data-a="pet"> 쭈랭이가 말해요</label><input class="sunk" name="pet" maxlength="60" placeholder="비우면 자동 · 예) 축하해!">
+          <label class="ev-act"><input type="checkbox" data-a="hagu"> 하구가 말해요</label><input class="sunk" name="hello" maxlength="60" placeholder="예) 100일이에용! (윗줄에도 나와요)">
+          <label class="ev-act"><input type="checkbox" data-a="tab"> 탭 열기</label><select class="sunk" name="gotab"><option value="일정">일정</option><option value="달력">달력</option><option value="영상">영상</option><option value="하구 글">하구 글</option><option value="팬아트">팬아트</option><option value="굿즈">굿즈</option></select>
+          <label class="ev-act"><input type="checkbox" data-a="win"> 창 열기</label><select class="sunk" name="gowin"><option value="note">하구.txt</option><option value="photos">사진</option><option value="game">GAME.exe</option><option value="omok">5MOK.exe</option><option value="don">DONATE.exe</option></select>
+          <label class="ev-act"><input type="checkbox" data-a="link"> 링크 열기</label><input class="sunk" name="link" placeholder="https://">
+          <label class="ev-act ev-apost"><input type="checkbox" data-a="post"> 맞는 공지 글 (자동)</label><span class="ev-apost"></span>
+        </div></div>
         <div class="ev-cal" hidden></div>
         <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-epin disabled>꼬리표에 띄우기</button><button class="btn" type="submit">저장</button></div>
       </form>
@@ -6257,7 +6270,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211054200');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211054811');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6510,8 +6523,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const name = EF.name.value.trim().slice(0, 30), type = EF.type.value, from = EF.from.value, to = type === 'range' ? EF.to.value : '';
     if (!name) return emsg('이름을 적어 주세요.'); if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return emsg('날짜를 골라 주세요.');
     if (type === 'range' && (!/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from)) return emsg('끝 날을 시작 날 뒤로 골라 주세요.');
-    const goV = EF.go.value, link = goV === 'link' ? EF.link.value.trim() : ''; if (goV === 'link' && !/^https?:\/\/\S+/.test(link)) return emsg('주소는 https:// 로 시작해야 해요.');
-    const o = { name, type, from, ...(to ? { to } : {}), ...(type === 'md' ? { md: from.slice(5) } : {}), pre: Math.max(0, Math.min(60, +EF.pre.value || 0)), ...(EF.countdown.checked ? { countdown: 1 } : {}), ...(link ? { link: link.slice(0, 300) } : {}), ...(goV !== 'auto' ? { go: goV } : {}), ...(EF.hello.value.trim() ? { hello: EF.hello.value.trim().slice(0, 60) } : {}), ...(EF.pet.value.trim() ? { pet: EF.pet.value.trim().slice(0, 60) } : {}), ...(EF.tag.value.trim() ? { tag: EF.tag.value.trim().slice(0, 30) } : {}) };
+    const goV = evGoGet(), link = evA('link').checked ? EF.link.value.trim() : ''; if (evA('link').checked && !/^https?:\/\/\S+/.test(link)) return emsg('링크 주소는 https:// 로 시작해야 해요.');
+    const o = { name, type, from, ...(to ? { to } : {}), ...(type === 'md' ? { md: from.slice(5) } : {}), pre: Math.max(0, Math.min(60, +EF.pre.value || 0)), ...(EF.countdown.checked ? { countdown: 1 } : {}), ...(link ? { link: link.slice(0, 300) } : {}), go: goV, ...(EF.hello.value.trim() ? { hello: EF.hello.value.trim().slice(0, 60) } : {}), ...(EF.pet.value.trim() ? { pet: EF.pet.value.trim().slice(0, 60) } : {}), ...(EF.tag.value.trim() ? { tag: EF.tag.value.trim().slice(0, 30) } : {}) };
     const id = EID || 'u' + Date.now().toString(36); if (id === 'goods') { const w = joW(), gd = (w && w.__evGoods) || {}; o.sale = gd.start || ''; } const s = JSON.stringify(o);
     try { await F.set(F.ref(db, 'gev/' + id), s); GEVA[id] = s; evSync(); evFill(id); emsg('저장했어요. 대문 아래 꼬리표에 바로 나와요.', true); }
     catch (err) { emsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } });
@@ -6609,11 +6622,19 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     EPVN.textContent = note; EPVN.hidden = !note; };
   EF.addEventListener('input', () => evPv()); EF.addEventListener('change', () => evPv()); EW.addEventListener('click', () => setTimeout(evPv), true);
   /* 누르면 (사용자 2026-12-11 '누르면 갈 곳에서 설정, 대문 탭·창·링크'): go = pet | tab:<탭> | win:<v4 아이콘> | link (+주소). 안 고르면 원래대로(굿즈 = 굿즈 탭, 기본 이벤트 = 맞는 공지 글, 나머지 = 쭈랭이) */
-  function evGoSet(id, o) { const base = evBase().find((x) => x.id === id), auto = EF.go.querySelector('[value=auto]');
-    auto.hidden = !(base && base.post); let g = o.go || (o.link ? 'link' : id === 'goods' ? 'tab:굿즈' : base && base.post ? 'auto' : base && base.page ? 'tab:' + base.page : 'pet');
-    if (!EF.go.querySelector(`option[value="${g}"]`)) g = 'pet'; EF.go.value = g; evGoUi(); }
-  function evGoUi() { const L = EF.go.value === 'link'; EF.link.hidden = !L; EF.link.disabled = !L; }
-  EF.go.addEventListener('change', () => { evGoUi(); if (EF.go.value === 'link') EF.link.focus(); });
+  /* 누르면 여러 개 (사용자 2026-12-11 '창 하나 뜨고 링크로 가고 탭 전환하고 여러 개'): go = 'pet,hagu,tab:굿즈,win:photos,link,post' (쉼표). 아무것도 안 고르면 'none'
+     옛 값(한 개짜리 'tab:굿즈' 등, 'auto' = post)도 그대로 읽음. 안 정해져 있으면 원래대로(굿즈 = 굿즈 탭, 기본 이벤트 = 맞는 공지 글, 주소 있으면 링크, 나머지 = 쭈랭이) */
+  const evA = (k) => EF.querySelector(`[data-a="${k}"]`);
+  function evGoSet(id, o) { const base = evBase().find((x) => x.id === id);
+    EF.querySelectorAll('.ev-apost').forEach((x) => { x.hidden = !(base && base.post); });
+    const g = o.go || [o.link ? 'link' : '', id === 'goods' ? 'tab:굿즈' : base && base.post ? 'post' : base && base.page ? 'tab:' + base.page : !o.link ? 'pet' : ''].filter(Boolean).join(',');
+    const L = g === 'none' ? [] : g.split(',').map((s) => (s === 'auto' ? 'post' : s));
+    EF.querySelectorAll('[data-a]').forEach((c) => { c.checked = false; });
+    for (const s of L) { const [k, val] = [s.split(':')[0], s.slice(s.indexOf(':') + 1)]; const c = evA(k); if (!c) continue; c.checked = true; if (k === 'tab') EF.gotab.value = val; if (k === 'win') EF.gowin.value = val; }
+    evGoUi(); }
+  function evGoGet() { const L = []; for (const c of EF.querySelectorAll('[data-a]')) { if (!c.checked || c.closest('[hidden]')) continue; const k = c.dataset.a; L.push(k === 'tab' ? 'tab:' + EF.gotab.value : k === 'win' ? 'win:' + EF.gowin.value : k); } return L.join(',') || 'none'; }
+  function evGoUi() { [['pet', EF.pet], ['hagu', null], ['tab', EF.gotab], ['win', EF.gowin], ['link', EF.link]].forEach(([k, f]) => { if (f) f.disabled = !evA(k).checked; }); }
+  EF.querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => { evGoUi(); const f = { pet: EF.pet, hagu: EF.hello, tab: EF.gotab, win: EF.gowin, link: EF.link }[c.dataset.a]; if (c.checked && f) f.focus(); }));
   /* 꼬리표 글 [+ 끝 날짜] = {끝} 넣기 → 대문에선 '12.20까지' */
   EF.querySelector('[data-etagend]').addEventListener('click', () => { const I = EF.tag; if (!I.value.trim()) I.value = EF.name.value.trim() || ''; if (!/\{끝\s?날?\}/.test(I.value)) I.value = I.value.replace(/\s*$/, ' {끝}'); I.focus(); evPv(); });
     /* 그림 관리 창 (#picw, 사용자 2026-12-11 '일정에서 그림 고르기와 그림 정보 고치기를 나눔'):
