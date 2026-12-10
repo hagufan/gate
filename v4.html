@@ -6139,7 +6139,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211043157');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211043237');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6326,6 +6326,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     GR.querySelectorAll('[data-v=all]').forEach((x) => x.remove()); const rest = all.filter((v) => !SEL.includes(v) && !RCT.has(v)).length;
     if (!q && (rest || ALLG)) { const A = document.createElement('button'); A.type = 'button'; A.dataset.v = 'all'; A.className = 'tx'; A.innerHTML = `<span>${ALLG ? '최근 것만<br>보기' : `전체 보기<br>${rest}장 더`}</span><em class="no"></em>`; GR.appendChild(A); }
     GR.querySelectorAll('[data-v=more]').forEach((x) => { x.hidden = !ALLG && !q; });
+    { const A = GR.querySelector('[data-v=all]'), M = GR.querySelector('[data-v=more]'), FT = GR.querySelector('[data-v=file]'); if (M) GR.insertBefore(M, A); if (FT) GR.insertBefore(FT, A); }   /* 끝 순서: … 올린 그림 → [더 보기] → [내 컴퓨터에서 올리기] → [전체 보기] (사용자 2026-12-11) */
     GR.querySelectorAll('button').forEach((b) => { const v = b.dataset.v || '', nk = GNICK[nkEnc(v)] || '', hid = !!(v && /^(lib|up):/.test(v) && HIDE[hkey(v)]);
       b.classList.toggle('hid', hid); const x = b.querySelector('.x'); if (x) { x.textContent = hid ? '↺' : '✕'; x.title = hid ? '다시 보이기' : v.startsWith('lib:') ? '바둑판에서 숨기기 (쓰던 날은 그대로)' : x.title; }
       if (!/^(lib|up):|^https?:/.test(v)) { b.style.display = ''; return; }
