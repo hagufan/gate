@@ -1993,6 +1993,10 @@ html.nodata .wkbox{display:none !important}
 /* 하구.txt 높이 고정 (사용자 2026-12-11 '줄바꿈하면서 영역 늘어나고 위아래로'): 윗줄 + 글 두 줄 자리를 늘 둠, 지웠다 치는 동안 빈 윗줄도 한 줄 자리 */
 #bubble{min-height:110px}
 #bubble small:empty{display:block;min-height:18px}
+/* 치는 도중 글자가 윗줄·아랫줄로 왔다 갔다 하던 것 (사용자 2026-12-11): 커서(.ncur)가 inline-block이라 낱말 한가운데에 줄 나눌 자리가 생겨
+   친 부분은 윗줄, 안 친 부분(.ngh)은 아랫줄로 갈라졌다가 다 치면 낱말째 내려감 → 커서를 글자 위에 띄워(absolute) 줄 나눔에 안 끼게 */
+.bubble .nlast{position:relative}
+.bubble .nlast .ncur{position:absolute;right:-2px;top:3px;margin:0}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
