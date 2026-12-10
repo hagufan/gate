@@ -857,6 +857,24 @@
   #pww button.btn { min-width: 72px; height: 28px; padding: 0 12px; border: 0; background: var(--face); font: 14px var(--ui-title); color: #222; cursor: pointer; }
   #pww .sw-pwmsg { grid-column: 1 / -1; margin: 0; color: #c0304f; } #pww .sw-pwmsg.ok { color: #2b3a8f; } #pww .sw-pwmsg:empty { display: none; }
   #evw .ev-note { word-break: keep-all; }
+  /* 하구 말 창 */
+  #sayw { position: absolute; width: 560px; left: 240px; top: 150px; }
+  #sayw .sy-body { display: grid; grid-template-columns: 170px 1fr; gap: 10px; padding: 10px; font: 14px var(--ui-title); color: #222; }
+  #sayw .sy-list { margin: 0; padding: 2px; list-style: none; background: #fff; height: 300px; overflow: auto; }
+  #sayw .sy-list li { display: flex; justify-content: space-between; align-items: center; height: 28px; padding: 0 8px; cursor: pointer; }
+  #sayw .sy-list li:hover { background: #eef0ff; }
+  #sayw .sy-list li.on { background: var(--title, #2b3a8f); color: #fff; }
+  #sayw .sy-list em { font-style: normal; color: #5c6fc8; } #sayw .sy-list li.on em { color: #fff; }
+  #sayw .sy-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  #sayw .sy-h { margin: 0; color: #2b3a8f; }
+  #sayw .sy-def { margin: 0; color: #666; word-break: keep-all; }
+  #sayw .sy-chk { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  #sayw textarea { resize: none; padding: 4px 6px; font: 14px/20px var(--ui-title); }
+  #sayw .sy-help { margin: 0; color: #666; line-height: 20px; }
+  #sayw .sy-b { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: auto; }
+  #sayw .sy-msg { margin: 0 auto 0 0; color: #c0304f; } #sayw .sy-msg.ok { color: #2b3a8f; }
+  #sayw button.btn { min-width: 72px; height: 28px; padding: 0 12px; border: 0; background: var(--face); font: 14px var(--ui-title); color: #222; cursor: pointer; }
+  #sayw .sy-list li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1114,11 +1132,26 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">암호 바꾸기</span><span class="cb btn" data-s="close"></span></div>
     <div class="pw-body"></div>
   </div>
+  <!-- 하구 말 (사용자 2026-12-11) -->
+  <div id="sayw" class="win raise" style="display:none">
+    <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">하구 말</span><span class="cb btn" data-s="close"></span></div>
+    <div class="sy-body">
+      <ul class="sy-list sunk"></ul>
+      <div class="sy-right">
+        <p class="sy-h"></p>
+        <p class="sy-def"></p>
+        <label class="sy-chk"><input type="checkbox" name="sydef"> 기본 문장도 섞어 쓰기</label>
+        <textarea class="sunk" name="sytx" rows="7" placeholder="한 줄에 한 문장씩 · 대문에 올 때마다 그중 하나"></textarea>
+        <p class="sy-help"></p>
+        <div class="sy-b"><p class="sy-msg" aria-live="polite"></p><button class="btn" type="button" data-sysave>저장</button></div>
+      </div>
+    </div>
+  </div>
   <!-- 관리 (사용자 2026-12-11) -->
   <div id="admw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">관리</span><span class="cb btn" data-s="close"></span></div>
     <div class="ad-body"><p class="ad-who"></p>
-      <div class="ad-grid"><button class="btn" type="button" data-go="sched">일정</button><button class="btn" type="button" data-go="ev">이벤트</button><button class="btn" type="button" data-go="pw">암호 바꾸기</button></div>
+      <div class="ad-grid"><button class="btn" type="button" data-go="sched">일정</button><button class="btn" type="button" data-go="ev">이벤트</button><button class="btn" type="button" data-go="say">하구 말</button><button class="btn" type="button" data-go="pw">암호 바꾸기</button></div>
       <div class="ad-pwbox"></div>
       <div class="ad-b"><button class="btn" type="button" data-go="out">로그오프</button></div>
     </div>
@@ -1158,7 +1191,8 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <label><span>미리 보이기:</span><span class="ev-pre"><input class="sunk" type="number" name="pre" min="0" max="60" value="21"> 일 전부터 D-day로</span></label>
         <label class="ev-chk"><input type="checkbox" name="countdown"> 전날엔 자정까지 남은 시간을 초 단위로 세기</label>
         <label><span>누르면 갈 곳:</span><input class="sunk" name="link" placeholder="카페 글 주소 (없으면 비워 두기)"></label>
-        <label><span>그날 인사말:</span><input class="sunk" name="hello" maxlength="60" placeholder="예) 100일이에용! (쭈랭이·하구가 말해요)"></label>
+        <label><span>하구 인사말:</span><input class="sunk" name="hello" maxlength="60" placeholder="하구.txt 윗줄 · 예) 100일이에용! 고마워용"></label>
+        <label><span>쭈랭이 말:</span><input class="sunk" name="pet" maxlength="60" placeholder="꼬리표 누르면 · 예) 100일 축하해!"></label>
         <div class="ev-cal" hidden></div>
         <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-epin disabled>꼬리표에 띄우기</button><button class="btn" type="submit">저장</button></div>
       </form>
@@ -6191,7 +6225,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211045643');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211050214');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6411,7 +6445,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* (사용자 2026-12-11 '숨기기는 뭐냐, 만들어 둔 것 지우기 왜 없냐'): 숨기기 없앰. 모든 이벤트(기본 포함)에 [고치기][지우기].
      기본 이벤트를 고치면 같은 id로 덮어씀, 지우면 {hide:1} (코드 목록이라 진짜로는 못 지움 → [지운 기본 되살리기 N]). 굿즈(자동)는 [지우기]만 = 이번 판매 꼬리표 안 띄움 */
   let EDEL = [];
-  const baseObj = (e) => { const y = evToday().slice(0, 4); return e.md ? { name: e.name, type: 'md', from: `${y}-${e.md}`, md: e.md, hello: e.hello, countdown: e.countdown ? 1 : 0 } : e.from ? { name: e.name, type: 'range', from: e.from, to: e.to, hello: e.hello } : { name: e.name, type: 'on', from: e.on, hello: e.hello, countdown: e.countdown ? 1 : 0 }; };
+  const baseObj = (e) => { const y = evToday().slice(0, 4); return e.md ? { name: e.name, type: 'md', from: `${y}-${e.md}`, md: e.md, hello: e.hello, pet: e.pet, countdown: e.countdown ? 1 : 0 } : e.from ? { name: e.name, type: 'range', from: e.from, to: e.to, hello: e.hello, pet: e.pet } : { name: e.name, type: 'on', from: e.on, hello: e.hello, pet: e.pet, countdown: e.countdown ? 1 : 0 }; };
   const evDraw = () => { const B = evBase(), td = evToday(), rows = [], w = joW(), gd = w && w.__evGoods; EDEL = [];
     let shownId = ''; try { const el = w && w.document.getElementById('event'); shownId = el && !el.hidden && el.__e ? el.__e.id : ''; } catch (_) {}   /* 지금 대문 꼬리표에 나오는 것 (사용자 2026-12-11) */
     const gsale = (o) => !o.sale || (gd && o.sale === gd.start);   /* 굿즈 고친 것·지운 것은 그 판매(시작일)에만 */
@@ -6437,7 +6471,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const evFill = (id) => { EID = id || ''; let o = id ? evParse(GEVA[id]) : {}; if (id && !o.name) { const e = evBase().find((x) => x.id === id); if (e) o = baseObj(e); }
     const auto = id === 'goods'; if (auto) { const w = joW(), gd = (w && w.__evGoods) || {}, go = evParse(GEVA.goods); o = go.name && (!go.sale || go.sale === gd.start) ? { type: 'range', ...go } : { name: '굿즈 판매', type: 'range', from: gd.start || '', to: gd.end || '' }; }   /* 굿즈도 고칠 수 있음 (사용자 2026-12-11 '굿즈는 왜 수정 못함') — 이번 판매에만 적용 */
     EF.name.value = o.name || ''; EF.type.value = o.type || 'on'; EF.from.value = o.from || ''; EF.to.value = o.to || ''; EF.pre.value = o.pre != null ? o.pre : 21;
-    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.querySelector('[type=submit]').textContent = '저장'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? `‘${o.name}’ (굿즈 자동) 고치는 중` : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); };
+    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.pet.value = o.pet || ''; EF.querySelector('[type=submit]').textContent = '저장'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? `‘${o.name}’ (굿즈 자동) 고치는 중` : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); };
   EF.type.addEventListener('change', evType);
   EW.querySelector('[data-enew]').addEventListener('click', () => { evFill(''); emsg(''); EF.name.focus(); });
   EF.addEventListener('submit', async (e) => { e.preventDefault(); if (!user) return;
@@ -6445,7 +6479,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!name) return emsg('이름을 적어 주세요.'); if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return emsg('날짜를 골라 주세요.');
     if (type === 'range' && (!/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from)) return emsg('끝 날을 시작 날 뒤로 골라 주세요.');
     const link = EF.link.value.trim(); if (link && !/^https?:\/\//.test(link)) return emsg('주소는 https:// 로 시작해야 해요.');
-    const o = { name, type, from, ...(to ? { to } : {}), ...(type === 'md' ? { md: from.slice(5) } : {}), pre: Math.max(0, Math.min(60, +EF.pre.value || 0)), ...(EF.countdown.checked ? { countdown: 1 } : {}), ...(link ? { link: link.slice(0, 300) } : {}), ...(EF.hello.value.trim() ? { hello: EF.hello.value.trim().slice(0, 60) } : {}) };
+    const o = { name, type, from, ...(to ? { to } : {}), ...(type === 'md' ? { md: from.slice(5) } : {}), pre: Math.max(0, Math.min(60, +EF.pre.value || 0)), ...(EF.countdown.checked ? { countdown: 1 } : {}), ...(link ? { link: link.slice(0, 300) } : {}), ...(EF.hello.value.trim() ? { hello: EF.hello.value.trim().slice(0, 60) } : {}), ...(EF.pet.value.trim() ? { pet: EF.pet.value.trim().slice(0, 60) } : {}) };
     const id = EID || 'u' + Date.now().toString(36); if (id === 'goods') { const w = joW(), gd = (w && w.__evGoods) || {}; o.sale = gd.start || ''; } const s = JSON.stringify(o);
     try { await F.set(F.ref(db, 'gev/' + id), s); GEVA[id] = s; evSync(); evFill(id); emsg('저장했어요. 대문 아래 꼬리표에 바로 나와요.', true); }
     catch (err) { emsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } });
@@ -6488,6 +6522,30 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (b.dataset.ed2 || b.hasAttribute('data-etd')) { ecF.value = b.dataset.ed2 || evToday(); EC.hidden = true; ecF.focus(); return; }
     if (b.hasAttribute('data-eclr')) { ecF.value = ''; EC.hidden = true; ecF.focus(); } });
   document.addEventListener('mousedown', (e) => { if (!EC.hidden && !EC.contains(e.target) && !e.target.closest('.ev-date')) EC.hidden = true; });
+  /* 하구 말 창 (#sayw, 사용자 2026-12-11 '하구 평소 말 관리'): 하구.txt 윗줄에 나오는 상황별 말.
+     서버 gev/_say_<상황> = JSON 글자 {l: [문장…], h: 1이면 기본 문장은 안 씀} (규칙: 600자까지 → 한 상황 8문장까지).
+     {요일} = 다음 방송 요일, {시간} = 오늘 방송 시간. 대문은 올 때마다 그중 하나를 골라 그동안 같은 말(build.py SAY 감쌈) */
+  const SYW = $('sayw'), SYL = SYW.querySelector('.sy-list'), SYT = SYW.querySelector('[name=sytx]'), SYD = SYW.querySelector('[name=sydef]'), SYM = SYW.querySelector('.sy-msg');
+  const SYK = [['live', '방송 중', ''], ['justoff', '방금 꺼짐', ''], ['soon', '곧 켬', ''], ['today', '오늘 방송 예정', '{시간} = 오늘 방송 시간'], ['late', '시간 지났는데 아직', ''], ['shaky', '시간 불확실', ''],
+    ['done', '오늘 방송 끝', '{요일} = 다음 방송 요일'], ['off', '오늘 휴방', '{요일} = 다음 방송 요일'], ['rest', '방송 없는 날', '{요일} = 다음 방송 요일'], ['none', '다음 일정 없음', '']];
+  let SYC = 'live';
+  const syGet = (k) => { const o = evParse(GEVA['_say_' + k]); return { l: Array.isArray(o.l) ? o.l : [], h: !!o.h }; };
+  const syDef = (k) => { try { const w = joW(), f = w && w.__SAYDEF && w.__SAYDEF[k]; if (!f) return ''; return f({ dow: '목', timeText: '오후 5시 언저리', src: {} }, {}, {}); } catch (_) { return ''; } };
+  const symsg = (t, ok) => { SYM.textContent = t || ''; SYM.classList.toggle('ok', !!ok); };
+  const syDraw = () => { SYL.innerHTML = SYK.map(([k, n]) => { const o = syGet(k); return `<li data-k="${k}"${k === SYC ? ' class="on"' : ''}><span>${n}</span>${o.l.length ? `<em>${o.l.length}</em>` : ''}</li>`; }).join(''); };
+  const syFill = (k) => { SYC = k; const [, n, h] = SYK.find((x) => x[0] === k), o = syGet(k), d = syDef(k);
+    SYW.querySelector('.sy-h').textContent = n; SYW.querySelector('.sy-def').textContent = d ? '기본: ' + d : ''; SYD.checked = !o.h; SYT.value = o.l.join('\n');
+    SYW.querySelector('.sy-help').innerHTML = '한 줄에 한 문장 · 8문장까지<br>' + (h || '{요일}·{시간}을 넣으면 그 자리에 바뀌어 들어가요'); symsg(''); syDraw(); };
+  SYL.addEventListener('click', (e) => { const li = e.target.closest('li[data-k]'); if (li) syFill(li.dataset.k); });
+  SYW.querySelector('[data-sysave]').addEventListener('click', async () => { if (!user) return;
+    const l = SYT.value.split('\n').map((s) => s.trim().slice(0, 60)).filter(Boolean);
+    if (l.length > 8) return symsg('8문장까지 넣을 수 있어요.'); if (!l.length && !SYD.checked) return symsg('기본 문장을 빼려면 문장을 하나 이상 넣어 주세요.');
+    const key = '_say_' + SYC, s = !l.length ? null : JSON.stringify({ l, ...(SYD.checked ? {} : { h: 1 }) });
+    if (s && s.length > 600) return symsg('너무 길어요. 문장을 줄여 주세요.');
+    try { if (s) await F.set(F.ref(db, 'gev/' + key), s); else await F.remove(F.ref(db, 'gev/' + key)); if (s) GEVA[key] = s; else delete GEVA[key]; evSync(); syFill(SYC); symsg('저장했어요. 대문에 다시 들어오면 나와요.', true); }
+    catch (err) { symsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } });
+  const sayOpen = () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SYW.style.display !== 'none') syDraw(); }); syFill(SYC); show(SYW); setTimeout(() => SYT.focus(), 0); };
+  SYW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(SYW));
     /* 그림 관리 창 (#picw, 사용자 2026-12-11 '일정에서 그림 고르기와 그림 정보 고치기를 나눔'):
      일정 관리 [그림] → 왼쪽 모든 그림(찾기), 누르면 하나만 고름 → 오른쪽 큰 그림 + 이름·별명 고치기 + 숨기기 + 쓰인 날.
      이름 = sname/<id>(올린 그림) 또는 sname/<lib:id>(게임·기본 그림), 별명 = gnick (일정 제목에 이 말이 있으면 자동으로 이 그림) */
@@ -6611,8 +6669,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (g === 'sched') { if (SW.style.display === 'none' || SW.dataset.min) openSched(null); else activate(SW); return; }
     if (g === 'pic') { SW.querySelector('[data-pic]').click(); return; }
     if (g === 'ev') { SW.querySelector('[data-ev]').click(); return; }
+    if (g === 'say') { sayOpen(); return; }
     if (g === 'pw') { PWF.reset(); PWF.hidden = false; show(PWW); setTimeout(() => PWF.n1.focus(), 0); return; }
-    if (g === 'out') { [ADM, PCW, EW, PWW].forEach((w) => { if (w.style.display !== 'none') hide(w); }); SW.querySelector('[data-out]').click(); } });
+    if (g === 'out') { [ADM, PCW, EW, PWW, SYW].forEach((w) => { if (w.style.display !== 'none') hide(w); }); SW.querySelector('[data-out]').click(); } });
   ADM.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(ADM));
   /* 그림 관리는 일정 관리 안에서 (사용자 2026-12-11): 그림 찾기 줄 끝에 [그림 관리] 단추 */
   { const B = SW.querySelector('[data-pic]'), R = SW.querySelector('.sw-find'); if (B && R) { B.textContent = '그림 관리'; R.appendChild(B); } }

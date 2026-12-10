@@ -43,7 +43,7 @@
   const same = (o, gd) => !o.sale || o.sale === gd.start;
   window.__gevGoodsOk = (gd) => { const o = G.goods; return !(o && o.hide && same(o, gd)); };
   window.__gevPin = () => (G._pin && G._pin.pin) || '';
-  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello };
+  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet };
     if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.type === 'on' || o.type === 'md') x.to = x.from; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return x; };
   window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
   fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
@@ -2215,6 +2215,11 @@ const SAY = {
   none: (n, g, S) => (g?.empty ? '앗, 소식을 못 받아 왔어용' : S?.tcOff ? '오늘은 쉬어 가용. 다음 일정은 곧 올릴게용' : '다음 일정은 곧 올릴게용'),
 };
 
+window.__SAYDEF = { ...SAY }; window.__SAY = SAY;
+{ const SAYI = {};
+  for (const k of Object.keys(SAY)) { const f = SAY[k]; SAY[k] = (...a) => { const d = f(...a); let o = null; try { o = window.__GEV && window.__GEV()['_say_' + k]; } catch (_) {} if (!o || !Array.isArray(o.l)) return d;
+    const n = a[0] || {}, fill = (s) => String(s).replace(/\{요일\}/g, DOWF[n.dow] || '').replace(/\{시간\}/g, String(n.timeText || '').replace(/\s*\(오늘 공지\)/, ''));
+    const pool = (o.h ? [] : [d]).concat(o.l.map(fill)).filter(Boolean); if (!pool.length) return d; const key = k + '|' + pool.join('\n'); if (SAYI[key] == null) SAYI[key] = Math.floor(Math.random() * pool.length); return pool[SAYI[key]]; }; } }
 // ---------- 작은 도구 (지금 대문과 같다) ----------
 const $ = (id) => document.getElementById(id);
 function ttl(s) { const m = String(s || '').match(/^(.*?\S)\s*([(\[][^()\[\]]*[)\]])\s*$/); return m ? `${esc(m[1])} <span class="st-sub">${esc(m[2])}</span>` : esc(s); }
@@ -2540,11 +2545,11 @@ function renderBubble(S, evs, sky, g) {
   if (!bubbleHold) bubble(bubbleBase);
 }
 function evAll() { const G = (window.__GEV && window.__GEV()) || {}, out = [];
-  for (const e of EVENTS) { const o = G[e.id]; if (!(o && o.hide)) out.push(e); }
-  for (const [id, o] of Object.entries(G)) { if (!o || o.hide || !o.name || EVENTS.some((e) => e.id === id)) continue;
-    const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, link: o.link, pre: o.pre, countdown: !!o.countdown };
-    if (o.type === 'range' && o.from) { e.from = o.from; e.to = o.to || o.from; } else if (o.type === 'md' && (o.md || o.from)) e.md = o.md || o.from.slice(5); else if (o.from) e.on = o.from; else continue;
-    out.push(e); }
+  /* 관리자가 고친 기본 이벤트도 고친 내용으로 (전엔 숨김만 먹었음), pet = 쭈랭이 말 (사용자 2026-12-11) */
+  const mk = (id, o) => { const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, link: o.link, pre: o.pre, countdown: !!o.countdown };
+    if (o.type === 'range' && o.from) { e.from = o.from; e.to = o.to || o.from; } else if (o.type === 'md' && (o.md || o.from)) e.md = o.md || o.from.slice(5); else if (o.from) e.on = o.from; else return null; return e; };
+  for (const e of EVENTS) { const o = G[e.id]; if (o && o.hide) continue; const x = o && o.name ? mk(e.id, o) : null; out.push(x ? { ...e, from: undefined, to: undefined, on: undefined, md: undefined, ...x } : e); }
+  for (const [id, o] of Object.entries(G)) { if (!o || o.hide || !o.name || EVENTS.some((e) => e.id === id)) continue; const e = mk(id, o); if (e) out.push(e); }
   return out; }
 window.__EVENTS = EVENTS;
 function eventList(now, g) {
@@ -3767,7 +3772,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 (function evTap() { const el = document.getElementById('event'); if (!el) return;
   const mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
   el.addEventListener('click', () => { const e = el.__e; if (!e || el.dataset.page || el.getAttribute('href')) return;
-    const msg = e.active ? (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : (e.hello || `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`;
+    const msg = e.active ? (e.pet || (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`;
     try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} }); })();
 </script>
 <script>
