@@ -654,7 +654,7 @@
   #evw .ev-body { padding: 12px; font: 14px var(--ui-title); color: #222; display: flex; flex-direction: column; gap: 8px; }
   #evw .ev-note { margin: 0; color: #6a70a0; font: 12px var(--ui-title); }
   #evw .ev-list { list-style: none; margin: 0; padding: 4px; background: #fff; max-height: 150px; overflow-y: auto; }
-  #evw .ev-list li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; padding: 3px 4px; cursor: pointer; }
+  #evw .ev-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 3px 4px; cursor: pointer; }
   #evw .ev-list li b { font-weight: 400; } #evw .ev-list li i { font-style: normal; color: #6a70a0; font-size: 12px; }
   #evw .ev-list li.on { background: #dfe6ff; } #evw .ev-list li.off b { color: #9aa0c0; } #evw .ev-list li.none { color: #9aa0c0; cursor: default; }
   #evw .ev-list li button, #evw .ev-b button { min-width: 0; padding: 0 10px; height: 26px; font: 13px var(--ui-title); }   /* 다른 관리 단추와 같게 (사용자 2026-12-11) */
@@ -688,6 +688,8 @@
   #evw .ev-cal .cg button.in { background: #eef2ff; } #evw .ev-cal .cg button.td { box-shadow: inset 0 0 0 1px #2b3a8f; }
   #evw .ev-cal .cg button:hover { background: #dfe6ff; } #evw .ev-cal .cg button.on, #evw .ev-cal .cg button.on:hover { background: #5C7CFF; color: #fff; }
   #evw .ev-cal .cf { display: flex; justify-content: space-between; margin-top: 6px; } #evw .ev-cal .cf button { min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
+  #evw .ev-list li:not(.none):hover { background: #eef2ff; } #evw .ev-list li.on:hover { background: #dfe6ff; }   /* 줄을 누르면 아래에서 바로 고침 (고치기 단추 없앰) */
+  #evw .ev-form :disabled { color: #6a70a0; cursor: default; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -5986,7 +5988,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211030513');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211030625');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6200,7 +6202,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     EPAST = rows.filter((r) => r.past).map((r) => r.id);
     const PB = EW.querySelector('[data-epast]'); PB.hidden = !EPAST.length; PB.textContent = `지난 것 지우기 ${EPAST.length}`;
     const RB = EW.querySelector('[data-erest]'); RB.hidden = !EDEL.length; RB.textContent = `지운 기본 되살리기 ${EDEL.length}`;
-    EL.innerHTML = rows.map((r) => `<li data-id="${r.id}" class="${r.past ? 'past' : ''}${r.id === EID ? ' on' : ''}"><b></b><i></i>${r.auto ? '<span></span>' : '<button class="btn" type="button" data-ee>고치기</button>'}<button class="btn" type="button" data-ed>지우기</button></li>`).join('') || '<li class="none">이벤트가 없어요</li>';
+    EL.innerHTML = rows.map((r) => `<li data-id="${r.id}" class="${r.past ? 'past' : ''}${r.id === EID ? ' on' : ''}"><b></b><i></i><button class="btn" type="button" data-ed>지우기</button></li>`).join('') || '<li class="none">이벤트가 없어요</li>';
     EL.querySelectorAll('li[data-id]').forEach((li, i) => { const r = rows[i]; li.querySelector('b').textContent = r.name + (r.tag ? ' · ' + r.tag : '') + (r.now ? ' · 진행 중' : ''); li.querySelector('i').textContent = r.d + (r.past ? ' · 지남' : ''); }); };
   EW.querySelector('[data-erest]').addEventListener('click', async () => { if (!EDEL.length) return;
     try { const u = {}; for (const id of EDEL) u['gev/' + id] = null; await F.update(F.ref(db), u); for (const id of EDEL) delete GEVA[id]; evSync(); evDraw(); emsg('되살렸어요.', true); } catch (_) { emsg('되살리지 못했어요.'); } });
@@ -6209,6 +6211,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     catch (_) { emsg('지우지 못했어요.'); } });
   const evType = () => { const t = EF.type.value; EF.querySelector('.ev-to').hidden = t !== 'range'; EF.querySelector('.ev-fromL').textContent = t === 'range' ? '시작 날:' : '날짜:'; };
   const evFill = (id) => { EID = id || ''; let o = id ? evParse(GEVA[id]) : {}; if (id && !o.name) { const e = evBase().find((x) => x.id === id); if (e) o = baseObj(e); }
+    const auto = id === 'goods'; if (auto) { const w = joW(), gd = (w && w.__evGoods) || {}; o = { name: '굿즈 판매', type: 'range', from: gd.start || '', to: gd.end || '' }; }   /* 굿즈 = 공지에서 자동 → 보기만 (사용자 2026-12-11 '맨 위는 왜 선택이 안 되냐') */
+    EF.querySelectorAll('input, select, button[type=submit]').forEach((x) => { x.disabled = auto; });
     EF.name.value = o.name || ''; EF.type.value = o.type || 'on'; EF.from.value = o.from || ''; EF.to.value = o.to || ''; EF.pre.value = o.pre != null ? o.pre : 21;
     EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.querySelector('[type=submit]').textContent = id ? '고친 것 저장' : '새로 만들기'; evType(); evDraw(); };
   EF.type.addEventListener('change', evType);
@@ -6227,7 +6231,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (e.target.closest('[data-ed]')) { if (!confirm(id === 'goods' ? '이번 굿즈 판매 꼬리표를 지울까요? (판매 공지는 그대로)' : '이 이벤트를 지울까요?')) return;
         if (base) { await F.set(F.ref(db, 'gev/' + id), '{"hide":1}'); GEVA[id] = '{"hide":1}'; } else { await F.remove(F.ref(db, 'gev/' + id)); delete GEVA[id]; }
         evSync(); if (EID === id) evFill(''); else evDraw(); emsg('지웠어요.', true); return; }
-      if (id === 'goods') return; evFill(id); emsg('');
+      evFill(id); emsg(id === 'goods' ? '굿즈 판매는 굿즈 공지에서 날짜를 읽어 와요. 여기서는 지우기만 돼요.' : '', true);
     } catch (_) { emsg('바꾸지 못했어요.'); } });
   SW.querySelector('[data-ev]').addEventListener('click', () => { evFill(''); emsg(''); show(EW); });
   EW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(EW));
