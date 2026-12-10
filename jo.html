@@ -1767,6 +1767,15 @@ html.nodata .wkbox{display:none !important}
 #week li[data-date]{grid-template-columns:64px minmax(0,1fr) auto !important}
 #week li[data-date] > div:not(.dd):not(.dr){min-width:0;overflow:hidden}
 #week li[data-date] .ti{min-width:0;max-width:100%}
+/* 2026-12-10 공지 띠: 주간 칸과 같은 40px, 오늘 칸 줄 사이 14px(바깥 간격과 같게) → 지난 방송+버튼+공지에도 제목 안 잘림 */
+.tnote{height:40px !important}
+.tday{row-gap:14px !important}
+/* 공지 띠가 생길 때 오늘 칸이 스르륵 줄도록 */
+@keyframes tnoteIn{from{height:0;margin-top:-14px;opacity:0;border-width:0}to{height:40px;margin-top:0;opacity:1;border-width:1px}}
+.tnote{animation:tnoteIn .45s cubic-bezier(.2,.7,.3,1) both;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.tnote{animation:none}}
+/* '오늘의 공지' 딱지: 타원 말고 다른 딱지처럼 각지게 */
+.tnote b{border-radius:0 !important;height:20px !important;line-height:20px !important;padding:0 7px !important;font:400 12px/20px 'Galmuri11' !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
