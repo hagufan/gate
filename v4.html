@@ -5861,7 +5861,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210195803');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210200006');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6077,8 +6077,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fitPick = (v) => { fv = v; const f = fitOf(v); ff = f ? JSON.parse(JSON.stringify(f)) : null; NAT = null;
     IM.onload = () => { NAT = { w: IM.naturalWidth, h: IM.naturalHeight }; if (ff) { ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; ff = { ...ff, ...fitIn({ tx: ff.tx || 0, ty: ff.ty || 0, z: zc(ff.z || 1) }, brOf('c')) };   /* 예전에 밖으로 나가게 저장한 모양도 안으로 (#3) */
       ff.s = ff.sep && ff.s ? fitIn({ ...ff.s, z: zc(ff.s.z || 1) }, brOf('s')) : derive(ff); if (FIT[fv]) FIT[fv] = ff; } fitDraw(); }; IM.src = srcOf(v); fitDraw(); };
-  FW.querySelectorAll('input[name=fwm]').forEach((r) => r.addEventListener('change', () => { const sep = r.value === 'sep' && r.checked, b = ff || { ...D0 };
-    ff = { ...b, sep, s: sep ? (derive(b) || b.s || { ...D0 }) : derive(b) }; FIT[fv] = ff; if (!sep) tgt = 'c'; fitDraw(); }));
+  FW.querySelectorAll('input[name=fwm]').forEach((r) => r.addEventListener('change', () => { const sep = r.value === 'sep' && r.checked, b = ff || { ...D0 }, vis = { ...sOf(ff) };
+    ff = { ...b, sep, s: sep ? vis : derive(b) }; FIT[fv] = ff; if (!sep) tgt = 'c'; fitDraw(); }));
   const LK = { x: false, y: false };   /* x = 가로만 움직이기, y = 세로만 움직이기 */
   FW.querySelectorAll('.fw-lk input').forEach((c) => c.addEventListener('change', () => { LK[c.value] = c.checked; if (c.checked) { const o = FW.querySelector(`.fw-lk input[value=${c.value === 'x' ? 'y' : 'x'}]`); o.checked = false; LK[o.value] = false; } }));
   TG.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { tgt = b.dataset.t; fitDraw(); } });
