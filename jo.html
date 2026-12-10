@@ -1981,16 +1981,6 @@ html.nodata .wkbox{display:none !important}
 .evmenu button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;height:26px;padding:0 8px;border:0;background:none;color:#1b2148;font:12px 'Galmuri11','Malgun Gothic',sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 .evmenu button b{font-weight:400;color:#2b3a8f;min-width:34px}.evmenu button i{font-style:normal;color:#6a70a0}
 .evmenu button:hover,.evmenu button:focus-visible{background:#2b3a8f;color:#fff;outline:0}.evmenu button:hover b,.evmenu button:hover i,.evmenu button:focus-visible b,.evmenu button:focus-visible i{color:#fff}
-/* 라이브 판 호버 빛 (사용자 2026-12-11 '갑자기 밝아짐 → 서서히 밝아지고 웅웅거리며'): 0.9초에 걸쳐 데워지듯 밝아지고, 다 밝아지면 형광등처럼 불규칙하게 웅웅 떨림. 커서 빼면 0.7초에 걸쳐 원래 숨쉬기로 */
-@property --st-core{syntax:'<color>';inherits:true;initial-value:rgba(255,226,204,0)}
-.onair .plate{filter:drop-shadow(0 0 10px var(--st-glow)) drop-shadow(0 0 4px var(--st-core)) !important}
-.gate[data-scene="live"] .onair.st-hot .plate{filter:drop-shadow(0 0 14px var(--st-glow)) drop-shadow(0 0 4px var(--st-core)) !important}
-.gate[data-scene="live"] .onair.st-hot{animation:stWarm .9s cubic-bezier(.3,0,.3,1) forwards,stHum 1.7s .9s linear infinite !important}
-.gate[data-scene="live"] .onair.st-cool{animation:stCool .7s ease-out forwards !important}
-@keyframes stWarm{0%{--st-glow:rgba(255,110,90,.6);--st-core:rgba(255,226,204,0)}35%{--st-glow:rgba(255,110,90,.82);--st-core:rgba(255,226,204,.35)}45%{--st-glow:rgba(255,110,90,.7);--st-core:rgba(255,226,204,.2)}100%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}}
-@keyframes stHum{0%,100%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}8%{--st-glow:rgba(255,110,90,.86);--st-core:rgba(255,226,204,.7)}12%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}41%{--st-glow:rgba(255,110,90,.92);--st-core:rgba(255,226,204,.8)}47%{--st-glow:rgba(255,110,90,1)}63%{--st-glow:rgba(255,110,90,.8);--st-core:rgba(255,226,204,.65)}66%{--st-glow:rgba(255,110,90,.97);--st-core:rgba(255,226,204,.88)}70%{--st-glow:rgba(255,110,90,.88)}74%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}}
-@keyframes stCool{0%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}100%{--st-glow:rgba(255,110,90,.75);--st-core:rgba(255,226,204,0)}}
-@media (prefers-reduced-motion:reduce){.gate[data-scene="live"] .onair.st-hot{animation:stWarm .9s ease-out forwards !important}}
 /* 위 --st-glow 에서 !important 를 뺌(!important 는 애니메이션보다 세서 서서히 밝아지기가 안 먹었음). 평소 모양은 그대로 = 숨쉬기 없이 .75 고정 */
 .gate[data-scene="live"] .onair[data-s=on]:not(.st-hot):not(.st-cool){animation:none}
 
@@ -3118,7 +3108,19 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   new MutationObserver(sync).observe(gate, { attributes: true, attributeFilter: ['data-scene'] }); sync();
   // 호버: 판이 들리는 건 CSS. 클래스 이름 st-hot (겨울판 .glow 는 560x520 빛 상자라 이름이 겹치면 팻말이 튐). 꺼져 있으면 지직거리다 다시 꺼짐(불이 남지 않음), 방송 중이면 대고 있는 동안 더 밝게
   ic.addEventListener('mouseenter', () => { if (!live) flick(seqFail()); else ic.classList.add('st-hot'); });
-  ic.addEventListener('mouseenter', () => { clearTimeout(ic.__cool); ic.classList.remove('st-cool'); }); ic.addEventListener('mouseleave', () => { const h = ic.classList.contains('st-hot'); ic.classList.remove('st-hot'); if (h) { ic.classList.add('st-cool'); clearTimeout(ic.__cool); ic.__cool = setTimeout(() => ic.classList.remove('st-cool'), 720); } });
+  ic.addEventListener('mouseleave', () => ic.classList.remove('st-hot'));
+  /* 라이브 판 호버 빛 (사용자 2026-12-11 '서서히 밝아지고 서서히 줄고, 커서 치우면 그 밝기에서 자연스럽게 원래대로'): 매 프레임 지금 밝기 v를 목표로 부드럽게 따라감.
+     올려 두면 목표가 천천히 오르내림(웅웅, 1.6초 + 0.55초 두 물결), 치우면 목표 = 원래 밝기. 빛 번짐 크기(10→14px)도 같이 서서히. 판 filter를 직접 씀 */
+  { const pl = ic.querySelector('.plate'); let v = 0, u = 0, raf = 0, last = 0, base = .75, hot = false;
+    const al = (s) => { const m = /,\s*([\d.]+)\s*\)/.exec(s || ''); return m ? +m[1] : (/rgb\(/.test(s || '') ? 1 : 0); };
+    const step = (t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; const s = t / 1000;
+      const tg = hot ? .93 + .05 * Math.sin(s * 2 * Math.PI / 1.6) + .02 * Math.sin(s * 2 * Math.PI / .55) : base;
+      const a = 1 - Math.exp(-dt / .22); u += (tg - u) * a; v += (u - v) * a;   /* 두 번 따라가서 시작도 끝도 부드럽게 */
+      const k = Math.max(0, Math.min(1, (v - base) / (1 - base || 1)));
+      pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 4 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 4px rgba(255,226,204,${(.9 * k).toFixed(3)}))`, 'important');
+      if (!hot && Math.abs(v - base) < .004 && Math.abs(u - base) < .004) { pl.style.removeProperty('filter'); raf = 0; return; } raf = requestAnimationFrame(step); };
+    ic.addEventListener('mouseenter', () => { if (!ic.classList.contains('st-hot')) return; if (!raf) { pl.style.removeProperty('filter'); base = al(getComputedStyle(ic).getPropertyValue('--st-glow')) || .75; v = u = base; last = performance.now(); raf = requestAnimationFrame(step); } hot = true; });
+    ic.addEventListener('mouseleave', () => { hot = false; }); }
 })();
 </script>
 <script>
