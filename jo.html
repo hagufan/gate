@@ -1807,6 +1807,12 @@ html.nodata .wkbox{display:none !important}
 .cal .n i{padding-left:4px !important;padding-right:3px !important}
 .cal .lv .n i{letter-spacing:0 !important}
 
+/* 2026-12-10 여백: 조어게인 창(바탕화면과 같은 최대화 크기) 안에 대문이 다 들어가 스크롤 막대가 없어짐 → 왼쪽으로 8px 당기던 것 풀어 가운데.
+   보이는 틈(그림자 3 제외) 왼쪽·오른쪽·아래 모두 24. 대문(834)이 창 안(828)보다 6px 넓어 남는 배경은 잘라 가로 스크롤 안 생기게 */
+.gate{margin-left:0 !important}
+#fit{overflow-x:hidden}
+.panel{height:834px !important}
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
