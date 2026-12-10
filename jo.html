@@ -1794,6 +1794,11 @@ html.nodata .wkbox{display:none !important}
    다시보기 영상 제목(.td-vt, .wk-vt)은 단추 자리 때문에 따로 정한 폭 유지 */
 .mq,.grp>.st-t.mq,.tday .td-big.mq,.tday .td-big .l.mq,#fan .cp p.mq{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 2.9em),transparent calc(100% - .5em));mask-image:linear-gradient(to right,#000 calc(100% - 2.9em),transparent calc(100% - .5em))}
 .mq.run,.grp>.st-t.mq.run,.tday .td-big.mq.run,.tday .td-big .l.mq.run,#fan .cp p.mq.run{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--lf,12px),#000 calc(100% - 2.9em),transparent calc(100% - .5em));mask-image:linear-gradient(to right,transparent 0,#000 var(--lf,12px),#000 calc(100% - 2.9em),transparent calc(100% - .5em))}
+/* 2026-12-10 흐르는 글의 틀(.mqi)은 '…'을 안 씀: 원본의 'span은 넘치면 …' 규칙(.last .tx span 등)이 틀에도 걸려 흐림 안쪽에 …이 찍혔음 */
+.mq > .mqi{overflow:visible !important;text-overflow:clip !important;max-width:none !important}
+.mq:not(.run) > .mqi{display:inline !important}
+/* 영상 탭 유튜브 목록 제목: '넘치면 …'(!important)이 흐름(.mq)보다 세서 흐림 + … 이 같이 보였음 */
+#gate .mq{text-overflow:clip !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
