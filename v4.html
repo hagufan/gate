@@ -688,26 +688,20 @@
   #evw .ev-cal .cg button.in { background: #eef2ff; } #evw .ev-cal .cg button.td { box-shadow: inset 0 0 0 1px #2b3a8f; }
   #evw .ev-cal .cg button:hover { background: #dfe6ff; } #evw .ev-cal .cg button.on, #evw .ev-cal .cg button.on:hover { background: #5C7CFF; color: #fff; }
   #evw .ev-cal .cf { display: flex; justify-content: space-between; margin-top: 6px; } #evw .ev-cal .cf button { min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
-  #evw .ev-list li:not(.none):hover { background: #eef2ff; } #evw .ev-list li.on:hover { background: #dfe6ff; }   /* 줄을 누르면 아래에서 바로 고침 (고치기 단추 없앰) */
   #evw .ev-form :disabled { color: #6a70a0; cursor: default; }
   /* 지금 고르는 이벤트 보이기 (사용자 2026-12-11): 고른 줄 = 95 선택색, 칸 위에 '‘크리스마스’ 고치는 중' */
-  #evw .ev-list li.on, #evw .ev-list li.on:hover { background: #2b3a8f; } #evw .ev-list li.on b, #evw .ev-list li.on i { color: #fff; }
   #evw .ev-now { margin: 0 0 2px; padding: 3px 8px; background: #2b3a8f; color: #fff; font: 14px var(--ui-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #evw .ev-now.new { background: #dfe6ff; color: #2b3a8f; }
   /* 고른 줄·고르는 중 표시 = 일정 관리 목록과 같은 양식 (사용자 2026-12-11 '왜 이렇게 진하게, 우리 양식이랑 다름') */
   #evw .ev-list li.on, #evw .ev-list li.on:hover { background: var(--sel, #5C7CFF); }
   #evw .ev-now, #evw .ev-now.new { padding: 0; background: none; color: #2b3a8f; font: 15px var(--ui-title); }   /* Galmuri Bold 금지 */
-  #evw .ev-list li.shown b::after { content: ' · 지금 꼬리표에 나옴'; color: #c0304f; } #evw .ev-list li.on.shown b::after { color: #fff; }
   /* 꼬리표에 나오는 줄 = 노란 덧칠 + 왼쪽 띠 (사용자 2026-12-11 '글자 말고 다른 색으로 오버레이') · 고르는 중(파랑)이어도 왼쪽 띠는 보임 */
-  #evw .ev-list li.shown b::after, #evw .ev-list li.on.shown b::after { content: none; }
-  #evw .ev-list li.shown { background: #fff3c4; box-shadow: inset 4px 0 #f0a830; } #evw .ev-list li.shown:hover { background: #ffecaa; }
   #evw .ev-list li.on.shown, #evw .ev-list li.on.shown:hover { background: var(--sel, #5C7CFF); box-shadow: inset 4px 0 #ffd060; }
   #evw .ev-list li { grid-template-columns: 1fr auto auto auto; padding-left: 8px; }
   /* 창 크기 안 바뀌게: 목록 높이 고정, 끝 날 칸 늘 있음(흐리게), 알림 한 줄 */
   #evw .ev-list { height: 150px; max-height: none; } #evw .ev-form > label.ev-to.dis { opacity: .45; }
   #evw .ev-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   /* (사용자 2026-12-11 '노란색은 공지 색'): 꼬리표에 나오는 줄 = 우리 옅은 파랑 + 왼쪽 파랑 띠 */
-  #evw .ev-list li.shown { background: #eef2ff; box-shadow: inset 4px 0 #5C7CFF; } #evw .ev-list li.shown:hover { background: #dfe6ff; }
   #evw .ev-list li.on.shown, #evw .ev-list li.on.shown:hover { background: var(--sel, #5C7CFF); box-shadow: inset 4px 0 #2b3a8f; }
   #evw .ev-list li { grid-template-columns: 1fr auto; padding-left: 10px; }
   #evw .ev-lb { display: flex; gap: 6px; align-items: center; } #evw .ev-lb span { flex: 1; }
@@ -715,12 +709,14 @@
   #evw button:disabled { color: #9aa0c0; cursor: default; }
   #evw .ev-b [data-epin] { min-width: 0; padding: 0 12px; }
   /* (사용자 2026-12-11 '커서 올렸을 때 색이랑 같음, 앞 진한 줄 별로'): 꼬리표에 나오는 줄 = 우리 단추 연보라, 띠 없음 · 올리면 옅은 파랑과 구별 */
-  #evw .ev-list li.shown { background: #f0e4ff; box-shadow: none; } #evw .ev-list li.shown:hover { background: #e7d6ff; }
   #evw .ev-list li.on.shown, #evw .ev-list li.on.shown:hover { background: var(--sel, #5C7CFF); box-shadow: none; }
   /* (사용자 2026-12-11 '주간 일정 오늘처럼 테두리'): 꼬리표에 나오는 줄 = 주간 일정 오늘 칸과 같은 #5C7CFF 2px 안쪽 테두리 + 옅은 파랑. 골랐으면 파랑 바탕 안에 흰 테두리 */
-  #evw .ev-list li.shown, #evw .ev-list li.shown:hover { background: #e9eeff; box-shadow: inset 0 0 0 2px #5C7CFF; }
   #evw .ev-list li.on.shown, #evw .ev-list li.on.shown:hover { background: var(--sel, #5C7CFF); box-shadow: inset 0 0 0 2px #5C7CFF, inset 0 0 0 3px #fff; }
-  #evw .ev-msg .ev-undo { all: unset; cursor: pointer; color: #2b3a8f; text-decoration: underline; text-underline-offset: 3px; }
+  /* (사용자 2026-12-11 '고른 것·커서 올린 것·나오는 것 색 헷갈림, 테두리 별로') 윈도우 95 목록처럼 커서 올림 색은 없앰 → 색은 둘만:
+     고른 줄 = 파랑 #5C7CFF·흰 글씨, 꼬리표에 나오는 줄 = 옅은 파랑 #dfe6ff (테두리·띠 없음) */
+  #evw .ev-list li.shown, #evw .ev-list li.shown:hover { background: #dfe6ff; box-shadow: none; }
+  #evw .ev-list li.on, #evw .ev-list li.on:hover, #evw .ev-list li.on.shown { background: var(--sel, #5C7CFF); box-shadow: none; }
+  #evw .ev-msg { display: flex; align-items: center; gap: 8px; } #evw .ev-msg .ev-undo { flex: none; min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -6021,7 +6017,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211033533');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211033946');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6265,7 +6261,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* (사용자 2026-12-11 '줄마다 단추 이상함'): 줄은 고르기만. 목록 바로 아래 [새 이벤트][지우기], 맨 아래 [꼬리표에 띄우기][저장][닫기] — 모두 고른 이벤트에 */
   /* 지우기 = 바로 지움 + 알림 줄의 [되돌리기] (사용자 2026-12-11 '두 번 누르는 거 이상'. 카페 iframe에선 confirm() 창이 막힘) */
   let EUNDO = null;
-  const evUndo = (prev, text) => { EUNDO = prev; EM.textContent = text + ' '; EM.classList.add('ok'); const u = document.createElement('button'); u.type = 'button'; u.className = 'ev-undo'; u.textContent = '되돌리기'; EM.append(u); };
+  const evUndo = (prev, text) => { EUNDO = prev; EM.textContent = text + ' '; EM.classList.add('ok'); const u = document.createElement('button'); u.type = 'button'; u.className = 'btn ev-undo'; u.textContent = '되돌리기'; EM.append(u); };
   EM.addEventListener('click', async (e) => { if (!e.target.closest('.ev-undo') || !EUNDO) return; const prev = EUNDO, u = {}; EUNDO = null;
     for (const [k, v] of Object.entries(prev)) u['gev/' + k] = v == null ? null : v;
     try { await F.update(F.ref(db), u); for (const [k, v] of Object.entries(prev)) { if (v == null) delete GEVA[k]; else GEVA[k] = v; } evSync(); evDraw(); emsg('되돌렸어요.', true); } catch (_) { emsg('되돌리지 못했어요.'); } });
