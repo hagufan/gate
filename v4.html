@@ -759,6 +759,33 @@
   #schedw .sw-grid button.hid::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.55); pointer-events: none; }
   #schedw .sw-grid button.hid .x { z-index: 2; font-size: 0; background: #fff url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%232b3a8f' shape-rendering='crispEdges'><rect x='3' y='3' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='3' y='5' width='1' height='1'/><rect x='3' y='6' width='1' height='1'/><rect x='3' y='7' width='1' height='1'/><rect x='3' y='8' width='1' height='1'/><rect x='4' y='5' width='1' height='1'/><rect x='4' y='9' width='1' height='1'/><rect x='5' y='5' width='1' height='1'/><rect x='5' y='10' width='1' height='1'/><rect x='6' y='3' width='1' height='1'/><rect x='6' y='11' width='1' height='1'/><rect x='7' y='3' width='1' height='1'/><rect x='7' y='11' width='1' height='1'/><rect x='8' y='3' width='1' height='1'/><rect x='8' y='11' width='1' height='1'/><rect x='9' y='4' width='1' height='1'/><rect x='9' y='10' width='1' height='1'/><rect x='10' y='5' width='1' height='1'/><rect x='10' y='9' width='1' height='1'/><rect x='11' y='6' width='1' height='1'/><rect x='11' y='7' width='1' height='1'/><rect x='11' y='8' width='1' height='1'/></svg>") center / 16px 16px no-repeat; }
   #schedw .sw-grid button.hid .x:hover { background-color: #dfe6ff; }
+  /* 그림 관리 창 (#picw) — 이벤트 창과 같은 양식 */
+  #picw { position: absolute; width: 600px; left: 140px; top: 260px; }
+  #picw .pc-body { display: grid; grid-template-columns: 210px 1fr; gap: 12px; padding: 12px; font: 14px var(--ui-title); color: #222; }
+  #picw .pc-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  #picw .pc-q { height: 28px; padding: 0 6px; font: 14px var(--ui-title); }
+  #picw .pc-list { list-style: none; margin: 0; padding: 2px; height: 330px; overflow-y: auto; background: #fff; }
+  #picw .pc-list li { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; padding: 3px 4px; cursor: default; }
+  #picw .pc-list li i { width: 54px; height: 30px; background: #dfe6ff center / cover no-repeat; box-shadow: inset 0 0 0 1px #8a94c8; }
+  #picw .pc-list li b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #picw .pc-list li:not(.none):not(.on):hover { background: #dfe6ff; }
+  #picw .pc-list li.on { background: var(--sel, #5C7CFF); color: #fff; }
+  #picw .pc-list li.hid b { color: #8a8fb0; } #picw .pc-list li.hid i { opacity: .5; } #picw .pc-list li.on.hid b { color: #fff; }
+  #picw .pc-list li.none { color: #8a8fb0; padding: 8px; }
+  #picw .pc-right { min-width: 0; }
+  #picw .pc-empty { margin: 40px 8px; color: #6a70a0; text-align: center; }
+  #picw .pc-detail { display: flex; flex-direction: column; gap: 8px; } #picw .pc-detail[hidden] { display: none; }
+  #picw .pc-big { aspect-ratio: 16 / 9; background: #1d2350 center / contain no-repeat; }
+  #picw .pc-kind, #picw .pc-help, #picw .pc-used { margin: 0; font-size: 13px; color: #6a70a0; }
+  #picw .pc-kind { color: #2b3a8f; }
+  #picw .pc-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 6px; align-items: center; }
+  #picw .pc-row input { height: 26px; padding: 0 6px; font: 14px var(--ui-title); min-width: 0; }
+  #picw button { min-width: 0; height: 26px; padding: 0 10px; border: 0; background: var(--face); font: 13px var(--ui-title); color: #222; cursor: pointer; }
+  #picw .pc-b { display: flex; align-items: center; gap: 6px; } #picw .pc-msg { flex: 1; margin: 0; font-size: 13px; color: #c0304f; } #picw .pc-msg.ok { color: #2b3a8f; }
+  /* 일정 관리 창: 그림 이름·별명 줄은 그림 관리 창으로 옮김 */
+  #schedw .sw-sname, #schedw .sw-nick { display: none !important; }
+  /* 일정 관리 버튼 크기 통일 (사용자 2026-12-11 '버튼 크기가 제각각'): 글자 단추는 모두 높이 28 · 14px · 좌우 12 · 최소 72 */
+  #schedw button.btn:not(.cb):not(.x):not(.sw-today):not(.sw-wk *):not(.sw-cal *), #picw button.btn:not(.cb) { min-width: 72px; height: 28px; padding: 0 12px; font-size: 14px; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -991,7 +1018,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
   </div>
   <div id="schedw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">일정 관리</span><span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
-    <div class="sw-top"><span class="sw-who"></span><span class="sw-tb"><button class="btn" type="button" data-ev>이벤트</button><button class="btn" type="button" data-pw>암호 바꾸기</button><button class="btn" type="button" data-out>로그오프</button></span></div>
+    <div class="sw-top"><span class="sw-who"></span><span class="sw-tb"><button class="btn" type="button" data-pic>그림</button><button class="btn" type="button" data-ev>이벤트</button><button class="btn" type="button" data-pw>암호 바꾸기</button><button class="btn" type="button" data-out>로그오프</button></span></div>
     <form class="sw-pw" hidden><label><span>새 암호:</span><input class="sunk" name="n1" type="password" autocomplete="new-password" minlength="6" required></label><label><span>한 번 더:</span><input class="sunk" name="n2" type="password" autocomplete="new-password" minlength="6" required></label><label class="pw-show"><input type="checkbox" data-show> 암호 보이기</label><button class="btn" type="submit">바꾸기</button><button class="btn" type="button" data-pwx>취소</button><p class="sw-pwmsg" aria-live="polite"></p></form>
     <div class="sw-main">
       <div class="sw-left"><div class="sw-wk"><button class="btn" type="button" data-wk="-1" aria-label="지난 주">◀</button><button class="btn sw-wkl" type="button" aria-label="달력 열기" title="달력에서 날짜 고르기"></button><button class="btn" type="button" data-wk="1" aria-label="다음 주">▶</button></div>
@@ -1009,6 +1036,25 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <div class="sw-nick"><span>그림 별명:</span><b class="nk-who" hidden></b><input class="sunk" name="nick" maxlength="300" autocomplete="off" disabled><button class="btn" type="button" data-nick disabled>별명 저장</button></div>
         <div class="sw-b"><p class="sw-msg" aria-live="polite"></p><button class="btn" type="submit">저장</button><button class="btn" type="button" data-reset>원래대로</button></div>
       </form>
+    </div>
+  </div>
+  <!-- 그림 관리 (사용자 2026-12-11) -->
+  <div id="picw" class="win raise" style="display:none">
+    <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">그림 관리</span><span class="cb btn" data-s="close"></span></div>
+    <div class="pc-body">
+      <div class="pc-left"><input class="sunk pc-q" type="search" list="pcL" placeholder="이름이나 별명으로 찾기" autocomplete="off"><datalist id="pcL"></datalist><ul class="pc-list sunk"></ul></div>
+      <div class="pc-right">
+        <p class="pc-empty">왼쪽에서 그림을 하나 고르면 여기서 이름과 별명을 고칠 수 있어요</p>
+        <div class="pc-detail" hidden>
+          <div class="pc-big sunk"></div>
+          <p class="pc-kind"></p>
+          <label class="pc-row"><span>이름:</span><input class="sunk" name="pcname" maxlength="60" autocomplete="off" placeholder="비우고 저장하면 원래 이름으로"><button class="btn" type="button" data-pcname>이름 저장</button></label>
+          <label class="pc-row"><span>별명:</span><input class="sunk" name="pcnick" maxlength="300" autocomplete="off" placeholder="예) 쿰쿰, 다이아서버"><button class="btn" type="button" data-pcnick>별명 저장</button></label>
+          <p class="pc-help">별명 = 일정 제목에 이 말이 있으면 자동으로 이 그림 (쉼표로 여러 개)</p>
+          <p class="pc-used"></p>
+          <div class="pc-b"><p class="pc-msg" aria-live="polite"></p><button class="btn" type="button" data-pchide>숨기기</button></div>
+        </div>
+      </div>
     </div>
   </div>
   <!-- 이벤트 관리 (사용자 2026-12-10) -->
@@ -6060,7 +6106,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211041646');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211042021');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6350,6 +6396,44 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (b.dataset.ed2 || b.hasAttribute('data-etd')) { ecF.value = b.dataset.ed2 || evToday(); EC.hidden = true; ecF.focus(); return; }
     if (b.hasAttribute('data-eclr')) { ecF.value = ''; EC.hidden = true; ecF.focus(); } });
   document.addEventListener('mousedown', (e) => { if (!EC.hidden && !EC.contains(e.target) && !e.target.closest('.ev-date')) EC.hidden = true; });
+    /* 그림 관리 창 (#picw, 사용자 2026-12-11 '일정에서 그림 고르기와 그림 정보 고치기를 나눔'):
+     일정 관리 [그림] → 왼쪽 모든 그림(찾기), 누르면 하나만 고름 → 오른쪽 큰 그림 + 이름·별명 고치기 + 숨기기 + 쓰인 날.
+     이름 = sname/<id>(올린 그림) 또는 sname/<lib:id>(게임·기본 그림), 별명 = gnick (일정 제목에 이 말이 있으면 자동으로 이 그림) */
+  const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
+  let PID = '';
+  const pmsg = (t, ok) => { PM.textContent = t || ''; PM.classList.toggle('ok', !!ok); };
+  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v)); };
+  const pcUsed = (v) => Object.keys(SOV || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ((SOV[d] && SOV[d].imgs) || []).includes(v)).sort();
+  const pcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const pcDraw = () => { const P = pcAll(), q = nkNorm(PQ.value);
+    const rows = P.filter((p) => !q || nkNorm(p.t).includes(q) || nkNorm(GNICK[nkEnc(p.v)] || '').includes(q));
+    PL.innerHTML = rows.map((p) => `<li data-v="${pcEsc(p.v)}" class="${p.v === PID ? 'on' : ''}${HIDE[hkey(p.v)] ? ' hid' : ''}"><i style="background-image:url('${pcEsc(String(p.src || '').replace(/'/g, '%27'))}')"></i><b>${pcEsc(p.t)}</b></li>`).join('') || '<li class="none">찾는 그림이 없어요</li>';
+    const L = PCW.querySelector('#pcL'); if (L) L.innerHTML = [...new Set(P.flatMap((p) => [p.t, ...String(GNICK[nkEnc(p.v)] || '').split(',').map((s) => s.trim())]).filter(Boolean))].map((s) => `<option value="${pcEsc(s)}">`).join('');
+    pcFill(); };
+  const pcFill = () => { const p = pcAll().find((x) => x.v === PID), D = PCW.querySelector('.pc-detail'), E = PCW.querySelector('.pc-empty');
+    D.hidden = !p; E.hidden = !!p; if (!p) return;
+    PCW.querySelector('.pc-big').style.backgroundImage = p.src ? `url("${String(p.src).replace(/"/g, '%22')}")` : '';
+    const N = PCW.querySelector('[name=pcname]'), K = PCW.querySelector('[name=pcnick]');
+    if (N.dataset.v !== PID || document.activeElement !== N) { N.value = p.t; N.dataset.v = PID; }
+    if (K.dataset.v !== PID || document.activeElement !== K) { K.value = GNICK[nkEnc(PID)] || ''; K.dataset.v = PID; }
+    const hid = !!HIDE[hkey(PID)]; PCW.querySelector('[data-pchide]').textContent = hid ? '다시 보이기' : '숨기기';
+    PCW.querySelector('.pc-kind').textContent = /^up:/.test(PID) ? '올린 그림' : '게임·기본 그림' + (hid ? ' · 숨김' : '');
+    if (/^up:/.test(PID) && hid) PCW.querySelector('.pc-kind').textContent = '올린 그림 · 숨김';
+    const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
+  PL.addEventListener('click', (e) => { const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
+  PQ.addEventListener('input', () => pcDraw());
+  PCW.querySelector('[data-pcname]').addEventListener('click', async () => { if (!PID) return; const N = PCW.querySelector('[name=pcname]'), k = /^up:/.test(PID) ? PID.slice(3) : nkEnc(PID), s = N.value.trim().slice(0, 60);
+    try { if (s) await F.set(F.ref(db, 'sname/' + k), s); else await F.remove(F.ref(db, 'sname/' + k)); if (s) SNAME[k] = s; else delete SNAME[k]; N.dataset.v = ''; drawGrid(); pcDraw(); pmsg(s ? '이름을 저장했어요.' : '원래 이름으로 돌렸어요.', true); }
+    catch (_) { pmsg('이름을 저장하지 못했어요.'); } });
+  PCW.querySelector('[data-pcnick]').addEventListener('click', async () => { if (!PID) return; const K = PCW.querySelector('[name=pcnick]'), k = nkEnc(PID);
+    const s = K.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 2).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300);
+    try { if (s) await F.set(F.ref(db, 'gnick/' + k), s); else await F.remove(F.ref(db, 'gnick/' + k)); if (s) GNICK[k] = s; else delete GNICK[k]; K.value = s;
+      const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {} stat(); pcDraw(); pmsg(s ? '별명을 저장했어요. 제목에 이 말이 있는 날은 자동으로 이 그림이에요.' : '별명을 지웠어요.', true); }
+    catch (_) { pmsg('별명을 저장하지 못했어요.'); } });
+  PCW.querySelectorAll('[name=pcname], [name=pcnick]').forEach((I) => I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); PCW.querySelector(I.name === 'pcname' ? '[data-pcname]' : '[data-pcnick]').click(); } }));
+  PCW.querySelector('[data-pchide]').addEventListener('click', async () => { if (!PID) return; const hid = !!HIDE[hkey(PID)]; await (hid ? unHide(PID) : libHide(PID)); pcDraw(); pmsg(hid ? '다시 보이게 했어요.' : '숨겼어요. 일정 바둑판에 안 나와요 (저장한 날은 그대로).', true); });
+  SW.querySelector('[data-pic]').addEventListener('click', () => { PQ.value = ''; pmsg(''); if (!PID) PID = (SEL.find((v) => /^(lib|up):/.test(v)) || ''); show(PCW); pcDraw(); const on = PL.querySelector('li.on'); if (on) on.scrollIntoView({ block: 'nearest' }); });
+  if (!window.__pcSync) { window.__pcSync = 1; setInterval(() => { if (PCW.style.display !== 'none' && document.activeElement !== PQ && !PCW.contains(document.activeElement)) pcFill(); }, 2000); }
   const stat = () => { nkAuto([]); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = selOk();
     if (picked.length) { const P = picks(); T.textContent = '직접 고름 · ' + picked.map((v) => { const p = P.find((x) => x.v === v); return p ? p.t : '그림'; }).join(', '); B.disabled = false; T.title = T.textContent; return; }
     B.disabled = true; if (SF.off.checked) { T.textContent = '휴방 · 휴방 그림'; T.title = ''; return; }
