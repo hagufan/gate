@@ -3110,17 +3110,17 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   /* 라이브 판 호버 빛 (사용자 2026-12-11 '서서히 밝아지고 서서히 줄고, 커서 치우면 그 밝기에서 자연스럽게 원래대로' + '아직 너무 빠름' + '라이브로 완전히 바뀐 뒤에만'):
      B님 st-hot(바로 환해짐)은 떼고 여기서만 빛을 씀. 판이 'on'으로 바뀌고 0.4초 동안 그대로일 때(=글자 넘어가고 형광등 깜빡임까지 끝난 뒤)만 켜짐.
      매 프레임 지금 밝기를 목표로 두 번 따라감(시작·끝 부드럽게, 약 2초). 올려 둔 동안 목표가 천천히 오르내림(웅웅), 치우면 그 밝기에서 원래대로 */
-  { const pl = ic.querySelector('.plate'), LO = .75; let v = LO, u = LO, raf = 0, last = 0, hot = false, over = false, ok = ic.dataset.s === 'on', okT = 0;
+  { const pl = ic.querySelector('.plate'), LO = .75; let v = LO, u = LO, s0 = 0, raf = 0, last = 0, hot = false, over = false, ok = ic.dataset.s === 'on', okT = 0;
     const al = (s) => { const m = /,\s*([\d.]+)\s*\)/.exec(s || ''); return m ? +m[1] : (/rgb\(/.test(s || '') ? 1 : 0); };
     const step = (t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; const s = t / 1000;
       const base = al(getComputedStyle(ic).getPropertyValue('--st-glow'));
-      const tg = hot ? .97 + .025 * Math.sin(s * 2 * Math.PI / 2.2) + .01 * Math.sin(s * 2 * Math.PI / .7) : base;   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
-      const a = 1 - Math.exp(-dt / .42); u += (tg - u) * a; v += (u - v) * a;
+      const tg = hot ? .88 + .12 * Math.cos((s - s0) * 2 * Math.PI / 1.8) : base;   /* 올려 둔 동안 1.8초마다 밝아졌다 줄었다 반복 (사용자 2026-12-11 '서서히 밝아졌다 서서히 원래대로 반복') */   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
+      const a = 1 - Math.exp(-dt / .14);   /* 약 0.5초에 밝아짐 (사용자 '이번엔 너무 느림') */ u += (tg - u) * a; v += (u - v) * a;
       const k = Math.max(0, Math.min(1, (v - LO) / (1 - LO)));
       pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 7 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 ${(3 + 3 * k).toFixed(2)}px rgba(255,226,204,${(.95 * k).toFixed(3)}))`, 'important');
       ic.style.setProperty('--st-in', (1 + .18 * k).toFixed(3)); ic.style.setProperty('--st-sat', (1 + .1 * k).toFixed(3));   /* 판 안쪽도 같이 (B님 호버 brightness 1.18) */
       if (!hot && Math.abs(v - base) < .004 && Math.abs(u - base) < .004) { pl.style.removeProperty('filter'); ic.style.removeProperty('--st-in'); ic.style.removeProperty('--st-sat'); raf = 0; return; } raf = requestAnimationFrame(step); };
-    const kick = () => { hot = over && ok && ic.dataset.s === 'on'; if (hot && !raf) { v = u = LO; last = performance.now(); raf = requestAnimationFrame(step); } };
+    const kick = () => { hot = over && ok && ic.dataset.s === 'on'; if (hot && !raf) { v = u = LO; last = performance.now(); s0 = last / 1000; raf = requestAnimationFrame(step); } };
     new MutationObserver(() => { ok = false; clearTimeout(okT); if (ic.dataset.s === 'on') okT = setTimeout(() => { ok = true; kick(); }, 400); kick(); }).observe(ic, { attributes: true, attributeFilter: ['data-s'] });
     ic.addEventListener('mouseenter', () => { ic.classList.remove('st-hot'); over = true; kick(); });
     ic.addEventListener('mouseleave', () => { over = false; kick(); }); }
