@@ -903,6 +903,7 @@
   #evw .ev-go input[hidden] { display: none; }
   #evw .ev-tagw .btn { flex: none; min-width: 0; padding: 0 8px; }
   #evw .ev-pvn[hidden] { display: none; }
+  #evw .ev-tagw .btn { height: 26px; padding: 0 10px; font: 13px var(--ui-title); color: #222; }   /* 위 [새 이벤트][지우기]와 같은 글꼴·크기 (사용자 2026-12-11 '폰트 다름') */
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -6254,7 +6255,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211053228');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211053636');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6496,7 +6497,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   EW.querySelector('[data-epast]').addEventListener('click', async () => { if (!EPAST.length) return; const prev = {}; for (const id of EPAST) prev[id] = GEVA[id] ?? null;
     try { const B = evBase(), u = {}; for (const id of EPAST) u['gev/' + id] = B.some((e) => e.id === id) ? '{"hide":1}' : null; await F.update(F.ref(db), u); for (const id of EPAST) { if (u['gev/' + id]) GEVA[id] = u['gev/' + id]; else delete GEVA[id]; } if (EPAST.includes(EID)) EID = ''; evSync(); evDraw(); evUndo(prev, `지난 이벤트 ${Object.keys(prev).length}개를 지웠어요.`); }
     catch (_) { emsg('지우지 못했어요.'); } });
-  const evType = () => { const t = EF.type.value; EF.querySelector('.ev-to').classList.toggle('dis', t !== 'range'); EF.to.disabled = t !== 'range';   /* 칸이 생겼다 사라지면 창 크기가 바뀌어서 (사용자 2026-12-11) 늘 두고 흐리게 */ EF.querySelector('.ev-fromL').textContent = t === 'range' ? '시작:' : '날짜:'; };
+  const evType = () => { const t = EF.type.value; EF.querySelector('.ev-to').classList.toggle('dis', t !== 'range'); EF.to.disabled = t !== 'range';   /* 칸이 생겼다 사라지면 창 크기가 바뀌어서 (사용자 2026-12-11) 늘 두고 흐리게 */ EF.querySelector('.ev-fromL').textContent = t === 'range' ? '시작:' : '날짜:'; EF.querySelector('[data-etagend]').disabled = t !== 'range'; };
   const evFill = (id) => { EID = id || ''; let o = id ? evParse(GEVA[id]) : {}; if (id && !o.name) { const e = evBase().find((x) => x.id === id); if (e) o = baseObj(e); }
     const auto = id === 'goods'; if (auto) { const w = joW(), gd = (w && w.__evGoods) || {}, go = evParse(GEVA.goods); o = go.name && (!go.sale || go.sale === gd.start) ? { type: 'range', ...go } : { name: '굿즈 판매', type: 'range', from: gd.start || '', to: gd.end || '' }; }   /* 굿즈도 고칠 수 있음 (사용자 2026-12-11 '굿즈는 왜 수정 못함') — 이번 판매에만 적용 */
     EF.name.value = o.name || ''; EF.type.value = o.type || 'on'; EF.from.value = o.from || ''; EF.to.value = o.to || ''; EF.pre.value = o.pre != null ? o.pre : 21;
@@ -6601,7 +6602,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       else if (from <= td && from !== to) { badge = left ? `D-${left}` : '오늘까지'; text = `${name} 중 · ${epvPd(to)}까지`; }
       else if (from <= td) { badge = '오늘'; text = name; }
       else { badge = EF.countdown.checked && dd === 1 ? '00:00:00' : `D-${dd}`; text = EF.countdown.checked && dd === 1 ? '새해까지' : name; if (dd > pre) note = `지금은 안 보여요 · ${epvPd(new Date(Date.parse(from) - pre * 864e5).toISOString().slice(0, 10))}부터 이렇게 보여요`; } }
-    { const auto = text, own = EF.tag.value.trim(); EF.tag.placeholder = auto ? '비워 두면 자동: ' + auto : '비워 두면 이름이 나와요'; if (own && badge && text !== '새해까지') text = own.replace(/\{끝\s?날?\}/g, pvTo(to) ? pvTo(to) + '까지' : ''); }
+    { const auto = text, own = EF.tag.value.trim(); EF.tag.placeholder = auto ? '비워 두면 자동: ' + auto : '비워 두면 이름이 나와요'; if (own && badge && text !== '새해까지') text = own.replace(/\s*\{끝\s?날?\}/g, (m, i) => pvTo(to) ? (i > 0 ? ' · ' : '') + pvTo(to) + '까지' : ''); }
     EPVT.hidden = !badge; if (badge) { EPVT.querySelector('b').textContent = badge; EPVT.querySelector('span').innerHTML = text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/·/g, '<span class="pxd">·</span>'); }
     EPVN.textContent = note; EPVN.hidden = !note; };
   EF.addEventListener('input', () => evPv()); EF.addEventListener('change', () => evPv()); EW.addEventListener('click', () => setTimeout(evPv), true);
@@ -6612,7 +6613,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function evGoUi() { const L = EF.go.value === 'link'; EF.link.hidden = !L; EF.link.disabled = !L; }
   EF.go.addEventListener('change', () => { evGoUi(); if (EF.go.value === 'link') EF.link.focus(); });
   /* 꼬리표 글 [+ 끝 날짜] = {끝} 넣기 → 대문에선 '12.20까지' */
-  EF.querySelector('[data-etagend]').addEventListener('click', () => { const I = EF.tag; if (!I.value.trim()) I.value = (EF.name.value.trim() || '') + ' 중'; if (!/\{끝\s?날?\}/.test(I.value)) I.value = I.value.replace(/\s*$/, ' {끝}'); I.focus(); evPv(); });
+  EF.querySelector('[data-etagend]').addEventListener('click', () => { const I = EF.tag; if (!I.value.trim()) I.value = EF.name.value.trim() || ''; if (!/\{끝\s?날?\}/.test(I.value)) I.value = I.value.replace(/\s*$/, ' {끝}'); I.focus(); evPv(); });
     /* 그림 관리 창 (#picw, 사용자 2026-12-11 '일정에서 그림 고르기와 그림 정보 고치기를 나눔'):
      일정 관리 [그림] → 왼쪽 모든 그림(찾기), 누르면 하나만 고름 → 오른쪽 큰 그림 + 이름·별명 고치기 + 숨기기 + 쓰인 날.
      이름 = sname/<id>(올린 그림) 또는 sname/<lib:id>(게임·기본 그림), 별명 = gnick (일정 제목에 이 말이 있으면 자동으로 이 그림) */

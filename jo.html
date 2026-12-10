@@ -2593,7 +2593,7 @@ function renderEvent(evs, g, now) {
     badge = left(); text = '새해까지';
     tickNewYear = setInterval(() => { const b = el.querySelector('b'); if (b) b.textContent = left(); }, 1000);
   } else { badge = `D-${e.dday}`; text = esc(e.name); }
-  if (e.tag && text !== '새해까지') text = esc(String(e.tag)).replace(/\{끝\s?날?\}/g, pd(e.to) + '까지');   /* 꼬리표 글 직접 (사용자 2026-12-11 '이름이랑 내용 따로') */
+  if (e.tag && text !== '새해까지') text = esc(String(e.tag)).replace(/\s*\{끝\s?날?\}/g, (m, i) => (i > 0 ? ' · ' : '') + pd(e.to) + '까지');   /* 꼬리표 글 직접 (사용자 2026-12-11 '이름이랑 내용 따로') */
   const href = e.page ? '#' + e.page : eventPost(e, g);
   el.__e = e; el.hidden = false; el.dataset.page = e.page || '';
   if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = /^https?:\/\/(m\.)?cafe\.naver\.com/.test(href) ? '_top' : '_blank'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
