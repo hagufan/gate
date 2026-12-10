@@ -5955,8 +5955,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')); }; im.src = u; });
   FI.addEventListener('change', () => { const fs = [...(FI.files || [])]; FI.value = ''; addFiles(fs); });
   /* 붙여넣기·끌어다 놓기 (#15): 브라우저에서 '이미지 복사' 후 Ctrl+V, 그림 파일이나 다른 창의 그림을 그림 칸에 끌어다 놓기 */
-  const imgFiles = (dt) => [...((dt && dt.files) || [])].filter((f) => /^image\//.test(f.type));
-  SW.addEventListener('paste', (e) => { if (SW.style.display === 'none' || !user) return; const fs = imgFiles(e.clipboardData); if (!fs.length) return; e.preventDefault(); addFiles(fs); });
+  const imgFiles = (dt) => { if (!dt) return []; const a = [...(dt.files || [])].filter((f) => /^image\//.test(f.type)); return a.length ? a : [...(dt.items || [])].filter((i) => i.kind === 'file' && /^image\//.test(i.type)).map((i) => i.getAsFile()).filter(Boolean); };
+  /* 붙여넣기는 페이지 전체에서 받되 (창 빈 곳을 누르면 body로 감) 아래가 다 맞을 때만 씀:
+     관리자 로그인 · 일정 관리 창이 열려 있고 맨 앞(act) · 날짜를 고름 · 올리는 중 아님 · 붙인 곳이 다른 창의 입력 칸이 아님 · 그림 파일이 있음 */
+  let upBusy = false;
+  document.addEventListener('paste', (e) => { if (!user || !cur || upBusy) return;
+    if (SW.style.display === 'none' || SW.style.visibility === 'hidden' || SW.dataset.min || !SW.classList.contains('act')) return;
+    const t = e.target && e.target.closest ? e.target : null, ed = t && t.closest('input, textarea, select, [contenteditable=""], [contenteditable=true]');
+    if (ed && !SW.contains(ed)) return; if (t && t !== document.body && t !== document.documentElement && !SW.contains(t)) return;
+    const fs = imgFiles(e.clipboardData); if (!fs.length) { if (!ed) smsg('붙인 것에 그림이 없어요. 그림에서 오른쪽 단추 → 이미지 복사 후 다시 Ctrl+V 해 주세요.'); return; }
+    e.preventDefault(); addFiles(fs); });
   SW.querySelector('.sw-grid').addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.classList.add('drop'); });
   SW.querySelector('.sw-grid').addEventListener('dragleave', (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drop'); });
   SW.querySelector('.sw-grid').addEventListener('drop', async (e) => { e.preventDefault(); e.currentTarget.classList.remove('drop'); const fs = imgFiles(e.dataTransfer); if (fs.length) { addFiles(fs); return; }
@@ -5964,10 +5972,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!u) { smsg('그림을 찾지 못했어요.'); return; }
     try { const r = await fetch(u); const b = await r.blob(); if (!r.ok || !/^image\//.test(b.type)) throw 0; addFiles([new File([b], 'drop', { type: b.type })]); }
     catch (_) { smsg('이 그림은 끌어 올 수 없는 곳에 있어요. 그림에서 오른쪽 단추 → 이미지 복사 후 여기서 Ctrl+V 해 주세요.'); } });
-  const addFiles = async (all) => { const fs = all.slice(0, MAX); if (!fs.length) return; let ok = 0, bad = 0;
+  const addFiles = async (all) => { const fs = all.slice(0, MAX); if (!fs.length || upBusy) return; upBusy = true; let ok = 0, bad = 0;
     for (let i = 0; i < fs.length; i++) { smsg(`그림 올리는 중… (${i + 1}/${fs.length})`); let d; try { d = await shrink(fs[i]); } catch (_) { bad++; continue; }
       const id = 'u' + Date.now().toString(36) + i; try { await F.set(F.ref(db, 'simg/' + id), d); if (!UPS.some((u) => u.id === id)) UPS.unshift({ id, src: d }); if (SEL.length < MAX) SEL = SEL.filter(Boolean).concat('up:' + id); ok++; } catch (_) { bad++; } }
-    drawGrid(); GR.scrollTop = 0; smsg(ok ? `${ok}장 올렸어요. [저장]을 누르면 이 날 그림이 돼요.${bad ? ` (${bad}장은 못 올림)` : ''}` : '그림을 올리지 못했어요.', !!ok); };
+    drawGrid(); GR.scrollTop = 0; smsg(ok ? `${ok}장 올렸어요. [저장]을 누르면 이 날 그림이 돼요.${bad ? ` (${bad}장은 못 올림)` : ''}` : '그림을 올리지 못했어요.', !!ok); upBusy = false; };
   const GR = SW.querySelector('.sw-grid');
   const drawGrid = () => { const P = picks(); if (!SEL.length) SEL = ['']; GR.innerHTML = P.map((p) => `<button type="button" role="option" data-v="${p.v.replace(/"/g, '&quot;')}" class="${p.src ? '' : 'tx'}"${p.src ? ` style="background-image:url('${p.src.replace(/'/g, '%27')}')"` : ''}><span></span>${p.del ? `<b class="x" title="${p.del === 'up' ? '목록에서 빼기 (쓰던 날은 그대로)' : '이 날에서 빼기'}" aria-label="목록에서 빼기">✕</b>` : ''}<em class="no"></em></button>`).join('');
     GR.querySelectorAll('button').forEach((b, i) => { b.querySelector('span').textContent = P[i].t; b.title = P[i].t; }); mark(); };
