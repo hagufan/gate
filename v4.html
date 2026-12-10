@@ -4027,8 +4027,9 @@ let noT; $('donCancel').addEventListener('click', e => {
     raf = requestAnimationFrame(tick);
   }
 
-  window.__petImg || (() => { const im = new Image(), o = window.__petImg = { t: now(), ok: false }; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { o.ok = true; }); }; im.onerror = () => { o.ok = true; }; im.src = 'assets/w9x/joraeng-pet.png'; })();
-  function spawn(home, from = 0) {                                      // from: 아이콘에 마우스 올려 꼼지락하던 칸 → 그 칸부터 이어서                                                // home: 'idle' | 'still' → 집(아이콘 자리)에 고정된 채로 나옴
+  window.__petImg || (() => { const im = new Image(), o = window.__petImg = { t: now(), ok: false }; im.onload = () => { Promise.race([(im.decode ? im.decode() : Promise.resolve()).catch(() => {}), new Promise((r) => setTimeout(r, 400))]).then(() => { o.ok = true; }); };   /* decode가 안 끝나는 경우가 있어 받은 뒤 0.4초면 됨 (2026-12-11) */ im.onerror = () => { o.ok = true; }; im.src = 'assets/w9x/joraeng-pet.png'; })();
+  function spawn(home, from = 0) {
+    if (!M || pet) return; if (!(window.__petImg && (window.__petImg.ok || now() - window.__petImg.t > 15000))) { if (!spawn.w) { spawn.w = 1; setTimeout(() => { spawn.w = 0; spawn(home, from); }, 100); } return; }   /* 그림 다 받기 전엔 어디로든 안 나옴 (사용자 2026-12-11 꼬리표로 꺼내면 투명) */                                      // from: 아이콘에 마우스 올려 꼼지락하던 칸 → 그 칸부터 이어서                                                // home: 'idle' | 'still' → 집(아이콘 자리)에 고정된 채로 나옴
     if (!M || pet) return;
     const e = document.createElement('div'); e.id = 'pet';
     e.style.width = PW() + 'px'; e.style.height = PH() + 'px'; e.style.backgroundSize = `${M.cols * PW()}px auto`;
@@ -4099,7 +4100,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   window.__petSay = (t) => { if (pet) { say(t); return true; }   /* 이벤트 꼬리표 누르면 (#21). 말하는 중이면 글만 바로 바뀜 */
     /* 집(아이콘)에 있으면 꺼내서 나온 뒤에 말함 (사용자 2026-12-11 '집에 있으면 아무 반응 없음') */
-    const J = document.getElementById('jor'); if (!J || J.style.display === 'none') return false; J.click(); let n = 0; const w = setInterval(() => { if (pet) { clearInterval(w); setTimeout(() => { if (pet) say(t); }, 1200); } else if (++n > 40) clearInterval(w); }, 100); return true; };
+    const J = document.getElementById('jor'); if (!J || J.style.display === 'none') return false; J.click(); let n = 0; const w = setInterval(() => { if (pet) { clearInterval(w); setTimeout(() => { if (pet) say(t); }, 1200); } else if (++n > 160) clearInterval(w); }, 100); return true; };
   function say(txt) {
     pop.querySelector('.msg').textContent = txt;
     // 이미 떠 있으면 글만 바꿈 (사용자: 누를 때마다 창이 새로 뜨지 말고 내용만). 사라지는 중이었으면 다시 붙잡음
@@ -6273,7 +6274,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211060136');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211061251');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };

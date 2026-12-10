@@ -3790,7 +3790,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
    누르면: 연결된 곳(탭·공지)이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 */
 (function evTap() { const el = document.getElementById('event'); if (!el) return;
   const mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
-  const hagu = (e) => { if (!window.__bubble) return; const h = e.hsay || e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const hagu = (e) => { if (!window.__bubble) return;
+    { const B = document.getElementById('bubble'); if (B && B.classList.contains('closed')) { let P = null; try { P = window.parent !== window && window.parent.__noteOpen; } catch (_) {} if (P) P(el.getBoundingClientRect()); else B.classList.remove('closed', 'min'); } }   /* 하구.txt 닫혀 있으면 열면서 말함 (사용자 2026-12-11 '하구 말이 안 나옴' = 처음엔 닫힌 창에 쳐졌음) */ const h = e.hsay || e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     window.__bubble(`<small>하구 · ${q(e.name)}</small><p>${q(h)}</p>`, 60000); };
   const post = (m) => { try { if (parent !== window) parent.postMessage(m, '*'); } catch (_) {} };
   /* 누르면 여러 개 (사용자 2026-12-11): 링크는 a 태그가 그대로 엶(build.py가 다른 동작과 같이면 새 창으로), 나머지는 여기서 한꺼번에 */
