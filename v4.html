@@ -5846,7 +5846,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1209190737');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210140000');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -5934,7 +5934,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SW.querySelectorAll('[data-wk]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.wk; wk = n ? addD(wk, 7 * n) : monOf(kst()); cur = null; CAL.hidden = true; fill(); }));
   /* 그림 고르기: 바둑판 칸 (자동 · 우리가 넣어 둔 게임 그림 · 기본/휴방/토크 · 올린 그림 · 인터넷 주소).
      여러 장 고를 수 있음 (사용자 2026-12-09 '그날 여러 컨텐츠·여러 게임') — 누른 순서대로 1, 2, 3… 첫 번째가 일정 카드 대표 그림, 날짜 창은 전부 */
-  const NAME = { default: '기본 그림', rest: '휴방 그림', talk: '토크 그림' }, LN = { talkt: '토크 그림', needle: '파인드 더 니들' }, MAX = 8;
+  const NAME = { default: '기본 그림', rest: '휴방 그림', talk: '토크 그림' }, LN = { talkt: '토크 그림', needle: '파인드 더 니들', mcsv: '쿰쿰 다이아 서버' }, MAX = 8;
   let SEL = [], URLS = [];
   const picks = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
     return [{ v: '', t: '자동 (제목 보고 고름)' }].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src })), Object.keys(def).filter((k) => k !== 'talk' || !lib.some((g) => g.id === 'talkt')).map((k) => ({ v: 'lib:' + k, t: NAME[k] || k, src: im('lib:' + k) })),
