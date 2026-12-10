@@ -1857,6 +1857,8 @@ html.nodata .wkbox{display:none !important}
 .tday{row-gap:12px !important}
 /* 나타날 때 '방송했어요' 줄이 잘리던 것 (사용자 2026-12-10): 제목 길이를 재는 사이 줄들이 카드 높이에 눌려 22px보다 작아졌음 → 작은 줄들은 제 높이 밑으로 안 줄어듦 */
 .tday > .td-k,.tday > .td-t,.tday > .td-a{min-height:max-content}
+/* 카테고리 태그 (사용자 2026-12-10 '한글로 바뀌며 폰트가 달라 보임'): 1px 겹쳐 찍기가 촘촘한 한글 획을 뭉개서 옆 글자와 다른 글꼴처럼 보였음 → 겹쳐 찍기 빼고 파란 색만 */
+.pl-cat{text-shadow:none !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3473,7 +3475,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const tops = () => rows.map((c) => c.getBoundingClientRect().top - T());
     setBand(show ? 0 : 1); const y0 = tops();
     if (change) change(); setBand(show ? 1 : 0); const y1 = tops(); setBand(show ? 0 : 1);
-    if (change && bg) bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: show ? 0 : D - 200, easing: 'ease-out', fill: 'backwards' });
+    if (change && bg) bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: D - 200, easing: 'ease-out', fill: 'backwards' });   /* 생길 때도 사라질 때처럼: 제목 지움 → 띠 움직임 → 새 자리에서 제목 나타남 (사용자 2026-12-10 '전자로 통일') */
     const t0 = performance.now();
     await new Promise((done) => { const step = () => { const x = Math.min(1, (performance.now() - t0) / D), e = ease(x);
       setBand(show ? e : 1 - e);
