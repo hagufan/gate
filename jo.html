@@ -2004,6 +2004,9 @@ html.nodata .wkbox{display:none !important}
    줄 나눔(text-wrap: balance) 계산이 달라짐 → 끝 커서도 띄워서(absolute, 자리는 그대로) 줄 나눔에 안 끼게 */
 .bubble p:last-of-type::after{position:absolute !important}
 .bubble p:last-of-type::after{position:static !important;display:inline !important;width:0 !important;height:auto !important;font-size:0 !important;padding:14px 0 0 !important;margin:0 -3px 0 2px !important;background:none !important;border-left:1px solid var(--navy);vertical-align:baseline !important}   /* 끝 커서가 아랫줄로 내려가던 것 (사용자 2026-12-11): 절대 위치는 블록이 돼서 다음 줄 맨 앞에 섬 → 글자 없는 inline(줄 나눌 자리 안 생김), 높이는 위 여백 14px */
+.bubble p{text-wrap:wrap !important}   /* 치는 도중과 다 친 뒤 줄 나눔이 달라지던 것 (사용자 2026-12-11): B님 text-wrap:balance는 글 전체를 보고 줄 길이를 고르게 맞춰서, 치는 중(안 친 글은 숨긴 칸)과 다 친 뒤에 나누는 자리가 달라짐 → 앞에서부터 채우는 보통 줄바꿈으로 (keep-all 그대로, 낱말 안에서는 안 나눔) */
+.bubble p:last-of-type::after{line-height:0 !important}   /* 끝 커서가 마지막 줄 높이를 키워 아래 칸이 늘던 것 (사용자 2026-12-11) */
+#bubble{min-height:0 !important}   /* 글이 2줄인데도 3줄 높이로 비어 있던 것 (사용자 2026-12-11 '3줄도 아닌데 밑에 칸이 늘어남'): 높이는 글 줄 수대로. 치는 동안엔 안 친 글도 숨긴 칸으로 자리를 잡아 높이가 안 바뀜 */
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3548,7 +3551,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   });
   // 줄바꿈이 치는 도중 튀지 않게: 아직 안 친(또는 지운) 부분을 투명하게 자리만 남겨 둠 → 줄은 처음부터 완성된 글 기준으로 고정. 커서는 친 글 끝에 (사용자 2026-12-09)
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-  const put = (i, s, ghost = '', cur = false) => { const x = els()[i]; if (x) x.innerHTML = (cur && s ? esc(s.slice(0, -1)) + '<span class="nlast">' + esc(s.slice(-1)) + '<i class="ncur"></i></span>' : esc(s) + (cur ? '<i class="ncur"></i>' : '')) + (ghost ? '<span class="ngh">' + esc(ghost) + '</span>' : ''); shown[i] = s; obs.takeRecords(); };   /* 내가 바꾼 건 감시에 안 걸리게 */
+  const put = (i, s, ghost = '', cur = false) => { const x = els()[i]; if (x) x.innerHTML = (cur && s && !/\s$/.test(s) ? esc(s.slice(0, -1)) + '<span class="nlast">' + esc(s.slice(-1)) + '<i class="ncur"></i></span>' : esc(s) + (cur ? '<i class="ncur"></i>' : '')) + (ghost ? '<span class="ngh">' + esc(ghost) + '</span>' : ''); shown[i] = s; obs.takeRecords(); };   /* 내가 바꾼 건 감시에 안 걸리게 */
   const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 20 : 38); } put(i, ''); return true; };   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
   const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(12 + Math.random() * 13); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(25); } put(i, done); return true; };
   async function run(want) {
