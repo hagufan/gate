@@ -690,6 +690,10 @@
   #evw .ev-cal .cf { display: flex; justify-content: space-between; margin-top: 6px; } #evw .ev-cal .cf button { min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
   #evw .ev-list li:not(.none):hover { background: #eef2ff; } #evw .ev-list li.on:hover { background: #dfe6ff; }   /* 줄을 누르면 아래에서 바로 고침 (고치기 단추 없앰) */
   #evw .ev-form :disabled { color: #6a70a0; cursor: default; }
+  /* 지금 고르는 이벤트 보이기 (사용자 2026-12-11): 고른 줄 = 95 선택색, 칸 위에 '‘크리스마스’ 고치는 중' */
+  #evw .ev-list li.on, #evw .ev-list li.on:hover { background: #2b3a8f; } #evw .ev-list li.on b, #evw .ev-list li.on i { color: #fff; }
+  #evw .ev-now { margin: 0 0 2px; padding: 3px 8px; background: #2b3a8f; color: #fff; font: 14px var(--ui-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #evw .ev-now.new { background: #dfe6ff; color: #2b3a8f; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -948,6 +952,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
       <p class="ev-note">대문 아래 꼬리표(D-15 크리스마스 같은 것)에 나오는 날들 · 고르면 아래에서 고치고, 새 이벤트도 만들 수 있어요</p>
       <ul class="ev-list sunk"></ul>
       <form class="ev-form" autocomplete="off">
+        <p class="ev-now" aria-live="polite"></p>
         <label><span>이름:</span><input class="sunk" name="name" maxlength="30" placeholder="예) 오리지널 Live2D 100일"></label>
         <label><span>종류:</span><select class="sunk" name="type"><option value="on">하루</option><option value="range">기간 (부터 ~ 까지)</option><option value="md">해마다 같은 날</option></select></label>
         <label><span class="ev-fromL">날짜:</span><input class="sunk ev-date" name="from" readonly placeholder="날짜 고르기"></label>
@@ -5988,7 +5993,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211030625');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211031003');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6197,8 +6202,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const evDraw = () => { const B = evBase(), td = evToday(), rows = [], w = joW(), gd = w && w.__evGoods; EDEL = [];
     if (gd && gd.start && gd.end && gd.end >= td) { if (evParse(GEVA.goods).hide) EDEL.push('goods'); else rows.push({ id: 'goods', name: '굿즈 판매', tag: '자동', d: `${evDay(gd.start)} ~ ${evDay(gd.end)}`, auto: 1, now: gd.start <= td }); }
     for (const e of B) { const o = evParse(GEVA[e.id]); if (o.hide) { EDEL.push(e.id); continue; } const x = o.name ? o : e; rows.push({ id: e.id, name: x.name, tag: '', d: evDesc(x), past: evPast(x, td) }); }
-    for (const [id, v] of Object.entries(GEVA)) { if (id === 'goods' || B.some((e) => e.id === id)) continue; const o = evParse(v); if (o.name) rows.push({ id, name: o.name, tag: '', d: evDesc(o), past: evPast(o, td) }); }
-    rows.sort((x, y) => (x.past ? 1 : 0) - (y.past ? 1 : 0));
+    for (const [id, v] of Object.entries(GEVA)) { if (id === 'goods' || B.some((e) => e.id === id)) continue; const o = evParse(v); if (o.name) rows.push({ id, name: o.name, tag: '', d: evDesc(o), past: evPast(o, td), mine: parseInt(id.slice(1), 36) || 1 }); }
+    rows.sort((x, y) => (x.past ? 1 : 0) - (y.past ? 1 : 0) || (y.mine || 0) - (x.mine || 0));   /* 새로 만든 것이 맨 위 (사용자 2026-12-11) */
     EPAST = rows.filter((r) => r.past).map((r) => r.id);
     const PB = EW.querySelector('[data-epast]'); PB.hidden = !EPAST.length; PB.textContent = `지난 것 지우기 ${EPAST.length}`;
     const RB = EW.querySelector('[data-erest]'); RB.hidden = !EDEL.length; RB.textContent = `지운 기본 되살리기 ${EDEL.length}`;
@@ -6214,7 +6219,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const auto = id === 'goods'; if (auto) { const w = joW(), gd = (w && w.__evGoods) || {}; o = { name: '굿즈 판매', type: 'range', from: gd.start || '', to: gd.end || '' }; }   /* 굿즈 = 공지에서 자동 → 보기만 (사용자 2026-12-11 '맨 위는 왜 선택이 안 되냐') */
     EF.querySelectorAll('input, select, button[type=submit]').forEach((x) => { x.disabled = auto; });
     EF.name.value = o.name || ''; EF.type.value = o.type || 'on'; EF.from.value = o.from || ''; EF.to.value = o.to || ''; EF.pre.value = o.pre != null ? o.pre : 21;
-    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.querySelector('[type=submit]').textContent = id ? '고친 것 저장' : '새로 만들기'; evType(); evDraw(); };
+    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.querySelector('[type=submit]').textContent = id ? '고친 것 저장' : '새로 만들기'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? '굿즈 판매 (자동) 보는 중' : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); };
   EF.type.addEventListener('change', evType);
   EF.querySelector('[data-enew]').addEventListener('click', () => { evFill(''); emsg(''); EF.name.focus(); });
   EF.addEventListener('submit', async (e) => { e.preventDefault(); if (!user) return;

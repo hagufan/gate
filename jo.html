@@ -3116,7 +3116,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const al = (s) => { const m = /,\s*([\d.]+)\s*\)/.exec(s || ''); return m ? +m[1] : (/rgb\(/.test(s || '') ? 1 : 0); };
     const step = (t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; const s = t / 1000;
       const base = al(getComputedStyle(ic).getPropertyValue('--st-glow'));
-      const tg = hot ? .88 + .12 * Math.cos((s - s0) * 2 * Math.PI / 3.2) : base;   /* 올려 둔 동안 3.2초마다 (사용자 '1.8초는 빠름') 밝아졌다 줄었다 반복 (사용자 2026-12-11 '서서히 밝아졌다 서서히 원래대로 반복') */   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
+      const tg = hot ? .88 + .12 * Math.cos((s - s0) * 2 * Math.PI / 2.8) : base;   /* 올려 둔 동안 2.8초마다 (사용자 '1.8초 빠름', '3.2초 아주 약간 느림') 밝아졌다 줄었다 반복 (사용자 2026-12-11 '서서히 밝아졌다 서서히 원래대로 반복') */   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
       const a = 1 - Math.exp(-dt / .2);   /* 약 0.5초에 밝아짐 (사용자 '이번엔 너무 느림') */ u += (tg - u) * a; v += (u - v) * a;
       const k = Math.max(0, Math.min(1, (v - LO) / (1 - LO)));
       pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 7 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 ${(3 + 3 * k).toFixed(2)}px rgba(255,226,204,${(.95 * k).toFixed(3)}))`, 'important');
