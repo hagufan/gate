@@ -3227,7 +3227,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
 <script>
 /* 하구.txt 글이 바뀌면 (일기장 새 글 등) 예전 시안처럼: 백스페이스로 한 글자씩 지우고, 한글 자판처럼 자모를 조합하며 다시 침 (사용자 2026-12-04 → 2026-12-09 다시)
    윗줄(하구 일기장 · 5일 전)은 바로 바뀌고, 아랫줄 글만 지웠다 침. 치는 도중 또 바뀌면 지금 글에서 바로 다시 지우기 시작 */
-/* 하구.txt 치는 속도 약 2배 빠르게 (사용자 2026-12-09) */
+/* 하구.txt 치는 속도 약 2배 빠르게 (사용자 2026-12-09) → 자모 한 단계·쉼을 다시 절반쯤으로 (#2) */
 (function noteType() {
   const b = document.getElementById('bubble'); if (!b) return;
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -3249,14 +3249,14 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const put = (i, s, ghost = '', cur = false) => { const x = els()[i]; if (x) x.innerHTML = (cur && s ? esc(s.slice(0, -1)) + '<span class="nlast">' + esc(s.slice(-1)) + '<i class="ncur"></i></span>' : esc(s) + (cur ? '<i class="ncur"></i>' : '')) + (ghost ? '<span class="ngh">' + esc(ghost) + '</span>' : ''); shown[i] = s; obs.takeRecords(); };   /* 내가 바꾼 건 감시에 안 걸리게 */
   const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 20 : 38); } put(i, ''); return true; };   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
-  const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(22 + Math.random() * 28); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(45); } put(i, done); return true; };
+  const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(12 + Math.random() * 13); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(25); } put(i, done); return true; };
   async function run(want) {
     const t = ++tok; const keepTop = want[0] === shown[0] || want[0] === null || shown[0] === null;
     shown = shown.slice(); put(0, shown[0] ?? ''); put(1, shown[1] ?? ''); b.classList.add('typing');
     await sleep(120);
     if (!(await back(1, t))) return;
-    if (!keepTop) { await sleep(90); if (!(await back(0, t))) return; await sleep(200); if (!(await type(0, want[0], t))) return; }
-    await sleep(keepTop ? 260 : 160);
+    if (!keepTop) { await sleep(60); if (!(await back(0, t))) return; await sleep(120); if (!(await type(0, want[0], t))) return; }
+    await sleep(keepTop ? 120 : 90);
     await type(1, want[1], t);
     if (t === tok) b.classList.remove('typing');
   }
