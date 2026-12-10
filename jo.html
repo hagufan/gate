@@ -1864,6 +1864,13 @@ html.nodata .wkbox{display:none !important}
 /* 위 3줄은 가는 줄이고 몸통은 아래 12줄 → 그림 전체가 아니라 몸통 가운데를 글자(마 네모 3~12줄) 가운데에: 몸통 2~13줄 = 아이콘 -1px (사용자 2026-12-10 '게임패드가 내려가 있음') */
 /* 사용자 2026-12-10 '1픽셀 내려가는 게 맞을 듯': 글자(한글·영어 모두 굵은 획 3~12줄)와 몸통(3~14줄) 윗선을 맞춤. 몸통 12줄·글자 10줄이라 정수 픽셀로 정확한 가운데는 없음 → 윗선 맞춤이 눈에 나란함 */
 .pl-cat::before{margin-top:0;flex:none}
+/* 방송 시간 숫자 칸 (사용자 2026-12-10 '마크·방송시간·스트리밍 중 여백이 서로 다름'): 숫자마다 8px 칸 → 시간 칸이 늘 꽉 차 끝 빈자리 없음, 뒤 '스트리밍 중'까지 띄어쓰기 5 + 2 = 점 양옆과 같은 7px */
+#onair-len{min-width:0 !important}
+#onair-len .dg{display:inline-block;width:8px;text-align:center;font-style:normal}
+.pl-time #onair-len{margin-right:2px}
+/* 이번 주 머리 줄 아래 여백 (사용자 2026-12-10 '공지 버튼 위아래 여백이 다름'): 위 14px인데 아래 8px → 14px. 판 바닥에 남는 자리가 없어 요일 줄 사이 6→5px로 6px 마련 */
+.wkbox > .wh{margin-bottom:6px}
+.wkbox #week{row-gap:5px !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -2986,7 +2993,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const st = +a.dataset.st, live = document.querySelector('.gate')?.dataset.scene === 'live';
     if (!live || !st) { s.textContent = ''; return; }
     const t = Math.max(0, Math.floor((Date.now() - st) / 1000));
-    s.textContent = `${p2(Math.floor(t / 3600))}:${p2(Math.floor(t / 60) % 60)}:${p2(t % 60)}`;
+    /* 숫자마다 8px 칸 (사용자 2026-12-10 '간격이 서로 다름'): 도트 글꼴 '1'만 6px라 폭 고정 칸 끝에 빈자리가 생겼음 → 칸에 가운데로 넣어 늘 56px 꽉 참 */
+    s.innerHTML = [...`${p2(Math.floor(t / 3600))}:${p2(Math.floor(t / 60) % 60)}:${p2(t % 60)}`].map((ch) => /\d/.test(ch) ? `<i class="dg">${ch}</i>` : ch).join('');
   };
   tick(); setInterval(tick, 1000);
 })();
