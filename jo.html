@@ -1454,7 +1454,7 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 .ynav button:active:not(:disabled) svg{transform:translate(1px,1px)}
 /* 하구 글 = 카페 게시판 목록 (사용자 2026-12-09 '전에 그 게시판처럼, 지금은 너무 두껍고 밑에도 여백'):
    흰 목록 하나(95 들어간 테두리) + 머리줄 + 얇은 줄로 나뉜 줄들이 바닥까지 꽉 참. 줄 = [말머리 | 제목 | 작성 시각] */
-#posts{display:flex !important;flex-direction:column !important;gap:0 !important;flex:1 1 auto;min-height:0;padding:2px !important;background:#fff !important;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244) !important;border-radius:0 !important}
+#posts{display:flex !important;flex-direction:column !important;gap:0 !important;flex:1 1 auto;min-height:0;padding:2px !important;background:#fff !important;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244) !important;border-radius:0 !important}
 #posts > li{flex:1 1 0 !important;min-height:0;max-height:none !important;margin:0 !important;border:0 !important;border-bottom:1px solid #dfe6f7 !important;background:none !important;box-shadow:none !important;border-radius:0 !important}
 #posts > li:last-child{border-bottom:0 !important}
 #posts > li.bh{flex:none !important;display:grid;grid-template-columns:84px 1fr 84px;align-items:center;height:28px;padding:0 16px 0 12px;background:#eef3ff !important;border-bottom:1px solid #b8c6ee !important;font:400 12px/28px 'Galmuri11';color:#555d8a}
@@ -1468,12 +1468,12 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 #posts .tt span{justify-self:end;margin:0 !important;color:#555d8a}
 #posts{margin-bottom:6px !important}   /* 밑 여백 18 → 옆과 같은 24 */
 /* 팬아트 액자 (사용자 2026-12-09 비교 그림 채택, '이번 주 팬아트' 이름표는 뺌): 작은 그림 = 살짝 파인 액자, 큰 그림 = 액자 + 아래 정보줄(제목·그린 사람) */
-#fan > a:not(.big):not(.more){padding:4px !important;background:#e9edfb !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244) !important}
+#fan > a:not(.big):not(.more){padding:4px !important;background:#e9edfb !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244) !important}
 #fan > a:not(.big):not(.more) > img{border-radius:0 !important}
 #fan > a:not(.big):not(.more) .cp{left:4px !important;right:4px !important;bottom:4px !important;border-radius:0 !important}
-#fan > a.big{overflow:visible !important;padding:10px !important;background:transparent !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff,inset 2px 2px 0 #fff,inset -2px -2px 0 rgb(128,128,140) !important;display:flex !important;flex-direction:column;gap:6px}
-#fan > a.big > img{flex:1 1 auto;min-height:0;height:auto !important;border-radius:0 !important;padding:2px;background:#fff;outline:1px solid rgb(128,128,140)}
-#fan > a.big > .cp{position:static !important;flex:none;background:none !important;padding:0 6px !important;height:22px;display:flex !important;align-items:center;gap:8px;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff;border-radius:0 !important}
+#fan > a.big{overflow:visible !important;padding:10px !important;background:transparent !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff,inset 2px 2px 0 #fff,inset -2px -2px 0 #8fa3e6 !important;display:flex !important;flex-direction:column;gap:6px}
+#fan > a.big > img{flex:1 1 auto;min-height:0;height:auto !important;border-radius:0 !important;padding:2px;background:#fff;outline:1px solid #8fa3e6}
+#fan > a.big > .cp{position:static !important;flex:none;background:none !important;padding:0 6px !important;height:22px;display:flex !important;align-items:center;gap:8px;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff;border-radius:0 !important}
 #fan > a.big > .cp p{color:rgb(29,35,80) !important;font:400 12px/22px 'Galmuri11' !important;text-shadow:none !important;margin:0 !important;flex:1;min-width:0}
 #fan > a.big > .cp span{color:rgb(61,85,214) !important;font:400 12px/22px 'Galmuri11' !important;text-shadow:none !important;flex:none}
 /* 흐르는 글: 마우스를 올리고 0.8초 뒤에 흐르기 시작 → 앞 글자를 먼저 읽을 수 있게 (사용자 2026-12-09) */
@@ -1509,18 +1509,18 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 #fan > a.big:hover > img{transform:none !important}
 /* 팬아트 작은 그림: 액자 테두리를 그림 위에 겹쳐 그림 → 그림·손 올림 그라데이션이 테두리까지 꽉 참 (사용자 2026-12-09 '테두리가 생김') */
 #fan > a:not(.big):not(.more){padding:0 !important;box-shadow:none !important;position:relative;overflow:hidden}
-#fan > a:not(.big):not(.more)::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244),inset 0 0 0 4px #e9edfb}
+#fan > a:not(.big):not(.more)::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244),inset 0 0 0 4px #e9edfb}
 #fan > a:not(.big):not(.more) .cp{left:0 !important;right:0 !important;bottom:0 !important;padding-left:14px !important;padding-right:14px !important;padding-bottom:12px !important}
 /* 팬아트 더보기 = 액자 칸 + 다음 그림 더미 (사용자 2026-12-09 시안 채택) */
-#fan > a.more.mstk{background:#e9edfb !important;position:relative;display:flex !important;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 12px 14px !important;gap:0;color:rgb(29,35,80) !important;filter:none !important;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244) !important;border-radius:0 !important}
+#fan > a.more.mstk{background:#e9edfb !important;position:relative;display:flex !important;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 12px 14px !important;gap:0;color:rgb(29,35,80) !important;filter:none !important;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244) !important;border-radius:0 !important}
 #fan > a.more.mstk .stk{position:relative;width:120px;height:112px;margin-bottom:14px;flex:none}
-#fan > a.more.mstk .stk img{position:absolute;width:84px;height:84px;object-fit:cover;background:#fff;padding:3px;box-shadow:0 0 0 1px rgb(128,128,140),2px 2px 0 rgb(29,35,80);border-radius:0;transform:none !important;transition:left .15s steps(3),top .15s steps(3)}
+#fan > a.more.mstk .stk img{position:absolute;width:84px;height:84px;object-fit:cover;background:#fff;padding:3px;box-shadow:0 0 0 1px #8fa3e6,2px 2px 0 rgb(29,35,80);border-radius:0;transform:none !important;transition:left .15s steps(3),top .15s steps(3)}
 #fan > a.more.mstk .stk img:nth-last-child(3){left:0;top:0}
 #fan > a.more.mstk .stk img:nth-last-child(2){left:18px;top:14px}
 #fan > a.more.mstk .stk img:nth-last-child(1){left:36px;top:28px}
 #fan > a.more.mstk b{font:800 15px/1 'Galmuri14';letter-spacing:-.5px;color:rgb(29,35,80)}
 #fan > a.more.mstk small{margin-top:6px;font:400 12px/1 'Galmuri11';color:#555d8a}
-#fan > a.more.mstk .bt{margin-top:auto;display:flex;align-items:center;gap:6px;height:28px;padding:0 14px;background:rgb(214,220,244);font:400 12px/28px 'Galmuri11';color:rgb(29,35,80);box-shadow:inset -1px -1px 0 rgb(29,35,80),inset 1px 1px 0 #fff,inset -2px -2px 0 rgb(128,128,140)}
+#fan > a.more.mstk .bt{margin-top:auto;display:flex;align-items:center;gap:6px;height:28px;padding:0 14px;background:rgb(214,220,244);font:400 12px/28px 'Galmuri11';color:rgb(29,35,80);box-shadow:inset -1px -1px 0 rgb(29,35,80),inset 1px 1px 0 #fff,inset -2px -2px 0 #8fa3e6}
 #fan > a.more.mstk:hover .bt{background:rgb(61,85,214);color:#fff}
 /* 이번 주 줄: 딱지↔다시보기 사이 = 다시보기↔오른쪽 벽 (사용자 2026-12-09) — 둘 다 10px (벽은 1px 테두리 안쪽부터) */
 .wkbox .week > li{padding-right:11px !important}
@@ -1533,7 +1533,7 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 .page[data-tab="굿즈"] .gside .gperk{flex:none}
 .page[data-tab="굿즈"] #goods > .gbtns{grid-column:2;grid-row:2;align-self:end;display:flex !important;flex-direction:column;gap:8px;width:auto !important;margin:0 !important;position:relative;z-index:1}
 .page[data-tab="굿즈"] #goods > .gbtns .btn{width:100%;justify-content:center}
-.page[data-tab="굿즈"] .gfoot{grid-column:1;grid-row:2;display:flex !important;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px !important;margin:0 !important;background:#fff;box-shadow:inset 1px 1px 0 rgb(128,128,140),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244)}
+.page[data-tab="굿즈"] .gfoot{grid-column:1;grid-row:2;display:flex !important;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px !important;margin:0 !important;background:#fff;box-shadow:inset 1px 1px 0 #8fa3e6,inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(29,35,80),inset -2px -2px 0 rgb(214,220,244)}
 .page[data-tab="굿즈"] .gfoot .gtx{min-width:0}
 .page[data-tab="굿즈"] .gfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
 .page[data-tab="굿즈"] .gfacts li{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#eef3ff;box-shadow:inset 0 0 0 1px #c9d3f5;min-width:0}
@@ -1550,7 +1550,7 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 .gcal i.e:not(.t){color:rgb(216,50,79);box-shadow:inset 0 0 0 1px rgb(216,50,79)}
 /* ── 95 버튼 규칙 하나로 (사용자 2026-12-09): 버튼은 손 올려도 색 그대로, 누를 때만 1px 눌림. 손 올림 표시는 그림 칸에서 ── */
 #fan > a.more.mstk:hover .bt{background:rgb(214,220,244) !important;color:rgb(29,35,80) !important}
-#fan > a.more.mstk:active .bt{transform:translate(1px,1px);box-shadow:inset 1px 1px 0 rgb(29,35,80),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(128,128,140)}
+#fan > a.more.mstk:active .bt{transform:translate(1px,1px);box-shadow:inset 1px 1px 0 rgb(29,35,80),inset -1px -1px 0 #fff,inset 2px 2px 0 #8fa3e6}
 #fan > a.more.mstk:hover .stk img:nth-last-child(3){left:-6px;top:-4px}
 #fan > a.more.mstk:hover .stk img:nth-last-child(1){left:42px;top:32px}
 /* 하구.txt 창: 탭 위 눈(같은 z 7, 뒤에 그려짐)보다 앞으로 (사용자 2026-12-09 '눈이 창 앞으로 뚫어') */
@@ -1630,9 +1630,9 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 .page[data-tab="굿즈"] .gslide .gitems a:hover i{transform:scale(1.05);box-shadow:none}
 .page[data-tab="굿즈"] .gslide .gitems span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;text-align:left;font:400 12px/1.2 'Galmuri11';color:#fff;text-decoration:none !important;background:linear-gradient(transparent,rgba(29,35,80,.85));opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page[data-tab="굿즈"] .gslide .gitems a:hover span,.page[data-tab="굿즈"] .gslide .gitems a:focus-visible span{opacity:1;transform:none;color:#fff}
-.gsl{position:absolute;top:50%;z-index:2;width:28px;height:28px;margin-top:-14px;display:grid;place-items:center;padding:0;border:0;background:rgb(214,220,244);color:rgb(29,35,80);box-shadow:inset -1px -1px 0 rgb(29,35,80),inset 1px 1px 0 #fff,inset -2px -2px 0 rgb(128,128,140);cursor:pointer}
+.gsl{position:absolute;top:50%;z-index:2;width:28px;height:28px;margin-top:-14px;display:grid;place-items:center;padding:0;border:0;background:rgb(214,220,244);color:rgb(29,35,80);box-shadow:inset -1px -1px 0 rgb(29,35,80),inset 1px 1px 0 #fff,inset -2px -2px 0 #8fa3e6;cursor:pointer}
 .gsl svg{fill:currentColor}
-.gsl:active{box-shadow:inset 1px 1px 0 rgb(29,35,80),inset -1px -1px 0 #fff,inset 2px 2px 0 rgb(128,128,140)}
+.gsl:active{box-shadow:inset 1px 1px 0 rgb(29,35,80),inset -1px -1px 0 #fff,inset 2px 2px 0 #8fa3e6}
 .gsl[data-gs="-1"]{left:4px}.gsl[data-gs="1"]{right:4px}
 /* 특전 칸 + 버튼 둘이 상품 줄 높이(188) 안에 들어가게 */
 .page[data-tab="굿즈"] .gside .gperk{padding:10px 12px !important}
@@ -1845,12 +1845,10 @@ html.nodata .wkbox{display:none !important}
 #pv img{left:0 !important;top:0 !important;width:calc(100% - 2px) !important;height:calc(100% - 2px) !important;margin:1px !important}
 /* 2026-12-10 그림 테두리 두 가지로 정리 (사용자 '통일성 있으면서 지금보다 눈에 띄게'):
    ① 큰 그림 = 홈 선: 팻말 테두리와 같은 진한 남보라 1px(#5c6fc8) + 안쪽 흰 1px — 라이브 화면·오늘 예정·굿즈 포스터
-   ② 칸 안 그림 = 연보라 파인 칸 — 팬아트 큰 그림·게시판 칸의 윈도우95 회색(#80808c)을 우리 색으로 */
+   ② 칸 안 그림 = 연보라 파인 칸 — 팬아트·하구 글·굿즈 칸에 남아 있던 윈도우95 회색 rgb(128,128,140) 14곳을 모두 #8fa3e6으로 바꿈 */
 #pv,.grp{border-color:#5c6fc8 !important}
 .gposter{border:1px solid #5c6fc8 !important;padding:1px !important;background:#fff !important;box-shadow:1px 1px #fff !important;border-radius:0 !important}
 .gposter img{display:block}
-.big{box-shadow:inset 1px 1px #8fa3e6,inset -1px -1px #fff,inset 2px 2px #1d2350 !important}
-.more{box-shadow:inset 1px 1px #8fa3e6,inset -1px -1px #fff,inset 2px 2px #1d2350,inset -2px -2px #d6dcf4 !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
