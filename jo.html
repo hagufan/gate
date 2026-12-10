@@ -3353,7 +3353,10 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const out = bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }); await out.finished.catch(() => 0);
     const rows = rowsOf(box).filter((c) => c !== bg), y0 = rows.map((c) => c.getBoundingClientRect().top);
     apply();
-    rows.forEach((c, n) => { const dy = Math.round(y0[n] - c.getBoundingClientRect().top); if (dy) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }], { duration: 220, easing: `steps(${Math.min(Math.abs(dy), 12)}, end)` }); });
+    /* 미끄러짐: 일정한 속도 대신 큐빅 가속·감속(처음 천천히 → 빨리 → 천천히 멈춤), 위치는 1px 단위 (사용자 2026-12-10) */
+    rows.forEach((c, n) => { const dy = Math.round(y0[n] - c.getBoundingClientRect().top); if (!dy) return; const N = 30, k = [];
+      for (let i = 0; i <= N; i++) k.push({ offset: i / N, transform: `translateY(${Math.round(dy * (1 - ease(i / N)))}px)`, easing: 'step-end' });
+      c.animate(k, { duration: 360 }); });
     out.cancel(); await bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'backwards' }).finished.catch(() => 0); };
   /* 띠 높이: 1px 단위 정수 키프레임(부드러운 가속·감속) */
   const band = (el, show, ms) => { const N = 40, k = [];
@@ -3365,16 +3368,37 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (bg.classList.contains('fitone')) { if (free(box) >= 36) { busy++; await sw(() => toTwo(bg)); busy--; } return; }
     if (bg.classList.contains('one')) return;
     if (bg.clientHeight < Math.round(bg.scrollHeight / 36) * 36 - 1) { busy++; await sw(() => toOne(bg)); busy--; } };
+  /* 공지 띠 + 칸 안 글줄을 한 번에: 띠 높이와 각 글줄 위치가 '처음 자리 → 마지막 자리'로 같은 큐빅 곡선을 따라 한 방향으로만 움직임 (내려갔다 올라가는 왕복 없음). 매 프레임 1px 단위 */
+  const choreo = async (el, show, change) => {
+    const [box, bg] = bigOf(); const D = 560;
+    const rows = box ? rowsOf(box) : [], T = () => box.getBoundingClientRect().top;
+    const setBand = (v) => { el.style.height = Math.round(40 * v) + 'px'; el.style.marginTop = Math.round(-14 * (1 - v)) + 'px'; el.style.borderWidth = (Math.round(40 * v) >= 3 ? 1 : 0) + 'px'; el.style.opacity = Math.min(1, v * 1.4).toFixed(2); };
+    const tops = () => rows.map((c) => c.getBoundingClientRect().top - T());
+    setBand(show ? 0 : 1); const y0 = tops();
+    if (change) change(); setBand(show ? 1 : 0); const y1 = tops(); setBand(show ? 0 : 1);
+    if (change && bg) bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: show ? 0 : D - 200, easing: 'ease-out', fill: 'backwards' });
+    const t0 = performance.now();
+    await new Promise((done) => { const step = () => { const x = Math.min(1, (performance.now() - t0) / D), e = ease(x);
+      setBand(show ? e : 1 - e);
+      rows.forEach((c) => { c.style.transform = ''; }); const now = tops();
+      rows.forEach((c, n) => { const want = Math.round(T() + y0[n] + (y1[n] - y0[n]) * e) - T(), dy = want - now[n]; c.style.transform = Math.abs(dy) > .01 ? `translateY(${dy.toFixed(3)}px)` : '';   /* 화면에서 정수 위치에 서게: 왔다갔다 1px 떨림 없음 */ });
+      if (x < 1) requestAnimationFrame(step); else { rows.forEach((c) => { c.style.transform = ''; }); done(); } }; step(); }); };   /* 첫 장면은 바로 맞춰 둠 → 바뀌는 순간 한 프레임 튀는 것 없음 */
+  const fadeOut = (bg) => bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' });
   const appear = async (el) => {
     if (RM()) return;
     el.style.cssText += ';height:0;margin-top:-14px;opacity:0;border-width:0';   /* 그려지기 전에 접어 둠 → 뿅 없음 */
     busy++; const [box, bg] = bigOf();
-    if (box && bg && !bg.classList.contains('one') && free(box) - 54 < -1) await swapTitle(box, bg, () => toOne(bg));
-    el.style.height = el.style.marginTop = el.style.opacity = el.style.borderWidth = '';
-    await band(el, true, 520); busy--; fit(); };
+    const need = box && bg && !bg.classList.contains('one') && free(box) - 54 < -1;
+    let fo = null; if (need) { fo = fadeOut(bg); await fo.finished.catch(() => 0); }
+    await choreo(el, true, need ? () => { fo.cancel(); toOne(bg); } : null);
+    el.style.height = el.style.marginTop = el.style.opacity = el.style.borderWidth = ''; busy--; fit(); };
   const vanish = async (tn, old) => {
     if (RM()) { fit(); return; }
-    busy++; skip++; tn.appendChild(old); await band(old, false, 420); skip++; old.remove(); busy--; fit(); };
+    busy++; skip++; tn.appendChild(old); const [box, bg] = bigOf();
+    const back = box && bg && bg.classList.contains('fitone') && free(box) + 54 >= 36;
+    let fo = null; if (back) { fo = fadeOut(bg); await fo.finished.catch(() => 0); }
+    await choreo(old, false, back ? () => { fo.cancel(); toTwo(bg); } : null);
+    skip++; old.remove(); busy--; fit(); };
   let skip = 0;
   const go = () => { const box = document.getElementById('tday'), tn = document.getElementById('tnote'); if (!box || !tn) return setTimeout(go, 300);
     new ResizeObserver(() => requestAnimationFrame(() => fit()))  .observe(box);
