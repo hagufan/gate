@@ -620,6 +620,10 @@
   #schedw .sw-grid button.tx span { word-break: keep-all; }
   /* 따로 정하기 단추 자리 미리 (사용자 2026-12-10 '따로 정하기 누르면 단추가 생겨서 창이 움직임'): 숨길 때도 자리는 차지 → 줄 높이 안 바뀜 */
   #fitw .fw-tgt[hidden] { display: inline-flex !important; visibility: hidden; }
+  /* 그림 별명 줄 (사용자 2026-12-10) */
+  #schedw .sw-nick { display: grid; grid-template-columns: 76px 1fr auto; gap: 6px; align-items: center; }
+  #schedw .sw-nick button { min-width: 0; padding: 0 10px; height: 26px; font-size: 13px; }
+  #schedw .sw-nick input:disabled { background: #eef0f8; color: #8a90b8; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -865,6 +869,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <label><span>태그:</span><input class="sunk" name="tags" placeholder="제목 옆 작은 표시 · 예) 합방, 큔앙"></label>
         <div class="sw-st"><span>지금 그림:</span><p class="sw-stx" aria-live="polite"></p><button class="btn sw-fitb" type="button" data-fit>그림 보이는 모양</button><button class="btn" type="button" data-auto>자동으로 되돌리기</button></div>
         <div class="sw-pic"><span>그림:</span><input type="hidden" name="pick"><p class="sw-pnote"><span>여러 장 고를 수 있어요</span> · <span>1번이 일정 카드 대표 그림</span> · <span>그림이나 그림 주소를 Ctrl+V로 붙여도 돼요</span> · <span>끌어다 놓아도 돼요</span></p><input class="sw-file" type="file" accept="image/*" hidden><div class="sw-grid sunk" role="listbox" aria-label="그림"></div></div>
+        <div class="sw-nick"><span>그림 별명:</span><input class="sunk" name="nick" maxlength="300" autocomplete="off" disabled><button class="btn" type="button" data-nick disabled>별명 저장</button></div>
         <div class="sw-b"><p class="sw-msg" aria-live="polite"></p><button class="btn" type="submit">저장</button><button class="btn" type="button" data-reset>원래대로</button></div>
       </form>
     </div>
@@ -3484,7 +3489,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       pet.homing = false; pet.lockAfter = null; pet.mode = 'roam'; pet.want = null; pet.lastAct = now(); pet.party = { until: now() + 10000, n: 0 };   // 10초 (사용자 2026-12-07, 전엔 20초: 새로고침할 때마다 하니까 짧게)
       if (kind === 'on') pet.party.on = 1; say(first);
       // 사용자 2026-12-05 '속보 하구 뱅온이면 바로 뛰어다녀야지 말하면서': 꼼지락·대기 없이 외치는 순간 바로 뜀
-      if (fresh) { pet.dir = -1; return hop(pet.x - rnd(90, 150), pet.y, rnd(70, 100), 0, null, () => fall(-rnd(3, 4.5)), false, { quick: 1 }); }   // 아이콘에서 힘껏 튀어나옴 (아이콘이 오른쪽 끝이라 왼쪽으로)
+      if (fresh) { pet.dir = -1; pet.behind = false; return hop(pet.x - rnd(90, 150), pet.y, rnd(70, 100), 0, null, () => fall(-rnd(3, 4.5)), false, { quick: 1 }); }   // 아이콘에서 힘껏 튀어나옴 (아이콘이 오른쪽 끝이라 왼쪽으로)
       if (pet.surf && pet.act && ['clip', 'wait'].includes(pet.act.type)) { pet.cancelLift = false; decide(); }   // 서 있으면 바로 (날고 있으면 착지하자마자)
     };
     setTimeout(go, 500);                                                // 대문이 뜨자마자
@@ -5890,7 +5895,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210215244');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210220518');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6027,7 +6032,24 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     SF.pick.value = SEL.join('\n'); stat(); };
   /* 지금 그림 (#16): 직접 고름 / 자동 · 찾은 그림 / 자동 · 못 찾음. 자동은 대문과 같은 찾기(__gMatch, 없으면 예전 낱말 찾기) */
   const pname = (p) => { const w = joW(), L = ((w && w.__GLIB) || []).find((g) => g.id === p.id); return p.name || LN[p.id] || NAME[p.id] || (L ? String(L.keys[0] || L.id).trim() : '스팀 그림'); };
-  const stat = () => { const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = SEL.filter(Boolean);
+    /* 그림 별명 (사용자 2026-12-10 '사진에 단어를 달아서 일정표에 그 단어가 있으면 그 사진'): 1번(대표) 그림에 별명을 쉼표로 여러 개.
+     일정 제목에 별명이 들어 있으면 그날 그림을 고르지 않아도 자동으로 이 그림 (jo.html __gMatch 앞에서 먼저 봄).
+     서버 gnick/<그림 키> = "데바데, 데드바이데이라이트" (Firebase 규칙: 관리자만 씀, 누구나 읽음). '태그'(제목 옆 딱지)와 헷갈리지 않게 이름은 '별명' */
+  let GNICK = {}, nsub = null;
+  const nkEnc = (v) => String(v).replace(/[.#$[\]/%]/g, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+  const nkTarget = () => { const v = SEL.filter(Boolean)[0] || ''; return /^(lib|up):/.test(v) ? v : ''; };
+  const nkShow = () => { const I = SW.querySelector('.sw-nick input'), B = SW.querySelector('[data-nick]'); if (!I) return; const v = nkTarget();
+    if (I.dataset.v !== v || document.activeElement !== I) { I.value = v ? GNICK[nkEnc(v)] || '' : ''; I.dataset.v = v; }
+    I.disabled = B.disabled = !v; I.placeholder = v ? '일정 제목에 이 말이 있으면 이 그림 · 쉼표로 여러 개' : '그림을 고르면 1번 그림에 별명을 달 수 있어요'; };
+  const nkSave = async () => { const I = SW.querySelector('.sw-nick input'), v = nkTarget(); if (!v) return;
+    const s = I.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 2).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300), k = nkEnc(v);
+    try { if (s) await F.set(F.ref(db, 'gnick/' + k), s); else await F.remove(F.ref(db, 'gnick/' + k)); if (s) GNICK[k] = s; else delete GNICK[k]; I.value = s;
+      const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {}
+      stat(); smsg(s ? '별명을 저장했어요. 제목에 이 말이 있는 날은 자동으로 이 그림이에요.' : '별명을 지웠어요.', true); }
+    catch (err) { smsg(/permission|PERMISSION/i.test(err && (err.code || err.message) || '') ? '별명 저장 권한이 없어요.' : '별명을 저장하지 못했어요.'); } };
+  SW.querySelector('[data-nick]').addEventListener('click', nkSave);
+  SW.querySelector('.sw-nick input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nkSave(); } });
+  const stat = () => { nkShow(); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = SEL.filter(Boolean);
     if (picked.length) { const P = picks(); T.textContent = '직접 고름 · ' + picked.map((v) => { const p = P.find((x) => x.v === v); return p ? p.t : '그림'; }).join(', '); B.disabled = false; T.title = T.textContent; return; }
     B.disabled = true; if (SF.off.checked) { T.textContent = '휴방 · 휴방 그림'; T.title = ''; return; }
     const w = joW(), t = SF.title.value || '', m = w && w.__gMatch ? w.__gMatch(t) : ((w && w.__GLIB) || []).filter((g) => g.keys.some((k) => t.toLowerCase().includes(k)));
@@ -6163,7 +6185,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function openSched(from) { try { localStorage.setItem('hagu-admin', '1'); } catch (_) {} SW.querySelector('.sw-who').textContent = '로그온: ' + (idName(user.email) || '관리자');
     if (!unsub) unsub = F.onValue(F.ref(db, 'sched'), (s) => { SOV = s.val() || {}; if (SW.style.display !== 'none') fill(); });
     if (!usub) upSub();
-    if (!hsub) hsub = F.onValue(F.ref(db, 'shide'), (s) => { HIDE = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
+    if (!nsub) nsub = F.onValue(F.ref(db, 'gnick'), (s) => { GNICK = s.val() || {}; nkShow(); }); if (!hsub) hsub = F.onValue(F.ref(db, 'shide'), (s) => { HIDE = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     show(SW, from); fill(); }
 })();
 /* 암호 보이기 (사용자 2026-12-09): 체크하면 같은 폼의 암호 칸을 글자로 보여 줌. 폼을 내거나 창을 닫으면 다시 가림 */
