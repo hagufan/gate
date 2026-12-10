@@ -46,8 +46,8 @@
   window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, tag: o.tag };
     if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.type === 'on' || o.type === 'md') x.to = x.from; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return window.__gevGo(x, o); };
   /* 누르면 (사용자 2026-12-11): go = pet(쭈랭이 말) | tab:<대문 탭> | win:<v4 창> | link. 없으면 원래대로 */
-  window.__gevGo = (x, o) => { const g = o && o.go; if (!g) return x; delete x.win;
-    if (g === 'pet') { delete x.page; delete x.link; delete x.post; } else if (g.startsWith('tab:')) { x.page = g.slice(4); delete x.link; delete x.post; }
+  window.__gevGo = (x, o) => { const g = o && o.go; if (!g) return x; delete x.win; delete x.say;
+    if (g === 'pet' || g === 'hagu') { delete x.page; delete x.link; delete x.post; if (g === 'hagu') x.say = 'hagu'; } else if (g.startsWith('tab:')) { x.page = g.slice(4); delete x.link; delete x.post; }
     else if (g.startsWith('win:')) { x.win = g.slice(4); delete x.page; delete x.link; delete x.post; } else if (g === 'link') { delete x.page; delete x.post; } return x; };
   window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
   fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
@@ -2552,6 +2552,7 @@ function bubble(html, hold = 0) {
   const b = $('bubble'); if (set(b, html)) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 260); }
   clearTimeout(bubbleHold); if (!hold) { bubbleHold = 0; return; } const tk = {}; bubbleHold = tk; const wt = () => { if (bubbleHold !== tk) return; if (b.classList.contains('typing')) return setTimeout(wt, 200); bubbleHold = setTimeout(() => { bubbleHold = 0; bubble(bubbleBase); }, hold); }; setTimeout(wt, 400);
 }
+window.__bubble = (h, t) => bubble(h, t);   /* 꼬리표 '하구가 말하기'용 (2026-12-11) */
 function renderBubble(S, evs, sky, g) {
   const hello = (evs.find((e) => e.active && e.hello) || {}).hello;
   bubbleBase = `${hello ? `<small>${hello}</small>` : ''}<p>${esc(SAY[S.key](S.n, g, S))}</p>`;
@@ -2585,7 +2586,7 @@ function renderEvent(evs, g, now) {
   clearInterval(tickNewYear); tickNewYear = 0;
   if (!e) { el.hidden = true; return; }
   let badge, text;
-  if (e.active && e.from !== e.to) { badge = e.left ? `D-${e.left}` : '오늘까지'; text = `${esc(e.short || e.name)} 중 · ${pd(e.to)}까지`; }
+  if (e.active && e.from !== e.to) { badge = e.left ? `D-${e.left}` : '오늘까지'; text = `${esc(e.short || e.name)} 중 ${pd(e.to)}까지`; }
   else if (e.active) { badge = '오늘'; text = esc(e.name); }
   else if (e.countdown && e.dday === 1) {                                          // 12월 31일: 자정까지 초를 센다
     const zero = at(e.from, 0); const off = now - Date.now();
@@ -2593,7 +2594,7 @@ function renderEvent(evs, g, now) {
     badge = left(); text = '새해까지';
     tickNewYear = setInterval(() => { const b = el.querySelector('b'); if (b) b.textContent = left(); }, 1000);
   } else { badge = `D-${e.dday}`; text = esc(e.name); }
-  if (e.tag && text !== '새해까지') text = esc(String(e.tag)).replace(/\s*\{끝\s?날?\}/g, (m, i) => (i > 0 ? ' · ' : '') + pd(e.to) + '까지');   /* 꼬리표 글 직접 (사용자 2026-12-11 '이름이랑 내용 따로') */
+  if (e.tag && text !== '새해까지') text = esc(String(e.tag)).replace(/\s*\{끝\s?날?\}/g, (m, i) => (i > 0 ? ' ' : '') + pd(e.to) + '까지');   /* 꼬리표 글 직접 (사용자 2026-12-11 '이름이랑 내용 따로') */
   const href = e.page ? '#' + e.page : eventPost(e, g);
   el.__e = e; el.hidden = false; el.dataset.page = e.page || '';
   if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = /^https?:\/\/(m\.)?cafe\.naver\.com/.test(href) ? '_top' : '_blank'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
@@ -3785,7 +3786,11 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
    누르면: 연결된 곳(탭·공지)이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 */
 (function evTap() { const el = document.getElementById('event'); if (!el) return;
   const mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
-  el.addEventListener('click', () => { const e = el.__e; if (e && e.win && !el.dataset.page && !el.getAttribute('href')) { try { if (parent !== window) parent.postMessage({ hagu: 'open', id: e.win }, '*'); } catch (_) {} return; }   /* 누르면 v4 창 열기 (사용자 2026-12-11) */
+  el.addEventListener('click', () => { const e = el.__e;
+    if (e && e.say === 'hagu' && !el.dataset.page && !el.getAttribute('href') && window.__bubble) {   /* 누르면 하구가 하구.txt에 '하구 인사말' (사용자 2026-12-11) */
+      const h = e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+      window.__bubble(`<small>하구 · ${q(e.name)}</small><p>${q(h)}</p>`, 60000); return; }
+    if (e && e.win && !el.dataset.page && !el.getAttribute('href')) { try { if (parent !== window) parent.postMessage({ hagu: 'open', id: e.win }, '*'); } catch (_) {} return; }   /* 누르면 v4 창 열기 (사용자 2026-12-11) */
     if (!e || el.dataset.page || el.getAttribute('href')) return;
     const msg = e.active ? (e.pet || (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`;
     try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} }); })();
