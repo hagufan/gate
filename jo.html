@@ -2012,6 +2012,8 @@ html.nodata .wkbox{display:none !important}
 /* 방송 시간 자리 고정 + 서서히 (사용자 2026-12-11 '시간 있을 때랑 없을 때랑 자리 고정, 나타날 때 자연스럽게'): 시간은 늘 00:00:00 꼴(56px) → 비어 있을 때도 56px 잡아 둠, 처음 들어올 때 0.5초 동안 나타남 */
 .pl-time #onair-len{display:inline-block;min-width:56px !important;transition:opacity .5s ease-out}
 .pl-time #onair-len:empty{opacity:0}
+/* 방송 시간 숫자 8px 칸 되돌림 (사용자 2026-12-11 '원래 시간 이랬는데 왜 커졌냐, 저 버전이 좋았음'): 숫자는 글꼴 원래 폭대로. 자리 56px은 그대로(스트리밍 중 안 움직임) */
+#onair-len .dg{width:auto !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
