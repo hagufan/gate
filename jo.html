@@ -1856,10 +1856,10 @@ html.nodata .wkbox{display:none !important}
 /* 2026-12-10 라이브 색 통일(사용자 '라이브는 특별하니 그라데이션'): 딱지들은 원래 주황→분홍 그대로, 팻말 불 색·빛을 그 색에 맞춤.
    판 = 주황(#ff8a4c)→분홍(#ff4d6a) + 가운데 따뜻한 불빛, 번지는 빛도 주황빛 분홍 */
 .onair .win::before{background:repeating-linear-gradient(0deg,rgba(176,52,60,.14) 0 2px,transparent 2px 4px),radial-gradient(70% 110% at 50% 45%,rgba(255,228,204,.7),rgba(255,228,204,0) 70%),linear-gradient(90deg,#ff8a4c,#ff4d6a) !important}
-.gate[data-scene] .onair[data-s^=dim]{--st-glow:rgba(255,110,90,.3) !important}
-.gate[data-scene] .onair[data-s=on]{--st-glow:rgba(255,110,90,.75) !important}
+.gate[data-scene] .onair[data-s^=dim]{--st-glow:rgba(255,110,90,.3)}
+.gate[data-scene] .onair[data-s=on]{--st-glow:rgba(255,110,90,.75)}
 .gate[data-scene] .onair[data-s=on] .win s{text-shadow:2px 0 0 currentColor,1px 2px 0 rgba(176,52,60,.45),3px 2px 0 rgba(176,52,60,.45) !important}
-.gate[data-scene="live"] .onair.st-hot{--st-glow:rgba(255,110,90,1) !important}
+.gate[data-scene="live"] .onair.st-hot{--st-glow:rgba(255,110,90,1)}
 .gate[data-scene="live"] .onair.st-hot .plate{filter:drop-shadow(0 0 14px var(--st-glow)) drop-shadow(0 0 4px rgba(255,226,204,.9)) !important}
 @keyframes stBreath{50%{--st-glow:rgba(255,110,90,.4)}}
 /* 2026-12-10 오른쪽 줄 맞춤: 판·탭 오른쪽 끝(801)에 위쪽 카드·링크(804)·굿즈 띠(796)도 맞춤 (그림자 3px은 바깥) */
@@ -1981,6 +1981,18 @@ html.nodata .wkbox{display:none !important}
 .evmenu button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;height:26px;padding:0 8px;border:0;background:none;color:#1b2148;font:12px 'Galmuri11','Malgun Gothic',sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 .evmenu button b{font-weight:400;color:#2b3a8f;min-width:34px}.evmenu button i{font-style:normal;color:#6a70a0}
 .evmenu button:hover,.evmenu button:focus-visible{background:#2b3a8f;color:#fff;outline:0}.evmenu button:hover b,.evmenu button:hover i,.evmenu button:focus-visible b,.evmenu button:focus-visible i{color:#fff}
+/* 라이브 판 호버 빛 (사용자 2026-12-11 '갑자기 밝아짐 → 서서히 밝아지고 웅웅거리며'): 0.9초에 걸쳐 데워지듯 밝아지고, 다 밝아지면 형광등처럼 불규칙하게 웅웅 떨림. 커서 빼면 0.7초에 걸쳐 원래 숨쉬기로 */
+@property --st-core{syntax:'<color>';inherits:true;initial-value:rgba(255,226,204,0)}
+.onair .plate{filter:drop-shadow(0 0 10px var(--st-glow)) drop-shadow(0 0 4px var(--st-core)) !important}
+.gate[data-scene="live"] .onair.st-hot .plate{filter:drop-shadow(0 0 14px var(--st-glow)) drop-shadow(0 0 4px var(--st-core)) !important}
+.gate[data-scene="live"] .onair.st-hot{animation:stWarm .9s cubic-bezier(.3,0,.3,1) forwards,stHum 1.7s .9s linear infinite !important}
+.gate[data-scene="live"] .onair.st-cool{animation:stCool .7s ease-out forwards !important}
+@keyframes stWarm{0%{--st-glow:rgba(255,110,90,.6);--st-core:rgba(255,226,204,0)}35%{--st-glow:rgba(255,110,90,.82);--st-core:rgba(255,226,204,.35)}45%{--st-glow:rgba(255,110,90,.7);--st-core:rgba(255,226,204,.2)}100%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}}
+@keyframes stHum{0%,100%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}8%{--st-glow:rgba(255,110,90,.86);--st-core:rgba(255,226,204,.7)}12%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}41%{--st-glow:rgba(255,110,90,.92);--st-core:rgba(255,226,204,.8)}47%{--st-glow:rgba(255,110,90,1)}63%{--st-glow:rgba(255,110,90,.8);--st-core:rgba(255,226,204,.65)}66%{--st-glow:rgba(255,110,90,.97);--st-core:rgba(255,226,204,.88)}70%{--st-glow:rgba(255,110,90,.88)}74%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}}
+@keyframes stCool{0%{--st-glow:rgba(255,110,90,1);--st-core:rgba(255,226,204,.9)}100%{--st-glow:rgba(255,110,90,.75);--st-core:rgba(255,226,204,0)}}
+@media (prefers-reduced-motion:reduce){.gate[data-scene="live"] .onair.st-hot{animation:stWarm .9s ease-out forwards !important}}
+/* 위 --st-glow 에서 !important 를 뺌(!important 는 애니메이션보다 세서 서서히 밝아지기가 안 먹었음). 평소 모양은 그대로 = 숨쉬기 없이 .75 고정 */
+.gate[data-scene="live"] .onair[data-s=on]:not(.st-hot):not(.st-cool){animation:none}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3106,7 +3118,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   new MutationObserver(sync).observe(gate, { attributes: true, attributeFilter: ['data-scene'] }); sync();
   // 호버: 판이 들리는 건 CSS. 클래스 이름 st-hot (겨울판 .glow 는 560x520 빛 상자라 이름이 겹치면 팻말이 튐). 꺼져 있으면 지직거리다 다시 꺼짐(불이 남지 않음), 방송 중이면 대고 있는 동안 더 밝게
   ic.addEventListener('mouseenter', () => { if (!live) flick(seqFail()); else ic.classList.add('st-hot'); });
-  ic.addEventListener('mouseleave', () => ic.classList.remove('st-hot'));
+  ic.addEventListener('mouseenter', () => { clearTimeout(ic.__cool); ic.classList.remove('st-cool'); }); ic.addEventListener('mouseleave', () => { const h = ic.classList.contains('st-hot'); ic.classList.remove('st-hot'); if (h) { ic.classList.add('st-cool'); clearTimeout(ic.__cool); ic.__cool = setTimeout(() => ic.classList.remove('st-cool'), 720); } });
 })();
 </script>
 <script>
