@@ -1915,6 +1915,12 @@ function dayTitle(g, d) { const ov = (window.__SOV || {})[d]; if (ov && ov.title
     if (!(pp.includes(c) || (lib && lib.keys.some((k) => pp.includes(k))))) return v.title; }
   return p; }
 window.__dayTitle = dayTitle;
+/* 관리자 바로가기: 관리자로 로그인해 있으면 일정 탭 날짜·달력 칸·날짜 창에서 오른쪽 단추 → 바깥 바탕화면(v4)의 일정 관리가 그 날짜로 열림.
+   로그인 안 했으면 평소 오른쪽 단추 메뉴 그대로 */
+document.addEventListener('contextmenu', (e) => { let P = null; try { P = window.parent !== window ? window.parent : null; } catch (_) {}
+  if (!P || !P.__isAdmin || !P.__isAdmin() || !P.__adminSched) return; const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  const el = t.closest('#week li[data-date], #cal [data-d], .calpop[data-d]') || (t.closest('#tday') && document.querySelector('#week li.sel[data-date]')), d = el && (el.dataset.date || el.dataset.d);   /* 일정 탭 큰 날짜 칸(#tday) = 지금 고른 날 */
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; e.preventDefault(); P.__adminSched(d); });
 function dayTags(g, d, title, base) { const s = [...(base || [])];
   if (!base) for (const sc of [g.schedule?.current, g.schedule?.upcoming, g.schedule?.previous].filter(Boolean)) for (const x of sc.days || []) if (x.date === d && x.tags) s.push(...x.tags);
   const t = String(title || ''); if (/[(（]\s*w(?:ith)?\s*[.．]/i.test(t) || /(?:^|\s)w\s*[.．]\s*\S/i.test(t)) s.push('합방');
