@@ -1862,7 +1862,8 @@ html.nodata .wkbox{display:none !important}
 /* 카테고리 아이콘·글자 가운데 맞춤 (사용자 2026-12-10): 15px 아이콘을 16px 줄에 가운데 놓느라 반 픽셀 자리 + 한글 잉크는 줄 3~14px → 태그 16px, 아이콘 1px 내려 둘 다 가운데 8.5px */
 .pl-cat{height:16px;align-items:flex-start;line-height:16px}
 /* 위 3줄은 가는 줄이고 몸통은 아래 12줄 → 그림 전체가 아니라 몸통 가운데를 글자(마 네모 3~12줄) 가운데에: 몸통 2~13줄 = 아이콘 -1px (사용자 2026-12-10 '게임패드가 내려가 있음') */
-.pl-cat::before{margin-top:-1px;flex:none}
+/* 사용자 2026-12-10 '1픽셀 내려가는 게 맞을 듯': 글자(한글·영어 모두 굵은 획 3~12줄)와 몸통(3~14줄) 윗선을 맞춤. 몸통 12줄·글자 10줄이라 정수 픽셀로 정확한 가운데는 없음 → 윗선 맞춤이 눈에 나란함 */
+.pl-cat::before{margin-top:0;flex:none}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
