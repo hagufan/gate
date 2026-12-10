@@ -5861,7 +5861,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210194519');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210195803');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6071,14 +6071,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const L = !FIT[fv] && lastFit(fv); FW.querySelector('.fw-last').textContent = L ? `${L.d.slice(5).replace('-', '.')}에 맞춘 모양을 그대로 쓰고 있어요` : '';
     FT.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === fv)); frameDraw(); };
   /* 지금 고르는 쪽(틀)만 바꿈. 똑같이 맞추기면 상태 칸은 따라옴 */
-  const setP = (f) => { const p0 = part(), n = fitIn({ tx: LK.y ? p0.tx : r1(f.tx), ty: LK.x ? p0.ty : r1(f.ty), z: zc(f.z) }, brOf(tgt));   /* 가로만·세로만 잠금 · 그림 안에서만 */
+  const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z) }, brOf(tgt));   /* 가로만·세로만 잠금 · 그림 안에서만 */
     if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { ff = { ...(ff || {}), ...n }; if (!ff.sep) ff.s = derive(ff); }
     if (NAT) ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; FIT[fv] = ff; fitDraw(); };
   const fitPick = (v) => { fv = v; const f = fitOf(v); ff = f ? JSON.parse(JSON.stringify(f)) : null; NAT = null;
     IM.onload = () => { NAT = { w: IM.naturalWidth, h: IM.naturalHeight }; if (ff) { ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; ff = { ...ff, ...fitIn({ tx: ff.tx || 0, ty: ff.ty || 0, z: zc(ff.z || 1) }, brOf('c')) };   /* 예전에 밖으로 나가게 저장한 모양도 안으로 (#3) */
       ff.s = ff.sep && ff.s ? fitIn({ ...ff.s, z: zc(ff.s.z || 1) }, brOf('s')) : derive(ff); if (FIT[fv]) FIT[fv] = ff; } fitDraw(); }; IM.src = srcOf(v); fitDraw(); };
   FW.querySelectorAll('input[name=fwm]').forEach((r) => r.addEventListener('change', () => { const sep = r.value === 'sep' && r.checked, b = ff || { ...D0 };
-    ff = { ...b, sep, s: sep ? (b.s || derive(b) || { ...D0 }) : derive(b) }; FIT[fv] = ff; if (!sep) tgt = 'c'; fitDraw(); }));
+    ff = { ...b, sep, s: sep ? (derive(b) || b.s || { ...D0 }) : derive(b) }; FIT[fv] = ff; if (!sep) tgt = 'c'; fitDraw(); }));
   const LK = { x: false, y: false };   /* x = 가로만 움직이기, y = 세로만 움직이기 */
   FW.querySelectorAll('.fw-lk input').forEach((c) => c.addEventListener('change', () => { LK[c.value] = c.checked; if (c.checked) { const o = FW.querySelector(`.fw-lk input[value=${c.value === 'x' ? 'y' : 'x'}]`); o.checked = false; LK[o.value] = false; } }));
   TG.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { tgt = b.dataset.t; fitDraw(); } });
@@ -6087,7 +6087,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const mv = (ev) => setP({ ...f0, tx: f0.tx - (ev.clientX - x0) / dw * f0.z * g0.iw / g0.W * 100, ty: f0.ty - (ev.clientY - y0) / dh * f0.z * g0.ih / g0.H * 100 });
     const up = () => { FR.classList.remove('drag'); FR.removeEventListener('pointermove', mv); FR.removeEventListener('pointerup', up); FR.removeEventListener('pointercancel', up); };
     FR.addEventListener('pointermove', mv); FR.addEventListener('pointerup', up); FR.addEventListener('pointercancel', up); });
-  FZ.addEventListener('input', () => { const f = part(), k = FZ.value / 100 / f.z; setP({ tx: f.tx * k, ty: f.ty * k, z: FZ.value / 100 }); });   /* 크기를 바꿔도 틀 가운데는 그 자리 */
+  let zA = null; const zSame = (p, q) => q && p.tx === q.tx && p.ty === q.ty && p.z === q.z;
+  FZ.addEventListener('input', () => { const p = part(); if (!zA || !zSame(p, zA.last)) zA = { b: { ...p } }; const b = zA.b, z = FZ.value / 100, k = z / b.z; setP({ tx: b.tx * k, ty: b.ty * k, z }, 1); const q = part(); zA.last = { tx: q.tx, ty: q.ty, z: q.z }; });   /* 크기를 바꿔도 틀 가운데는 그 자리 */
   /* 미리보기 두 개 = 대문 일정 카드·위 상태 칸 모양 그대로 (비율·왼쪽 흐림을 대문에서 읽어 옴) */
   const fitShape = () => { const W = joW(), d = W && W.document, rd = (box, gi) => { let r = 0, gw = 1, mk = ''; if (box && gi) { const a = box.getBoundingClientRect(), b = gi.getBoundingClientRect(); if (a.width && b.width) { r = a.height / a.width; gw = b.width / a.width; } const cs = W.getComputedStyle(gi); mk = cs.maskImage || cs.webkitMaskImage || ''; } return { r, gw, mk: mk && mk !== 'none' ? mk : '' }; };
     const c = d && d.querySelector('.tday'), cg = c && c.querySelector('.gimg'), C = rd(c, cg); { const a = c && c.getBoundingClientRect(); if (a && a.width) { C.r = a.height / a.width; C.gw = Math.min(1, a.height * 16 / 9 / a.width); } }   /* 그림 칸 = 카드 높이의 16:9, 오른쪽 붙음. 그 날 카드가 휴방 아이콘이면 칸 크기가 달라서 재지 않고 계산 */
