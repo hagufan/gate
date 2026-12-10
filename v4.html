@@ -890,6 +890,12 @@
   #sayw .sy-rows { padding: 0; counter-reset: syn; }
   #sayw .sy-rows li:not(.sy-add)::before { counter-increment: syn; content: counter(syn) "."; flex: 0 0 18px; text-align: right; color: #5c6fc8; }
   #sayw .sy-rows li.sy-add { margin-left: 0; padding-left: 22px; }
+  /* 꼬리표 미리보기 */
+  #evw .ev-pv { display: grid; grid-template-columns: 92px 1fr; align-items: center; row-gap: 4px; margin: 2px 0 6px; font: 14px var(--ui-title); color: #2b3a8f; }
+  #evw .ev-pv .ev-tag { justify-self: start; text-decoration: none; cursor: default; white-space: nowrap; }
+  #evw .ev-pv .ev-tag[hidden] { display: none; }
+  #evw .ev-pvn { grid-column: 2; font-style: normal; color: #6b74a8; white-space: pre-line; }
+  #evw .pxd { display: inline-block; width: 3px; height: 3px; overflow: hidden; color: transparent; text-indent: 9px; vertical-align: middle; margin: 0 5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235c6fc8' d='M1 0h1v3h-1zM0 1h3v1h-3z'/%3E%3C/svg%3E") no-repeat; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1198,6 +1204,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
       <div class="ev-lb"><button class="btn" type="button" data-enew>새 이벤트</button><button class="btn" type="button" data-edel disabled>지우기</button><span></span><button class="btn" type="button" data-erest hidden>지운 기본 되살리기</button><button class="btn" type="button" data-epast hidden>지난 것 지우기</button></div>
       <form class="ev-form" autocomplete="off">
         <p class="ev-now" aria-live="polite"></p>
+        <div class="ev-pv"><span class="ev-pvl">대문에선:</span><a class="ev-tag"><b></b><span></span></a><em class="ev-pvn"></em></div>
         <label><span>이름:</span><input class="sunk" name="name" maxlength="30" placeholder="예) 오리지널 Live2D 100일"></label>
         <label><span>종류:</span><select class="sunk" name="type"><option value="on">하루</option><option value="range">기간 (부터 ~ 까지)</option><option value="md">해마다 같은 날</option></select></label>
         <label><span class="ev-fromL">날짜:</span><input class="sunk ev-date" name="from" readonly placeholder="날짜 고르기"></label>
@@ -6239,7 +6246,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211051608');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211051919');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6485,7 +6492,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const evFill = (id) => { EID = id || ''; let o = id ? evParse(GEVA[id]) : {}; if (id && !o.name) { const e = evBase().find((x) => x.id === id); if (e) o = baseObj(e); }
     const auto = id === 'goods'; if (auto) { const w = joW(), gd = (w && w.__evGoods) || {}, go = evParse(GEVA.goods); o = go.name && (!go.sale || go.sale === gd.start) ? { type: 'range', ...go } : { name: '굿즈 판매', type: 'range', from: gd.start || '', to: gd.end || '' }; }   /* 굿즈도 고칠 수 있음 (사용자 2026-12-11 '굿즈는 왜 수정 못함') — 이번 판매에만 적용 */
     EF.name.value = o.name || ''; EF.type.value = o.type || 'on'; EF.from.value = o.from || ''; EF.to.value = o.to || ''; EF.pre.value = o.pre != null ? o.pre : 21;
-    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.pet.value = o.pet || ''; EF.querySelector('[type=submit]').textContent = '저장'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? `‘${o.name}’ (굿즈 자동) 고치는 중` : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); };
+    EF.countdown.checked = !!o.countdown; EF.link.value = o.link || ''; EF.hello.value = o.hello || ''; EF.pet.value = o.pet || ''; EF.querySelector('[type=submit]').textContent = '저장'; { const W = EW.querySelector('.ev-now'); W.textContent = auto ? `‘${o.name}’ (굿즈 자동) 고치는 중` : id ? `‘${o.name || ''}’ 고치는 중` : '새 이벤트 만드는 중'; W.classList.toggle('new', !id); }; evType(); evDraw(); setTimeout(() => evPv()); };
   EF.type.addEventListener('change', evType);
   EW.querySelector('[data-enew]').addEventListener('click', () => { evFill(''); emsg(''); EF.name.focus(); });
   EF.addEventListener('submit', async (e) => { e.preventDefault(); if (!user) return;
@@ -6570,6 +6577,28 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SYW.querySelector('[data-sydef]').addEventListener('click', () => sySave([syK(SYC)[3]]));
   const sayOpen = () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SYW.style.display !== 'none') syDraw(); }); syFill(SYC); show(SYW); };
   SYW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(SYW));
+  /* 대문 꼬리표 미리보기 + 누르면 갈 곳 (사용자 2026-12-11 '대문에는 굿즈 판매 중 12.20까지라고 나오는데 어떻게 보일지가 없음, 누르면 굿즈 탭으로 가는데 안 나와 있음').
+     대문(jo) renderEvent와 같은 규칙: 기간 중 = [D-남은 날] 이름 중 · 끝 날까지 / 하루 이벤트 당일 = [오늘] 이름 / 전 = [D-n] 이름 (미리 보이기 날수 안에서만) */
+  const EPVB = EW.querySelector('.ev-pv'), EPVT = EPVB.querySelector('.ev-tag'), EPVN = EPVB.querySelector('.ev-pvn');
+  const epvDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), epvPd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
+  const epvSkin = () => { const w = joW(), j = w && w.document.getElementById('event'); if (!j || EPVT.__sk) return; const cs = w.getComputedStyle(j), cb = w.getComputedStyle(j.querySelector(':scope > b') || j), csp = w.getComputedStyle(j.querySelector(':scope > span') || j);
+    const P = ['background', 'border', 'borderRadius', 'boxShadow', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'padding', 'textShadow', 'gap', 'height', 'lineHeight', 'webkitTextFillColor', 'webkitBackgroundClip', 'backgroundClip', 'opacity', 'filter', 'webkitTextStroke'];
+    const cp = (el, c) => P.forEach((k) => { el.style[k] = c[k]; }); cp(EPVT, cs); cp(EPVT.querySelector(':scope > b'), cb); cp(EPVT.querySelector(':scope > span'), csp); EPVT.style.display = 'inline-flex'; EPVT.style.alignItems = 'center'; EPVT.__sk = j.querySelector('b') ? 1 : 0; };
+  const evPv = () => { epvSkin(); const td = evToday(), name = EF.name.value.trim() || '이름', type = EF.type.value, pre = EF.pre.value === '' ? 21 : +EF.pre.value; let from = EF.from.value, to = type === 'range' ? EF.to.value : from;
+    let badge = '', text = '', note = '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) note = '날짜를 고르면 보여요';
+    else { if (type === 'md') { from = td.slice(0, 4) + from.slice(4); if (from < td) from = (+td.slice(0, 4) + 1) + from.slice(4); to = from; } if (!/^\d{4}-\d{2}-\d{2}$/.test(to)) to = from;
+      const dd = epvDiff(td, from), left = epvDiff(td, to);
+      if (to < td) note = '이미 지난 이벤트라 대문에 안 나와요';
+      else if (from <= td && from !== to) { badge = left ? `D-${left}` : '오늘까지'; text = `${name} 중 · ${epvPd(to)}까지`; }
+      else if (from <= td) { badge = '오늘'; text = name; }
+      else { badge = EF.countdown.checked && dd === 1 ? '00:00:00' : `D-${dd}`; text = EF.countdown.checked && dd === 1 ? '새해까지' : name; if (dd > pre) note = `지금은 안 보여요 · ${epvPd(new Date(Date.parse(from) - pre * 864e5).toISOString().slice(0, 10))}부터 이렇게 보여요`; } }
+    EPVT.hidden = !badge; if (badge) { EPVT.querySelector('b').textContent = badge; EPVT.querySelector('span').innerHTML = text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/·/g, '<span class="pxd">·</span>'); }
+    const link = EF.link.value.trim(), base = evBase().find((x) => x.id === EID), auto = EID === 'goods';
+    const go = link ? '누르면 그 카페 글로 가요' : auto ? '누르면 대문 굿즈 탭으로 가요' : base && base.post ? '누르면 맞는 공지 글로 가요 (못 찾으면 쭈랭이가 말해요)' : '누르면 쭈랭이가 말해요';
+    EPVN.textContent = (note ? note + '\n' : '') + go;
+    EF.link.placeholder = auto ? '비워 두면 굿즈 탭으로 가요' : base && base.post ? '비워 두면 맞는 공지 글로 가요' : '카페 글 주소 · 비워 두면 쭈랭이가 말해요'; };
+  EF.addEventListener('input', () => evPv()); EF.addEventListener('change', () => evPv()); EW.addEventListener('click', () => setTimeout(evPv), true);
     /* 그림 관리 창 (#picw, 사용자 2026-12-11 '일정에서 그림 고르기와 그림 정보 고치기를 나눔'):
      일정 관리 [그림] → 왼쪽 모든 그림(찾기), 누르면 하나만 고름 → 오른쪽 큰 그림 + 이름·별명 고치기 + 숨기기 + 쓰인 날.
      이름 = sname/<id>(올린 그림) 또는 sname/<lib:id>(게임·기본 그림), 별명 = gnick (일정 제목에 이 말이 있으면 자동으로 이 그림) */
