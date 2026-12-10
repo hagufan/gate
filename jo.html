@@ -3049,7 +3049,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   let scanT = 0;
   const scanAll = () => { scanT = 0; if (!gateEl) return;
     for (const e of gateEl.querySelectorAll('p, span, a, b, div, h3, em')) {
-      if (e.closest('#demo') || e.closest('.mqi') || !e.offsetWidth) continue;
+      if (e.closest('#demo') || e.closest('.mqi') || e.closest('.tghost') || !e.offsetWidth) continue;
       if (!e.classList.contains('mq')) { const s = getComputedStyle(e); if (s.textOverflow !== 'ellipsis' || s.whiteSpace !== 'nowrap') continue; if (e.scrollWidth <= e.clientWidth + 1) continue; }
       marq(e);
     } };
@@ -3331,18 +3331,30 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
 /* 다시보기 단추에 손을 올리면 옆에 치지직 다시보기 제목 상자, 길면 흘러감 (사용자 2026-12-09) */
 /* 다시보기 제목: 대문 공통 흐름(한 방향, 끝 페더)과 똑같이. 단추에 손을 올리면 서서히 나타나 흐르고, 떼면 사라짐.
    일정 탭 카드·달력 정보 창(단추 오른쪽 .td-vt), 주간 목록(단추 왼쪽 .wk-vt) 모두 같은 규칙 (사용자 2026-12-09 '모든거에 공통') */
-/* 오늘 칸이 공지 띠 때문에 줄어 두 줄 제목이 안 들어가면: 둘째 줄을 잘라 버리지 않고 한 줄로 바꿔 끝 페더 + 마우스 올리면 흐름. 공지가 사라져 자리가 생기면 다시 두 줄 (사용자 2026-12-10) */
+/* 오늘 칸이 공지 띠 때문에 줄어 두 줄 제목이 안 들어가면: 둘째 줄을 잘라 버리지 않고 한 줄로 바꿔 끝 페더 + 마우스 올리면 흐름. 공지가 사라져 자리가 생기면 다시 두 줄 (사용자 2026-12-10)
+   바뀔 때 번쩍이지 않게: 옛 제목 복사본이 그 자리에서 서서히 사라지고(새 제목은 겹쳐서 서서히 나타남), 밑 줄들은 1px씩 미끄러져 새 자리로 */
 (() => {
-  const fit = () => { const box = document.getElementById('tday'); const bg = box && box.querySelector('.td-big'); if (!bg) return;
-    const fade = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); };
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const swap = (box, bg, apply) => {
+    if (RM()) { apply(); return; }
+    const rows = () => [...box.children].filter((c) => !c.classList.contains('gimg') && !c.classList.contains('tghost') && c.offsetHeight);
+    const before = rows(), top0 = before.map((c) => c.getBoundingClientRect().top);
+    const gh = bg.cloneNode(true); gh.classList.add('tghost'); gh.setAttribute('aria-hidden', 'true'); gh.removeAttribute('id');
+    gh.style.cssText = `position:absolute;left:${bg.offsetLeft}px;top:${bg.offsetTop}px;width:${bg.offsetWidth}px;height:${bg.offsetHeight}px;margin:0;pointer-events:none;z-index:2`;
+    apply(); box.appendChild(gh);
+    before.forEach((c, n) => { const dy = Math.round(top0[n] - c.getBoundingClientRect().top); if (dy) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }], { duration: 300, easing: `steps(${Math.min(Math.abs(dy), 12)}, end)` }); });
+    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished.then(() => gh.remove(), () => gh.remove()); };
+  const fit = () => { const box = document.getElementById('tday'); const bg = box && box.querySelector('.td-big:not(.tghost)'); if (!bg) return;
     if (bg.classList.contains('fitone')) {
-      const cs = getComputedStyle(box), rows = [...box.children].filter((c) => !c.classList.contains('gimg') && c.offsetHeight);
+      const cs = getComputedStyle(box), rows = [...box.children].filter((c) => !c.classList.contains('gimg') && !c.classList.contains('tghost') && c.offsetHeight);
       const free = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - rows.reduce((s, c) => s + c.offsetHeight, 0) - (rows.length - 1) * parseFloat(cs.rowGap);
       if (free < 36) return;
-      const o = bg.querySelector(':scope > .mqi'); if (o) o.replaceWith(...o.childNodes);
-      bg.classList.remove('one', 'fitone', 'mq', 'run'); ['--mq', '--mqn', '--mqd'].forEach((v) => bg.style.removeProperty(v)); bg.__mqk = null; fade(); return; }
+      swap(box, bg, () => { const o = bg.querySelector(':scope > .mqi'); if (o) o.replaceWith(...o.childNodes);
+        bg.classList.remove('one', 'fitone', 'mq', 'run'); ['--mq', '--mqn', '--mqd'].forEach((v) => bg.style.removeProperty(v)); bg.__mqk = null; }); return; }
     if (bg.classList.contains('one')) return;
-    if (bg.clientHeight < Math.round(bg.scrollHeight / 36) * 36 - 1) {   /* 1px만 눌려도 바로 한 줄로 → 둘째 줄이 밑 칸에 깎이는 모습이 안 보임 */ bg.classList.add('one', 'fitone'); bg.__mqk = null; window.__scanAll && window.__scanAll(); fade(); } };
+    if (bg.clientHeight < Math.round(bg.scrollHeight / 36) * 36 - 1)   /* 1px만 눌려도 바로 한 줄로 → 둘째 줄이 밑 칸에 깎이는 모습이 안 보임 */
+      swap(box, bg, () => { bg.classList.add('one', 'fitone'); bg.__mqk = null; window.__scanAll && window.__scanAll(); }); };
   const go = () => { const box = document.getElementById('tday'); if (!box) return setTimeout(go, 300);
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(box);
     new MutationObserver(() => requestAnimationFrame(fit)).observe(box, { childList: true }); fit(); };
