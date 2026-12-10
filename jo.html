@@ -1990,6 +1990,10 @@ html.nodata .wkbox{display:none !important}
 /* LIVE 글자도 같이 빛남 (사용자 2026-12-11 '안쪽 라이브는 불빛이 안 나옴'): 원래 글자 그림자 + 은은한 빛, 세기는 JS --st-ta */
 .gate[data-scene="live"] .onair[data-s=on] .win s{text-shadow:2px 0 0 currentColor,1px 2px 0 rgba(176,52,60,.45),3px 2px 0 rgba(176,52,60,.45),0 0 8px rgba(255,238,228,var(--st-ta,0)) !important}
 
+/* 하구.txt 높이 고정 (사용자 2026-12-11 '줄바꿈하면서 영역 늘어나고 위아래로'): 윗줄 + 글 두 줄 자리를 늘 둠, 지웠다 치는 동안 빈 윗줄도 한 줄 자리 */
+#bubble{min-height:110px}
+#bubble small:empty{display:block;min-height:18px}
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
@@ -3537,7 +3541,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const back = async (i, t) => { const full = shown[i] || ''; while (shown[i]) { if (t !== tok) return false; const s = shown[i].slice(0, -1); put(i, s, full.slice(s.length), true); await sleep(s.length > 6 ? 20 : 38); } put(i, ''); return true; };   /* 백스페이스: 처음엔 한 번씩, 누르고 있으면 빨라짐 */
   const type = async (i, str, t) => { let done = ''; for (const ch of str) { const rest = str.slice(done.length + 1); for (const s of steps(ch)) { if (t !== tok) return false; put(i, done + s, rest, true); await sleep(12 + Math.random() * 13); } done += ch; put(i, done, rest, true); if (ch === ' ' || /[.!?,…~·]/.test(ch)) await sleep(25); } put(i, done); return true; };
   async function run(want) {
-    const t = ++tok; const keepTop = want[0] === shown[0] || want[0] === null || shown[0] === null;
+    const t = ++tok; const keepTop = want[0] === shown[0] || want[0] === null;   /* 윗줄이 없던 글(평소 말) → 일기장: 윗줄도 쳐야 함 (전엔 건너뛰어 '하구 일기장 · …'이 안 나왔음, 사용자 2026-12-11) */
     shown = shown.slice(); put(0, shown[0] ?? ''); put(1, shown[1] ?? ''); b.classList.add('typing');
     await sleep(120);
     if (!(await back(1, t))) return;

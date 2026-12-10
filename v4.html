@@ -717,6 +717,10 @@
   /* (사용자 2026-12-11 '커서 올렸을 때 색이랑 같음, 앞 진한 줄 별로'): 꼬리표에 나오는 줄 = 우리 단추 연보라, 띠 없음 · 올리면 옅은 파랑과 구별 */
   #evw .ev-list li.shown { background: #f0e4ff; box-shadow: none; } #evw .ev-list li.shown:hover { background: #e7d6ff; }
   #evw .ev-list li.on.shown, #evw .ev-list li.on.shown:hover { background: var(--sel, #5C7CFF); box-shadow: none; }
+  /* (사용자 2026-12-11 '주간 일정 오늘처럼 테두리'): 꼬리표에 나오는 줄 = 주간 일정 오늘 칸과 같은 #5C7CFF 2px 안쪽 테두리 + 옅은 파랑. 골랐으면 파랑 바탕 안에 흰 테두리 */
+  #evw .ev-list li.shown, #evw .ev-list li.shown:hover { background: #e9eeff; box-shadow: inset 0 0 0 2px #5C7CFF; }
+  #evw .ev-list li.on.shown, #evw .ev-list li.on.shown:hover { background: var(--sel, #5C7CFF); box-shadow: inset 0 0 0 2px #5C7CFF, inset 0 0 0 3px #fff; }
+  #evw .ev-msg .ev-undo { all: unset; cursor: pointer; color: #2b3a8f; text-decoration: underline; text-underline-offset: 3px; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -6017,7 +6021,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211033039');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211033533');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6239,8 +6243,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     EL.querySelectorAll('li[data-id]').forEach((li, i) => { const r = rows[i]; li.querySelector('b').textContent = r.name + (r.tag ? ' · ' + r.tag : '') + (r.now ? ' · 진행 중' : '') + (r.id === pin ? ' · 띄움' : ''); li.querySelector('i').textContent = r.d + (r.past ? ' · 지남' : ''); li.classList.toggle('shown', r.id === shownId); }); };
   EW.querySelector('[data-erest]').addEventListener('click', async () => { if (!EDEL.length) return;
     try { const u = {}; for (const id of EDEL) u['gev/' + id] = null; await F.update(F.ref(db), u); for (const id of EDEL) delete GEVA[id]; evSync(); evDraw(); emsg('되살렸어요.', true); } catch (_) { emsg('되살리지 못했어요.'); } });
-  EW.querySelector('[data-epast]').addEventListener('click', async () => { if (!EPAST.length || !twice(EW.querySelector('[data-epast]'), `한 번 더 누르면 지난 이벤트 ${EPAST.length}개를 지워요`)) return;
-    try { const B = evBase(), u = {}; for (const id of EPAST) u['gev/' + id] = B.some((e) => e.id === id) ? '{"hide":1}' : null; await F.update(F.ref(db), u); for (const id of EPAST) { if (u['gev/' + id]) GEVA[id] = u['gev/' + id]; else delete GEVA[id]; } if (EPAST.includes(EID)) EID = ''; evSync(); evDraw(); emsg('지난 이벤트를 지웠어요.', true); }
+  EW.querySelector('[data-epast]').addEventListener('click', async () => { if (!EPAST.length) return; const prev = {}; for (const id of EPAST) prev[id] = GEVA[id] ?? null;
+    try { const B = evBase(), u = {}; for (const id of EPAST) u['gev/' + id] = B.some((e) => e.id === id) ? '{"hide":1}' : null; await F.update(F.ref(db), u); for (const id of EPAST) { if (u['gev/' + id]) GEVA[id] = u['gev/' + id]; else delete GEVA[id]; } if (EPAST.includes(EID)) EID = ''; evSync(); evDraw(); evUndo(prev, `지난 이벤트 ${Object.keys(prev).length}개를 지웠어요.`); }
     catch (_) { emsg('지우지 못했어요.'); } });
   const evType = () => { const t = EF.type.value; EF.querySelector('.ev-to').classList.toggle('dis', t !== 'range'); EF.to.disabled = t !== 'range';   /* 칸이 생겼다 사라지면 창 크기가 바뀌어서 (사용자 2026-12-11) 늘 두고 흐리게 */ EF.querySelector('.ev-fromL').textContent = t === 'range' ? '시작 날:' : '날짜:'; };
   const evFill = (id) => { EID = id || ''; let o = id ? evParse(GEVA[id]) : {}; if (id && !o.name) { const e = evBase().find((x) => x.id === id); if (e) o = baseObj(e); }
@@ -6259,17 +6263,20 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     try { await F.set(F.ref(db, 'gev/' + id), s); GEVA[id] = s; evSync(); evFill(id); emsg('저장했어요. 대문 아래 꼬리표에 바로 나와요.', true); }
     catch (err) { emsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } });
   /* (사용자 2026-12-11 '줄마다 단추 이상함'): 줄은 고르기만. 목록 바로 아래 [새 이벤트][지우기], 맨 아래 [꼬리표에 띄우기][저장][닫기] — 모두 고른 이벤트에 */
-  /* 카페 iframe 안에선 confirm() 창이 막혀 늘 '취소' → 지우기가 안 되던 것 (사용자 2026-12-11). 한 번 더 누르면 지움 */
-  const twice = (btn, ask) => { if (btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = btn.dataset.lbl; clearTimeout(btn.__armT); return true; }
-    btn.dataset.lbl = btn.textContent; btn.dataset.arm = 1; btn.textContent = '한 번 더'; emsg(ask); btn.__armT = setTimeout(() => { delete btn.dataset.arm; btn.textContent = btn.dataset.lbl; emsg(''); }, 3000); return false; };
-  const evBtns = () => { const pin = evParse(GEVA._pin).pin || '', has = !!EID; EW.querySelectorAll('[data-arm]').forEach((x) => { delete x.dataset.arm; clearTimeout(x.__armT); x.textContent = x.dataset.lbl; });
+  /* 지우기 = 바로 지움 + 알림 줄의 [되돌리기] (사용자 2026-12-11 '두 번 누르는 거 이상'. 카페 iframe에선 confirm() 창이 막힘) */
+  let EUNDO = null;
+  const evUndo = (prev, text) => { EUNDO = prev; EM.textContent = text + ' '; EM.classList.add('ok'); const u = document.createElement('button'); u.type = 'button'; u.className = 'ev-undo'; u.textContent = '되돌리기'; EM.append(u); };
+  EM.addEventListener('click', async (e) => { if (!e.target.closest('.ev-undo') || !EUNDO) return; const prev = EUNDO, u = {}; EUNDO = null;
+    for (const [k, v] of Object.entries(prev)) u['gev/' + k] = v == null ? null : v;
+    try { await F.update(F.ref(db), u); for (const [k, v] of Object.entries(prev)) { if (v == null) delete GEVA[k]; else GEVA[k] = v; } evSync(); evDraw(); emsg('되돌렸어요.', true); } catch (_) { emsg('되돌리지 못했어요.'); } });
+  const evBtns = () => { const pin = evParse(GEVA._pin).pin || '', has = !!EID;
     EW.querySelector('[data-edel]').disabled = !has; const P = EW.querySelector('[data-epin]'); P.disabled = !has; P.textContent = has && EID === pin ? '자동으로 되돌리기' : '꼬리표에 띄우기'; };
   EL.addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (!li) return; const id = li.dataset.id; evFill(id); emsg(id === 'goods' ? '굿즈 공지 날짜에서 고친 것 · 이번 판매에만' : '', true); });
   EW.querySelector('[data-edel]').addEventListener('click', async () => { const id = EID; if (!id) return; const base = id === 'goods' || evBase().some((x) => x.id === id);
-    if (!twice(EW.querySelector('[data-edel]'), id === 'goods' ? '한 번 더 누르면 이번 굿즈 꼬리표를 지워요 (공지는 그대로)' : '한 번 더 누르면 지워요')) return;
+    const prev = { [id]: GEVA[id] ?? null, _pin: GEVA._pin ?? null };
     try { if (base) { const w = joW(), hv = id === 'goods' ? JSON.stringify({ hide: 1, sale: ((w && w.__evGoods) || {}).start || '' }) : '{"hide":1}'; await F.set(F.ref(db, 'gev/' + id), hv); GEVA[id] = hv; } else { await F.remove(F.ref(db, 'gev/' + id)); delete GEVA[id]; }
       if ((evParse(GEVA._pin).pin || '') === id) { await F.remove(F.ref(db, 'gev/_pin')); delete GEVA._pin; }
-      evSync(); evFill(''); emsg('지웠어요.', true); } catch (_) { emsg('지우지 못했어요.'); } });
+      evSync(); evFill(''); evUndo(prev, id === 'goods' ? '이번 굿즈 꼬리표를 지웠어요.' : '지웠어요.'); } catch (_) { emsg('지우지 못했어요.'); } });
   EW.querySelector('[data-epin]').addEventListener('click', async () => { const id = EID; if (!id) return; const on = (evParse(GEVA._pin).pin || '') !== id;
     try { if (on) { const v = JSON.stringify({ pin: id }); await F.set(F.ref(db, 'gev/_pin'), v); GEVA._pin = v; } else { await F.remove(F.ref(db, 'gev/_pin')); delete GEVA._pin; }
       evSync(); evDraw(); emsg(on ? '꼬리표에 이 이벤트를 띄웠어요.' : '꼬리표를 다시 자동으로 골라요.', true); } catch (_) { emsg('바꾸지 못했어요.'); } });
