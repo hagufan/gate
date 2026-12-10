@@ -43,7 +43,7 @@
   const same = (o, gd) => !o.sale || o.sale === gd.start;
   window.__gevGoodsOk = (gd) => { const o = G.goods; return !(o && o.hide && same(o, gd)); };
   window.__gevPin = () => (G._pin && G._pin.pin) || '';
-  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet };
+  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, tag: o.tag };
     if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.type === 'on' || o.type === 'md') x.to = x.from; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return x; };
   window.__gevSet = (m) => { G = parse(m); try { localStorage.setItem('hagu-gev', JSON.stringify(G)); } catch (_) {} try { window.__gateRender && window.__gateRender(); } catch (_) {} };
   fetch(DB + 'gev.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const n = parse(m && typeof m === 'object' ? m : {}); if (JSON.stringify(n) !== JSON.stringify(G)) window.__gevSet(m || {}); }).catch(() => {});
@@ -2555,7 +2555,7 @@ function renderBubble(S, evs, sky, g) {
 }
 function evAll() { const G = (window.__GEV && window.__GEV()) || {}, out = [];
   /* 관리자가 고친 기본 이벤트도 고친 내용으로 (전엔 숨김만 먹었음), pet = 쭈랭이 말 (사용자 2026-12-11) */
-  const mk = (id, o) => { const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, link: o.link, pre: o.pre, countdown: !!o.countdown };
+  const mk = (id, o) => { const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, tag: o.tag, link: o.link, pre: o.pre, countdown: !!o.countdown };
     if (o.type === 'range' && o.from) { e.from = o.from; e.to = o.to || o.from; } else if (o.type === 'md' && (o.md || o.from)) e.md = o.md || o.from.slice(5); else if (o.from) e.on = o.from; else return null; return e; };
   for (const e of EVENTS) { const o = G[e.id]; if (o && o.hide) continue; const x = o && o.name ? mk(e.id, o) : null; out.push(x ? { ...e, from: undefined, to: undefined, on: undefined, md: undefined, ...x } : e); }
   for (const [id, o] of Object.entries(G)) { if (!o || o.hide || !o.name || EVENTS.some((e) => e.id === id)) continue; const e = mk(id, o); if (e) out.push(e); }
@@ -2589,6 +2589,7 @@ function renderEvent(evs, g, now) {
     badge = left(); text = '새해까지';
     tickNewYear = setInterval(() => { const b = el.querySelector('b'); if (b) b.textContent = left(); }, 1000);
   } else { badge = `D-${e.dday}`; text = esc(e.name); }
+  if (e.tag && text !== '새해까지') text = esc(String(e.tag)).replace(/\{끝날\}/g, pd(e.to));   /* 꼬리표 글 직접 (사용자 2026-12-11 '이름이랑 내용 따로') */
   const href = e.page ? '#' + e.page : eventPost(e, g);
   el.__e = e; el.hidden = false; el.dataset.page = e.page || '';
   if (href) { el.href = href; if (e.page) el.removeAttribute('target'); else el.target = /^https?:\/\/(m\.)?cafe\.naver\.com/.test(href) ? '_top' : '_blank'; } else { el.removeAttribute('href'); el.removeAttribute('target'); }
