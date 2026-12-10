@@ -3116,11 +3116,11 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const al = (s) => { const m = /,\s*([\d.]+)\s*\)/.exec(s || ''); return m ? +m[1] : (/rgb\(/.test(s || '') ? 1 : 0); };
     const step = (t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; const s = t / 1000;
       const base = al(getComputedStyle(ic).getPropertyValue('--st-glow'));
-      const tg = hot ? .88 + .12 * Math.cos((s - s0) * 2 * Math.PI / 2.8) : base;   /* 올려 둔 동안 2.8초마다 (사용자 '1.8초 빠름', '3.2초 아주 약간 느림') 밝아졌다 줄었다 반복 (사용자 2026-12-11 '서서히 밝아졌다 서서히 원래대로 반복') */   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
+      const tg = hot ? .86 + .1 * Math.cos((s - s0) * 2 * Math.PI / 3) : base;   /* 올려 둔 동안 3초마다, 세기 조금 낮춤 (사용자 '1.8초 빠름', '3.2초 약간 느림', '2.8초 아주 약간 빠름·세기 조금 낮게') 밝아졌다 줄었다 반복 (사용자 2026-12-11 '서서히 밝아졌다 서서히 원래대로 반복') */   /* 호버 = 평소(.75)보다 확실히 밝게 (사용자 2026-12-11 '밝기 차이가 없는 것 같음') */
       const a = 1 - Math.exp(-dt / .2);   /* 약 0.5초에 밝아짐 (사용자 '이번엔 너무 느림') */ u += (tg - u) * a; v += (u - v) * a;
       const k = Math.max(0, Math.min(1, (v - LO) / (1 - LO)));
-      pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 7 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 ${(3 + 3 * k).toFixed(2)}px rgba(255,226,204,${(.95 * k).toFixed(3)}))`, 'important');
-      ic.style.setProperty('--st-in', (1 + .3 * k).toFixed(3)); ic.style.setProperty('--st-sat', (1 + .12 * k).toFixed(3)); ic.style.setProperty('--st-ta', (.95 * k).toFixed(3));   /* 판 안쪽도 같이 (B님 호버 brightness 1.18) */
+      pl.style.setProperty('filter', `drop-shadow(0 0 ${(10 + 5 * k).toFixed(2)}px rgba(255,110,90,${v.toFixed(3)})) drop-shadow(0 0 ${(3 + 2 * k).toFixed(2)}px rgba(255,226,204,${(.8 * k).toFixed(3)}))`, 'important');
+      ic.style.setProperty('--st-in', (1 + .22 * k).toFixed(3)); ic.style.setProperty('--st-sat', (1 + .12 * k).toFixed(3)); ic.style.setProperty('--st-ta', (.75 * k).toFixed(3));   /* 판 안쪽도 같이 (B님 호버 brightness 1.18) */
       if (!hot && Math.abs(v - base) < .004 && Math.abs(u - base) < .004) { pl.style.removeProperty('filter'); ic.style.removeProperty('--st-in'); ic.style.removeProperty('--st-sat'); ic.style.removeProperty('--st-ta'); raf = 0; return; } raf = requestAnimationFrame(step); };
     const kick = () => { hot = over && ok && ic.dataset.s === 'on'; if (hot && !raf) { v = u = LO; last = performance.now(); s0 = last / 1000; raf = requestAnimationFrame(step); } };
     new MutationObserver(() => { ok = false; clearTimeout(okT); if (ic.dataset.s === 'on') okT = setTimeout(() => { ok = true; kick(); }, 400); kick(); }).observe(ic, { attributes: true, attributeFilter: ['data-s'] });
