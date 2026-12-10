@@ -1775,6 +1775,7 @@ html.nodata .wkbox{display:none !important}
 .links .snow-cal{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAl0lEQVR4nO3TTQ6CMBBA4Rk3chO9Ax5/vIPeRFclTSAZw++YlHbxvhUJZfqgQQT/0egDKaU0G6IannOERkNCw3U9Os/eeyktERWxFai1oo4EXmqHbe2tSzef76+U1t+uu1/wJ26Kety7In+fl/ec9vOhsyPOC+31OfVYze2Xr73VhbWYC5QW2RgorbIGThEAAAAAAACQcwz+WmXqFblovQAAAABJRU5ErkJggg==)}
 
 </style>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js" crossorigin>   <!-- 일정 수정 받는 Firebase를 일찍 받아 둠 -->
 </head>
 <body>
 
@@ -3344,19 +3345,33 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       if (o.off) { x.off = true; x.title = '휴방'; x.time = null; x.tags = []; } else { x.off = false; if (o.title) x.title = o.title; if (o.time) x.time = o.time; if (Array.isArray(o.tags)) x.tags = o.tags; } }
     if (o.off) delete g.dayPlan[d]; else if (o.title) g.dayPlan[d] = o.title; }
   return g; };
-(async () => { try { const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  const [A, B] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')]);
-  const db = B.getDatabase(A.initializeApp({ databaseURL: 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'hagu-omok' }, 'sched'));
+(() => { const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   /* img === 'up:<id>' = 관리자가 컴퓨터에서 올린 그림 → simg/<id> 에 따로 있음, 쓰는 것만 한 번 받아 옴 (사용자 2026-12-09) */
   const UP = {}, draw = () => { window.__gateRender && window.__gateRender(); };
-  B.onValue(B.ref(db, 'sched'), (s) => { const v = s.val() || {}; window.__SOV = v;
+  let B = null, db = null;
+  /* 받은 원본(RAW)은 그대로 두고 복사본을 풀어 씀 → 관리자 창이 저장 버튼을 누르는 순간 미리 넣는 것(__sovLocal)과 서버에서 오는 것이 같은 길로 감.
+     서버를 한 바퀴 돌아오는 시간 없이 관리자 화면의 대문(위 상태 칸·일정 탭)에 바로 반영. 저장이 실패하면 관리자 창이 원래 값으로 되돌림 */
+  let RAW = {}; const cp = (x) => JSON.parse(JSON.stringify(x));
+  /* 새로고침해도 하트(그림 못 찾음)로 기다리지 않게: 마지막으로 받은 일정 수정(hagu-sov)과 쓰던 올린 그림(hagu-simg, 2MB까지)을 이 브라우저에 두고 바로 그림. 서버 값이 오면 바꿔 씀 */
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} return null; };
+  const keep = () => { LS('hagu-sov', RAW); const ids = new Set(); for (const o of Object.values(RAW)) for (const x of (o && (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : [])) || []) if (/^up:/.test(x)) ids.add(x.slice(3));
+    const c = {}; let n = 0; for (const id of ids) if (UP[id] && (n += UP[id].length) < 2e6) c[id] = UP[id]; LS('hagu-simg', c); };
+  Object.assign(UP, LS('hagu-simg') || {});
+  const ingest = (v) => { window.__SOV = v;
     /* 그림 여러 장 (사용자 2026-12-09): imgs = [..] (예전 img 하나도 읽음). 'up:<id>' 는 받아 와서 바꿔 끼움. img = 1번(일정 카드 대표) */
     for (const k of Object.keys(v)) { const o = v[k]; if (!o) continue; const L = Array.isArray(o.imgs) ? o.imgs.slice() : o.img ? [o.img] : [];
       const FT = Array.isArray(o.fits) ? o.fits.slice() : [];   /* fits[k] = k번 그림 보이는 모양 {x,y,z} (사용자 2026-12-09 '보이는 영역 조절') */
       const res = () => { const P = L.map((x, i) => [/^up:/.test(x) ? UP[x.slice(3)] || '' : x, FT[i]]).filter((q) => q[0]); o.imgs = P.map((q) => q[0]); o.fits = P.map((q) => (q[1] && typeof q[1] === 'object' ? q[1] : 0)); o.img = o.imgs[0] || ''; }; res();
       for (const x of L) { if (!/^up:/.test(x)) continue; const id = x.slice(3); if (id in UP) continue; UP[id] = '';
-        B.get(B.ref(db, 'simg/' + id)).then((y) => { UP[id] = y.val() || ''; if (window.__SOV[k] === o) { res(); draw(); } }).catch(() => {}); } }
-    draw(); }); } catch (_) {} })();
+        if (!B) { delete UP[id]; continue; } B.get(B.ref(db, 'simg/' + id)).then((y) => { UP[id] = y.val() || ''; keep(); if (window.__SOV[k] === o) { res(); draw(); } }).catch(() => {}); } }
+    draw(); };
+  { const c = LS('hagu-sov'); if (c && typeof c === 'object') { RAW = c; ingest(cp(RAW)); } }
+  window.__sovLocal = (d, o) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; RAW = { ...RAW }; if (o) RAW[d] = cp(o); else delete RAW[d]; ingest(cp(RAW)); };
+  (async () => { try {
+  const [A, B0] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')]);
+  B = B0; db = B.getDatabase(A.initializeApp({ databaseURL: 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'hagu-omok' }, 'sched'));
+  B.onValue(B.ref(db, 'sched'), (s) => { RAW = s.val() || {}; ingest(cp(RAW)); keep(); }); } catch (_) {} })();
+})();
 </script>
 </body>
 </html>
