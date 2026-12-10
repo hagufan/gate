@@ -5887,7 +5887,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210213036');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210213429');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6070,8 +6070,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const geo = (f, br) => { const ir = NAT.w / NAT.h, W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir, x0 = W / 2 + f.tx / 100 * W - f.z * iw / 2, y0 = H / 2 + f.ty / 100 * H - f.z * ih / 2;
     return { W, H, iw, ih, u0: -x0 / (f.z * iw), u1: (W - x0) / (f.z * iw), v0: -y0 / (f.z * ih), v1: (H - y0) / (f.z * ih) }; };
   /* 틀은 그림 안에서만 (#3): 크기 z에서 움직일 수 있는 범위 = ±(z × 그림 너비 − 칸 너비) / (2 × 칸 너비) × 100. 세로도 같음 */
-  const fitIn = (f, br) => { if (!NAT || !f) return f; const g = geo({ tx: 0, ty: 0, z: f.z }, br), ex = Math.max(0, (f.z * g.iw - g.W) / (2 * g.W) * 100), ey = Math.max(0, (f.z * g.ih - g.H) / (2 * g.H) * 100), c = (v, e) => Math.max(-e, Math.min(e, v));
-    return { ...f, tx: c(r1(f.tx), ex), ty: c(r1(f.ty), ey) }; };
+  const fitIn = (f, br, sR) => { if (!NAT || !f) return f; const g = geo({ tx: 0, ty: 0, z: f.z }, br), ex = Math.max(0, (f.z * g.iw - g.W) / (2 * g.W) * 100), ey = Math.max(0, (f.z * g.ih - g.H) / (2 * g.H) * 100), c = (v, e) => Math.max(-e, Math.min(e, v));
+    return { ...f, tx: Math.max(-ex, Math.min(ex + (sR ? 40 : 0), r1(f.tx))), ty: c(r1(f.ty), ey) }; };
   /* 똑같이 맞추기 = 그라데이션이 시작되는 줄(일정 카드 그림칸 0%, 위 상태 칸 40%)에 원본의 같은 곳이 오고, 위아래로 보이는 범위도 같게.
      (사용자 2026-12-09 '그라데이션 시작되는 영역을 기준으로') */
   const GS = { c: 0, s: 0.4 };
@@ -6079,7 +6079,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const ir = NAT.w / NAT.h, br = brOf('s'), W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir;
     const z = zc(H / (ih * vh)), sw = W / (z * iw), u0 = us - sw * GS.s;
     return fitIn({ tx: r1((W / 2 - z * iw / 2 - (-u0 * z * iw)) / W * -100), ty: r1(z * ih * (0.5 - vc) / H * 100), z }, br); };
-  const sOf = (f) => (f && f.sep ? f.s : derive(f || D0)) || D0;
+  const defS = () => { const w = joW(), L = w && w.__sovImg && w.__sovImg(fv), p = String((L && L.pos) || ''); return { tx: /px$/.test(p) ? r1(parseFloat(p) / 334 * 100) : 0, ty: 0, z: 1 }; };
+  const sOf = (f) => (f ? (f.sep ? f.s : derive(f)) : defS()) || D0;
   const part = () => tgt === 's' ? sOf(ff) : (ff || D0);
   /* 원본 그림 통째를 칸 가득(덮기) 크기로 놓고 옮김 — 칸 크기로 먼저 자른 뒤 옮기면 넘친 부분이 잘려 나감 (사용자 2026-12-09 'O 바로 앞에서 끊김') */
   const paint = (I, f, box) => { I.style.backgroundImage = `url("${srcOf(fv)}")`; const bw = box.clientWidth, bh = box.clientHeight;
@@ -6099,7 +6100,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const L = !FIT[fv] && lastFit(fv); FW.querySelector('.fw-last').textContent = L ? `${L.d.slice(5).replace('-', '.')}에 맞춘 모양을 그대로 쓰고 있어요` : '';
     FT.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === fv)); frameDraw(); };
   /* 지금 고르는 쪽(틀)만 바꿈. 똑같이 맞추기면 상태 칸은 따라옴 */
-  const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z) }, brOf(tgt));   /* 가로만·세로만 잠금 · 그림 안에서만 */
+  const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z) }, brOf(tgt), tgt === 's' && !!(ff && ff.sep));   /* 가로만·세로만 잠금 · 그림 안에서만 */
     if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { ff = { ...(ff || {}), ...n }; if (!ff.sep) ff.s = derive(ff); }
     if (NAT) ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; FIT[fv] = ff; fitDraw(); };
   const fitPick = (v) => { fv = v; const f = fitOf(v); ff = f ? JSON.parse(JSON.stringify(f)) : null; NAT = null;
