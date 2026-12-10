@@ -2009,6 +2009,9 @@ html.nodata .wkbox{display:none !important}
 #bubble{min-height:0 !important}   /* 글이 2줄인데도 3줄 높이로 비어 있던 것 (사용자 2026-12-11 '3줄도 아닌데 밑에 칸이 늘어남'): 높이는 글 줄 수대로. 치는 동안엔 안 친 글도 숨긴 칸으로 자리를 잡아 높이가 안 바뀜 */
 .pxd{display:inline-block;width:3px;height:3px;overflow:hidden;color:transparent !important;-webkit-text-fill-color:transparent;text-indent:9px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235c6fc8' d='M1 0h1v3h-1zM0 1h3v1h-3z'/%3E%3C/svg%3E") no-repeat}   /* 가운뎃점 = 카테고리·시간 사이와 같은 3px 도트 점 (사용자 2026-12-11) */
 .week li.live,.wkbox #week>li.live{box-shadow:inset 0 0 0 1px #ffb49a !important}   /* LIVE 줄 아래 튀어나온 3px 그림자 없앰 (사용자 2026-12-11 '다른 건 튀어나오게 안 함') */
+/* 방송 시간 자리 고정 + 서서히 (사용자 2026-12-11 '시간 있을 때랑 없을 때랑 자리 고정, 나타날 때 자연스럽게'): 시간은 늘 00:00:00 꼴(56px) → 비어 있을 때도 56px 잡아 둠, 처음 들어올 때 0.5초 동안 나타남 */
+.pl-time #onair-len{display:inline-block;min-width:56px !important;transition:opacity .5s ease-out}
+.pl-time #onair-len:empty{opacity:0}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
