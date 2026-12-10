@@ -886,6 +886,10 @@
   #sayw .sy-msg { margin: 0; min-height: 20px; }
   #sayw .sy-b { justify-content: flex-end; }
   #sayw .sy-list { height: auto; min-height: 300px; }
+  /* 하구 말 칸 번호 + [문장 더하기]를 입력칸 왼쪽 줄에 맞춤 (사용자 2026-12-11 '안 맞음') */
+  #sayw .sy-rows { padding: 0; counter-reset: syn; }
+  #sayw .sy-rows li:not(.sy-add)::before { counter-increment: syn; content: counter(syn) "."; flex: 0 0 18px; text-align: right; color: #5c6fc8; }
+  #sayw .sy-rows li.sy-add { margin-left: 0; padding-left: 22px; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1153,7 +1157,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <ol class="sy-rows"></ol>
         <p class="sy-help"></p>
         <p class="sy-msg" aria-live="polite"></p>
-        <div class="sy-b"><button class="btn" type="button" data-sydef>기본으로 되돌리기</button><button class="btn" type="button" data-sysave>저장</button></div>
+        <div class="sy-b"><button class="btn" type="button" data-sydef>초기화</button><button class="btn" type="button" data-sysave>저장</button></div>
       </div>
     </div>
   </div>
@@ -6235,7 +6239,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211050610');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211050811');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6560,7 +6564,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (I[i + 1]) I[i + 1].focus(); else if (I.length < 8) SYR.querySelector('[data-syadd]').click(); });
   const sySave = async (l) => { if (!user) return; const key = '_say_' + SYC, d = syK(SYC)[3];
     const s = l.length === 1 && l[0] === d ? null : JSON.stringify({ l, h: 1 }); if (s && s.length > 600) return symsg('너무 길어요. 문장을 줄여 주세요.');
-    try { if (s) await F.set(F.ref(db, 'gev/' + key), s); else await F.remove(F.ref(db, 'gev/' + key)); if (s) GEVA[key] = s; else delete GEVA[key]; evSync(); syFill(SYC); symsg(s ? '저장했어요. 대문에 다시 들어오면 나와요.' : '기본 문장으로 돌렸어요.', true); }
+    try { if (s) await F.set(F.ref(db, 'gev/' + key), s); else await F.remove(F.ref(db, 'gev/' + key)); if (s) GEVA[key] = s; else delete GEVA[key]; evSync(); syFill(SYC); symsg(s ? '저장했어요. 대문에 다시 들어오면 나와요.' : '처음 기본 문장으로 초기화했어요.', true); }
     catch (err) { symsg(/permission/i.test(err && (err.code || err.message) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); } };
   SYW.querySelector('[data-sysave]').addEventListener('click', () => { const l = syNow().map((s) => s.trim().slice(0, 60)).filter(Boolean); if (!l.length) return symsg('문장을 하나 이상 넣어 주세요.'); sySave(l); });
   SYW.querySelector('[data-sydef]').addEventListener('click', () => sySave([syK(SYC)[3]]));
