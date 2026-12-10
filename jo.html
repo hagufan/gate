@@ -2007,6 +2007,8 @@ html.nodata .wkbox{display:none !important}
 .bubble p{text-wrap:wrap !important}   /* 치는 도중과 다 친 뒤 줄 나눔이 달라지던 것 (사용자 2026-12-11): B님 text-wrap:balance는 글 전체를 보고 줄 길이를 고르게 맞춰서, 치는 중(안 친 글은 숨긴 칸)과 다 친 뒤에 나누는 자리가 달라짐 → 앞에서부터 채우는 보통 줄바꿈으로 (keep-all 그대로, 낱말 안에서는 안 나눔) */
 .bubble p:last-of-type::after{line-height:0 !important}   /* 끝 커서가 마지막 줄 높이를 키워 아래 칸이 늘던 것 (사용자 2026-12-11) */
 #bubble{min-height:0 !important}   /* 글이 2줄인데도 3줄 높이로 비어 있던 것 (사용자 2026-12-11 '3줄도 아닌데 밑에 칸이 늘어남'): 높이는 글 줄 수대로. 치는 동안엔 안 친 글도 숨긴 칸으로 자리를 잡아 높이가 안 바뀜 */
+.pxd{display:inline-block;width:3px;height:3px;overflow:hidden;color:transparent !important;-webkit-text-fill-color:transparent;text-indent:9px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235c6fc8' d='M1 0h1v3h-1zM0 1h3v1h-3z'/%3E%3C/svg%3E") no-repeat}   /* 가운뎃점 = 카테고리·시간 사이와 같은 3px 도트 점 (사용자 2026-12-11) */
+.week li.live,.wkbox #week>li.live{box-shadow:inset 0 0 0 1px #ffb49a !important}   /* LIVE 줄 아래 튀어나온 3px 그림자 없앰 (사용자 2026-12-11 '다른 건 튀어나오게 안 함') */
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3552,7 +3554,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     run(want);
   });
   // 줄바꿈이 치는 도중 튀지 않게: 아직 안 친(또는 지운) 부분을 투명하게 자리만 남겨 둠 → 줄은 처음부터 완성된 글 기준으로 고정. 커서는 친 글 끝에 (사용자 2026-12-09)
-  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/·/g, '<span class="pxd">·</span>');   /* 가운뎃점 = 3px 도트 점 (사용자 2026-12-11) */
   /* 높이는 친 줄까지만 (사용자 2026-12-11 '미리 줄이 늘어남, 줄바꿈 할 때 늘어나야'): 안 친 글(숨긴 칸)은 줄 나눌 자리만 정하고, 칸 높이는 커서가 있는 줄까지로 자름 → 다음 줄로 넘어갈 때 한 줄씩 늘어남 */
   const fitH = (x, ghost) => { if (!ghost) { x.style.height = ''; return; } const c = x.querySelector('.ncur'); if (!c) { const cs = getComputedStyle(x); x.style.height = (cs.boxSizing === 'border-box' ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : 0) + 'px'; return; }
     x.style.height = ''; const lh = parseFloat(getComputedStyle(x).lineHeight) || 20, top = x.getBoundingClientRect().top, n = Math.floor((c.getBoundingClientRect().top - top) / lh + 0.2) + 1; const cs = getComputedStyle(x), pad = cs.boxSizing === 'border-box' ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : 0; x.style.height = (n * lh + pad) + 'px'; };
@@ -3767,6 +3769,19 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   el.addEventListener('click', () => { const e = el.__e; if (!e || el.dataset.page || el.getAttribute('href')) return;
     const msg = e.active ? (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : (e.hello || `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`;
     try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} }); })();
+</script>
+<script>
+/* 가운뎃점 '·' = 3px 도트 점 (사용자 2026-12-11 '점이 너무 작음, 카테고리·시간 사이 점처럼'): 도트 글꼴의 1px 점 대신 + 모양 3px 점(남보라).
+   글자는 그대로 두고(<span class="pxd">·</span>, 글자는 투명) 그 위에 점을 그림 → 글 내용(textContent)은 안 바뀜.
+   하구.txt는 타자 코드가 직접 감쌈(여기서 건드리면 치던 글이 다시 시작됨) */
+(function pxDot() {
+  const skip = (n) => { const p = n.parentElement; return !p || p.closest('.pxd, #bubble, script, style, textarea, input, svg'); };
+  const wrap = (root) => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.data.includes('·') && !skip(n) ? 1 : 3 }); const L = []; let n; while ((n = tw.nextNode())) L.push(n);
+    L.forEach((n) => { const f = document.createDocumentFragment(); n.data.split('·').forEach((s, i) => { if (i) { const d = document.createElement('span'); d.className = 'pxd'; d.textContent = '·'; f.appendChild(d); } if (s) f.appendChild(document.createTextNode(s)); }); n.replaceWith(f); }); };
+  const mo = new MutationObserver((recs) => { const S = new Set(); recs.forEach((r) => { const x = r.type === 'characterData' ? r.target.parentElement : r.target; if (x && !x.closest('#bubble')) S.add(x); }); S.forEach((x) => x.isConnected && wrap(x)); mo.takeRecords(); });
+  const start = () => { wrap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 </script>
 </body>
 </html>
