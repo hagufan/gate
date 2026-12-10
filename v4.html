@@ -750,6 +750,10 @@
   #fitw .fw-z input[type=range]::-webkit-slider-runnable-track { height: 8px; background: var(--fill), #fff; box-shadow: inset 1px 1px #8fa3e6, inset -1px -1px #e3e9ff, 0 0 0 1px #c9d3f5; }
   #fitw .fw-z input[type=range]::-moz-range-track { height: 8px; background: var(--fill), #fff; box-shadow: inset 1px 1px #8fa3e6, inset -1px -1px #e3e9ff, 0 0 0 1px #c9d3f5; }
   #fitw .fw-z input[type=range]::-webkit-slider-thumb { margin-top: -7px; }
+  /* 그림 이름 줄 = 그림 별명 줄과 같은 모양 */
+  #schedw .sw-sname { display: grid; grid-template-columns: 70px 1fr auto; column-gap: 6px; align-items: center; }
+  #schedw .sw-sname button { min-width: 0; padding: 0 10px; height: 26px; font-size: 13px; }
+  #schedw .sw-sname input:disabled { background: #eef0f8; color: #8a90b8; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -996,6 +1000,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <div class="sw-st"><span>지금 그림:</span><p class="sw-stx" aria-live="polite"></p><button class="btn sw-fitb" type="button" data-fit>그림 보이는 모양</button><button class="btn" type="button" data-auto>자동으로 되돌리기</button></div>
         <div class="sw-find"><span>그림 찾기:</span><input class="sunk" type="search" list="swFindL" placeholder="이름이나 별명 · 예) 마크" autocomplete="off"><button class="btn" type="button" data-showh hidden>숨긴 그림</button><datalist id="swFindL"></datalist></div>
         <div class="sw-pic"><span>그림:</span><input type="hidden" name="pick"><p class="sw-pnote"><span>여러 장 고를 수 있어요</span> · <span>1번이 일정 카드 대표 그림</span> · <span>그림이나 그림 주소를 Ctrl+V로 붙여도 돼요</span> · <span>끌어다 놓아도 돼요</span></p><input class="sw-file" type="file" accept="image/*" hidden><div class="sw-grid sunk" role="listbox" aria-label="그림"></div></div>
+        <div class="sw-sname"><span>그림 이름:</span><input class="sunk" name="sname" maxlength="60" autocomplete="off" disabled><button class="btn" type="button" data-sname disabled>이름 저장</button></div>
         <div class="sw-nick"><span>그림 별명:</span><b class="nk-who" hidden></b><input class="sunk" name="nick" maxlength="300" autocomplete="off" disabled><button class="btn" type="button" data-nick disabled>별명 저장</button></div>
         <div class="sw-b"><p class="sw-msg" aria-live="polite"></p><button class="btn" type="submit">저장</button><button class="btn" type="button" data-reset>원래대로</button></div>
       </form>
@@ -6050,7 +6055,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211040426');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211040844');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6143,10 +6148,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const picks = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
     return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), Object.keys(def).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')) && (k !== 'rest' || SEL.includes('lib:rest')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: NAME[k] || k, src: im('lib:' + k) })),
       [{ v: 'file', t: '내 컴퓨터에서 올리기' }],
-      upAll().map((u, i) => ({ v: 'up:' + u.id, t: '올린 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => ({ v: u, t: '주소 그림 ' + (i + 1), src: u, del: 'url' })),
+      upAll().map((u, i) => ({ v: 'up:' + u.id, t: SNAME[u.id] || '올린 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => ({ v: u, t: '주소 그림 ' + (i + 1), src: u, del: 'url' })),
       upMore ? [{ v: 'more', t: '더 보기' }] : []); };   /* 올린 그림 = 최근 것 먼저, 처음엔 8장만 받고 [더 보기] (#17). 주소 넣기는 뺌, 예전 주소 그림은 그 날에만 보임 (#15) */
   /* 내 컴퓨터 그림 (사용자 2026-12-09): 가로 960px 이하 webp로 줄여 simg/<id> 에 저장 (무료 요금제라 Storage 대신 DB). 올린 그림은 모든 날에서 다시 고를 수 있고 ✕로 지움 */
-  let UPS = [], UPX = {}, UPN = 8, upMore = false, usub = null, HIDE = {}, hsub = null;
+  let SNAME = {}, snsub = null, UPS = [], UPX = {}, UPN = 8, upMore = false, usub = null, HIDE = {}, hsub = null;
   /* 올린 그림 받기 (#17): 최근 UPN장만 구독, [더 보기]마다 8장씩 늘림. 고른 날의 그림이 그 밖에 있으면 그 장만 따로 받음(UPX) */
   const upAll = () => UPS.concat(Object.keys(UPX).filter((id) => !UPS.some((u) => u.id === id)).sort().reverse().map((id) => ({ id, src: UPX[id] })));
   const upSub = () => { if (usub) usub(); usub = F.onValue(F.query(F.ref(db, 'simg'), F.orderByKey(), F.limitToLast(UPN)), (s) => { const v = s.val() || {}; UPS = Object.keys(v).sort().reverse().map((id) => ({ id, src: v[id] })); upMore = UPS.length >= UPN; if (SW.style.display !== 'none') drawGrid(); }); };
@@ -6178,7 +6183,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     catch (_) { smsg('이 그림은 끌어 올 수 없어요.\n그림을 \'이미지 복사\'한 뒤 Ctrl+V 해 주세요.'); } });
   const addFiles = async (all) => { const fs = all.slice(0, MAX); if (!fs.length || upBusy) return; upBusy = true; let ok = 0, bad = 0;
     for (let i = 0; i < fs.length; i++) { smsg(`그림 올리는 중… (${i + 1}/${fs.length})`); let d; try { d = await shrink(fs[i]); } catch (_) { bad++; continue; }
-      const id = 'u' + Date.now().toString(36) + i; try { await F.set(F.ref(db, 'simg/' + id), d); if (!UPS.some((u) => u.id === id)) UPS.unshift({ id, src: d }); if (SEL.length < MAX) SEL = SEL.filter(Boolean).concat('up:' + id); ok++; } catch (_) { bad++; } }
+      const id = 'u' + Date.now().toString(36) + i; try { await F.set(F.ref(db, 'simg/' + id), d); const nm = String(fs[i].name || '').replace(/\.[a-z0-9]{2,5}$/i, '').trim().slice(0, 60); if (nm && !/^(drop|url|image|clipboard)$/i.test(nm)) { try { await F.set(F.ref(db, 'sname/' + id), nm); SNAME[id] = nm; } catch (_) {} } if (!UPS.some((u) => u.id === id)) UPS.unshift({ id, src: d }); if (SEL.length < MAX) SEL = SEL.filter(Boolean).concat('up:' + id); ok++; } catch (_) { bad++; } }
     drawGrid(); GR.scrollTop = 0; smsg(ok ? `${ok}장 올렸어요. [저장]을 누르면 이 날 그림이 돼요.${bad ? ` (${bad}장은 못 올림)` : ''}` : '그림을 올리지 못했어요.', !!ok); upBusy = false; };
   const GR = SW.querySelector('.sw-grid');
   const drawGrid = () => { const P = picks(); if (!SEL.length) SEL = ['']; GR.innerHTML = P.map((p) => `<button type="button" role="option" data-v="${p.v.replace(/"/g, '&quot;')}" class="${p.src ? '' : 'tx'}"${p.src ? ` style="background-image:url('${p.src.replace(/'/g, '%27')}')"` : ''}><span></span>${p.del ? `<b class="x" title="${p.del === 'up' ? '목록에서 빼기 (쓰던 날은 그대로)' : '이 날에서 빼기'}" aria-label="목록에서 빼기">✕</b>` : ''}<em class="no"></em></button>`).join('');
@@ -6206,7 +6211,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const nkShow = () => { const I = SW.querySelector('.sw-nick input'), B = SW.querySelector('[data-nick]'); if (!I) return; const v = nkTarget();
     if (I.dataset.v !== v || document.activeElement !== I) { I.value = v ? GNICK[nkEnc(v)] || '' : ''; I.dataset.v = v; }
     const W = SW.querySelector('.sw-nick .nk-who'), tb = v && GR.querySelector(`[data-v="${CSS.escape(v)}"]`); if (W) { W.textContent = tb ? tb.title : ''; W.title = W.textContent; W.hidden = !tb; }
-    I.disabled = B.disabled = !v; I.placeholder = v ? '예) 쿰쿰, 다이아서버' : '그림을 고르면 달 수 있어요'; I.title = '일정 제목에 이 말이 있으면 자동으로 이 그림이 나와요 (쉼표로 여러 개)'; };
+    snShow(); I.disabled = B.disabled = !v; I.placeholder = v ? '예) 쿰쿰, 다이아서버' : '그림을 고르면 달 수 있어요'; I.title = '일정 제목에 이 말이 있으면 자동으로 이 그림이 나와요 (쉼표로 여러 개)'; };
   const nkSave = async () => { const I = SW.querySelector('.sw-nick input'), v = nkTarget(); if (!v) return;
     const s = I.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 2).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300), k = nkEnc(v);
     try { if (s) await F.set(F.ref(db, 'gnick/' + k), s); else await F.remove(F.ref(db, 'gnick/' + k)); if (s) GNICK[k] = s; else delete GNICK[k]; I.value = s;
@@ -6214,6 +6219,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       stat(); smsg(s ? '별명을 저장했어요. 제목에 이 말이 있는 날은 자동으로 이 그림이에요.' : '별명을 지웠어요.', true); }
     catch (err) { smsg(/permission|PERMISSION/i.test(err && (err.code || err.message) || '') ? '별명 저장 권한이 없어요.' : '별명을 저장하지 못했어요.'); } };
   SW.querySelector('[data-nick]').addEventListener('click', nkSave);
+  /* 그림 이름 줄: 별명 칸과 같은 그림(마지막에 누른 것)에 달림. 올린 그림만 고칠 수 있음 (게임·기본 그림 이름은 정해져 있음) */
+  const snShow = () => { const I = SW.querySelector('.sw-sname input'), B = SW.querySelector('[data-sname]'); if (!I) return; const v = nkTarget(), up = /^up:/.test(v), id = up ? v.slice(3) : '';
+    if (I.dataset.v !== v || document.activeElement !== I) { const tb = v && GR.querySelector(`[data-v="${CSS.escape(v)}"]`); I.value = up ? SNAME[id] || '' : (tb ? tb.title : ''); I.dataset.v = v; }
+    I.disabled = B.disabled = !up; I.placeholder = up ? '예) 쿰쿰 다이아 서버' : v ? '게임 그림 이름은 정해져 있어요' : '올린 그림을 고르면 이름을 정할 수 있어요'; };
+  SW.querySelector('[data-sname]').addEventListener('click', async () => { const I = SW.querySelector('.sw-sname input'), v = nkTarget(); if (!/^up:/.test(v)) return; const id = v.slice(3), s = I.value.trim().slice(0, 60);
+    try { if (s) await F.set(F.ref(db, 'sname/' + id), s); else await F.remove(F.ref(db, 'sname/' + id)); if (s) SNAME[id] = s; else delete SNAME[id]; drawGrid(); smsg(s ? '그림 이름을 저장했어요.' : '그림 이름을 지웠어요.', true); }
+    catch (_) { smsg('그림 이름을 저장하지 못했어요.'); } });
+  SW.querySelector('.sw-sname input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); SW.querySelector('[data-sname]').click(); } });
   SW.querySelector('.sw-nick input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nkSave(); } });
   /* 그림 찾기·숨기기 (사용자 2026-12-10 '그림이 많아지면 혼잡 → 찾기, 자동완성, 삭제·숨기기 알아서'):
      - 찾기 칸: 그림 이름이나 별명 일부만 쳐도 바둑판을 거름. 칸에 이름·별명 자동완성(datalist)
@@ -6471,6 +6484,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   function openSched(from) { try { localStorage.setItem('hagu-admin', '1'); } catch (_) {} SW.querySelector('.sw-who').textContent = '로그온: ' + (idName(user.email) || '관리자');
     if (!unsub) unsub = F.onValue(F.ref(db, 'sched'), (s) => { SOV = s.val() || {}; if (SW.style.display !== 'none') fill(); });
     if (!usub) upSub();
+    if (!snsub) snsub = F.onValue(F.ref(db, 'sname'), (s) => { SNAME = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); }); if (!nsub) nsub = F.onValue(F.ref(db, 'gnick'), (s) => { GNICK = s.val() || {}; nkShow(); nkFind(); }); if (!hsub) hsub = F.onValue(F.ref(db, 'shide'), (s) => { HIDE = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     show(SW, from); fill(); }
 })();
