@@ -862,7 +862,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <label><span>시간:</span><input class="sunk" name="time" placeholder="예) 오후 6시"></label>
         <label><span>태그:</span><input class="sunk" name="tags" placeholder="제목 옆 작은 표시 · 예) 합방, 큔앙"></label>
         <div class="sw-st"><span>지금 그림:</span><p class="sw-stx" aria-live="polite"></p><button class="btn sw-fitb" type="button" data-fit>그림 보이는 모양</button><button class="btn" type="button" data-auto>자동으로 되돌리기</button></div>
-        <div class="sw-pic"><span>그림:</span><input type="hidden" name="pick"><p class="sw-pnote"><span>여러 장 고를 수 있어요</span> · <span>1번이 일정 카드 대표 그림</span> · <span>Ctrl+V로 붙이거나 끌어다 놓아도 돼요</span></p><input class="sw-file" type="file" accept="image/*" hidden><div class="sw-grid sunk" role="listbox" aria-label="그림"></div></div>
+        <div class="sw-pic"><span>그림:</span><input type="hidden" name="pick"><p class="sw-pnote"><span>여러 장 고를 수 있어요</span> · <span>1번이 일정 카드 대표 그림</span> · <span>그림이나 그림 주소를 Ctrl+V로 붙여도 돼요</span> · <span>끌어다 놓아도 돼요</span></p><input class="sw-file" type="file" accept="image/*" hidden><div class="sw-grid sunk" role="listbox" aria-label="그림"></div></div>
         <div class="sw-b"><p class="sw-msg" aria-live="polite"></p><button class="btn" type="submit">저장</button><button class="btn" type="button" data-reset>원래대로</button></div>
       </form>
     </div>
@@ -5887,7 +5887,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210213429');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210213915');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6002,7 +6002,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (SW.style.display === 'none' || SW.style.visibility === 'hidden' || SW.dataset.min || !SW.classList.contains('act')) return;
     const t = e.target && e.target.closest ? e.target : null, ed = t && t.closest('input, textarea, select, [contenteditable=""], [contenteditable=true]');
     if (ed && !SW.contains(ed)) return; if (t && t !== document.body && t !== document.documentElement && !SW.contains(t)) return;
-    const fs = imgFiles(e.clipboardData); if (!fs.length) { if (!ed) smsg('붙인 것에 그림이 없어요.\n그림을 \'이미지 복사\'한 뒤 Ctrl+V 해 주세요.'); return; }
+    const fs = imgFiles(e.clipboardData); if (!fs.length) { const u_ = ((e.clipboardData && e.clipboardData.getData('text')) || '').trim(); if (!ed && /^https?:\/\/\S+$/.test(u_)) { e.preventDefault(); smsg('주소의 그림을 받는 중…', true);
+      fetch(u_).then((r) => r.blob().then((b) => { if (!r.ok || !/^image\//.test(b.type)) throw 0; addFiles([new File([b], 'url', { type: b.type })]); })).catch(() => smsg('이 주소의 그림은 가져올 수 없어요.\n그림을 \'이미지 복사\'한 뒤 Ctrl+V 해 주세요.')); return; }
+      if (!ed) smsg('붙인 것에 그림이 없어요.\n그림을 \'이미지 복사\'한 뒤 Ctrl+V 해 주세요.'); return; }
     e.preventDefault(); addFiles(fs); });
   SW.querySelector('.sw-grid').addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.classList.add('drop'); });
   SW.querySelector('.sw-grid').addEventListener('dragleave', (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drop'); });
@@ -6075,10 +6077,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 똑같이 맞추기 = 그라데이션이 시작되는 줄(일정 카드 그림칸 0%, 위 상태 칸 40%)에 원본의 같은 곳이 오고, 위아래로 보이는 범위도 같게.
      (사용자 2026-12-09 '그라데이션 시작되는 영역을 기준으로') */
   const GS = { c: 0, s: 0.4 };
-  const derive = (c) => { if (!NAT) return (c && c.s) || null; const g = geo(c, brOf('c')), us = g.u0 + (g.u1 - g.u0) * GS.c, vh = g.v1 - g.v0, vc = (g.v0 + g.v1) / 2;
+  const derive0 = (c) => { if (!NAT) return (c && c.s) || null; const g = geo(c, brOf('c')), us = g.u0 + (g.u1 - g.u0) * GS.c, vh = g.v1 - g.v0, vc = (g.v0 + g.v1) / 2;
     const ir = NAT.w / NAT.h, br = brOf('s'), W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir;
     const z = zc(H / (ih * vh)), sw = W / (z * iw), u0 = us - sw * GS.s;
     return fitIn({ tx: r1((W / 2 - z * iw / 2 - (-u0 * z * iw)) / W * -100), ty: r1(z * ih * (0.5 - vc) / H * 100), z }, br); };
+  const derive = (c) => { const d = derive0(c); if (!d || !NAT) return d; const z0 = derive0(D0), off = defS().tx - ((z0 && z0.tx) || 0); return off ? fitIn({ ...d, tx: d.tx + off }, brOf('s'), true) : d; };
   const defS = () => { const w = joW(), L = w && w.__sovImg && w.__sovImg(fv), p = String((L && L.pos) || ''); return { tx: /px$/.test(p) ? r1(parseFloat(p) / 334 * 100) : 0, ty: 0, z: 1 }; };
   const sOf = (f) => (f ? (f.sep ? f.s : derive(f)) : defS()) || D0;
   const part = () => tgt === 's' ? sOf(ff) : (ff || D0);
