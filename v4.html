@@ -6138,11 +6138,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     T.style.display = open || min ? '' : 'none'; T.classList.toggle('on', open); T.classList.toggle('btn', !open); };
   /* 나타나기·최소화 = 바탕화면 창들과 같은 95 날아가기 (제목줄이 뚝뚝 커지며 날아감, 사용자 2026-12-09 '딱 하고 나타나지 말고 자연스럽게') */
   const inFrame = (r) => { const f0 = f.getBoundingClientRect(); return { left: f0.left + r.left, top: f0.top + r.top, width: r.width, height: r.height }; };
-  const target = (b) => { b.__deco && b.__deco(); b.style.visibility = 'hidden'; b.classList.remove('closed', 'min'); const r = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed');   /* 바탕화면 창처럼 제목줄 크기로 날아감 (창 전체로 하면 제목줄이 두꺼워짐) */ b.style.visibility = ''; return r; };
-  const show = (from) => { const b = B(); if (!b) return; const v = document.getElementById('video'); if (v && v.dataset.min && window.restore) restore(v);
+  const target = (b) => { if (!b.__title) deco(); b.__deco && b.__deco();   /* 제목줄 모양이 준비되기 전에 열면 창 전체 크기로 날아왔음 → 먼저 만들어 둠 */ b.style.visibility = 'hidden'; b.classList.remove('closed', 'min'); const r = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed');   /* 바탕화면 창처럼 제목줄 크기로 날아감 (창 전체로 하면 제목줄이 두꺼워짐) */ b.style.visibility = ''; return r; };
+  /* 날아오는 0.2초 동안은 아직 '닫힘'이라 하구·아이콘을 또 누르면 날아오기가 겹쳐 창이 여러 개처럼 보였음 → 날아가는 중(busy)엔 안 받고, 이미 열려 있으면 다시 날리지 않음 */
+  let busy = false;
+  const show = (from) => { const b = B(); if (!b || busy) return; const v = document.getElementById('video'); if (v && v.dataset.min && window.restore) restore(v);
+    if (!b.classList.contains('closed') && !b.classList.contains('min')) return;
     if (!from || !from.width || typeof fly !== 'function' || !N) { b.classList.remove('closed', 'min'); sync(); return; }
-    const to = target(b); fly(N, from, to, () => { b.classList.remove('closed', 'min'); sync(); }); };
-  const hide = () => { const b = B(); if (!b || b.classList.contains('closed')) return; b.__deco && b.__deco(); const from = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed', 'min'); sync();
+    busy = true; const end = () => { busy = false; }, t0 = setTimeout(end, 1500);
+    /* 출발 칸은 늘 제목줄처럼 얇게: 하구 그림이 작게 그려질 때(가로 120 이하)나 바탕화면 아이콘에서는 그 높이 그대로 출발해 뚱뚱한 덩어리로 날아왔음 */
+    { const h = Math.min(from.height, 26), w = Math.max(60, Math.min(from.width, 120)), cx = from.left + from.width / 2, cy = from.top + from.height * (from.height > 60 ? .3 : .5); from = { left: cx - w / 2, top: cy - h / 2, width: w, height: h }; }
+    const to = target(b); fly(N, from, to, () => { b.classList.remove('closed', 'min'); sync(); clearTimeout(t0); end(); }); };
+  const hide = () => { const b = B(); if (!b || busy || b.classList.contains('closed')) return; b.__deco && b.__deco(); const from = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed', 'min'); sync();
     if (typeof fly === 'function' && N && T) fly(N, from, T.getBoundingClientRect()); };
   window.__noteOpen = (r) => { { const b = B(); if (b && b.classList.contains('min') && T && T.style.display !== 'none') return show(T.getBoundingClientRect()); }   /* 최소화돼 있으면 작업 표시줄 단추에서, 닫혀 있으면 하구에게서 (사용자 2026-12-09) */
     if (r && r.width > 120) { const cx = r.left + r.width / 2, cy = r.top + r.height * .3; r = { left: cx - 40, top: cy - 13, width: 80, height: 26 }; } show(r ? inFrame(r) : null); };   /* 하구 그림 전체 말고 얼굴쯤 작은 칸에서 */ window.__noteMin = hide;   /* 조어게인 창 안(하구 누르기·_ 단추)에서 부름 */
