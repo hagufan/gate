@@ -595,6 +595,26 @@
   #schedw .sw-pw label.pw-show { gap: 4px; cursor: pointer; }
   .pw-show input { width: 13px !important; height: 13px !important; margin: 0; }
 
+  /* 일정 관리 창 정리 (사용자 2026-12-10 'UI가 이상함 좀 이쁘게') — 95 대화 상자처럼: 머리 줄 + 홈 선, 왼쪽 목록은 오른쪽 높이만큼, 알림은 단추 줄 안 */
+  #schedw .sw-top { padding: 8px 10px 0; }
+  #schedw .sw-main { align-items: stretch; }
+  #schedw .sw-left { display: flex; flex-direction: column; min-height: 0; }
+  #schedw .sw-lw { flex: 1 1 0; min-height: 200px; }
+  #schedw .sw-lw > .sw-list { position: absolute; inset: 0; height: auto; }
+  #schedw .sw-today { flex: none; }
+  #schedw .sw-form { gap: 7px; }
+  #schedw .sw-head { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 2px 6px; margin-bottom: 2px; border-bottom: 1px solid #8fa3e6; box-shadow: 0 1px #fff; }
+  #schedw .sw-head .sw-day { font: 18px var(--ui-title); color: #1d2350; letter-spacing: .5px; }
+  #schedw .sw-head .sw-chk { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; cursor: pointer; color: #2b3a8f; }
+  #schedw .sw-head .sw-chk input { width: 13px; height: 13px; margin: 0; }
+  #schedw .sw-head .sw-chk:has(input:checked) { background: #5C7CFF; color: #fff; }
+  #schedw .sw-st { grid-template-columns: 76px 1fr auto auto; }
+  #schedw .sw-st button { min-width: 0; padding: 0 10px; height: 26px; font-size: 13px; }
+  #schedw .sw-b { align-items: center; margin-top: 4px; padding-top: 10px; border-top: 1px solid #8fa3e6; box-shadow: inset 0 1px #fff; }
+  #schedw .sw-b .sw-msg { flex: 1; min-width: 0; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  #schedw { width: 740px; } #schedw .sw-main { grid-template-columns: 220px minmax(0, 1fr); } #schedw .sw-form, #schedw .sw-st p { min-width: 0; }
+  #schedw .sw-b .sw-msg { white-space: normal; line-height: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
+
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
 </style>
@@ -833,15 +853,13 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
         <div class="sw-lw"><div class="sw-list sunk" role="listbox" aria-label="날짜"></div><div class="sw-cal sunk" hidden></div></div>
         <button class="btn sw-today" type="button" data-wk="0">이번 주</button></div>
       <form class="sw-form">
-        <p class="sw-day"></p>
-        <label class="sw-chk"><input type="checkbox" name="off"> 휴방</label>
+        <div class="sw-head"><p class="sw-day"></p><label class="sw-chk"><input type="checkbox" name="off"> 휴방</label></div>
         <label><span>제목:</span><input class="sunk" name="title" placeholder="예) 마크 서버 참가 (w.조목유비)"></label>
         <label><span>시간:</span><input class="sunk" name="time" placeholder="예) 오후 6시"></label>
         <label><span>태그:</span><input class="sunk" name="tags" placeholder="제목 옆 작은 표시 · 예) 합방, 큔앙"></label>
-        <div class="sw-st"><span>지금 그림:</span><p class="sw-stx" aria-live="polite"></p><button class="btn" type="button" data-auto>자동으로 되돌리기</button></div>
+        <div class="sw-st"><span>지금 그림:</span><p class="sw-stx" aria-live="polite"></p><button class="btn sw-fitb" type="button" data-fit>그림 보이는 모양</button><button class="btn" type="button" data-auto>자동으로 되돌리기</button></div>
         <div class="sw-pic"><span>그림:</span><input type="hidden" name="pick"><p class="sw-pnote">여러 장 고를 수 있어요 · 1번이 일정 카드 대표 그림 · 그림을 Ctrl+V로 붙이거나 끌어다 놓아도 돼요</p><input class="sw-file" type="file" accept="image/*" hidden><div class="sw-grid sunk" role="listbox" aria-label="그림"></div></div>
-        <div class="sw-b"><button class="btn sw-fitb" type="button" data-fit>그림 보이는 모양</button><button class="btn" type="submit">저장</button><button class="btn" type="button" data-reset>원래대로</button></div>
-        <p class="sw-msg" aria-live="polite"></p>
+        <div class="sw-b"><p class="sw-msg" aria-live="polite"></p><button class="btn" type="submit">저장</button><button class="btn" type="button" data-reset>원래대로</button></div>
       </form>
     </div>
   </div>
@@ -3486,13 +3504,14 @@ let noT; $('donCancel').addEventListener('click', e => {
       const e = Math.min(b.t1 + b.t2, t - b.t), u = e / (b.t1 + b.t2);
       // 사용자 2026-12-05 '공중에서 창을 끄니까 수직으로 떨어짐': 뛰어가던 창이 닫히거나 최소화되면, 그 순간의 속도(가로·세로) 그대로 이어서 떨어짐 (전엔 없는 창 자리까지 날아가 멈췄다가 뚝)
       const tw = b.surfId && b.surfId !== 'tb' && b.surfId !== 'home' ? document.getElementById(b.surfId) : null;
-      if (b.surfId && b.surfId !== 'tb' && b.surfId !== 'home' && (!tw || tw.style.display === 'none') && !b.bin) {   // 사진 창은 닫으면 아예 지워짐(!tw)
+      if (b.surfId && b.surfId !== 'tb' && b.surfId !== 'home' && !/^jo-/.test(b.surfId) && (!tw || tw.style.display === 'none') && !b.bin) {   // 사진 창은 닫으면 아예 지워짐(!tw)
         const T_ = b.t1 + b.t2, vx = b.tRim ? 0 : (b.tx - b.x0) / T_, vy = b.G * (e - b.t1);   // px/ms
         fall(vx * 16.7); pet.act.vy = vy * 16.7; draw(); raf = requestAnimationFrame(tick); return;
       }
       // 휴지통: 사용자 2026-12-05 '쏙 들어가는 게 아니라 옆으로 사선으로 삐져나가며 들어감' → 가로는 입구에 닿는 순간 딱 통 한가운데에서 멈추게 점점 줄이고(휘어 들어감), 그 뒤로는 곧게 쏙
       pet.x = b.tRim ? b.x0 + (b.tx - b.x0) * (1 - (1 - Math.min(1, e / b.tRim)) ** 1.6) : b.x0 + (b.tx - b.x0) * u;
-      pet.y = b.peak + .5 * b.G * (e - b.t1) ** 2;                     // 꼭대기에서 위아래로 중력 포물선
+      pet.y = b.peak + .5 * b.G * (e - b.t1) ** 2;
+      if (b.surfId && b.surfId !== 'tb' && b.surfId !== 'home' && !b.bin && b.hitB == null && b.rimY == null) { const s_ = surfById(b.surfId); if (s_) pet.y += (s_.y - b.ty) * u; }   /* 나는 동안 발판이 움직이면 착지점도 따라감 (사용자 2026-12-10) */                     // 꼭대기에서 위아래로 중력 포물선
       pet.f = b.s + (e < b.t1 ? 9 + Math.min(8, Math.floor(e / b.t1 * 9)) : 18 + Math.min(8, Math.floor((e - b.t1) / b.t2 * 9)));   // 오를 땐 늘어나는 칸, 내릴 땐 내려오는 칸
       if (b.bin && !pet.inPic && e > b.t1 && pet.y >= b.rimY && binGeo()) enterBin();   // 입구를 지나는 순간부터 통 그림 사이에 그림
       if (b.bin) {                                                      // 휴지통으로 뛰어들 때: 날면서 구멍 크기로 작아지고, 빠를수록 길쭉, 내려오며 입구에 맞춰 살짝 홀쭉 (도트 칸 위에 변형)
@@ -5861,7 +5880,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210200136');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1210201136');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6094,7 +6113,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const c = d && d.querySelector('.tday'), cg = c && c.querySelector('.gimg'), C = rd(c, cg); { const a = c && c.getBoundingClientRect(); if (a && a.width) { C.r = a.height / a.width; C.gw = Math.min(1, a.height * 16 / 9 / a.width); } }   /* 그림 칸 = 카드 높이의 16:9, 오른쪽 붙음. 그 날 카드가 휴방 아이콘이면 칸 크기가 달라서 재지 않고 계산 */
     const _u = 0, s = d && d.querySelector('.grp'), S = rd(s, s && s.querySelector(':scope > .gimg'));
     FC.style.height = Math.round(FC.clientWidth * (C.r || 0.38)) + 'px'; PV.style.width = (C.r ? C.gw : 0.62) * 100 + '%'; PV.style.maskImage = PV.style.webkitMaskImage = MK.c = 'linear-gradient(90deg,rgba(0,0,0,0.000) 0%,rgba(0,0,0,0.028) 7%,rgba(0,0,0,0.104) 14%,rgba(0,0,0,0.216) 21%,rgba(0,0,0,0.352) 28%,rgba(0,0,0,0.500) 35%,rgba(0,0,0,0.648) 42%,rgba(0,0,0,0.784) 49%,rgba(0,0,0,0.896) 56%,rgba(0,0,0,0.972) 63%,rgba(0,0,0,1.000) 70%,#000 70%)';
-    SC.style.height = Math.round(SC.clientWidth * (S.r || 0.75)) + 'px'; SV.style.maskImage = SV.style.webkitMaskImage = MK.s = 'linear-gradient(90deg,rgba(0,0,0,0.000) 40.0%,rgba(0,0,0,0.003) 44.3%,rgba(0,0,0,0.023) 48.6%,rgba(0,0,0,0.069) 52.9%,rgba(0,0,0,0.145) 57.1%,rgba(0,0,0,0.246) 61.4%,rgba(0,0,0,0.368) 65.7%,rgba(0,0,0,0.500) 70.0%,rgba(0,0,0,0.632) 74.3%,rgba(0,0,0,0.754) 78.6%,rgba(0,0,0,0.855) 82.9%,rgba(0,0,0,0.931) 87.1%,rgba(0,0,0,0.977) 91.4%,rgba(0,0,0,0.997) 95.7%,rgba(0,0,0,1.000) 100.0%)';   /* 흐림 = 칸에 고정된 층, 원본 그림은 그 밑에서 움직임 (대문 skin95.css와 같은 값) */
+    SC.style.height = Math.round(SC.clientWidth * (S.r || 194 / 334)) + 'px'; SV.style.maskImage = SV.style.webkitMaskImage = MK.s = 'linear-gradient(90deg,rgba(0,0,0,0.000) 40.0%,rgba(0,0,0,0.003) 44.3%,rgba(0,0,0,0.023) 48.6%,rgba(0,0,0,0.069) 52.9%,rgba(0,0,0,0.145) 57.1%,rgba(0,0,0,0.246) 61.4%,rgba(0,0,0,0.368) 65.7%,rgba(0,0,0,0.500) 70.0%,rgba(0,0,0,0.632) 74.3%,rgba(0,0,0,0.754) 78.6%,rgba(0,0,0,0.855) 82.9%,rgba(0,0,0,0.931) 87.1%,rgba(0,0,0,0.977) 91.4%,rgba(0,0,0,0.997) 95.7%,rgba(0,0,0,1.000) 100.0%)';   /* 흐림 = 칸에 고정된 층, 원본 그림은 그 밑에서 움직임 (대문 skin95.css와 같은 값) */
     FW.querySelector('.fw-txt b').textContent = FW.querySelector('.fw-stxt b').textContent = SF.title.value || '제목'; };
   SW.querySelector('[data-fit]').addEventListener('click', () => { const L = SEL.filter(Boolean); if (!L.length) { smsg('먼저 그림을 골라 주세요. (자동은 맞출 수 없어요)'); return; }
     keep = JSON.parse(JSON.stringify(FIT)); tgt = 'c'; FT.innerHTML = L.map((v, k) => `<button type="button" role="tab" data-v="${v.replace(/"/g, '&quot;')}" style="background-image:url('${srcOf(v).replace(/'/g, '%27')}')"><b>${k + 1}</b></button>`).join('');
