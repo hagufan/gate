@@ -786,6 +786,16 @@
   #schedw .sw-sname, #schedw .sw-nick { display: none !important; }
   /* 일정 관리 버튼 크기 통일 (사용자 2026-12-11 '버튼 크기가 제각각'): 글자 단추는 모두 높이 28 · 14px · 좌우 12 · 최소 72 */
   #schedw button.btn:not(.cb):not(.x):not(.sw-today):not(.sw-wk *):not(.sw-cal *), #picw button.btn:not(.cb) { min-width: 72px; height: 28px; padding: 0 12px; font-size: 14px; }
+  /* 그림 관리 설명: 의미 단위로 줄바꿈 (사용자 2026-12-11) */
+  #picw p { word-break: keep-all; } #picw .pc-help { line-height: 1.45; }
+  /* 스크롤바 = jo와 같은 95 스크롤바, v4 모든 창 (사용자 2026-12-11 '스크롤바도 우리 95 버전, 나머지 다') */
+  ::-webkit-scrollbar{width:16px}
+  ::-webkit-scrollbar-track{background:repeating-conic-gradient(#eef2ff 0 25%,#c9d3f5 0 50%) 0 0/2px 2px}
+  ::-webkit-scrollbar-thumb{background:#eef2ff;box-shadow:inset -1px -1px #1d2350,inset 1px 1px #fff,inset -2px -2px #8fa3e6}
+  ::-webkit-scrollbar-button:single-button{display:block;height:16px;background:#eef2ff no-repeat center/8px 4px;box-shadow:inset -1px -1px #1d2350,inset 1px 1px #fff,inset -2px -2px #8fa3e6}
+  ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2350' d='M3 0h2v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E")}
+  ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%231d2350' d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E")}
+  ::-webkit-scrollbar-corner{background:#eef2ff}
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1044,13 +1054,13 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
     <div class="pc-body">
       <div class="pc-left"><input class="sunk pc-q" type="search" list="pcL" placeholder="이름이나 별명으로 찾기" autocomplete="off"><datalist id="pcL"></datalist><ul class="pc-list sunk"></ul></div>
       <div class="pc-right">
-        <p class="pc-empty">왼쪽에서 그림을 하나 고르면 여기서 이름과 별명을 고칠 수 있어요</p>
+        <p class="pc-empty">왼쪽에서 그림을 하나 고르면<br>여기서 이름과 별명을 고칠 수 있어요</p>
         <div class="pc-detail" hidden>
           <div class="pc-big sunk"></div>
           <p class="pc-kind"></p>
           <label class="pc-row"><span>이름:</span><input class="sunk" name="pcname" maxlength="60" autocomplete="off" placeholder="비우고 저장하면 원래 이름으로"><button class="btn" type="button" data-pcname>이름 저장</button></label>
           <label class="pc-row"><span>별명:</span><input class="sunk" name="pcnick" maxlength="300" autocomplete="off" placeholder="예) 쿰쿰, 다이아서버"><button class="btn" type="button" data-pcnick>별명 저장</button></label>
-          <p class="pc-help">별명 = 일정 제목에 이 말이 있으면 자동으로 이 그림 (쉼표로 여러 개)</p>
+          <p class="pc-help">일정 제목에 별명이 있으면 자동으로 이 그림<br>쉼표로 여러 개 쓸 수 있어요</p>
           <p class="pc-used"></p>
           <div class="pc-b"><p class="pc-msg" aria-live="polite"></p><button class="btn" type="button" data-pchide>숨기기</button></div>
         </div>
@@ -6106,7 +6116,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211042021');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211042239');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6428,10 +6438,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   PCW.querySelector('[data-pcnick]').addEventListener('click', async () => { if (!PID) return; const K = PCW.querySelector('[name=pcnick]'), k = nkEnc(PID);
     const s = K.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 2).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300);
     try { if (s) await F.set(F.ref(db, 'gnick/' + k), s); else await F.remove(F.ref(db, 'gnick/' + k)); if (s) GNICK[k] = s; else delete GNICK[k]; K.value = s;
-      const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {} stat(); pcDraw(); pmsg(s ? '별명을 저장했어요. 제목에 이 말이 있는 날은 자동으로 이 그림이에요.' : '별명을 지웠어요.', true); }
+      const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {} stat(); pcDraw(); pmsg(s ? '별명을 저장했어요.' : '별명을 지웠어요.', true); }
     catch (_) { pmsg('별명을 저장하지 못했어요.'); } });
   PCW.querySelectorAll('[name=pcname], [name=pcnick]').forEach((I) => I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); PCW.querySelector(I.name === 'pcname' ? '[data-pcname]' : '[data-pcnick]').click(); } }));
-  PCW.querySelector('[data-pchide]').addEventListener('click', async () => { if (!PID) return; const hid = !!HIDE[hkey(PID)]; await (hid ? unHide(PID) : libHide(PID)); pcDraw(); pmsg(hid ? '다시 보이게 했어요.' : '숨겼어요. 일정 바둑판에 안 나와요 (저장한 날은 그대로).', true); });
+  PCW.querySelector('[data-pchide]').addEventListener('click', async () => { if (!PID) return; const hid = !!HIDE[hkey(PID)]; await (hid ? unHide(PID) : libHide(PID)); pcDraw(); pmsg(hid ? '다시 보이게 했어요.' : '숨겼어요. 저장한 날은 그대로예요.', true); });
   SW.querySelector('[data-pic]').addEventListener('click', () => { PQ.value = ''; pmsg(''); if (!PID) PID = (SEL.find((v) => /^(lib|up):/.test(v)) || ''); show(PCW); pcDraw(); const on = PL.querySelector('li.on'); if (on) on.scrollIntoView({ block: 'nearest' }); });
   if (!window.__pcSync) { window.__pcSync = 1; setInterval(() => { if (PCW.style.display !== 'none' && document.activeElement !== PQ && !PCW.contains(document.activeElement)) pcFill(); }, 2000); }
   const stat = () => { nkAuto([]); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = selOk();
