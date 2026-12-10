@@ -43,7 +43,7 @@
   const same = (o, gd) => !o.sale || o.sale === gd.start;
   window.__gevGoodsOk = (gd) => { const o = G.goods; return !(o && o.hide && same(o, gd)); };
   window.__gevPin = () => (G._pin && G._pin.pin) || '';
-  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, tag: o.tag };
+  window.__gevGoodsFix = (e, gd) => { const o = G.goods; if (!o || !o.name || !same(o, gd)) return e; const x = { ...e, name: String(o.name).slice(0, 30), short: String(o.name).slice(0, 30), hello: o.hello, hsay: o.hsay, pet: o.pet, tag: o.tag };
     if (o.from) x.from = o.from; if (o.to) x.to = o.to; if (o.type === 'on' || o.type === 'md') x.to = x.from; if (o.pre != null) x.pre = o.pre; if (o.link) { delete x.page; x.link = o.link; } return window.__gevGo(x, o); };
   /* 누르면 (사용자 2026-12-11): go = pet(쭈랭이 말) | tab:<대문 탭> | win:<v4 창> | link. 없으면 원래대로 */
   /* 누르면 (사용자 2026-12-11, 여러 개): go = 'pet,hagu,tab:굿즈,win:photos,link,post' | 'none' | 옛 한 개짜리. 안 정해져 있으면 원래대로.
@@ -2563,7 +2563,7 @@ function renderBubble(S, evs, sky, g) {
 }
 function evAll() { const G = (window.__GEV && window.__GEV()) || {}, out = [];
   /* 관리자가 고친 기본 이벤트도 고친 내용으로 (전엔 숨김만 먹었음), pet = 쭈랭이 말 (사용자 2026-12-11) */
-  const mk = (id, o) => { const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, pet: o.pet, tag: o.tag, link: o.link, pre: o.pre, countdown: !!o.countdown };
+  const mk = (id, o) => { const e = { id, name: String(o.name).slice(0, 30), hello: o.hello, hsay: o.hsay, pet: o.pet, tag: o.tag, link: o.link, pre: o.pre, countdown: !!o.countdown };
     if (o.type === 'range' && o.from) { e.from = o.from; e.to = o.to || o.from; } else if (o.type === 'md' && (o.md || o.from)) e.md = o.md || o.from.slice(5); else if (o.from) e.on = o.from; else return null; return e; };
   for (const e of EVENTS) { const o = G[e.id]; if (o && o.hide) continue; const x = o && o.name ? mk(e.id, o) : null; out.push(x ? window.__gevGo({ ...e, from: undefined, to: undefined, on: undefined, md: undefined, ...x }, o) : e); }
   for (const [id, o] of Object.entries(G)) { if (!o || o.hide || !o.name || EVENTS.some((e) => e.id === id)) continue; const e = mk(id, o); if (e) out.push(window.__gevGo(e, o)); }
@@ -3789,7 +3789,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
    누르면: 연결된 곳(탭·공지)이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 */
 (function evTap() { const el = document.getElementById('event'); if (!el) return;
   const mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
-  const hagu = (e) => { if (!window.__bubble) return; const h = e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const hagu = (e) => { if (!window.__bubble) return; const h = e.hsay || e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     window.__bubble(`<small>하구 · ${q(e.name)}</small><p>${q(h)}</p>`, 60000); };
   const post = (m) => { try { if (parent !== window) parent.postMessage(m, '*'); } catch (_) {} };
   /* 누르면 여러 개 (사용자 2026-12-11): 링크는 a 태그가 그대로 엶(build.py가 다른 동작과 같이면 새 창으로), 나머지는 여기서 한꺼번에 */
@@ -3797,7 +3797,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     if (e && e.acts) { const A = e.acts; if (A.tab && window.__evGo) window.__evGo(A.tab); if (A.win) post({ hagu: 'open', id: A.win });
       if (A.hagu) hagu(e); if (A.pet) post({ hagu: 'ev', msg: e.active ? (e.pet || (e.from !== e.to ? `${e.short || e.name} ${mdk(e.to)}까지!` : `오늘은 ${e.name}!`)) : (e.pet || `${e.name}까지 ${e.dday}일 남았어! (${mdk(e.from)})`) }); return; }
     if (e && e.say === 'hagu' && !el.dataset.page && !el.getAttribute('href') && window.__bubble) {   /* 누르면 하구가 하구.txt에 '하구 인사말' (사용자 2026-12-11) */
-      const h = e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+      const h = e.hsay || e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       window.__bubble(`<small>하구 · ${q(e.name)}</small><p>${q(h)}</p>`, 60000); return; }
     if (e && e.win && !el.dataset.page && !el.getAttribute('href')) { try { if (parent !== window) parent.postMessage({ hagu: 'open', id: e.win }, '*'); } catch (_) {} return; }   /* 누르면 v4 창 열기 (사용자 2026-12-11) */
     if (!e || el.dataset.page || el.getAttribute('href')) return;
