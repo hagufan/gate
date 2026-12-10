@@ -845,6 +845,18 @@
   #admw .ad-b button.btn { width: 100%; }
   #admw:has(.sw-pw:not([hidden])) { width: 330px; }
   #schedw .sw-find { grid-template-columns: 70px 1fr auto; }
+  /* 암호 바꾸기 창: 칸 이름 64px 칸에 맞춰 입력칸 왼쪽 줄 맞춤 */
+  #pww { position: absolute; width: 300px; left: 300px; top: 260px; }
+  #pww .pw-body { padding: 12px; font: 14px var(--ui-title); color: #222; }
+  #pww .sw-pw { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; margin: 0; padding: 0; border: 0; background: none; }
+  #pww .sw-pw[hidden] { display: none; }
+  #pww .sw-pw > label { display: contents; }
+  #pww .sw-pw > label > input.sunk { width: auto; min-width: 0; height: 26px; padding: 0 6px; font: 14px var(--ui-title); }
+  #pww .sw-pw > label.pw-show { display: flex; grid-column: 2; align-items: center; gap: 4px; cursor: pointer; }
+  #pww .pw-b { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; padding-top: 6px; border-top: 1px solid #c9cfee; }
+  #pww button.btn { min-width: 72px; height: 28px; padding: 0 12px; border: 0; background: var(--face); font: 14px var(--ui-title); color: #222; cursor: pointer; }
+  #pww .sw-pwmsg { grid-column: 1 / -1; margin: 0; color: #c0304f; } #pww .sw-pwmsg.ok { color: #2b3a8f; } #pww .sw-pwmsg:empty { display: none; }
+  #evw .ev-note { word-break: keep-all; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1097,6 +1109,11 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
       </form>
     </div>
   </div>
+  <!-- 암호 바꾸기 (사용자 2026-12-11) -->
+  <div id="pww" class="win raise" style="display:none">
+    <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">암호 바꾸기</span><span class="cb btn" data-s="close"></span></div>
+    <div class="pw-body"></div>
+  </div>
   <!-- 관리 (사용자 2026-12-11) -->
   <div id="admw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">관리</span><span class="cb btn" data-s="close"></span></div>
@@ -1129,7 +1146,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
   <div id="evw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">이벤트</span><span class="cb btn" data-s="close"></span></div>
     <div class="ev-body">
-      <p class="ev-note">대문 아래 꼬리표(D-15 크리스마스 같은 것)에 나오는 날들 · 고르면 아래에서 고치고, 새 이벤트도 만들 수 있어요</p>
+      <p class="ev-note">대문 아래 꼬리표(D-15 크리스마스 같은 것)에 나오는 날들이에요.<br>고르면 아래에서 고치고, 새 이벤트도 만들 수 있어요.</p>
       <ul class="ev-list sunk"></ul>
       <div class="ev-lb"><button class="btn" type="button" data-enew>새 이벤트</button><button class="btn" type="button" data-edel disabled>지우기</button><span></span><button class="btn" type="button" data-erest hidden>지운 기본 되살리기</button><button class="btn" type="button" data-epast hidden>지난 것 지우기</button></div>
       <form class="ev-form" autocomplete="off">
@@ -6174,7 +6191,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211044939');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211045127');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6585,14 +6602,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 관리 창 (#admw): 로그인하면 여기서 고를 것 고름. 일정 관리 창의 위 단추 줄(그림·이벤트·암호·로그오프)은 숨기고 그 단추를 대신 눌러 줌.
      암호 바꾸기 칸(.sw-pw)은 이 창으로 옮김. 날짜를 눌러 들어오면(__adminSched) 일정 관리로 바로 */
   const ADM = $('admw'), PWF = SW.querySelector('.sw-pw');
-  if (PWF) ADM.querySelector('.ad-pwbox').appendChild(PWF);
+  const PWW = $('pww');
+  if (PWF) { PWW.querySelector('.pw-body').appendChild(PWF); const bb = document.createElement('div'); bb.className = 'pw-b'; PWF.querySelectorAll(':scope > button').forEach((x) => bb.appendChild(x)); PWF.insertBefore(bb, PWF.querySelector('.sw-pwmsg'));
+    new MutationObserver(() => { if (PWF.hidden && PWW.style.display !== 'none') hide(PWW); }).observe(PWF, { attributes: true, attributeFilter: ['hidden'] }); }
+  PWW.querySelector('.cb[data-s=close]').addEventListener('click', () => { PWF.hidden = true; PWF.reset(); });
   const admOpen = (from) => { openSched('subs'); ADM.querySelector('.ad-who').textContent = '로그온: ' + (idName(user.email) || '관리자'); show(ADM, from); };
   ADM.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go;
     if (g === 'sched') { if (SW.style.display === 'none' || SW.dataset.min) openSched(null); else activate(SW); return; }
     if (g === 'pic') { SW.querySelector('[data-pic]').click(); return; }
     if (g === 'ev') { SW.querySelector('[data-ev]').click(); return; }
-    if (g === 'pw') { SW.querySelector('[data-pw]').click(); return; }
-    if (g === 'out') { [ADM, PCW, EW].forEach((w) => { if (w.style.display !== 'none') hide(w); }); SW.querySelector('[data-out]').click(); } });
+    if (g === 'pw') { PWF.reset(); PWF.hidden = false; show(PWW); setTimeout(() => PWF.n1.focus(), 0); return; }
+    if (g === 'out') { [ADM, PCW, EW, PWW].forEach((w) => { if (w.style.display !== 'none') hide(w); }); SW.querySelector('[data-out]').click(); } });
   ADM.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(ADM));
   /* 그림 관리는 일정 관리 안에서 (사용자 2026-12-11): 그림 찾기 줄 끝에 [그림 관리] 단추 */
   { const B = SW.querySelector('[data-pic]'), R = SW.querySelector('.sw-find'); if (B && R) { B.textContent = '그림 관리'; R.appendChild(B); } }
