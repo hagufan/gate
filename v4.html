@@ -6055,7 +6055,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211040844');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211041333');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6146,7 +6146,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const NAME = { default: '기본 그림', rest: '휴방 그림', talk: '토크 그림' }, LN = { talkt: '토크 그림', needle: '파인드 더 니들', mcsv: '쿰쿰 다이아 서버' }, MAX = 8;
   let SEL = [], URLS = [];
   const picks = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
-    return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), Object.keys(def).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')) && (k !== 'rest' || SEL.includes('lib:rest')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: NAME[k] || k, src: im('lib:' + k) })),
+    return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), Object.keys(def).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')) && (k !== 'rest' || SEL.includes('lib:rest')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k) })),
       [{ v: 'file', t: '내 컴퓨터에서 올리기' }],
       upAll().map((u, i) => ({ v: 'up:' + u.id, t: SNAME[u.id] || '올린 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => ({ v: u, t: '주소 그림 ' + (i + 1), src: u, del: 'url' })),
       upMore ? [{ v: 'more', t: '더 보기' }] : []); };   /* 올린 그림 = 최근 것 먼저, 처음엔 8장만 받고 [더 보기] (#17). 주소 넣기는 뺌, 예전 주소 그림은 그 날에만 보임 (#15) */
@@ -6220,11 +6220,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     catch (err) { smsg(/permission|PERMISSION/i.test(err && (err.code || err.message) || '') ? '별명 저장 권한이 없어요.' : '별명을 저장하지 못했어요.'); } };
   SW.querySelector('[data-nick]').addEventListener('click', nkSave);
   /* 그림 이름 줄: 별명 칸과 같은 그림(마지막에 누른 것)에 달림. 올린 그림만 고칠 수 있음 (게임·기본 그림 이름은 정해져 있음) */
-  const snShow = () => { const I = SW.querySelector('.sw-sname input'), B = SW.querySelector('[data-sname]'); if (!I) return; const v = nkTarget(), up = /^up:/.test(v), id = up ? v.slice(3) : '';
-    if (I.dataset.v !== v || document.activeElement !== I) { const tb = v && GR.querySelector(`[data-v="${CSS.escape(v)}"]`); I.value = up ? SNAME[id] || '' : (tb ? tb.title : ''); I.dataset.v = v; }
-    I.disabled = B.disabled = !up; I.placeholder = up ? '예) 쿰쿰 다이아 서버' : v ? '게임 그림 이름은 정해져 있어요' : '올린 그림을 고르면 이름을 정할 수 있어요'; };
-  SW.querySelector('[data-sname]').addEventListener('click', async () => { const I = SW.querySelector('.sw-sname input'), v = nkTarget(); if (!/^up:/.test(v)) return; const id = v.slice(3), s = I.value.trim().slice(0, 60);
-    try { if (s) await F.set(F.ref(db, 'sname/' + id), s); else await F.remove(F.ref(db, 'sname/' + id)); if (s) SNAME[id] = s; else delete SNAME[id]; drawGrid(); smsg(s ? '그림 이름을 저장했어요.' : '그림 이름을 지웠어요.', true); }
+  const snShow = () => { const I = SW.querySelector('.sw-sname input'), B = SW.querySelector('[data-sname]'); if (!I) return; const v = nkTarget(), ok = /^(up|lib):/.test(v);
+    if (I.dataset.v !== v || document.activeElement !== I) { const tb = v && GR.querySelector(`[data-v="${CSS.escape(v)}"]`); I.value = ok && tb ? tb.title : ''; I.dataset.v = v; }
+    I.disabled = B.disabled = !ok; I.placeholder = ok ? '비우고 저장하면 원래 이름으로' : '그림을 고르면 이름을 정할 수 있어요'; };
+  SW.querySelector('[data-sname]').addEventListener('click', async () => { const I = SW.querySelector('.sw-sname input'), v = nkTarget(); if (!/^(up|lib):/.test(v)) return; const id = /^up:/.test(v) ? v.slice(3) : nkEnc(v), s = I.value.trim().slice(0, 60);
+    try { if (s) await F.set(F.ref(db, 'sname/' + id), s); else await F.remove(F.ref(db, 'sname/' + id)); if (s) SNAME[id] = s; else delete SNAME[id]; I.dataset.v = ''; drawGrid(); smsg(s ? '그림 이름을 저장했어요.' : '원래 이름으로 돌렸어요.', true); }
     catch (_) { smsg('그림 이름을 저장하지 못했어요.'); } });
   SW.querySelector('.sw-sname input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); SW.querySelector('[data-sname]').click(); } });
   SW.querySelector('.sw-nick input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nkSave(); } });
