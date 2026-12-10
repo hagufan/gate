@@ -1913,6 +1913,14 @@ html.nodata .wkbox{display:none !important}
 .gbar .grun .jri.px{position:static;display:block;width:54px}
 .gbar .grun .jri.px img{display:block;width:100%;image-rendering:pixelated}
 .gbar .grun:has(.jri.spot){left:round(calc(var(--p) * 100%),1px) !important}
+/* 게이지 → 95 밀대 모양 (사용자 2026-12-10 '로딩창 게이지는 이상, 저번처럼 슬라이드 느낌, 나중에 쭈랭이 붙이기 좋게'):
+   가는 움푹한 홈 + 지난 만큼 파랑 + 지금 위치에 95 손잡이. 쭈랭이 그림(JR95.sled)이 생기면 손잡이 자리에 그 그림 */
+.gbar{height:6px !important;margin:22px 0 14px !important}
+.gbar:has(.jri.spot){margin-top:22px !important}
+.gbar i{left:1px !important;top:1px !important;bottom:1px !important;width:calc(var(--p) * (100% - 2px)) !important;background:#3d55d6 !important}
+.gbar .grun:has(.jri.spot){width:11px;height:20px;margin-left:-5px;bottom:-7px;background:#eef2ff !important;box-shadow:inset -1px -1px 0 #1d2350,inset 1px 1px 0 #fff,inset -2px -2px 0 #8fa3e6,inset 2px 2px 0 #f7f9ff}
+/* 판매 중 딱지 (사용자 2026-12-10 '작아졌고 명암 때문에 튀어나와 보여 별로'): 원래 크기(28px, 좌우 14px)로, 명암 없이 납작하게, 모서리만 각지게 */
+.gper .gh,.gper.last .gh{height:28px !important;padding:0 14px !important;box-shadow:none !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
