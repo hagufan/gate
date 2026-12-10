@@ -12,6 +12,7 @@
   const norm = (t) => String(t || '').toLowerCase().normalize('NFKC').replace(/[®™©:'’"“”\-_.,!?()[\]{}~·\s]/g, '');
   const dec = (k) => k.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
   let N = LS('hagu-gnick') || {}, UPI = LS('hagu-gnimg') || {}, orig = null;
+  let DEL = new Set(LS('hagu-gdel') || []);   /* 지운 게임 그림 (shide/<lib:id> = 'del', 사용자 2026-12-11): 자동으로 안 붙음 */
   const redraw = () => { try { window.__gateRender && window.__gateRender(); window.__tdayDraw && window.__tdayDraw(); } catch (_) {} };
   const upImg = (id) => { if (UPI[id]) return UPI[id]; if (UPI[id] === 0) return null; UPI[id] = 0;
     fetch(DB + 'simg/' + encodeURIComponent(id) + '.json').then((r) => r.json()).then((s) => { if (typeof s === 'string') { UPI[id] = s; const c = {}; let n = 0; for (const k of Object.keys(UPI)) if (UPI[k] && (n += UPI[k].length) < 2e6) c[k] = UPI[k]; LS('hagu-gnimg', c); redraw(); } }).catch(() => {});
@@ -21,9 +22,11 @@
     for (const k of Object.keys(N)) { const hit = String(N[k] || '').split(',').some((x) => { const n = norm(x); return n.length >= 2 && t.includes(n); }); if (!hit) continue;
       const p = pic(dec(k)); if (p && !out.some((x) => x.id === p.id)) out.push(p); }
     return out; };
-  const wrap = (title) => { const a = nick(title), b = orig ? orig(title) : []; return a.concat(b.filter((x) => !a.some((y) => y.id === x.id))); };
+  const wrap = (title) => { const a = nick(title), b = (orig ? orig(title) : []).filter((x) => !DEL.has('lib:' + x.id)); return a.concat(b.filter((x) => !a.some((y) => y.id === x.id))); };
   Object.defineProperty(window, '__gMatch', { configurable: true, get: () => (orig ? wrap : undefined), set: (f) => { orig = f; } });
   window.__gnickSet = (m) => { N = { ...(m || {}) }; LS('hagu-gnick', N); redraw(); };
+  window.__gdelSet = (a) => { DEL = new Set((a || []).map(dec)); LS('hagu-gdel', [...DEL]); redraw(); };
+  fetch(DB + 'shide.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { const a = Object.keys(m && typeof m === 'object' ? m : {}).filter((k) => m[k] === 'del').map(dec); if (JSON.stringify(a.sort()) !== JSON.stringify([...DEL].sort())) window.__gdelSet(a); }).catch(() => {});
   fetch(DB + 'gnick.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { m = m && typeof m === 'object' ? m : {}; if (JSON.stringify(m) !== JSON.stringify(N)) window.__gnickSet(m); }).catch(() => {});
 })();
 </script>
@@ -2000,6 +2003,7 @@ html.nodata .wkbox{display:none !important}
 /* 다 치고 나면 아랫줄 글이 윗줄로 올라가던 것 (사용자 2026-12-11): 글 끝 깜빡 커서(::after, inline-block)가 생기면서
    줄 나눔(text-wrap: balance) 계산이 달라짐 → 끝 커서도 띄워서(absolute, 자리는 그대로) 줄 나눔에 안 끼게 */
 .bubble p:last-of-type::after{position:absolute !important}
+.bubble p:last-of-type::after{position:static !important;display:inline !important;width:0 !important;height:auto !important;font-size:0 !important;padding:14px 0 0 !important;margin:0 -3px 0 2px !important;background:none !important;border-left:1px solid var(--navy);vertical-align:baseline !important}   /* 끝 커서가 아랫줄로 내려가던 것 (사용자 2026-12-11): 절대 위치는 블록이 돼서 다음 줄 맨 앞에 섬 → 글자 없는 inline(줄 나눌 자리 안 생김), 높이는 위 여백 14px */
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}

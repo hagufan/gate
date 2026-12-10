@@ -819,6 +819,25 @@
   #picw .pc-list li i { width: 100%; height: auto; aspect-ratio: 16 / 9; }
   #picw .pc-list li b { font-size: 12px; text-align: center; }
   #picw .pc-list li.hd, #picw .pc-list li.more, #picw .pc-list li.none { grid-column: 1 / -1; }
+  #picw [data-pcrep][hidden], #picw [data-pchide][hidden] { display: none; }
+  #picw .pc-list li.gone i { opacity: .35; } #picw .pc-list li.gone b { color: #8a8fb0; text-decoration: line-through; } #picw .pc-list li.on.gone b { color: #fff; }
+  #picw .pc-msg { min-width: 0; }
+  /* 관리 창 */
+  #admw { position: absolute; width: 330px; left: 260px; top: 220px; }
+  #admw .ad-body { padding: 12px; font: 14px var(--ui-title); color: #222; display: flex; flex-direction: column; gap: 10px; }
+  #admw .ad-who { margin: 0; color: #2b3a8f; }
+  #admw .ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #admw .ad-grid button.btn { height: 44px; min-width: 0; padding: 0 8px; font-size: 15px; }
+  #admw .ad-b { display: flex; justify-content: flex-end; padding-top: 4px; border-top: 1px solid #c9cfee; }
+  #admw button.btn { min-width: 72px; height: 28px; padding: 0 12px; border: 0; background: var(--face); font: 14px var(--ui-title); color: #222; cursor: pointer; }
+  #admw .ad-grid button.btn { height: 44px; font-size: 15px; }
+  #schedw .sw-top { display: none !important; }
+  #admw .sw-pw { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 10px 0; padding: 8px; border: 1px solid #8a94c8; background: #eef2ff; }
+  #admw .sw-pw[hidden] { display: none; }
+  #admw .sw-pw label { display: flex; align-items: center; gap: 6px; } #admw .sw-pw input { width: 130px; }
+  #admw .sw-pwmsg { flex-basis: 100%; margin: 0; color: #c0304f; } #admw .sw-pwmsg.ok { color: #2b3a8f; } #admw .sw-pwmsg:empty { display: none; }
+  #admw .sw-pw label.pw-show { gap: 4px; cursor: pointer; }
+  #admw .sw-pw { margin: 0; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1071,6 +1090,15 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
       </form>
     </div>
   </div>
+  <!-- 관리 (사용자 2026-12-11) -->
+  <div id="admw" class="win raise" style="display:none">
+    <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">관리</span><span class="cb btn" data-s="close"></span></div>
+    <div class="ad-body"><p class="ad-who"></p>
+      <div class="ad-grid"><button class="btn" type="button" data-go="sched">일정 관리</button><button class="btn" type="button" data-go="pic">그림 관리</button><button class="btn" type="button" data-go="ev">이벤트</button><button class="btn" type="button" data-go="pw">암호 바꾸기</button></div>
+      <div class="ad-pwbox"></div>
+      <div class="ad-b"><button class="btn" type="button" data-go="out">로그오프</button></div>
+    </div>
+  </div>
   <!-- 그림 관리 (사용자 2026-12-11) -->
   <div id="picw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">그림 관리</span><span class="cb btn" data-s="close"></span></div>
@@ -1085,7 +1113,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
           <label class="pc-row"><span>별명:</span><input class="sunk" name="pcnick" maxlength="300" autocomplete="off" placeholder="예) 쿰쿰, 다이아서버"><button class="btn" type="button" data-pcnick>별명 저장</button></label>
           <p class="pc-help">일정 제목에 별명이 있으면 자동으로 이 그림<br>쉼표로 여러 개 쓸 수 있어요</p>
           <p class="pc-used"></p>
-          <div class="pc-b"><p class="pc-msg" aria-live="polite"></p><button class="btn" type="button" data-pchide>숨기기</button><button class="btn" type="button" data-pcdel hidden>지우기</button></div>
+          <div class="pc-b"><p class="pc-msg" aria-live="polite"></p><button class="btn" type="button" data-pcrep hidden>그림 바꾸기</button><button class="btn" type="button" data-pchide>숨기기</button><button class="btn" type="button" data-pcdel hidden>지우기</button></div>
         </div>
       </div>
     </div>
@@ -6139,7 +6167,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211043237');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211043638');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6176,9 +6204,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const lmsg = (t) => { LW.querySelector('.lg-msg').textContent = t; };
   window.adminOpen = async (from) => {
     try { await load(); } catch (e) { LF.reset(); lmsg(e.message === 'nokey' ? '관리자 로그인이 아직 준비 안 됐어요. (Firebase 설정 필요)' : '연결하지 못했어요. 잠시 뒤에 다시 해 주세요.'); show(LW, from); return; }
-    if (user) openSched(from); else { LF.reset(); LF.u.value = 'admin'; lmsg(''); show(LW, from); LF.p.focus(); } };
+    if (user) admOpen(from); else { LF.reset(); LF.u.value = 'admin'; lmsg(''); show(LW, from); LF.p.focus(); } };
   LF.addEventListener('submit', async (e) => { e.preventDefault(); if (!F) return; lmsg('확인하는 중…');
-    try { const r = await AU.signInWithEmailAndPassword(auth, idMail(LF.u.value), LF.p.value); user = r.user; LF.p.value = ''; lmsg(''); const f = rect(LW.querySelector('.title')); LW.style.display = 'none'; openSched(f); }
+    try { const r = await AU.signInWithEmailAndPassword(auth, idMail(LF.u.value), LF.p.value); user = r.user; LF.p.value = ''; lmsg(''); const f = rect(LW.querySelector('.title')); LW.style.display = 'none'; admOpen(f); }
     catch (err) { const c = err.code || ''; lmsg(/invalid|wrong|not-found|credential/.test(c) ? '암호가 틀렸어요.' : /too-many/.test(c) ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요.' : '로그인하지 못했어요.'); LF.p.value = ''; } });
   LW.querySelector('[data-x]').addEventListener('click', () => hide(LW));
   LW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(LW));
@@ -6442,7 +6470,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
   let PID = '';
   const pmsg = (t, ok) => { PM.textContent = t || ''; PM.classList.toggle('ok', !!ok); };
-  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v)); };
+  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v) && (PDELV || HIDE[hkey(p.v)] !== 'del')); };
+  let PDELV = false; const isDel = (v) => HIDE[hkey(v)] === 'del';
+  const pcExp = (v) => Object.keys(SOV || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ((SOV[d] && SOV[d].imgs) || []).includes(v)).sort();   /* 직접 고른 날만 */
   /* 쓰인 날 = 직접 고른 날 + 제목으로 자동으로 붙은 날 (사용자 2026-12-11 '토크는 13일에 자동으로 붙었는데 안 썼다고 나옴').
      일정 관리 '지금 그림'과 같은 규칙: 고른 그림이 있으면 그것, 휴방이면 없음, 아니면 제목으로 __gMatch. 오늘 앞뒤 60·30일 + 저장한 날 */
   let PCM = null, PCMt = 0;
@@ -6467,11 +6497,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   let PT = 'all';
   const pcDraw = () => { const P = pcAll(), q = nkNorm(PQ.value);
     const rows = P.map((p, i) => ({ p, i, last: pcLast(p.v), hid: !!HIDE[hkey(p.v)] })).filter(({ p }) => !q || nkNorm(p.t).includes(q) || nkNorm(GNICK[nkEnc(p.v)] || '').includes(q) || choHit(p.t, PQ.value) || String(GNICK[nkEnc(p.v)] || '').split(',').some((s) => choHit(s, PQ.value))).filter(({ p }) => q || PT === 'all' || pcKind(p) === PT);
-    const li = ({ p, hid }) => `<li data-v="${pcEsc(p.v)}" class="${p.v === PID ? 'on' : ''}${hid ? ' hid' : ''}"><i style="background-image:url('${pcEsc(String(p.src || '').replace(/'/g, '%27'))}')"></i><b>${pcEsc(p.t)}</b></li>`;
+    const li = ({ p, hid }) => `<li data-v="${pcEsc(p.v)}" class="${p.v === PID ? 'on' : ''}${hid ? ' hid' : ''}${isDel(p.v) ? ' gone' : ''}"><i style="background-image:url('${pcEsc(String(p.src || '').replace(/'/g, '%27'))}')"></i><b>${pcEsc(p.t)}</b></li>`;
     let h = ''; [['up', '올린 그림'], ['game', '게임 그림'], ['base', '기본 그림']].forEach(([k, name]) => {
       const R = rows.filter((r) => pcKind(r.p) === k).sort((a, b) => (a.hid - b.hid) || (b.last > a.last ? 1 : b.last < a.last ? -1 : a.i - b.i));
       if (!R.length && !(k === 'up' && upMore && !q && (PT === 'all' || PT === 'up'))) return; h += (PT === 'all' || q ? `<li class="hd">${name}</li>` : '') + R.map(li).join('');
-      if (k === 'up' && upMore && !q && (PT === 'all' || PT === 'up')) h += '<li class="more" data-more>올린 그림 더 불러오기</li>'; });
+      if (k === 'up' && upMore && !q && (PT === 'all' || PT === 'up')) h += '<li class="more" data-more>올린 그림 더 불러오기</li>';
+      const nd = Object.keys(HIDE).filter((x) => HIDE[x] === 'del').length; if (k === 'game' && nd && !q && (PT === 'all' || PT === 'game')) h += `<li class="more" data-delv>${PDELV ? '지운 게임 그림 닫기' : `지운 게임 그림 ${nd}개 보기`}</li>`; });
     PL.innerHTML = h || '<li class="none">찾는 그림이 없어요</li>'; PCW.querySelectorAll('[data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === PT));
     const L = PCW.querySelector('#pcL'); if (L) L.innerHTML = [...new Set(P.flatMap((p) => [p.t, ...String(GNICK[nkEnc(p.v)] || '').split(',').map((s) => s.trim())]).filter(Boolean))].map((s) => `<option value="${pcEsc(s)}">`).join('');
     pcFill(); };
@@ -6481,12 +6512,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const N = PCW.querySelector('[name=pcname]'), K = PCW.querySelector('[name=pcnick]');
     if (N.dataset.v !== PID || document.activeElement !== N) { N.value = p.t; N.dataset.v = PID; }
     if (K.dataset.v !== PID || document.activeElement !== K) { K.value = GNICK[nkEnc(PID)] || ''; K.dataset.v = PID; }
-    const hid = !!HIDE[hkey(PID)]; PCW.querySelector('[data-pchide]').textContent = hid ? '다시 보이기' : '숨기기';
-    PCW.querySelector('.pc-kind').textContent = /^up:/.test(PID) ? '올린 그림' : '게임·기본 그림' + (hid ? ' · 숨김' : '');
-    if (/^up:/.test(PID) && hid) PCW.querySelector('.pc-kind').textContent = '올린 그림 · 숨김';
-    PCW.querySelector('[data-pcdel]').hidden = !/^up:/.test(PID);
+    const hid = !!HIDE[hkey(PID)], gone = isDel(PID), kd = pcKind(p), H = PCW.querySelector('[data-pchide]'), X = PCW.querySelector('[data-pcdel]'), R = PCW.querySelector('[data-pcrep]');
+    H.textContent = hid ? '다시 보이기' : '숨기기'; H.hidden = gone;
+    PCW.querySelector('.pc-kind').textContent = { up: '올린 그림', game: '게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
+    X.hidden = kd === 'base'; X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || gone;
     const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
-  PL.addEventListener('click', (e) => { if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
+  PL.addEventListener('click', (e) => { if (e.target.closest('[data-delv]')) { PDELV = !PDELV; pcDraw(); return; } if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
   PQ.addEventListener('input', () => pcDraw());
   PCW.querySelector('[data-pcname]').addEventListener('click', async () => { if (!PID) return; const N = PCW.querySelector('[name=pcname]'), k = /^up:/.test(PID) ? PID.slice(3) : nkEnc(PID), s = N.value.trim().slice(0, 60);
     try { if (s) await F.set(F.ref(db, 'sname/' + k), s); else await F.remove(F.ref(db, 'sname/' + k)); if (s) SNAME[k] = s; else delete SNAME[k]; N.dataset.v = ''; drawGrid(); pcDraw(); pmsg(s ? '이름을 저장했어요.' : '원래 이름으로 돌렸어요.', true); }
@@ -6502,21 +6533,60 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   if (!window.__pcSync) { window.__pcSync = 1; setInterval(() => { if (PCW.style.display !== 'none' && document.activeElement !== PQ && !PCW.contains(document.activeElement)) pcFill(); }, 2000); }
   /* 올린 그림 지우기 (사용자 2026-12-11): 쓰인 날이 있으면 막음(그날 카드가 빈칸 되니까). 지우면 바로 [되돌리기] — 그림·이름·별명·숨김을 기억해 두고 다시 씀 */
   let PUNDO = null;
-  PCW.querySelector('[data-pcdel]').addEventListener('click', async () => { if (!/^up:/.test(PID)) return; const v = PID, id = v.slice(3), u = pcUsed(v);
-    if (u.length) { pmsg(`${u.slice(-3).map((d) => d.slice(5).replace('-', '.')).join(', ')}${u.length > 3 ? ' 등' : ''}에 쓰여서 못 지워요. 그날 그림을 먼저 바꿔 주세요.`); return; }
-    const p = pcAll().find((x) => x.v === v), k = nkEnc(v); const bak = { v, id, src: p ? p.src : '', name: SNAME[id], nick: GNICK[k], hid: HIDE[id] };
-    try { await F.remove(F.ref(db, 'simg/' + id)); await Promise.all([F.remove(F.ref(db, 'sname/' + id)), F.remove(F.ref(db, 'gnick/' + k)), F.remove(F.ref(db, 'shide/' + id))]); }
+  /* 지우기: 올린 그림 = 서버에서 지움. 게임 그림 = 목록·바둑판에서 빠지고 자동으로도 안 붙음 (shide/<키> = 'del', 대문 gnick-jo.js가 읽음) → [지운 게임 그림 보기]에서 되살림.
+     직접 고른 날이 있으면 막음 (그날 카드가 빈칸 되니까). 기본·토크 그림은 지우기 없음 (그림 없는 날 대신 나와야 해서) */
+  PCW.querySelector('[data-pcdel]').addEventListener('click', async () => { const v = PID; if (!/^(up|lib):/.test(v)) return; const k = hkey(v);
+    if (isDel(v)) { try { await F.remove(F.ref(db, 'shide/' + k)); delete HIDE[k]; gdelPush(); drawGrid(); pcDraw(); pmsg('되살렸어요. 다시 자동으로도 붙어요.', true); } catch (_) { pmsg('되살리지 못했어요.'); } return; }
+    const u = pcExp(v); if (u.length) { pmsg(`${u.slice(-3).map((d) => d.slice(5).replace('-', '.')).join(', ')}${u.length > 3 ? ' 등' : ''}에 직접 고른 그림이라 못 지워요. [그림 바꾸기]로 바꾸거나 그날 그림을 먼저 바꿔 주세요.`); return; }
+    if (/^lib:/.test(v)) { const prev = HIDE[k]; try { await F.set(F.ref(db, 'shide/' + k), 'del'); } catch (_) { pmsg('지우지 못했어요.'); return; }
+      HIDE[k] = 'del'; gdelPush(); PUNDO = { lib: 1, v, k, prev }; PID = ''; drawGrid(); pcDraw();
+      PM.classList.add('ok'); PM.innerHTML = '지웠어요. 자동으로도 안 붙어요. <button class="btn pc-undo" type="button">되돌리기</button>'; return; }
+    const id = v.slice(3), p = pcAll().find((x) => x.v === v), kn = nkEnc(v); const bak = { v, id, src: p ? p.src : '', name: SNAME[id], nick: GNICK[kn], hid: HIDE[id] };
+    try { await F.remove(F.ref(db, 'simg/' + id)); await Promise.all([F.remove(F.ref(db, 'sname/' + id)), F.remove(F.ref(db, 'gnick/' + kn)), F.remove(F.ref(db, 'shide/' + id))]); }
     catch (_) { pmsg('지우지 못했어요.'); return; }
-    UPS = UPS.filter((x) => x.id !== id); delete UPX[id]; delete SNAME[id]; delete GNICK[k]; delete HIDE[id]; SEL = SEL.filter((x) => x !== v); if (!SEL.length) SEL = [''];
+    UPS = UPS.filter((x) => x.id !== id); delete UPX[id]; delete SNAME[id]; delete GNICK[kn]; delete HIDE[id]; SEL = SEL.filter((x) => x !== v); if (!SEL.length) SEL = [''];
     PUNDO = bak; PID = ''; drawGrid(); pcDraw();
     PM.classList.add('ok'); PM.innerHTML = '그림을 지웠어요. <button class="btn pc-undo" type="button">되돌리기</button>'; });
+  const gdelPush = () => { const jw = joW(); try { jw && jw.__gdelSet && jw.__gdelSet(Object.keys(HIDE).filter((x) => HIDE[x] === 'del')); } catch (_) {} try { stat(); } catch (_) {} PCM = null; };
   PM.addEventListener('click', async (e) => { if (!e.target.closest('.pc-undo') || !PUNDO) return; const b = PUNDO, k = nkEnc(b.v);
+    if (b.lib) { try { if (b.prev) await F.set(F.ref(db, 'shide/' + b.k), b.prev); else await F.remove(F.ref(db, 'shide/' + b.k)); } catch (_) { pmsg('되돌리지 못했어요.'); return; } if (b.prev) HIDE[b.k] = b.prev; else delete HIDE[b.k]; gdelPush(); PUNDO = null; PID = b.v; drawGrid(); pcDraw(); pmsg('되돌렸어요.', true); return; }
     try { await F.set(F.ref(db, 'simg/' + b.id), b.src); if (b.name) await F.set(F.ref(db, 'sname/' + b.id), b.name); if (b.nick) await F.set(F.ref(db, 'gnick/' + k), b.nick); if (b.hid) await F.set(F.ref(db, 'shide/' + b.id), true); }
     catch (_) { pmsg('되돌리지 못했어요.'); return; }
     if (!UPS.some((x) => x.id === b.id)) { UPS.push({ id: b.id, src: b.src }); UPS.sort((x, y) => (x.id < y.id ? 1 : -1)); } if (b.name) SNAME[b.id] = b.name; if (b.nick) GNICK[k] = b.nick; if (b.hid) HIDE[b.id] = true;
     PUNDO = null; PID = b.v; drawGrid(); pcDraw(); pmsg('되돌렸어요.', true); });
   PCW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(PCW));
   PCW.querySelector('.pc-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pt]'); if (!b) return; PT = b.dataset.pt; pcDraw(); PL.scrollTop = 0; });
+  /* 그림 바꾸기 (사용자 2026-12-11 '다른 사진으로 교체하면서 원래 사진은 지워야 난잡하지 않게'): 새 그림을 올려 이름·별명(게임 그림이면 원래 찾는 말까지)을 넘기고,
+     직접 고른 날도 새 그림으로 바꾼 뒤 원래 그림은 지움 (올린 그림 = 서버에서, 게임 그림 = 지운 게임 그림으로). 새 그림은 새 번호 → 대문 쪽 그림 기억(hagu-gnimg)에 안 걸림 */
+  const PRF = document.createElement('input'); PRF.type = 'file'; PRF.accept = 'image/*'; PRF.hidden = true; PCW.appendChild(PRF);
+  PCW.querySelector('[data-pcrep]').addEventListener('click', () => { if (/^(up|lib):/.test(PID) && !isDel(PID)) { PRF.value = ''; PRF.click(); } });
+  PRF.addEventListener('change', async () => { const f = PRF.files && PRF.files[0], v = PID; if (!f || !/^(up|lib):/.test(v)) return; const p = pcAll().find((x) => x.v === v); if (!p) return;
+    pmsg('새 그림 올리는 중…', true); let d; try { d = await shrink(f); } catch (_) { pmsg('이 그림은 올릴 수 없어요.'); return; }
+    const nid = 'u' + Date.now().toString(36) + 'r', nv = 'up:' + nid, ok = nkEnc(v), nk = nkEnc(nv), lib = /^lib:/.test(v);
+    const g = lib ? ((joW() || {}).__GLIB || []).find((x) => 'lib:' + x.id === v) : null;
+    const keys = [...String(GNICK[ok] || '').split(','), ...(g ? g.keys : [])].map((s) => s.trim()).filter((s) => s.replace(/\s/g, '').length >= 2).filter((s, i, a) => a.indexOf(s) === i).join(', ').slice(0, 300);
+    const days = pcExp(v);
+    try { await F.set(F.ref(db, 'simg/' + nid), d); await F.set(F.ref(db, 'sname/' + nid), String(p.t).slice(0, 60)); if (keys) await F.set(F.ref(db, 'gnick/' + nk), keys);
+      for (const dd of days) await F.set(F.ref(db, 'sched/' + dd + '/imgs'), SOV[dd].imgs.map((x) => (x === v ? nv : x)));
+      if (lib) { await F.set(F.ref(db, 'shide/' + ok), 'del'); if (GNICK[ok]) await F.remove(F.ref(db, 'gnick/' + ok)); }
+      else { await F.remove(F.ref(db, 'simg/' + v.slice(3))); await Promise.all([F.remove(F.ref(db, 'sname/' + v.slice(3))), F.remove(F.ref(db, 'gnick/' + ok)), F.remove(F.ref(db, 'shide/' + v.slice(3)))]); } }
+    catch (_) { pmsg('그림을 바꾸지 못했어요.'); return; }
+    UPS.unshift({ id: nid, src: d }); SNAME[nid] = String(p.t).slice(0, 60); if (keys) GNICK[nk] = keys; delete GNICK[ok];
+    if (lib) HIDE[ok] = 'del'; else { const oid = v.slice(3); UPS = UPS.filter((x) => x.id !== oid); delete UPX[oid]; delete SNAME[oid]; delete HIDE[oid]; }
+    SEL = SEL.map((x) => (x === v ? nv : x)); const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {} gdelPush();
+    PUNDO = null; PID = nv; drawGrid(); pcDraw(); pmsg(`그림을 바꿨어요.${days.length ? ` 직접 고른 ${days.length}일도 새 그림으로.` : ''} 원래 그림은 지웠어요.`, true); });
+  /* 관리 창 (#admw): 로그인하면 여기서 고를 것 고름. 일정 관리 창의 위 단추 줄(그림·이벤트·암호·로그오프)은 숨기고 그 단추를 대신 눌러 줌.
+     암호 바꾸기 칸(.sw-pw)은 이 창으로 옮김. 날짜를 눌러 들어오면(__adminSched) 일정 관리로 바로 */
+  const ADM = $('admw'), PWF = SW.querySelector('.sw-pw');
+  if (PWF) ADM.querySelector('.ad-pwbox').appendChild(PWF);
+  const admOpen = (from) => { openSched('subs'); ADM.querySelector('.ad-who').textContent = '로그온: ' + (idName(user.email) || '관리자'); show(ADM, from); };
+  ADM.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go;
+    if (g === 'sched') { if (SW.style.display === 'none' || SW.dataset.min) openSched(null); else activate(SW); return; }
+    if (g === 'pic') { SW.querySelector('[data-pic]').click(); return; }
+    if (g === 'ev') { SW.querySelector('[data-ev]').click(); return; }
+    if (g === 'pw') { SW.querySelector('[data-pw]').click(); return; }
+    if (g === 'out') { [ADM, PCW, EW].forEach((w) => { if (w.style.display !== 'none') hide(w); }); SW.querySelector('[data-out]').click(); } });
+  ADM.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(ADM));
   const stat = () => { nkAuto([]); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = selOk();
     if (picked.length) { const P = picks(); T.textContent = '직접 고름 · ' + picked.map((v) => { const p = P.find((x) => x.v === v); return p ? p.t : '그림'; }).join(', '); B.disabled = false; T.title = T.textContent; return; }
     B.disabled = true; if (SF.off.checked) { T.textContent = '휴방 · 휴방 그림'; T.title = ''; return; }
@@ -6658,7 +6728,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!usub) upSub();
     if (!snsub) snsub = F.onValue(F.ref(db, 'sname'), (s) => { SNAME = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); }); if (!nsub) nsub = F.onValue(F.ref(db, 'gnick'), (s) => { GNICK = s.val() || {}; nkShow(); nkFind(); }); if (!hsub) hsub = F.onValue(F.ref(db, 'shide'), (s) => { HIDE = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
-    show(SW, from); fill(); }
+    if (from !== 'subs') { show(SW, from); fill(); } }
 })();
 /* 암호 보이기 (사용자 2026-12-09): 체크하면 같은 폼의 암호 칸을 글자로 보여 줌. 폼을 내거나 창을 닫으면 다시 가림 */
 ;(function pwShow() {
