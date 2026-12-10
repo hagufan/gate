@@ -1830,6 +1830,11 @@ html.nodata .wkbox{display:none !important}
 .links{right:33px !important}
 /* 2026-12-10 라이브 그라데이션 방향 통일: 원본은 세로(요일 칸·탭 점·다시보기 버튼)와 가로(LIVE 딱지)가 섞임 → 모두 가로, 왼쪽 주황 → 오른쪽 분홍 */
 .week li.live .dd,.wkbox #week>li.live .dd,.tabs button u,.pv .go{background:linear-gradient(90deg,var(--live-a),var(--live-b)) !important}
+/* 2026-12-10 방송 화면 위 LIVE 딱지 뺌: 바로 위 팻말이 이미 LIVE (사용자) */
+.gate[data-scene="live"] #pv-tag{display:none !important}
+/* 2026-12-10 링크 아이콘 줄: 아이콘 그림 양끝이 아래 카드 양끝(429·801)에 오게 칸을 바깥으로 넓히고 고르게 벌림 */
+.links{display:flex !important;justify-content:space-between !important;gap:0 !important;left:429px !important;right:33px !important;width:auto !important}
+.links a{flex:0 0 39px !important;width:39px !important;min-width:0 !important;padding-left:0 !important;padding-right:0 !important;display:flex !important;flex-direction:column !important;align-items:center !important;overflow:visible !important;white-space:nowrap}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
