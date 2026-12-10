@@ -665,6 +665,13 @@
   #evw .ev-form input.sunk, #evw .ev-form select { height: 26px; font: 14px var(--ui-title); min-width: 0; }
   #evw .ev-pre input { width: 56px; }
   #evw .ev-b { display: flex; gap: 6px; align-items: center; } #evw .ev-msg { flex: 1; margin: 0; color: #c0304f; font-size: 13px; } #evw .ev-msg.ok { color: #2b3a8f; }
+  /* 그림 별명 줄: 딱지 대신 보통 글자 '쿰쿰 다이아 서버의 [별명]' (사용자 2026-12-11 '딱지라서 별명이 그 이름인 것 같음') */
+  #schedw .sw-nick .nk-who { max-width: 150px; padding: 0 4px 0 0; background: none; color: #222; font: 14px var(--ui-title); line-height: 26px; }
+  #schedw .sw-nick .nk-who::after { content: '의'; }
+  /* 이벤트 창 단추 = 일정 관리 창 단추와 같은 모양 (사용자 2026-12-11 '폰트만 같고 모양이 다름') */
+  #evw button { border: 0; background: var(--face); color: #222; cursor: pointer; }
+  #evw button:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
+  #evw .ev-b button { min-width: 84px; height: 30px; padding: 1px 6px; font: 14px var(--ui-title); }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -5962,7 +5969,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211023515');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211023911');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };

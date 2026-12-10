@@ -1974,10 +1974,11 @@ html.nodata .wkbox{display:none !important}
 .gbar .grun:has(.jri.spot){background:#f4f6ff !important;box-shadow:inset -1px -1px 0 #7f92dc,inset 1px 1px 0 #fff,inset -2px -2px 0 #c9d3f5 !important}
 /* 지난 방송·다시보기 칸 (사용자 2026-12-10 '원래 상태로 하고 하얀색 말고 밝은 색'): 원래 움푹한 테두리 그대로, 바탕만 흰색 → 아주 연한 하늘빛(#f7f9ff, 단추 밝은 줄 색) */
 #status .last{background:#f7f9ff !important}   /* 다시보기 칸 바탕: 사용자 2026-12-10 최종 = 흰색 말고 이전 색(#f7f9ff). 링크 있을 때(a)·없을 때(div) 둘 다 */
-/* 이벤트 꼬리표 누르면 95 단추처럼 눌림 (사용자 2026-12-10) */
+/* 이벤트 꼬리표: 올리면 밝아지고 95 풍선 도움말 (사용자 2026-12-11) */
 #event{cursor:pointer}
-#event.evpop{animation:evpop .3s steps(1) 1}
-@keyframes evpop{0%{translate:2px 2px;box-shadow:inset 1px 1px 0 #1d2350,inset -1px -1px 0 #fff,inset 2px 2px 0 #8fa3e6 !important}100%{translate:0 0}}
+#event:hover{background:#fff !important}
+.evtip{position:fixed;z-index:9999;display:flex;flex-direction:column;gap:1px;padding:3px 6px;background:#f6ecff;border:1px solid #2b3a8f;color:#1b2148;font:12px/1.4 'Galmuri11','Malgun Gothic',sans-serif;white-space:nowrap;pointer-events:none}
+.evtip b{font-weight:400}.evtip i{font-style:normal;color:#6a70a0}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3709,9 +3710,20 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 })();
 </script>
 <script>
-/* 꼬리표 누르면 (사용자 2026-12-10 '눌렀을 때도 인터랙트'): 꼬리표가 95 단추처럼 눌렸다 튀어나오고, 대문의 쭈랭이가 그 이벤트 말을 함 */
-(function evTap() { const el = document.getElementById('event'); if (!el) return; const md = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
-  el.addEventListener('click', () => { const e = el.__e; if (!e) return; el.classList.remove('evpop'); void el.offsetWidth; el.classList.add('evpop');
+/* 꼬리표 (사용자 2026-12-11 '글자 바뀌는 것보단 커서 올렸을 때 달라졌으면'): 올리면 바탕이 밝아지고 아래에 95 풍선 도움말(날짜·남은 날·누르면 어디로).
+   누르면: 연결된 곳이 있으면 거기로, 없으면 대문 쭈랭이가 그 이벤트 말을 함 (눌림 효과는 뺌) */
+(function evTap() { const el = document.getElementById('event'); if (!el) return; const W = '일월화수목금토';
+  const md = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`, dw = (s) => W[new Date(s + 'T12:00:00').getDay()];
+  let tip = null, tm = 0;
+  const off = () => { clearTimeout(tm); if (tip) { tip.remove(); tip = null; } };
+  const line1 = (e) => e.active ? (e.from !== e.to ? `${md(e.from)} ~ ${md(e.to)} (${dw(e.to)}) 까지` : `오늘 ${md(e.from)} (${dw(e.from)})`) : `${md(e.from)} (${dw(e.from)}) · ${e.dday}일 남음`;
+  const line2 = () => el.dataset.page ? '누르면 그 탭으로 가요' : el.getAttribute('href') ? '누르면 공지 글로 가요' : '누르면 쭈랭이가 알려 줘요';
+  el.addEventListener('mouseenter', () => { off(); tm = setTimeout(() => { const e = el.__e; if (!e || !e.from) return;
+    tip = document.createElement('div'); tip.className = 'evtip'; tip.innerHTML = '<b></b><i></i>'; tip.firstChild.textContent = line1(e); tip.lastChild.textContent = line2();
+    document.body.appendChild(tip); const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, Math.round(r.right - w))) + 'px'; tip.style.top = Math.round(r.bottom + 4) + 'px'; }, 300); });
+  el.addEventListener('mouseleave', off);
+  el.addEventListener('click', () => { const e = el.__e; off(); if (!e || el.dataset.page || el.getAttribute('href')) return;
     const msg = e.active ? (e.from !== e.to ? `${e.short || e.name} ${md(e.to)}까지!` : (e.hello || `오늘은 ${e.name}!`)) : `${e.name}까지 ${e.dday}일 남았어! (${md(e.from)})`;
     try { if (parent !== window) parent.postMessage({ hagu: 'ev', msg }, '*'); } catch (_) {} }); })();
 </script>
