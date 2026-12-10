@@ -1855,6 +1855,8 @@ html.nodata .wkbox{display:none !important}
    → 제목 칸은 제 높이 그대로, 줄 사이를 14→12px로 줄여 그만큼 확보 (24+36+22+32 + 12×3 + 위아래 28 = 178 = 카드 높이) */
 .tday .td-big{min-height:36px}
 .tday{row-gap:12px !important}
+/* 나타날 때 '방송했어요' 줄이 잘리던 것 (사용자 2026-12-10): 제목 길이를 재는 사이 줄들이 카드 높이에 눌려 22px보다 작아졌음 → 작은 줄들은 제 높이 밑으로 안 줄어듦 */
+.tday > .td-k,.tday > .td-t,.tday > .td-a{min-height:max-content}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
