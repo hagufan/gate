@@ -808,6 +808,17 @@
   #schedw [data-showh] { display: none !important; }
   #schedw .sw-find { grid-template-columns: 70px 1fr; }
   #schedw .sw-grid button[hidden] { display: none; }
+  /* 그림 관리 목록 = 그림 바둑판 3칸 + 종류 탭 (사용자 2026-12-11 '게임 많아지면 스크롤 쭉쭉') */
+  #picw { width: 720px; left: 100px; }
+  #picw .pc-body { grid-template-columns: 340px 1fr; }
+  #picw .pc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  #picw .pc-tabs button.btn { min-width: 0; padding: 0 4px; height: 26px; font-size: 13px; }
+  #picw .pc-tabs button.on { background: #5C7CFF; color: #fff; box-shadow: inset 1px 1px #3a2f6b, inset -1px -1px #fff, inset 2px 2px #2b3a8f; }
+  #picw .pc-list { display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 4px; padding: 4px; height: 360px; }
+  #picw .pc-list li { display: flex; flex-direction: column; gap: 2px; padding: 3px; min-width: 0; }
+  #picw .pc-list li i { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  #picw .pc-list li b { font-size: 12px; text-align: center; }
+  #picw .pc-list li.hd, #picw .pc-list li.more, #picw .pc-list li.none { grid-column: 1 / -1; }
 
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
@@ -1064,7 +1075,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
   <div id="picw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">그림 관리</span><span class="cb btn" data-s="close"></span></div>
     <div class="pc-body">
-      <div class="pc-left"><input class="sunk pc-q" type="search" list="pcL" placeholder="이름이나 별명으로 찾기" autocomplete="off"><datalist id="pcL"></datalist><ul class="pc-list sunk"></ul></div>
+      <div class="pc-left"><div class="pc-tabs"><button class="btn" type="button" data-pt="all">전체</button><button class="btn" type="button" data-pt="up">올린 그림</button><button class="btn" type="button" data-pt="game">게임</button><button class="btn" type="button" data-pt="base">기본</button></div><input class="sunk pc-q" type="search" list="pcL" placeholder="이름·별명·초성(ㅁㅋ)으로 찾기" autocomplete="off"><datalist id="pcL"></datalist><ul class="pc-list sunk"></ul></div>
       <div class="pc-right">
         <p class="pc-empty">왼쪽에서 그림을 하나 고르면<br>여기서 이름과 별명을 고칠 수 있어요</p>
         <div class="pc-detail" hidden>
@@ -6128,7 +6139,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211042846');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211043157');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6319,7 +6330,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       b.classList.toggle('hid', hid); const x = b.querySelector('.x'); if (x) { x.textContent = hid ? '↺' : '✕'; x.title = hid ? '다시 보이기' : v.startsWith('lib:') ? '바둑판에서 숨기기 (쓰던 날은 그대로)' : x.title; }
       if (!/^(lib|up):|^https?:/.test(v)) { b.style.display = ''; return; }
       names.push(b.title); if (nk) names = names.concat(nk.split(',').map((s) => s.trim()));
-      b.style.display = (!q && (ALLG || SEL.includes(v) || RCT.has(v))) || (q && (nkNorm(b.title).includes(q) || nkNorm(nk).includes(q))) ? '' : 'none'; });
+      b.style.display = (!q && (ALLG || SEL.includes(v) || RCT.has(v))) || (q && (nkNorm(b.title).includes(q) || nkNorm(nk).includes(q) || (window.__choHit && (window.__choHit(b.title, I.value) || nk.split(',').some((s) => window.__choHit(s, I.value)))))) ? '' : 'none'; });
     const L = SW.querySelector('#swFindL'); if (L) L.innerHTML = [...new Set(names.filter(Boolean))].map((s) => `<option value="${s.replace(/[&"<]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}">`).join('');
     const H = SW.querySelector('[data-showh]'), n = Object.keys(HIDE).length; if (H) { H.textContent = SHOWH ? '숨긴 그림 닫기' : `숨긴 그림 ${n}`; H.hidden = !n && !SHOWH; } };
   const libHide = async (v) => { const k = hkey(v); try { await F.set(F.ref(db, 'shide/' + k), true); HIDE[k] = true; SEL = SEL.filter((x) => x !== v); if (!SEL.length) SEL = ['']; drawGrid(); smsg('바둑판에서 숨겼어요. 저장한 날은 그대로예요.', true); } catch (_) { smsg('숨기지 못했어요.'); } };
@@ -6446,15 +6457,21 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   window.__pcLast = (v) => { const a = pcMap()[v]; return a && a.length ? a[a.length - 1] : ''; };
   const pcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const pcLast = (v) => { const u = pcUsed(v); return u.length ? u[u.length - 1] : ''; };
-  const pcKind = (p) => /^up:/.test(p.v) ? 'up' : p.del === 'lib' ? 'game' : 'base';
+  const pcKind = (p) => /^up:/.test(p.v) ? 'up' : p.del === 'lib' && p.v !== 'lib:talkt' ? 'game' : 'base';   /* 토크 그림은 게임이 아니라 기본 쪽 (사용자 2026-12-11) */
+  /* 초성 찾기: 'ㅁㅋ' → 마크 */
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const choOf = (s) => [...String(s || '')].map((c) => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('').replace(/\s/g, '');
+  const choHit = (name, raw) => { const q = String(raw || '').replace(/\s/g, ''); return !!q && /^[ㄱ-ㅎ]+$/.test(q) && choOf(name).includes(q); };
+  window.__choHit = choHit;
+  let PT = 'all';
   const pcDraw = () => { const P = pcAll(), q = nkNorm(PQ.value);
-    const rows = P.map((p, i) => ({ p, i, last: pcLast(p.v), hid: !!HIDE[hkey(p.v)] })).filter(({ p }) => !q || nkNorm(p.t).includes(q) || nkNorm(GNICK[nkEnc(p.v)] || '').includes(q));
+    const rows = P.map((p, i) => ({ p, i, last: pcLast(p.v), hid: !!HIDE[hkey(p.v)] })).filter(({ p }) => !q || nkNorm(p.t).includes(q) || nkNorm(GNICK[nkEnc(p.v)] || '').includes(q) || choHit(p.t, PQ.value) || String(GNICK[nkEnc(p.v)] || '').split(',').some((s) => choHit(s, PQ.value))).filter(({ p }) => q || PT === 'all' || pcKind(p) === PT);
     const li = ({ p, hid }) => `<li data-v="${pcEsc(p.v)}" class="${p.v === PID ? 'on' : ''}${hid ? ' hid' : ''}"><i style="background-image:url('${pcEsc(String(p.src || '').replace(/'/g, '%27'))}')"></i><b>${pcEsc(p.t)}</b></li>`;
     let h = ''; [['up', '올린 그림'], ['game', '게임 그림'], ['base', '기본 그림']].forEach(([k, name]) => {
       const R = rows.filter((r) => pcKind(r.p) === k).sort((a, b) => (a.hid - b.hid) || (b.last > a.last ? 1 : b.last < a.last ? -1 : a.i - b.i));
-      if (!R.length && !(k === 'up' && upMore && !q)) return; h += `<li class="hd">${name}</li>` + R.map(li).join('');
-      if (k === 'up' && upMore && !q) h += '<li class="more" data-more>올린 그림 더 불러오기</li>'; });
-    PL.innerHTML = h || '<li class="none">찾는 그림이 없어요</li>';
+      if (!R.length && !(k === 'up' && upMore && !q && (PT === 'all' || PT === 'up'))) return; h += (PT === 'all' || q ? `<li class="hd">${name}</li>` : '') + R.map(li).join('');
+      if (k === 'up' && upMore && !q && (PT === 'all' || PT === 'up')) h += '<li class="more" data-more>올린 그림 더 불러오기</li>'; });
+    PL.innerHTML = h || '<li class="none">찾는 그림이 없어요</li>'; PCW.querySelectorAll('[data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === PT));
     const L = PCW.querySelector('#pcL'); if (L) L.innerHTML = [...new Set(P.flatMap((p) => [p.t, ...String(GNICK[nkEnc(p.v)] || '').split(',').map((s) => s.trim())]).filter(Boolean))].map((s) => `<option value="${pcEsc(s)}">`).join('');
     pcFill(); };
   const pcFill = () => { const p = pcAll().find((x) => x.v === PID), D = PCW.querySelector('.pc-detail'), E = PCW.querySelector('.pc-empty');
@@ -6480,7 +6497,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     catch (_) { pmsg('별명을 저장하지 못했어요.'); } });
   PCW.querySelectorAll('[name=pcname], [name=pcnick]').forEach((I) => I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); PCW.querySelector(I.name === 'pcname' ? '[data-pcname]' : '[data-pcnick]').click(); } }));
   PCW.querySelector('[data-pchide]').addEventListener('click', async () => { if (!PID) return; const hid = !!HIDE[hkey(PID)]; await (hid ? unHide(PID) : libHide(PID)); pcDraw(); pmsg(hid ? '다시 보이게 했어요.' : '숨겼어요. 저장한 날은 그대로예요.', true); });
-  SW.querySelector('[data-pic]').addEventListener('click', () => { PQ.value = ''; pmsg(''); if (!PID) PID = (SEL.find((v) => /^(lib|up):/.test(v)) || ''); show(PCW); pcDraw(); const on = PL.querySelector('li.on'); if (on) on.scrollIntoView({ block: 'nearest' }); });
+  SW.querySelector('[data-pic]').addEventListener('click', () => { PQ.value = ''; pmsg(''); if (!PID) PID = (SEL.find((v) => /^(lib|up):/.test(v)) || ''); show(PCW); pcDraw(); setTimeout(() => PQ.focus(), 0); const on = PL.querySelector('li.on'); if (on) on.scrollIntoView({ block: 'nearest' }); });
   if (!window.__pcSync) { window.__pcSync = 1; setInterval(() => { if (PCW.style.display !== 'none' && document.activeElement !== PQ && !PCW.contains(document.activeElement)) pcFill(); }, 2000); }
   /* 올린 그림 지우기 (사용자 2026-12-11): 쓰인 날이 있으면 막음(그날 카드가 빈칸 되니까). 지우면 바로 [되돌리기] — 그림·이름·별명·숨김을 기억해 두고 다시 씀 */
   let PUNDO = null;
@@ -6497,6 +6514,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     catch (_) { pmsg('되돌리지 못했어요.'); return; }
     if (!UPS.some((x) => x.id === b.id)) { UPS.push({ id: b.id, src: b.src }); UPS.sort((x, y) => (x.id < y.id ? 1 : -1)); } if (b.name) SNAME[b.id] = b.name; if (b.nick) GNICK[k] = b.nick; if (b.hid) HIDE[b.id] = true;
     PUNDO = null; PID = b.v; drawGrid(); pcDraw(); pmsg('되돌렸어요.', true); });
+  PCW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(PCW));
+  PCW.querySelector('.pc-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pt]'); if (!b) return; PT = b.dataset.pt; pcDraw(); PL.scrollTop = 0; });
   const stat = () => { nkAuto([]); const T = SW.querySelector('.sw-stx'), B = SW.querySelector('[data-auto]'); if (!T) return; const picked = selOk();
     if (picked.length) { const P = picks(); T.textContent = '직접 고름 · ' + picked.map((v) => { const p = P.find((x) => x.v === v); return p ? p.t : '그림'; }).join(', '); B.disabled = false; T.title = T.textContent; return; }
     B.disabled = true; if (SF.off.checked) { T.textContent = '휴방 · 휴방 그림'; T.title = ''; return; }
