@@ -2025,6 +2025,7 @@ html.nodata .wkbox{display:none !important}
 .pl-time{transition:opacity .5s ease-out}
 .pl-time:has(#onair-len:empty){opacity:0}
 .pl-time #onair-len:empty{opacity:1}
+#gate .pxd,.pxd{display:inline-block !important;width:3px !important;height:3px !important;margin:0 !important;padding:0 !important;text-overflow:clip !important}   /* 지난 방송 칸의 'span{display:block}' 등에 끌려 점이 한 줄을 차지했음 (2026-12-11) */
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3358,7 +3359,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   let scanT = 0;
   const scanAll = () => { scanT = 0; if (!gateEl) return;
     for (const e of gateEl.querySelectorAll('p, span, a, b, div, h3, em')) {
-      if (e.closest('#demo') || e.closest('.mqi') || !e.offsetWidth) continue;
+      if (e.closest('#demo') || e.closest('.mqi') || e.closest('.pxd') || !e.offsetWidth) continue;   /* 도트 점(.pxd)은 흐르기 대상 아님 — 감싸지면 줄 하나를 차지해 '지난 방송 · 다시보기'가 두 줄로 (2026-12-11) */
       if (!e.classList.contains('mq')) { const s = getComputedStyle(e); if (s.textOverflow !== 'ellipsis' || s.whiteSpace !== 'nowrap') continue; if (e.scrollWidth <= e.clientWidth + 1) continue; }
       marq(e);
     } };
