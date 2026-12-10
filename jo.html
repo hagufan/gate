@@ -554,7 +554,7 @@ body{-webkit-font-smoothing:none}
    글자는 안 깜빡이고, 지직·점등은 동그란 불(8px)만. 상태가 바뀌면 글자가 딱지 안에서 옆으로 밀려 바뀜 (build.py onairSign) */
 .onair,.gate[data-scene="live"] .onair,.gate[data-scene="soon"] .onair{z-index:4;left:10px;right:auto;top:-20px;width:auto;height:40px;padding:0 16px 0 14px;gap:8px;border:0;animation:none;
   transform:rotate(-3deg);transition:transform .12s;background:var(--face);color:var(--blue-d);box-shadow:var(--up),var(--drop);text-shadow:none}
-.gate[data-scene="live"] .onair{background:#ff5a72;color:#fff;box-shadow:inset -1px -1px #8a1530,inset 1px 1px #ffc0cc,inset -2px -2px #d8324f,var(--drop),0 0 10px rgba(255,77,120,.45)}
+.gate[data-scene="live"] .onair{background:linear-gradient(90deg,#ff8a4c,#ff4d6a);color:#fff;box-shadow:inset -1px -1px #8a1530,inset 1px 1px #ffc0cc,inset -2px -2px #d8324f,var(--drop),0 0 10px rgba(255,77,120,.45)}
 .onair:hover,.gate[data-scene="live"] .onair:hover,.gate[data-scene="soon"] .onair:hover{transform:rotate(-3deg) translateY(-2px)}   /* 올리면 2px 들림 */
 #onair-t,.onair > b,.onair .cap,.onair canvas.pxsnow{display:none}
 .onair .led{flex:none;width:8px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%238fa3e6' d='M2 0h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M3 0h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M4 0h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M5 0h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M1 1h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M2 1h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M3 1h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M4 1h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M5 1h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M6 1h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M0 2h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M1 2h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M2 2h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M3 2h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M4 2h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M5 2h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M6 2h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M7 2h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M0 3h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M1 3h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M2 3h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M3 3h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M4 3h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M5 3h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M6 3h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M7 3h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M0 4h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M1 4h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M2 4h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M3 4h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M4 4h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M5 4h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M6 4h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M7 4h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M0 5h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M1 5h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M2 5h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M3 5h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M4 5h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M5 5h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M6 5h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M7 5h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M1 6h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M2 6h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M3 6h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M4 6h1v1h-1z'/%3E%3Cpath fill='%23b7c3ea' d='M5 6h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M6 6h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M2 7h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M3 7h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M4 7h1v1h-1z'/%3E%3Cpath fill='%238fa3e6' d='M5 7h1v1h-1z'/%3E%3C/svg%3E") 0 0/8px 8px no-repeat;image-rendering:pixelated}
@@ -1800,7 +1800,7 @@ html.nodata .wkbox{display:none !important}
 /* 영상 탭 유튜브 목록 제목: '넘치면 …'(!important)이 흐름(.mq)보다 세서 흐림 + … 이 같이 보였음 */
 #gate .mq{text-overflow:clip !important}
 /* 2026-12-10 달력 LIVE 딱지: 예정 딱지 색(연보라)에 덮여 있던 것 → 주간 일정 LIVE 칩과 같은 주황→분홍 */
-.cal .lv .n i:not(.r):not(.tm){background:#ff5a72 !important;color:#fff !important;box-shadow:none !important;text-shadow:none !important}
+.cal .lv .n i:not(.r):not(.tm){background:linear-gradient(90deg,#ff8a4c,#ff4d6a) !important;color:#fff !important;box-shadow:none !important;text-shadow:none !important}
 /* 2026-12-10 방송 중 경과 시간: 도트 글꼴은 '1'만 6px(다른 숫자 8px)이라 초가 바뀔 때마다 폭이 변해 뒤 '스트리밍 중'이 옆으로 흔들림 → 가장 넓은 00:00:00 폭으로 고정 */
 #onair-len{display:inline-block;min-width:56px;text-align:left}
 /* 2026-12-10 달력 딱지 글자 가운데: 도트 글꼴은 글자 뒤에 1px 빈칸이 붙어 오른쪽이 넓어 보임 → 오른쪽 여백 1px 덜. LIVE는 원본 글자 간격(.04em)이 소수점이라 흐리고 오른쪽이 더 넓었음 → 0 */
@@ -1812,11 +1812,24 @@ html.nodata .wkbox{display:none !important}
 .gate{margin-left:0 !important}
 #fit{overflow-x:hidden}
 .panel{height:834px !important}
-
-/* 2026-12-10 라이브 색 통일: 주황→분홍 그라데이션이 라이브 팻말 불 색과 달랐음 → 팻말 불 색 한 가지(#ff5a72, 테두리 #d8324f·#8a1530) */
-:root{--live-a:#ff5a72;--live-b:#ff5a72;--live-glow:rgba(255,90,114,.5)}
 /* 2026-12-10 탭 줄이 판(777)보다 3px 길어 '굿즈' 탭이 판 오른쪽 끝 밖으로 나옴 → 판과 같은 폭 */
 .tabs{width:777px !important}
+
+/* 2026-12-10 라이브 색 통일(사용자 '라이브는 특별하니 그라데이션'): 딱지들은 원래 주황→분홍 그대로, 팻말 불 색·빛을 그 색에 맞춤.
+   판 = 주황(#ff8a4c)→분홍(#ff4d6a) + 가운데 따뜻한 불빛, 번지는 빛도 주황빛 분홍 */
+.onair .win::before{background:repeating-linear-gradient(0deg,rgba(176,52,60,.14) 0 2px,transparent 2px 4px),radial-gradient(70% 110% at 50% 45%,rgba(255,228,204,.7),rgba(255,228,204,0) 70%),linear-gradient(90deg,#ff8a4c,#ff4d6a) !important}
+.gate[data-scene] .onair[data-s^=dim]{--st-glow:rgba(255,110,90,.3) !important}
+.gate[data-scene] .onair[data-s=on]{--st-glow:rgba(255,110,90,.75) !important}
+.gate[data-scene] .onair[data-s=on] .win s{text-shadow:2px 0 0 currentColor,1px 2px 0 rgba(176,52,60,.45),3px 2px 0 rgba(176,52,60,.45) !important}
+.gate[data-scene="live"] .onair.st-hot{--st-glow:rgba(255,110,90,1) !important}
+.gate[data-scene="live"] .onair.st-hot .plate{filter:drop-shadow(0 0 14px var(--st-glow)) drop-shadow(0 0 4px rgba(255,226,204,.9)) !important}
+@keyframes stBreath{50%{--st-glow:rgba(255,110,90,.4)}}
+/* 2026-12-10 오른쪽 줄 맞춤: 판·탭 오른쪽 끝(801)에 위쪽 카드·링크(804)·굿즈 띠(796)도 맞춤 (그림자 3px은 바깥) */
+#card,.links{left:429px !important}
+#event{left:auto !important;right:33px !important}
+.links{right:33px !important}
+/* 2026-12-10 라이브 그라데이션 방향 통일: 원본은 세로(요일 칸·탭 점·다시보기 버튼)와 가로(LIVE 딱지)가 섞임 → 모두 가로, 왼쪽 주황 → 오른쪽 분홍 */
+.week li.live .dd,.wkbox #week>li.live .dd,.tabs button u,.pv .go{background:linear-gradient(90deg,var(--live-a),var(--live-b)) !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
