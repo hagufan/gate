@@ -1790,6 +1790,11 @@ html.nodata .wkbox{display:none !important}
 /* 공지 띠 나타남·사라짐은 build.py 스크립트가 1px 단위로 직접 움직임 → CSS 애니메이션은 끔 */
 .tnote,.tnote>*{animation:none !important}
 
+/* 2026-12-10 흐림(페더) 폭을 글자 크기에 맞춤 (사용자 '흐림 규칙 다 글씨 크기에 맞춰서'): 끝 흐림 = 글자 2.4개 폭(15px 글 36px = 원래 주간 일정 그대로, 30px 제목 72px), 맨 끝 0.5글자는 완전 투명.
+   다시보기 영상 제목(.td-vt, .wk-vt)은 단추 자리 때문에 따로 정한 폭 유지 */
+.mq,.grp>.st-t.mq,.tday .td-big.mq,.tday .td-big .l.mq,#fan .cp p.mq{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 2.9em),transparent calc(100% - .5em));mask-image:linear-gradient(to right,#000 calc(100% - 2.9em),transparent calc(100% - .5em))}
+.mq.run,.grp>.st-t.mq.run,.tday .td-big.mq.run,.tday .td-big .l.mq.run,#fan .cp p.mq.run{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--lf,12px),#000 calc(100% - 2.9em),transparent calc(100% - .5em));mask-image:linear-gradient(to right,transparent 0,#000 var(--lf,12px),#000 calc(100% - 2.9em),transparent calc(100% - .5em))}
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
