@@ -1,7 +1,19 @@
 {
- "updatedAt": "2026-12-10T20:52:18.804Z",
- "count": 47,
+ "updatedAt": "2026-12-11T21:11:16.865Z",
+ "count": 48,
  "vods": [
+  {
+   "no": 16626362,
+   "title": "다이아 못캐면 입던 빤스 공개함 2일차",
+   "publishedAt": 1797021388000,
+   "duration": 40942,
+   "thumb": "https://video-phinf.pstatic.net/20261212_141/1797021296409jy3cG_JPEG/0fO84N2xCx_06.jpg?type=o500x280_blur",
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
+  },
   {
    "no": 16609951,
    "title": "다이아 못캐면 입던 빤스 공개함",
