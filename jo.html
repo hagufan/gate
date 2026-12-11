@@ -1515,7 +1515,7 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 #posts > li.bh span:first-child{text-align:center}
 #posts > li.bh span:last-child{text-align:right}
 #posts > li > a{display:grid !important;grid-template-columns:84px 1fr 84px !important;align-items:center !important;gap:0 !important;height:100% !important;padding:0 16px 0 12px !important;background:none !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;transform:none !important}
-#posts > li > a:hover{background:#fff8dc !important}   /* 마우스 줄 = 연노랑: 일정표 줄(#eef3ff)과 같은 하늘색이라 헷갈렸음 (사용자 2026-12-12) */
+#posts .tt p{padding-top:2px !important;padding-bottom:2px !important}#posts .tt p b{padding-bottom:3px;margin-top:-1px}#posts > li > a:hover .tt p b{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}   /* 마우스 = 실제 네이버 카페처럼 제목 밑줄만(글자 칸이 잘려서 text-decoration 대신 1px 선, 제목 칸 위아래 여유 2px) (배경색은 일정표 줄과 헷갈렸음, 사용자 2026-12-12) */
 #posts .chip{justify-self:center}
 #posts .tt{display:contents !important}
 #posts .tt p{min-width:0;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 !important}
@@ -1542,9 +1542,9 @@ a.btn.soft:not(.big):not(:has(svg))::after{content:'';width:10px;height:10px;bac
 #posts .cm{flex:none;font:400 12px/1 'Galmuri11';font-style:normal;color:rgb(216,50,79)}
 #posts .new-ic{flex:none;width:12px;height:12px;display:grid;place-items:center;background:rgb(216,50,79);color:#fff;font:400 10px/12px 'Galmuri11';font-style:normal}
 #posts .pic-ic{flex:none;width:12px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%236a72a0' d='M0 0h12v10H0z'/%3E%3Cpath fill='%23fff' d='M1 1h10v8H1z'/%3E%3Cpath fill='%236a72a0' d='M2 7l3-3 2 2 1-1 2 2v1H2z'/%3E%3Cpath fill='%236a72a0' d='M8 2h2v2H8z'/%3E%3C/svg%3E")}
-#posts > li.pn{background:#fff4ef !important}
-#posts > li.pn .chip{background:rgb(232,115,79) !important;color:#fff !important}
-#posts > li.pn .tt p b{color:rgb(196,78,44)}
+#posts > li.pn{background:#fffaeb !important}   /* 공지 = 방송 일정 밑 '하구 공지' 단추와 같은 노란 계열로 통일 (사용자 2026-12-12) */
+#posts > li.pn .chip{background:#ffe6a6 !important;color:#8a5a00 !important}
+#posts > li.pn .tt p b{color:#8a5a00}
 #posts > li.ps{background:#eef3ff !important}
 #posts > li.ps .chip{background:rgb(61,85,214) !important;color:#fff !important}
 #posts > li.ps .tt p b{color:rgb(43,58,143)}
