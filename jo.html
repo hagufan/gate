@@ -4035,6 +4035,28 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   sky(); setInterval(sky, FAST ? 100 : 30000);
 })();
 </script><script>
+(() => {   /* 눈 내리기 시안(사용자 2026-12-11 '4각 도트 말고 퀄리티 있고 자연스럽게'): ?snow2=1 일 때만. 2px 칸 캔버스, 3겹 깊이
+     먼 눈 = 옅은 1칸, 중간 = 1칸+옅은 십자, 가까운 눈 = 작은 도트 눈송이(5칸 십자+대각 끝), 좌우로 흔들리며 천천히 */
+  if (/[?&]snow2=0/.test(location.search)) return;   /* 기본으로 켬(사용자 2026-12-11 '알아서'); ?snow2=0 이면 예전 눈 */
+  const host = document.getElementById('snow'), GT = document.getElementById('gate'); if (!host || !GT) return; host.innerHTML = ''; host.style.zIndex = 2;
+  /* 입체(사용자 2026-12-11): 뒤 눈은 하구·나무·눈사람·쭈랭이 뒤(z2), 앞 눈은 그 앞(z8)인데 카드·D-day·탭·말풍선 자리만 비움 → 카드는 절대 안 가림 */
+  const W = 834, H = 640, mk = (par, z) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'position:absolute;left:0;top:0;width:834px;height:640px;pointer-events:none;image-rendering:pixelated;z-index:' + z; par.appendChild(c); return c.getContext('2d'); };
+  const GB = mk(host, 'auto'), GF = mk(GT, 8);
+  let sd = 909; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const F = []; for (let i = 0; i < 80; i++) { const t = i < 36 ? 0 : i < 64 ? 1 : 2; F.push({ t, fr: t === 2 ? rnd() < .6 : false, x: rnd() * W, y: rnd() * H, v: [24, 36, 52][t] * (.8 + rnd() * .4), a: rnd() * 6.28, s: .6 + rnd() * 1.0, sw: [4, 8, 12][t] * (.6 + rnd() * .6), o: [.45, .7, .95][t] * (.8 + rnd() * .2) }); }
+  let g = GB, X0 = 0, Y0 = 0; const dot = (x, y, a, c) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect(X0 + (x - X0) * 2, Y0 + (y - Y0) * 2, 2, 2); };
+  const HOLE = ['#card', '#card .onair', '#event', '#tabs', '#panel', '#bubble:not(.closed)'];
+  let last = performance.now();
+  const step = (now) => { const dt = Math.min(.1, (now - last) / 1000); last = now; GB.clearRect(0, 0, W, H); GF.clearRect(0, 0, W, H);
+    for (const f of F) { f.y += f.v * dt; f.a += f.s * dt; if (f.y > H + 8) { f.y = -8; f.x = rnd() * W; }
+      const x = Math.round(f.x + Math.sin(f.a) * f.sw), y = Math.round(f.y), fade = Math.min(1, (H - 20 - y) / 80, (y + 8) / 24); X0 = x; Y0 = y; if (fade <= 0) continue; const o = f.o * fade; g = f.fr ? GF : GB;
+      const SH = f.t === 0 ? [[0, 0, .8]] : f.t === 1 ? [[0, 0, 1]] : [[0, 0, 1], [1, 0, .9], [0, 1, .9], [1, 1, .5]];
+      for (const [dx, dy, w] of SH) dot(dx + x, dy + y, o * (w > .7 ? 1 : w + .2), w > .7 ? '#ffffff' : '#d4e6fb'); }
+    const gr = GT.getBoundingClientRect(), k = gr.width / GT.offsetWidth; GF.globalAlpha = 1;
+    for (const sel of HOLE) { const e = GT.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (!r.width) continue; GF.clearRect((r.left - gr.left) / k - 2, (r.top - gr.top) / k - 2, r.width / k + 6, r.height / k + 6); }
+    g.globalAlpha = 1; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+})();
 (() => {   /* 뒤 언덕 다시(사용자 2026-12-11 '파도처럼 층층 → 자연스럽게', 시안 2): 테두리 선 있는 띠 대신 먼 능선 하나 + 가까운 눈 둔덕 하나, 윗면에만 밝은 1칸 */
   const W = 417, H = 70, fbm = (x, s) => { let v = 0, a = 1, f = 1; for (let o = 0; o < 4; o++) { v += a * Math.sin(x * f * .013 + s * o * 1.7 + o); a *= .5; f *= 2.1; } return v; };
   const COL = { back: ['#d3e3f7', '#e2edfa'], mid: ['#eaf3fd', '#f8fbff'] };   /* 면적은 원래 언덕 그대로(윗선만 읽어 옴), 칠만 우리식: 테두리·층 없이 한 색 + 윗면 밝은 1칸 (사용자 2026-12-11) */
