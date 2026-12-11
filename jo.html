@@ -3921,7 +3921,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
           const u = Math.min(1, (t - T[a0 + 1]) / (T[a1] - T[a0 + 1]));
           if (u < 1 || m.tr || m.x !== to[0]) { m.tr = jump && u < 1; m.off = jump && u < 1 ? LIFT[st + i] * S : 0;
             m.x = from[0] + (to[0] - from[0]) * u; m.y = jump ? arc(from[1], to[1], u) : from[1] + (to[1] - from[1]) * u; place(m);
-            if (u === 1) { m.lv = to[2]; m.tr = false; m.off = 0; if (m.x < -40) m.x = 880; else if (m.x > 874) m.x = -46; place(m); order(); } } }   /* 화면 밖으로 나가면 반대쪽 밖에서 대기 → 다음 점프에 들어옴 */
+            if (u === 1) { m.lv = to[2]; m.tr = false; m.off = 0; if (m.lv === 'g') { const [t_, b_] = edge(Math.max(X0, Math.min(X1, m.x))); m.dep = b_ > t_ ? Math.max(0, Math.min(1, (m.y - t_) / (b_ - t_))) : .5; } if (m.x < -40) m.x = 880; else if (m.x > 874) m.x = -46; place(m); order(); } } }   /* 화면 밖으로 나가면 반대쪽 밖에서 대기 → 다음 점프에 들어옴 */
         requestAnimationFrame(step); }; requestAnimationFrame(step); };
     m.go = () => { const r = Math.random(), next = () => setTimeout(m.go, 200 + Math.random() * 1400);
       if (r < .15) run('idle', false, next); else run(Math.random() < .3 ? 'hopBlink' : 'hop', Math.random() < .92, next); };
@@ -3929,8 +3929,16 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   order();
   /* 밤(보는 사람 시계 저녁 6시~아침 6시)엔 트리 전구가 은은하게 번갈아 빛남 — 사용자 2026-12-11. 주소에 ?night=1 이면 낮에도 켜서 확인 */
   const night = () => { const h = new Date().getHours(); const sk = (document.getElementById('gate') || {}).dataset?.sky, on = /[?&]night=1/.test(location.search) || (sk ? sk === 'evening' || sk === 'night' : h >= 18 || h < 6);   /* 대문 하늘빛(시간대)과 같이: 저녁·밤이면 켬 — 시안 패널 '시간대' 단추도 따름 */ mi.classList.toggle('night', on); P.forEach((p) => p.night && p.night(on)); }; night(); setInterval(night, 60000); { const g = document.getElementById('gate'); if (g) new MutationObserver(night).observe(g, { attributes: true, attributeFilter: ['data-sky'] }); }
-  setTimeout(() => { P.forEach((p) => p.put()); M.forEach((m) => { if (m.lv === 't') m.y = capTop(m.x); else { const [t, b] = edge(m.x); m.y = t + (b - t) * m.dep; } place(m); }); order(); mi.style.transition = 'opacity .25s'; mi.style.opacity = '';
-    if (!still) M.forEach((m, n) => setTimeout(m.go, 300 + n * 700 + Math.random() * 900)); }, 700);
+  /* 처음 자리: 0.7초 기다렸다 놓던 것 → 눈 바닥·카드 지붕 눈이 그려지고 자리가 안 바뀔 때(두 번 잰 값이 같을 때)까지 매 화면 확인해서 바로 놓고 보이게.
+     늦게 뜨거나(사용자 2026-12-11 '미니 쪼랭이가 나중에 로딩') 처음엔 딴 자리였다가 바로 옮겨지는 것(대문 크기가 나중에 바뀜) 막음. 크기가 바뀌면 서 있는 쭈랭이는 새 바닥에 다시 붙임 */
+  const reseat = () => { P.forEach((p) => p.put()); M.forEach((m) => { if (m.tr) return; if (m.lv === 't') m.y = capTop(m.x); else { const [t, b] = edge(Math.max(X0, Math.min(X1, m.x))); m.y = t + (b - t) * (m.dep != null ? m.dep : .5); } place(m); }); order(); };
+  const geo = () => { const c = document.querySelector('.hill.front.pxsnow'), k = document.querySelector('.card > .cap.pxsnow'); if (!c || !c.width || !k || !k.width) return null; return edge(400).concat(edge(700), capTop(700)).map(Math.round).join(','); };
+  let g0 = null, n0 = 0; const t00 = performance.now();
+  (function ready() { const g = geo(); if ((g && g === g0) || performance.now() - t00 > 3000) {
+      reseat(); mi.style.opacity = '';   /* 서서히 말고 바로 (처음엔 다른 일이 많아 서서히 나타나기가 중간에 멈춰 반투명으로 보였음) */
+      addEventListener('resize', () => requestAnimationFrame(reseat));
+      if (!still) M.forEach((m, n) => setTimeout(m.go, 300 + n * 700 + Math.random() * 900)); return; }
+    g0 = g; n0++; setTimeout(ready, 50); })();
 })();
 </script><script>
 (function pxFlag() { const old = document.querySelector('.gate .flag'); if (!old) return;
