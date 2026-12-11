@@ -3471,6 +3471,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       b.vy += .55 * dt; pet.y += b.vy * dt; pet.x += vx * dt; pet.f = FALLF();
       if (pet.y >= floor) { pet.y = floor; const tb = surfById('tb'); pet.surf = tb && pet.x >= tb.l && pet.x <= tb.r ? 'tb' : null; pet.sl = null; land(next); } } };   // 화면 밖(작업 표시줄 끝 너머)에 떨어졌으면 땅에 안 올림 → 끝에서 떨어져 위에서 나타나던 것 막음
   }
+  window.__adNow = () => { adDue = true; };
   let adDue = (() => { try { return /[?&]ad=1/.test(location.search) || Date.now() - (+localStorage.getItem('haguAdT') || 0) > 432e5; } catch (e) { return false; } })();
   function adWin() {
     const w = document.createElement('div'); w.className = 'win raise adw'; w.id = 'adWin'; w.style.width = '490px';
@@ -6315,7 +6316,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1212063803');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1212064625');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7060,5 +7061,20 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const set = () => { const on = getComputedStyle(dim).display !== 'none'; window.__freeze && window.__freeze(on); try { f.contentWindow.__freeze && f.contentWindow.__freeze(on); } catch (e) {} };
   new MutationObserver(set).observe(dim, { attributes: true, attributeFilter: ['style', 'class'] }); })();
 </script><script>addEventListener('message', (e) => { const d = e.data; if (d && d.hagu === 'open' && /^[a-z]+$/.test(d.id || '')) { try { if (e.source !== document.getElementById('joFrame').contentWindow) return; } catch (_) { return; } const a = document.querySelector('#desktop .dicon[data-id=' + d.id + ']'); if (a) a.click(); return; } if (!d || d.hagu !== 'ev' || typeof d.msg !== 'string') return; try { if (e.source !== document.getElementById('joFrame').contentWindow) return; } catch (_) { return; } window.__petSay && window.__petSay(d.msg.slice(0, 60)); });</script>
+<script>(function () { if (!/[?&]debug=1/.test(location.search)) return;
+  const d = document.createElement('div'); d.id = 'dbg95';
+  d.style.cssText = 'position:fixed;right:8px;top:8px;z-index:2147483647;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:4px;font:12px/1.4 sans-serif;color:#000;width:168px';
+  const fast = /[?&]fast=1/.test(location.search);
+  d.innerHTML = '<div style="background:#000080;color:#fff;padding:1px 4px;margin:-2px -2px 4px">디버그</div>'
+    + '<button data-k="b1">눈덩이: 혼자 가져오기</button><button data-k="b2">눈덩이: 다 같이 쫓기기</button>'
+    + '<button data-k="ad">굿즈 광고 띄우기</button><div style="font-size:11px;color:#333;margin:0 0 4px">큰 쭈랭이가 밖에 나와 있을 때 끌고 옴</div>'
+    + '<button data-k="fast">' + (fast ? '시간 원래대로' : '하루를 1분으로 (지구·하늘)') + '</button>';
+  d.querySelectorAll('button').forEach((b) => { b.style.cssText = 'display:block;width:100%;margin:0 0 4px;font:12px sans-serif;padding:3px 2px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;cursor:pointer'; });
+  const jo = () => { const f = [...document.querySelectorAll('iframe')].find((x) => /jo\.html/.test(x.src)); return f && f.contentDocument; };
+  d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+    if (k === 'b1' || k === 'b2') { const doc = jo(), bt = doc && doc.querySelector('.ball-demo button[data-bl="' + k[1] + '"]'); if (bt) bt.click(); }
+    else if (k === 'ad') { if (window.__adNow) window.__adNow(); }
+    else if (k === 'fast') { const u = new URL(location.href); if (fast) u.searchParams.delete('fast'); else u.searchParams.set('fast', '1'); location.href = u.toString(); } });
+  document.body.appendChild(d); })();</script>
 </body>
 </html>
