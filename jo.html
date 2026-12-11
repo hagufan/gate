@@ -2056,7 +2056,7 @@ html.nodata .wkbox{display:none !important}
 @media (prefers-reduced-motion: reduce){.mjrs.night .mlite{animation:none;opacity:.9}}
 
 /* 로고: '조어게인' 글자 대신 JO AGAIN 도트 로고(art/logo/joagain_logo_draft3.py 파랑 A, 1칸=1px) — 사용자 2026-12-11 '각진 걸로 해 보자'. 글자는 숨기기만(읽기 도구용 aria-label 그대로) */
-#brand b{display:block!important;width:300px!important;height:64px!important;margin:-2px 0 0 -8px;background:url(assets/w9x/joagain-logo.png?v=1211e) no-repeat 0 0;image-rendering:pixelated;color:transparent!important;font-size:0!important;line-height:0!important;text-shadow:none!important;-webkit-text-stroke:0!important;filter:none!important}   /* 시안 6(joagain_logo_draft6.py): 윈95 워드아트 느낌, 밝은 파랑만, 하얀 테두리, 입체 그림자 없음 */
+#brand b{display:block!important;width:324px!important;height:64px!important;margin:-2px 0 0 -12px;background:url(assets/w9x/joagain-logo.png?v=1211f) no-repeat 0 0;image-rendering:pixelated;color:transparent!important;font-size:0!important;line-height:0!important;text-shadow:none!important;-webkit-text-stroke:0!important;filter:none!important}   /* 시안 6(joagain_logo_draft6.py): 윈95 워드아트 느낌, 밝은 파랑만, 하얀 테두리, 입체 그림자 없음 */
 #brand b *{display:none!important}
 #brand small{display:none!important}   /* 위 '조하구 팬카페' 글씨도 치움(사용자 2026-12-11) — 로고만 */
 
@@ -3841,10 +3841,10 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const top0 = parseFloat(getComputedStyle(c).top) || 480; if (t < 0) return [566, 600];
     return [Math.max(top0 + t / k + 10, x > 522 ? 566 : 0), top0 + (b + 1) / k - 20]; };   /* 앞 가장자리 20px 안쪽까지만(사용자 '앞에 뚫고 나옴') */
   /* 카드 위 눈(오늘 방송 카드 지붕 눈, .card > .cap): 보통 한 마리가 올라가 놂 — 사용자 2026-12-11. OFFLINE 딱지(~585) 오른쪽만 */
-  const TX0 = 616, TX1 = 766;   /* OFFLINE 팻말(오른쪽 끝 585) 앞으로는 못 감 */
+  const TX0 = 616, TX1 = 758;   /* OFFLINE 팻말(오른쪽 끝 585) 앞으로는 못 감 */
   const capTop = (x) => { const c = document.querySelector('.card > .cap.pxsnow'), G = document.getElementById('gate'); if (!c || !G) return 124;
     const r = c.getBoundingClientRect(), g = G.getBoundingClientRect(), k = c.width / r.width, ctx = c.getContext('2d'); let lo = 0;
-    for (let dx = -14; dx <= 14; dx += 2) { const cx = Math.max(0, Math.min(c.width - 1, Math.floor((x + dx - (r.left - g.left)) * k))), d = ctx.getImageData(cx, 0, 1, c.height).data; let y = 0; while (y < c.height && !d[y * 4 + 3]) y++; lo = Math.max(lo, y); }
+    for (let dx = -14; dx <= 14; dx += 2) { const cx = Math.max(0, Math.min(c.width - 1, Math.floor((x + dx - (r.left - g.left)) * k))), d = ctx.getImageData(cx, 0, 1, c.height).data; let y = 0; while (y < c.height && !d[y * 4 + 3]) y++; if (y < c.height) lo = Math.max(lo, y); }   /* 눈이 없는 칸(지붕 눈 끝 너머)은 빼고 잼 — 오른쪽 끝에서 창 뒤로 쑥 빠지던 것(사용자 2026-12-11) */
     return r.top - g.top + lo / k + 3; };   /* 발 = 발바닥 폭 안에서 가장 낮은 눈 윗면 + 3px: 단차가 있어도 한쪽이 뜨지 않고 높은 쪽 눈에 살짝 파묻힘(카드 뒤 z5라 지붕 눈이 발을 덮음) — 사용자 2026-12-11 */
   const OFF = (x) => x < -40 || x > 874;   /* 화면 밖 */
   const arc = (y0, y1, u) => { const d = y1 - y0, A = y0 - (Math.min(y0, y1) - 40), B = 2 * d + 4 * A, k = (B + Math.sqrt(B * B - 4 * d * d)) / 2; return y0 + d * u - k * u * (1 - u); };   /* 포물선: 꼭짓점 = 높은 쪽 - 40 */
