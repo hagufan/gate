@@ -4077,7 +4077,13 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const top = []; for (let x = 0; x < W2; x++) top.push(top0[Math.min(W - 1, Math.max(0, x - EX))]);
     if (c.width !== W2) { c.width = W2; c.style.width = (W2 * 2) + 'px'; c.style.left = (-EX * 2) + 'px'; c.style.maxWidth = 'none'; }
     const [body, hi] = COL[k]; g.clearRect(0, 0, W2, H);
-    for (let x = 0; x < W2; x++) { const t = top[x]; if (t >= H) continue; g.fillStyle = body; g.fillRect(x, t, 1, H - t); g.fillStyle = hi; g.fillRect(x, t, 1, 1); } mine[k] = sig(c); } };
+    /* 우리식 칠(사용자 2026-12-11 '알아서 이쁘게'): 위에서 빛 — 윗면 1칸 가장 밝게, 그 밑 2칸 반쯤 밝게(잔무늬), 아래로 갈수록 잔무늬로 옅어져 앞 언덕에 녹아듦 */
+    const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], LO = k === 'back' ? '#dfeaf9' : '#f1f7fe';
+    for (let x = 0; x < W2; x++) { const t = top[x]; if (t >= H) continue; g.fillStyle = body; g.fillRect(x, t, 1, H - t);
+      for (let y = t; y < H; y++) { const dd = y - t, b = (BY[(x % 4) + (y % 4) * 4] + .5) / 16;
+        const col = dd === 0 ? hi : dd < 3 ? (b < .5 ? hi : null) : dd > 8 && Math.min(.75, (dd - 8) / 16) > b ? LO : null;
+        if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); } } }
+    mine[k] = sig(c); } };
   setTimeout(go, 300); setInterval(go, 1000);
 })();
 (() => {   /* 하늘 반짝임(시안 3): 보이는 하늘 5곳, 은은하게, 예전 svg 반짝임 대신 */
