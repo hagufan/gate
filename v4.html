@@ -5022,7 +5022,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const D = $('desktop'), KEY = 'hagu.icons.v1';
   const CW = 138, RH = 132, X0 = 0, Y0 = 44, COLS = 6, ROWS = 11;
   const DEF = { chzzk: [0, 0], yt: [0, 1], x: [0, 2], fansim: [0, 3], cal: [0, 4],      // 기본 배치 (사용자 2026-12-05 '지금 같은 위치로'): 왼쪽 = 바깥 링크, 오른쪽 = 우리 프로그램
-                jo: [5, 0], note: [5, 1], onair: [5, 2], jor: [5, 3], game: [5, 4], don: [5, 5], trash: [5, 6], vir: [1, 6], photos: [2, 8], omok: [5, 7] };   // 오목: 휴지통 밑   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
+                jo: [5, 0], note: [5, 1], onair: [0, 12], jor: [5, 2], game: [5, 3], don: [5, 4], trash: [5, 6], vir: [1, 6], photos: [2, 8], omok: [5, 7] };   // 오목: 휴지통 밑   // 하구.txt: 오른쪽 맨 위(메모장 창 옆), ON AIR: 오른쪽 두 번째(첫 화면에 보이게), 바이러스: 도네 창 뒤, 사진 폴더: 상황판 뒤   // 사진 폴더: 추천영상 창 뒤 (사용자 2026-12-05 '숨겨두자')   // 휴지통: 오른쪽 6줄째는 치즈 창에 가려서 왼쪽 하구.txt 밑
   const NOTRASH = new Set(['trash', 'jor']);
   const NODIR = new Set(['trash', 'jor']);   // 폴더에 못 넣음: 휴지통(95도 그럼), 쭈랭이(집이 바탕화면 — 넣으면 꿈틀하다 튀어나옴, jorIntoDir)
   const icons = {}; D.querySelectorAll(':scope > .dicon[data-id]').forEach(a => { icons[a.dataset.id] = a; a.draggable = false; a.querySelectorAll('img').forEach(i => i.draggable = false); });
@@ -6280,7 +6280,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211170233');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211170257');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
