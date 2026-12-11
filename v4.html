@@ -970,7 +970,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
   <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
   <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">5MOK.exe</span></a>
   <a class="dicon alive" id="donIc" data-id="don" style="left:690px;top:440px" href="#"><span class="pic"><img src="assets/w9x/cheese-app.png" alt="치즈"></span><br><span class="n">DONATE.exe</span></a>
-  <a class="dicon" id="joIc" data-id="jo" style="left:690px;top:44px" href="#"><span class="pic"><img src="assets/w9x/jo-desk-icon.png?v=1211b" width="45" height="40" alt="" style="image-rendering:pixelated"></span><br><span class="n">JO AGAIN</span></a>
+  <a class="dicon" id="joIc" data-id="jo" style="left:690px;top:44px" href="#"><span class="pic"><img src="assets/w9x/jo-desk-icon.png?v=1211c" width="49" height="40" alt="" style="image-rendering:pixelated"></span><br><span class="n">JO AGAIN</span></a>
   <a class="dicon alive" id="noteIc" data-id="note" style="left:0px;top:684px" href="#"><span class="pic"><img src="assets/w9x/memo-hagu.png?v=1204b" alt=""><i class="ani"></i></span><br><span class="n">하구.txt</span></a>
   <!-- ON AIR LED 간판 (사용자 2026-12-04). 방송 중(.live)이면 깜빡이며 켜지고 빛이 숨쉼. 방송 안 할 때 커서를 올리면 지직거리다 꺼짐. 누르면 치지직 -->
   <a class="dicon" id="onairIc" data-id="onair" style="left:690px;top:572px" href="https://chzzk.naver.com/live/c9e23f9b2d858601ac5f20f46634cce2" target="_blank"><span class="pic"><img class="off" src="assets/w9x/onair-off.png?v=1204b" alt="ON AIR"><img class="dim" src="assets/w9x/onair-dim.png?v=1204b" alt=""><img class="on" src="assets/w9x/onair-on.png?v=1204b" alt=""><i class="marq"></i></span><br><span class="n">ON AIR</span></a>
@@ -6280,7 +6280,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211170522');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211170624');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
