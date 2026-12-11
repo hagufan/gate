@@ -2920,7 +2920,12 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (plain_ && !(opts && (opts.__p || opts.quick || opts.windup)) && (Math.abs(tx - pet.x) >= 220 || H >= 110 || pet.y - ty >= 150)) {   /* 힘 모으기 = 뛸 힘만큼 (#20) */
       const P_ = Math.min(1.5, Math.max(Math.abs(tx - pet.x) / 600, H / 300, (pet.y - ty) / 500)), fr_ = Math.round(30 + 14 * P_), hold_ = Math.round(110 + 230 * P_);
       const s_ = blink ? BLINK() : HOP(), o_ = { ...(opts || {}), __p: 1, windup: 1 };
-      return playClip(s_, 0, 8, [...Array(8).fill(fr_), hold_], () => playClip(s_, 6, 8, [60, 60, Math.round(90 + 50 * P_)], () => hop(tx, ty, H, airMs, surfId, next, blink, o_))); }
+      /* 힘 모으기 = 부르르 + 좌우 1도트 흔들기 (사용자 2026-12-11 '너무 정지된 모션' → 비교 GIF art/jor-windup 중 '제일 오른쪽이 좋다'):
+         제일 눌린 칸(6)까지 → 5·6칸 번갈아(70 → 25ms로 점점 빠르게), 후반엔 몸을 좌우 1도트(2px)씩 흔듦 → 7·8칸으로 튀어 오름. 전엔 8칸(반쯤 튄 자세)에서 hold_ 동안 멈췄음 */
+      const sh_ = (k, t, off) => { if (!pet) return; if (t >= hold_) { pet.x -= off; return playClip(s_, 7, 8, [40, 50], () => hop(tx, ty, H, airMs, surfId, next, blink, o_)); }
+        const g = t / hold_, d = Math.round(70 - 45 * g), f = k % 2 ? 5 : 6, nd = g > .25 ? (k % 4 < 2 ? 2 : -2) : 0;
+        pet.x += nd - off; playClip(s_, f, f, [d], () => sh_(k + 1, t + d, nd)); };
+      return playClip(s_, 0, 6, Array(7).fill(fr_), () => sh_(0, 0, 0)); }
     const s = blink ? BLINK() : HOP();
     playClip(s, 0, 8, Array(9).fill(opts && opts.windup || (opts && opts.quick ? 12 : 30)), () => {   // windup: 힘 모으기(웅크림 천천히)   // quick: 밀기처럼 쉬지 않고 이어 뛸 때 웅크림 짧게
       const G = .0016, peak = Math.min(pet.y, ty) - H;                 // H = 더 높은 쪽보다 얼마나 더 솟는지
@@ -6274,7 +6279,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211085527');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211091549');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
