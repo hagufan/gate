@@ -2082,7 +2082,7 @@ html.nodata .wkbox{display:none !important}
 .earth.epx canvas{position:absolute;left:0;top:0;width:548px;height:548px;image-rendering:pixelated}
 .earth.epx .eaura{position:absolute;left:-60px;top:-60px;width:668px;height:668px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,246,255,.0) 70%,rgba(232,246,255,.38) 77%,rgba(232,246,255,.14) 86%,rgba(232,246,255,0) 100%);pointer-events:none}
 .gate{--nite:0}.gate[data-sky="night"]{--sky-a:#152a66;--sky-b:#2b4c9a;--sky-c:#6f8fd0;--ground-a:#cfe0f7;--ground-b:#d6e6f9;--ground-c:#c3d8f3;--nite:1}
-.gate .hill.pxsnow,.gate .hill.front.pxsnow,.mjrs .mprop{filter:brightness(calc(1 - .06 * var(--nite)))!important}#brand::before,#brand::after{display:none!important}#brand{left:38px!important;top:18px!important}.hill.back{transform:translateX(calc(var(--px,0) * -8px))!important}.hill.mid{transform:translateX(calc(var(--px,0) * -5px))!important}   /* 로고 왼쪽 여백 = 카드 오른쪽 여백(그림자까지 30), 위 여백 = 아이콘 몸통 위 여백(눈 뺀 20) (사용자 2026-12-11) */   /* 제목 옆 반짝임 뺌 — 하늘 반짝임과 헷갈림(2026-12-11) */.earth.epx canvas{filter:brightness(calc(1 - .25 * var(--nite))) saturate(calc(1 + .25 * var(--nite)))}   /* 땅은 하얀 그대로에 아주 살짝만 (사용자 2026-12-11) */
+.gate .hill.pxsnow,.gate .hill.front.pxsnow,.mjrs .mprop{filter:brightness(calc(1 - .06 * var(--nite)))!important}#brand::before,#brand::after{display:none!important}#brand{left:38px!important;top:18px!important}.hill.back{transform:translateX(calc(var(--px,0) * -14px))!important}.hill.mid{transform:translateX(calc(var(--px,0) * -7px))!important}   /* 로고 왼쪽 여백 = 카드 오른쪽 여백(그림자까지 30), 위 여백 = 아이콘 몸통 위 여백(눈 뺀 20) (사용자 2026-12-11) */   /* 제목 옆 반짝임 뺌 — 하늘 반짝임과 헷갈림(2026-12-11) */.earth.epx canvas{filter:brightness(calc(1 - .25 * var(--nite))) saturate(calc(1 + .25 * var(--nite)))}   /* 땅은 하얀 그대로에 아주 살짝만 (사용자 2026-12-11) */
 .ehaze{opacity:calc(1 - .6 * var(--nite));position:absolute;left:0;top:420px;width:834px;height:200px;background:linear-gradient(180deg,rgba(236,247,255,0),rgba(236,247,255,.42) 70%,rgba(236,247,255,.55));pointer-events:none}
 </style></head>
 <body>
@@ -4067,7 +4067,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const W = 417, H = 70, fbm = (x, s) => { let v = 0, a = 1, f = 1; for (let o = 0; o < 4; o++) { v += a * Math.sin(x * f * .013 + s * o * 1.7 + o); a *= .5; f *= 2.1; } return v; };
   const COL = { back: ['#d3e3f7', '#e2edfa'], mid: ['#eaf3fd', '#f8fbff'] };   /* 면적은 원래 언덕 그대로(윗선만 읽어 옴), 칠만 우리식: 테두리·층 없이 한 색 + 윗면 밝은 1칸 (사용자 2026-12-11) */
   /* 마우스 따라 뒤 언덕 ±4px·가운데 ±2px 움직임 → 양 끝에 틈이 보이던 것: 캔버스를 양쪽 3칸(6px)씩 넓혀 끝을 이어 그림 (사용자 2026-12-11 '움직이면 틈') */
-  const EX = 5, W2 = W + EX * 2;
+  const EX = 8, W2 = W + EX * 2;
   const sig = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, H).data; let h = 0; for (let i = 3; i < d.length; i += 97) h = (h * 31 + d[i] + d[i - 1]) | 0; return h; };
   const mine = {};
   const go = () => { for (const k in COL) { const c = document.querySelector('.hill.' + k + '.pxsnow'); if (!c || (c.width !== W && c.width !== W2)) continue; if (mine[k] === sig(c)) continue;
