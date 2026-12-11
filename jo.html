@@ -3838,8 +3838,9 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   /* 카드 위 눈(오늘 방송 카드 지붕 눈, .card > .cap): 보통 한 마리가 올라가 놂 — 사용자 2026-12-11. OFFLINE 딱지(~585) 오른쪽만 */
   const TX0 = 616, TX1 = 766;   /* OFFLINE 팻말(오른쪽 끝 585) 앞으로는 못 감 */
   const capTop = (x) => { const c = document.querySelector('.card > .cap.pxsnow'), G = document.getElementById('gate'); if (!c || !G) return 124;
-    const r = c.getBoundingClientRect(), g = G.getBoundingClientRect(), k = c.width / r.width, cx = Math.max(0, Math.min(c.width - 1, Math.floor((x - (r.left - g.left)) * k))), d = c.getContext('2d').getImageData(cx, 0, 1, c.height).data;
-    for (let y = 0; y < c.height; y++) if (d[y * 4 + 3]) return r.top - g.top + y / k; return r.top - g.top + 4; };   /* 발 = 지붕 눈 윗면(눈을 밟고 섬, 사용자 '눈은 위여야') */
+    const r = c.getBoundingClientRect(), g = G.getBoundingClientRect(), k = c.width / r.width, ctx = c.getContext('2d'); let lo = 0;
+    for (let dx = -14; dx <= 14; dx += 2) { const cx = Math.max(0, Math.min(c.width - 1, Math.floor((x + dx - (r.left - g.left)) * k))), d = ctx.getImageData(cx, 0, 1, c.height).data; let y = 0; while (y < c.height && !d[y * 4 + 3]) y++; lo = Math.max(lo, y); }
+    return r.top - g.top + lo / k + 3; };   /* 발 = 발바닥 폭 안에서 가장 낮은 눈 윗면 + 3px: 단차가 있어도 한쪽이 뜨지 않고 높은 쪽 눈에 살짝 파묻힘(카드 뒤 z5라 지붕 눈이 발을 덮음) — 사용자 2026-12-11 */
   const OFF = (x) => x < -40 || x > 874;   /* 화면 밖 */
   const arc = (y0, y1, u) => { const d = y1 - y0, A = y0 - (Math.min(y0, y1) - 40), B = 2 * d + 4 * A, k = (B + Math.sqrt(B * B - 4 * d * d)) / 2; return y0 + d * u - k * u * (1 - u); };   /* 포물선: 꼭짓점 = 높은 쪽 - 40 */
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, M = [];
