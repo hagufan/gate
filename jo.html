@@ -4162,7 +4162,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const FAST = +(new URLSearchParams(location.search).get('fast') || 0), T0 = Date.now(), VN = () => FAST ? T0 + (Date.now() - T0) * 1440 * FAST : Date.now();
   const kst = () => { const d = new Date(VN() + 9 * 3600e3); return (d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds()) / 86400; };
   function draw() {
-    const rL = kst(), rC = FAST ? rL * 1.4 : rL + Date.now() / 2400e3;
+    const rL = kst(), rC = FAST ? rL + (Date.now() - T0) * FAST / 150e3 : rL + Date.now() / 2400e3;   /* 빠른 모드 구름: rL*1.4 는 하루가 넘어갈 때(1→0) 0.4바퀴 툭 튀었음 → 땅 + 따로 흐르는 양으로 (사용자 2026-12-12 '루프 끊김') */
     /* 자전축 기울기(고증, 사용자 2026-12-11): 달에서 보면 지구 축이 화면에서 기울어 있고(약 23°), 달이 한 달(27.3일) 돌며
        북극이 이쪽으로 최대 약 28° 기울었다가 반대로 넘어감(달의 적위). 자전은 서→동 = 화면 왼쪽→오른쪽으로 흐름 */
     const RHO = 23.4 * Math.PI / 180, BET = 28 * Math.PI / 180 * Math.sin(2 * Math.PI * VN() / 86400e3 / 27.32166);
