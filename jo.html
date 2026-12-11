@@ -3842,7 +3842,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const order = () => { M.forEach((m) => mi.appendChild(m.sh)); [...M, ...P].sort((p, q) => p.y - q.y).forEach((m) => mi.appendChild(m.e)); };   /* 앞(아래)일수록 나중에 그림, 트리·눈사람 포함 */   /* 앞(아래)일수록 나중에 그림 */
   const place = (m) => { m.e.style.left = Math.round(m.x - PX * S) + 'px'; m.e.style.top = Math.round(m.y - PY * S) + 'px';
     m.sh.style.left = Math.round(m.x - 32) + 'px'; m.sh.style.top = Math.round(m.y - 3) + 'px'; m.e.style.zIndex = m.sh.style.zIndex = m.tr || m.lv === 't' ? 7 : m.y >= POLE_Y ? 6 : 5; m.sh.style.display = m.tr ? 'none' : ''; };
-  const free = (m, x, lv) => M.every((o) => o === m || o.lv !== lv || OFF(o.x) || Math.abs(o.x - x) > 110);
+  const free = (m, x, lv) => M.every((o) => o === m || o.lv !== lv || OFF(o.x) || Math.abs(o.x - x) > 80);
   const pick = (m) => {   /* 다음 착지 자리 [x, y, 층]: 가까운 곳, 다른 쭈랭이와 겹치지 않게. 땅에서는 화면 끝을 넘어가면 반대쪽에서 들어옴 */
     const tops = M.filter((o) => o.lv === 't').length;
     if (m.lv === 't') {
@@ -3850,8 +3850,9 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       for (let k = 0; k < 12; k++) { const x = Math.max(TX0, Math.min(TX1, m.x + (Math.random() * 2 - 1) * 70)); if (free(m, x, 't')) return [x, capTop(x), 't']; }
       return [m.x, m.y, 't']; }
     if (tops < 2 && m.x > TX0 - 60 && m.x < TX1 + 60 && Math.random() < (tops ? .06 : .3)) {   /* 누구든 올라갈 수 있음. 위는 보통 한 마리, 많아야 두 마리(몰리지 않게) */ const x = Math.max(TX0, Math.min(TX1, m.x)); return [x, capTop(x), 't']; }   /* 위에 아무도 없으면 카드 위로 점프 */
-    for (let k = 0; k < 16; k++) {
-      const dx = (Math.random() * 2 - 1) * 90, x = m.x < 0 ? m.x + 60 + Math.random() * 40 : m.x > 834 ? m.x - 60 - Math.random() * 40 : Math.max(-70, Math.min(904, m.x + dx)),
+    if (!m.dir || Math.random() < .18) m.dir = Math.random() < .5 ? -1 : 1;   /* 한 방향으로 몇 번 이어서 감(제자리에서 맴돌지 않게, 사용자 '처음 자리에서 잘 안 움직임') */
+    for (let k = 0; k < 24; k++) { if (k === 12) m.dir = -m.dir;
+      const dx = m.dir * (50 + Math.random() * 50) * (k < 18 ? 1 : .5), x = m.x < 0 ? m.x + 60 + Math.random() * 40 : m.x > 834 ? m.x - 60 - Math.random() * 40 : Math.max(-70, Math.min(904, m.x + dx)),
         [t, b] = edge(Math.max(X0, Math.min(X1, x))), y = Math.max(t, Math.min(b, m.y + (Math.random() * 2 - 1) * 24));
       if (free(m, x, 'g') && P.every((q) => Math.abs(q.x - x) > q.hw + 24 || y > q.y + 16)) return [x, y, 'g']; }   /* 트리·눈사람 옆에서는 그 앞에만 섬(뒤로 안 감) */
     return [m.x, m.y, m.lv]; };
@@ -3873,8 +3874,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
             m.x = from[0] + (to[0] - from[0]) * u; m.y = from[1] + (to[1] - from[1]) * u - (jump ? 70 * Math.sin(Math.PI * u) : 0); place(m);   /* 층을 바꾸는 점프는 높게 포물선 */
             if (i === a1) { m.lv = to[2]; m.tr = false; if (m.x < -40) m.x = 880; else if (m.x > 874) m.x = -46; place(m); order(); } } }   /* 화면 밖으로 나가면 반대쪽 밖에서 대기 → 다음 점프에 들어옴 */
         requestAnimationFrame(step); }; requestAnimationFrame(step); };
-    m.go = () => { const r = Math.random(), next = () => setTimeout(m.go, 300 + Math.random() * 2200);
-      if (r < .3) run('idle', false, next); else if (r < .85) run(Math.random() < .3 ? 'hopBlink' : 'hop', Math.random() < .8, next); else next(); };
+    m.go = () => { const r = Math.random(), next = () => setTimeout(m.go, 200 + Math.random() * 1400);
+      if (r < .15) run('idle', false, next); else run(Math.random() < .3 ? 'hopBlink' : 'hop', Math.random() < .92, next); };
   });
   order();
   setTimeout(() => { P.forEach((p) => p.put()); M.forEach((m) => { if (m.lv === 't') m.y = capTop(m.x); else { const [t, b] = edge(m.x); m.y = t + (b - t) * m.dep; } place(m); }); order();
