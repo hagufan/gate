@@ -3833,10 +3833,10 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const top0 = parseFloat(getComputedStyle(c).top) || 480; if (t < 0) return [566, 600];
     return [Math.max(top0 + t / k + 10, x > 522 ? 566 : 0), top0 + (b + 1) / k - 20]; };   /* 앞 가장자리 20px 안쪽까지만(사용자 '앞에 뚫고 나옴') */
   /* 카드 위 눈(오늘 방송 카드 지붕 눈, .card > .cap): 보통 한 마리가 올라가 놂 — 사용자 2026-12-11. OFFLINE 딱지(~585) 오른쪽만 */
-  const TX0 = 616, TX1 = 752;   /* OFFLINE 팻말(오른쪽 끝 585) 앞으로는 못 감 */
+  const TX0 = 616, TX1 = 766;   /* OFFLINE 팻말(오른쪽 끝 585) 앞으로는 못 감 */
   const capTop = (x) => { const c = document.querySelector('.card > .cap.pxsnow'), G = document.getElementById('gate'); if (!c || !G) return 124;
     const r = c.getBoundingClientRect(), g = G.getBoundingClientRect(), k = c.width / r.width, cx = Math.max(0, Math.min(c.width - 1, Math.floor((x - (r.left - g.left)) * k))), d = c.getContext('2d').getImageData(cx, 0, 1, c.height).data;
-    for (let y = 0; y < c.height; y++) if (d[y * 4 + 3]) return r.top - g.top + y / k + 4; return r.top - g.top + 8; };
+    for (let y = 0; y < c.height; y++) if (d[y * 4 + 3]) return r.top - g.top + y / k; return r.top - g.top + 4; };   /* 발 = 지붕 눈 윗면(눈을 밟고 섬, 사용자 '눈은 위여야') */
   const OFF = (x) => x < -40 || x > 874;   /* 화면 밖 */
   const arc = (y0, y1, u) => { const d = y1 - y0, A = y0 - (Math.min(y0, y1) - 40), B = 2 * d + 4 * A, k = (B + Math.sqrt(B * B - 4 * d * d)) / 2; return y0 + d * u - k * u * (1 - u); };   /* 포물선: 꼭짓점 = 높은 쪽 - 40 */
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, M = [];
@@ -3857,7 +3857,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const tops = M.filter((o) => o.lv === 't').length;
     if (m.lv === 't') {
       if (Math.random() < (tops > 1 ? .4 : .14)) { const x = m.x + (Math.random() * 2 - 1) * 60, [t, b] = edge(x), y = t + (b - t) * Math.random(); if (free(m, x, 'g')) return [x, y, 'g']; }   /* 가끔 땅으로 뛰어내림 */
-      for (let k = 0; k < 12; k++) { const x = Math.max(TX0, Math.min(TX1, m.x + (Math.random() * 2 - 1) * 70)); if (free(m, x, 't')) return [x, capTop(x), 't']; }
+      if (!m.dir || Math.random() < .25) m.dir = Math.random() < .5 ? -1 : 1;   /* 위에서도 한 방향으로 걸어 다님(제자리 점프만 하지 않게) */
+      for (let k = 0; k < 12; k++) { if (k === 6 || (m.dir < 0 && m.x - 40 < TX0) || (m.dir > 0 && m.x + 40 > TX1)) m.dir = -m.dir; const x = Math.max(TX0, Math.min(TX1, m.x + m.dir * (40 + Math.random() * 35))); if (Math.abs(x - m.x) > 20 && free(m, x, 't')) return [x, capTop(x), 't']; }
       return [m.x, m.y, 't']; }
     if (tops < 2 && m.x > TX0 - 60 && m.x < TX1 + 60 && Math.random() < (tops ? .06 : .3)) {   /* 누구든 올라갈 수 있음. 위는 보통 한 마리, 많아야 두 마리(몰리지 않게) */ const x = Math.max(TX0, Math.min(TX1, m.x)); return [x, capTop(x), 't']; }   /* 위에 아무도 없으면 카드 위로 점프 */
     if (!m.dir || Math.random() < .18) m.dir = Math.random() < .5 ? -1 : 1;
