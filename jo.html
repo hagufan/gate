@@ -3860,7 +3860,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   /* 카드(LIVE/OFFLINE 전광판)와 겹치는 동안은 늘 카드 뒤 (사용자 2026-12-11 '항상 전광판 뒤로만 다녀야 함') — 몸 전체가 카드 밑변 아래로 내려온 뒤에야 앞으로 */
   const CARD = document.querySelector('.card'); const behindCard = (m) => { if (!CARD) return false; const c = CARD.getBoundingClientRect(), r = mi.getBoundingClientRect(), L = c.left - r.left, R = c.right - r.left, B = c.bottom - r.top; return m.x > L - 40 && m.x < R + 40 && m.y - m.off - FH * 2 < B; };
   const place = (m) => { m.e.style.left = Math.round(m.x - PX * S) + 'px'; m.e.style.top = Math.round(m.y - PY * S + (m.off || 0)) + 'px';
-    m.sh.style.left = Math.round(m.x - 32) + 'px'; m.sh.style.top = Math.round(m.y - 3 + (m.lv === 't' ? 6 : 0)) + 'px';   /* 카드 위: 그림자가 카드 윗선 위(하늘)에 그려져 안 보였음 → 카드 눈 위로 내림 */ m.e.style.zIndex = m.sh.style.zIndex = m.tr ? (m.front && !behindCard(m) ? 8 : behindCard(m) ? 3 : 5) : m.lv === 't' ? 7 : m.y >= POLE_Y ? 6 : 5;   /* 카드 위 쭈랭이는 카드 위에 앉음(z7), 팻말 자리만 잘라 팻말 뒤로. 오르내리는 중엔 앞쪽 땅이면 카드·굿즈 띠 둘 다 앞(8), 뒤쪽이면 둘 다 뒤(5) — 사용자 2026-12-11 */ m.sh.style.display = m.tr ? 'none' : '';   /* 카드 위에선 그림자 없음(팻말 위에 비쳐 보임, 2026-12-11) */
+    m.sh.style.left = Math.round(m.x - 32) + 'px'; m.sh.style.top = Math.round(m.y - 3) + 'px';   /* 카드 위도 땅과 같이 발밑에 바로 (+6 내렸더니 떠 보임, 사용자 2026-12-11) */ m.e.style.zIndex = m.sh.style.zIndex = m.tr ? (m.cj && m.y < CE()[2] + 12 ? 8 : m.front && !behindCard(m) ? 8 : behindCard(m) ? 3 : 5) : m.lv === 't' ? 7 : m.y >= POLE_Y ? 6 : 5;   /* 카드 위 쭈랭이는 카드 위에 앉음(z7), 팻말 자리만 잘라 팻말 뒤로. 오르내리는 중엔 앞쪽 땅이면 카드·굿즈 띠 둘 다 앞(8), 뒤쪽이면 둘 다 뒤(5) — 사용자 2026-12-11 */ m.sh.style.display = m.tr ? 'none' : '';   /* 카드 위에선 그림자 없음(팻말 위에 비쳐 보임, 2026-12-11) */
     /* 카드 위(z7)에서도 LIVE/OFFLINE 팻말 뒤로: 팻말 자리만 잘라 냄 (사용자 2026-12-11 '전광판 앞에 가잖아') */
     const oa = document.querySelector('.onair'); m.e.style.clipPath = m.sh.style.clipPath = ''; if (m.gw) m.gw.style.display = 'none';
     if (oa && m.e.style.zIndex === '7') {   /* 카드 위 쭈랭이는 카드·카드 눈보다 앞(z7, 그림자도 보임), 팻말 판·눈은 잘라 내서 앞에, 불빛은 쭈랭이 그림 모양에만 비침 (사용자 2026-12-11) */ const er = m.e.getBoundingClientRect(), orr = oa.getBoundingClientRect(), k = er.width / FW;
@@ -3882,16 +3882,20 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       } } };
   /* 겹침 막기(사용자 2026-12-11 '카드 위에서 쭈랭이끼리 겹쳐 오래 있음'): 뛰는 중인 쭈랭이는 지금 자리 말고 '내릴 자리'로 셈 */
   const free = (m, x, lv) => M.every((o) => { if (o === m) return true; const ox = o.to ? o.to[0] : o.x, ol = o.to ? o.to[2] : o.lv; return ol !== lv || OFF(ox) || Math.abs(ox - x) > 80; });
+  /* 카드는 뚫고 지나갈 수 없음(사용자 2026-12-11 '패널이랑 전광판 사이로 내려감'): 카드 위↔땅은 카드 왼쪽·오른쪽 끝 밖으로만, 팻말보다 높이 뛰어 넘어감 */
+  const CE = () => { const c = document.querySelector('.card'), r = mi.getBoundingClientRect(); if (!c) return [429, 801, 132]; const b = c.getBoundingClientRect(); return [b.left - r.left, b.right - r.left, b.top - r.top]; };
   const pick = (m) => {   /* 다음 착지 자리 [x, y, 층]: 가까운 곳, 다른 쭈랭이와 겹치지 않게. 땅에서는 화면 끝을 넘어가면 반대쪽에서 들어옴 */
     const tops = M.filter((o) => o !== m && (o.to ? o.to[2] : o.lv) === 't').length + (m.lv === 't' ? 1 : 0);
     if (m.lv === 't') {
-      if (Math.random() < (tops > 1 ? .4 : .14)) { const x = m.x + (Math.random() * 2 - 1) * 60, [t, b] = edge(x), y = t + (b - t) * Math.random(); if (free(m, x, 'g')) return [x, y, 'g']; }   /* 가끔 땅으로 뛰어내림 */
+      if (Math.random() < (tops > 1 ? .4 : .14)) { const [cl, cr] = CE(), left = m.x - cl < cr - m.x, x = left ? cl - 40 - Math.random() * 50 : cr + 30 + Math.random() * 20; if (Math.abs(x - m.x) < 170) { const [t, b] = edge(Math.max(X0, Math.min(X1, x))), y = t + (b - t) * Math.random(); if (free(m, x, 'g')) return [x, y, 'g']; } }   /* 가장자리 가까울 때만, 카드 밖으로 뛰어내림 */   /* 가끔 땅으로 뛰어내림 */
       if (!m.dir || Math.random() < .25) m.dir = Math.random() < .5 ? -1 : 1;   /* 위에서도 한 방향으로 걸어 다님(제자리 점프만 하지 않게) */
       for (let k = 0; k < 12; k++) { if (k === 6 || (m.dir < 0 && m.x - 40 < TX0) || (m.dir > 0 && m.x + 40 > TX1)) m.dir = -m.dir; const x = Math.max(TX0, Math.min(TX1, m.x + m.dir * (40 + Math.random() * 35))); if (Math.abs(x - m.x) > 20 && free(m, x, 't')) return [x, capTop(x), 't']; }
       return [m.x, m.y, 't']; }
-    if (tops < 2 && m.x > TX0 - 60 && m.x < TX1 + 60 && Math.random() < (tops ? .06 : .3)) {   /* 누구든 올라갈 수 있음. 위는 보통 한 마리, 많아야 두 마리(몰리지 않게) */ for (let k = 0; k < 8; k++) { const x = k ? TX0 + Math.random() * (TX1 - TX0) : Math.max(TX0, Math.min(TX1, m.x)); if (free(m, x, 't')) return [x, capTop(x), 't']; } }   /* 올라갈 때도 위 쭈랭이와 안 겹치는 자리로 */   /* 위에 아무도 없으면 카드 위로 점프 */
+    const [cl_, cr_] = CE(), nearL = m.x > cl_ - 130 && m.x < cl_ - 15, nearR = m.x > cr_ + 10;
+    if (tops < 2 && (nearL || nearR) && Math.random() < (tops ? .12 : .5)) { const x = nearL ? TX0 + Math.random() * 50 : TX1 - Math.random() * 50; if (free(m, x, 't')) return [x, capTop(x), 't']; }
+    if (false) {   /* 누구든 올라갈 수 있음. 위는 보통 한 마리, 많아야 두 마리(몰리지 않게) */ for (let k = 0; k < 8; k++) { const x = k ? TX0 + Math.random() * (TX1 - TX0) : Math.max(TX0, Math.min(TX1, m.x)); if (free(m, x, 't')) return [x, capTop(x), 't']; } }   /* 올라갈 때도 위 쭈랭이와 안 겹치는 자리로 */   /* 위에 아무도 없으면 카드 위로 점프 */
     if (!m.dir || Math.random() < .18) m.dir = Math.random() < .5 ? -1 : 1;
-    if (tops < 2 && (m.x < TX0 - 60 || m.x > TX1 + 60) && Math.random() < (tops ? .03 : .15)) m.dir = m.x < TX0 ? 1 : -1;   /* 위가 비면 어디 있든 카드 쪽으로 걸어감(카드 밑 쭈랭이만 올라가지 않게) */   /* 한 방향으로 몇 번 이어서 감(제자리에서 맴돌지 않게, 사용자 '처음 자리에서 잘 안 움직임') */
+    if (tops < 2 && (m.x < cl_ - 130 || (m.x > cl_ && m.x < cr_)) && Math.random() < (tops ? .03 : .15)) m.dir = m.x < cl_ ? 1 : -1;   /* 위가 비면 어디 있든 카드 쪽으로 걸어감(카드 밑 쭈랭이만 올라가지 않게) */   /* 한 방향으로 몇 번 이어서 감(제자리에서 맴돌지 않게, 사용자 '처음 자리에서 잘 안 움직임') */
     for (let k = 0; k < 24; k++) { if (k === 12) m.dir = -m.dir;
       const dx = m.dir * (50 + Math.random() * 50) * (k < 18 ? 1 : .5), x = m.x < 0 ? m.x + 60 + Math.random() * 40 : m.x > 834 ? m.x - 60 - Math.random() * 40 : Math.max(-70, Math.min(904, m.x + dx)),
         [t, b] = edge(Math.max(X0, Math.min(X1, x))), y = Math.max(t, Math.min(b, m.y + (Math.random() * 2 - 1) * 24));
@@ -3913,7 +3917,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const run = (name, travel, done) => { const c = o.clips[name], st = c.start, du = c.dur, n_ = du.length;
       let a0 = -1, a1 = -1; for (let i = 0; i < n_; i++) if (LIFT[st + i] > 0) { if (a0 < 0) a0 = i - 1; a1 = i + 1; }
       const from = [m.x, m.y, m.lv], to = travel && a0 >= 0 ? pick(m) : from, jump = to[2] !== from[2], moving = to !== from; m.to = moving ? to : null;
-      if (jump) m.front = (from[2] === 'g' ? from[1] : to[1]) > 584;
+      if (jump) m.front = (from[2] === 'g' ? from[1] : to[1]) > 584; m.cj = jump;
       /* 층을 바꾸는 점프(카드 위↔땅): 공중 칸만 2.6배 느리게(보통 점프는 원래 속도 — 사용자 "카드 오르내림만 느리게"), 그림에 든 뜀 높이는 지우고 위치만 포물선(일정한 중력)으로 —
          올라갈수록 느려지고 꼭대기에서 멈췄다가 내려올수록 빨라짐, 큰 쭈랭이와 같은 방식(사용자 2026-12-11) */
       const T = [0]; du.forEach((d, i) => T.push(T[T.length - 1] + d * (jump && i > a0 && i < a1 ? 2.3 : 1)));
@@ -3924,7 +3928,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
         if (moving && a0 >= 0 && t >= T[a0 + 1]) {   /* 공중: 프레임이 아니라 시간으로 매 화면마다 위치 계산(부드럽게) */
           const u = Math.min(1, (t - T[a0 + 1]) / (T[a1] - T[a0 + 1]));
           if (u < 1 || m.tr || m.x !== to[0]) { m.tr = jump && u < 1; m.off = jump && u < 1 ? LIFT[st + i] * S : 0;
-            m.x = from[0] + (to[0] - from[0]) * u; m.y = jump ? arc(from[1], to[1], u) : from[1] + (to[1] - from[1]) * u; place(m);
+            m.x = from[0] + (to[0] - from[0]) * (m.cj && jump ? (from[2] === 't' ? 1 - (1 - u) ** 3 : u ** 3) : u); m.y = jump ? arc(from[1], to[1], u) - (m.cj ? 30 * 4 * u * (1 - u) : 0) : from[1] + (to[1] - from[1]) * u; place(m);
             if (u === 1) { m.lv = to[2]; m.tr = false; m.off = 0; if (m.lv === 'g') { const [t_, b_] = edge(Math.max(X0, Math.min(X1, m.x))); m.dep = b_ > t_ ? Math.max(0, Math.min(1, (m.y - t_) / (b_ - t_))) : .5; } if (m.x < -40) m.x = 880; else if (m.x > 874) m.x = -46; place(m); order(); } } }   /* 화면 밖으로 나가면 반대쪽 밖에서 대기 → 다음 점프에 들어옴 */
         requestAnimationFrame(step); }; requestAnimationFrame(step); };
     m.go = () => { const r = Math.random(), next = () => setTimeout(m.go, 200 + Math.random() * 1400);
