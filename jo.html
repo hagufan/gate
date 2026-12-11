@@ -4037,11 +4037,14 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 </script><script>
 (() => {   /* 뒤 언덕 다시(사용자 2026-12-11 '파도처럼 층층 → 자연스럽게', 시안 2): 테두리 선 있는 띠 대신 먼 능선 하나 + 가까운 눈 둔덕 하나, 윗면에만 밝은 1칸 */
   const W = 417, H = 70, fbm = (x, s) => { let v = 0, a = 1, f = 1; for (let o = 0; o < 4; o++) { v += a * Math.sin(x * f * .013 + s * o * 1.7 + o); a *= .5; f *= 2.1; } return v; };
-  const SPEC = { back: [(x) => Math.round(44 - 30 * Math.pow(x / W, .8) - 4 * Math.sin((x / W) * Math.PI * 1.6 + .4) - 2.5 * fbm(x, 1)),   /* 하구 쪽(왼쪽)으로 갈수록 낮게 — 사용자 2026-12-11 */ '#d3e3f7', '#e2edfa'], mid: [(x) => Math.round(44 - 12 * (x / W) - 3 * Math.sin((x / W) * Math.PI * 2.1 + 1.9) - 1.5 * fbm(x, 3)), '#eaf3fd', '#f8fbff'] };
+  const COL = { back: ['#d3e3f7', '#e2edfa'], mid: ['#eaf3fd', '#f8fbff'] };   /* 면적은 원래 언덕 그대로(윗선만 읽어 옴), 칠만 우리식: 테두리·층 없이 한 색 + 윗면 밝은 1칸 (사용자 2026-12-11) */
   const sig = (c) => { const d = c.getContext('2d').getImageData(0, 0, W, H).data; let h = 0; for (let i = 3; i < d.length; i += 97) h = (h * 31 + d[i] + d[i - 1]) | 0; return h; };
   const mine = {};
-  const go = () => { for (const k in SPEC) { const c = document.querySelector('.hill.' + k + '.pxsnow'); if (!c || c.width !== W) continue; if (mine[k] === sig(c)) continue;
-    const [top, body, hi] = SPEC[k], g = c.getContext('2d'); g.clearRect(0, 0, W, H); for (let x = 0; x < W; x++) { const t = top(x); g.fillStyle = body; g.fillRect(x, t, 1, H - t); g.fillStyle = hi; g.fillRect(x, t, 1, 1); } mine[k] = sig(c); } };
+  const go = () => { for (const k in COL) { const c = document.querySelector('.hill.' + k + '.pxsnow'); if (!c || c.width !== W) continue; if (mine[k] === sig(c)) continue;
+    const g = c.getContext('2d'), d = g.getImageData(0, 0, W, H).data, T = [];
+    for (let x = 0; x < W; x++) { let y = 0; while (y < H && d[(y * W + x) * 4 + 3] < 40) y++; T.push(y); }
+    const top = T.map((_, x) => { let s = 0, n = 0; for (let i = -6; i <= 6; i++) { const v = T[Math.min(W - 1, Math.max(0, x + i))]; s += v; n++; } return Math.round(s / n); });
+    const [body, hi] = COL[k]; g.clearRect(0, 0, W, H); for (let x = 0; x < W; x++) { const t = top[x]; if (t >= H) continue; g.fillStyle = body; g.fillRect(x, t, 1, H - t); g.fillStyle = hi; g.fillRect(x, t, 1, 1); } mine[k] = sig(c); } };
   setTimeout(go, 300); setInterval(go, 1000);
 })();
 (() => {   /* 하늘 반짝임(시안 3): 보이는 하늘 5곳, 은은하게, 예전 svg 반짝임 대신 */
