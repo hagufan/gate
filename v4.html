@@ -2850,7 +2850,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   const PW = () => M.fw * SC, PH = () => M.fh * SC;
   const rnd = (a, b) => a + Math.random() * (b - a), now = () => performance.now();
   const REST = 48;                                                   // 기본 자세 (대기 마지막 칸)
-  const HOP = () => M.clips.hop.start, BLINK = () => M.clips.hopBlink.start;
+  const FALLF = (vy) => { if (M.fallF == null) return M.clips.hop.start + 20; vy = vy != null ? vy : (pet && pet.act && pet.act.vy) || 0; return M.fallF + Math.max(0, Math.min((M.fallN || 1) - 1, Math.floor((vy - 4) / 3))); }; const HOP = () => M.clips.hop.start, BLINK = () => M.clips.hopBlink.start;
 
   function homeXY() { const ir = J.querySelector('img').getBoundingClientRect(), dr = D.getBoundingClientRect(), k = D.offsetWidth / dr.width;
     return [(ir.left + ir.width / 2 - dr.left) * k, (ir.bottom - dr.top) * k]; }
@@ -3092,7 +3092,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     else { const s = pet.x < W / 2 ? -1 : 1; vx = s * R(6, 12); vy = -R(4, 10); G = R(.35, .55); }   // 옆으로 뛰어나감 (낮게 휙 ~ 높게 포물선)
     pet.homing = false; pet.surf = null; pet.sl = null; pet.cancelLift = true; pet.dir = vx >= 0 ? 1 : -1;
     pet.act = { type: 'fn', vy, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
-      b.vy += G * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
+      b.vy += G * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20; pet.sx = 1; pet.sy = 1;
       if (pet.x < -PW() * 1.5 || pet.x > W + PW() * 1.5 || pet.y < -PH() * 1.5 || pet.y > D.clientHeight + PH() * 1.5) { pet.el.style.visibility = 'hidden'; b.fn = () => {}; setTimeout(goHome, 0); } } };
   }
   function homeStep(cur) {
@@ -3204,12 +3204,12 @@ let noT; $('donCancel').addEventListener('click', e => {
         pet.surf = null; pet.cancelLift = true;
         pet.act = { type: 'fn', vx, vy, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
           if (cut()) { delete w.dataset.side; return fall(b.vx * .3); }
-          b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
+          b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20; pet.sx = 1; pet.sy = 1;
           if (s * (pet.x + s * half - side()) >= 0) {
             pet.x = side() - s * half;
             if (bodyIn(pet.y, w.offsetTop, w.offsetTop + w.offsetHeight)) {   // 몸 대부분이 창 높이 안 = 옆면에 닿음
               const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft, d = s * Math.max(0, Math.min(room, Math.abs(b.vx) * rnd(14, 18), 240));   // 거리 = 날아온 가로 속도 (도움닫기 짧으면 조금)
-              slideWin(w, Math.round(d), () => delete w.dataset.side); quake(4, 230); if (window.activate) activate(w); pet.sx = 1; pet.sy = 1; pet.f = HOP() + 20;   /* 떨어질 땐 평소 쭈랭이 떨어지는 모습 (사용자 2026-12-06 '찌그러져 보임') */
+              slideWin(w, Math.round(d), () => delete w.dataset.side); quake(4, 230); if (window.activate) activate(w); pet.sx = 1; pet.sy = 1; pet.f = FALLF();   /* 떨어질 땐 평소 쭈랭이 떨어지는 모습 (사용자 2026-12-06 '찌그러져 보임') */
             } else delete w.dataset.side;                                 // 안 닿으면 그냥 떨어짐 (허공 박치기 없음)
             fall(-s * rnd(1.6, 2.6)); return;
           }
@@ -3269,7 +3269,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       if (s * (pet.x + s * half - side()) >= 0) {                         // 쾅
         pet.x = side() - s * half; const room = s > 0 ? DW - (w.offsetLeft + w.offsetWidth) : w.offsetLeft;
         slideWin(w, s * Math.round(Math.min(room, Math.random() < .22 ? rnd(220, 380) : rnd(110, 220))), () => delete w.dataset.side); quake(6, 260); /* 2026-12-07 '움직임 범위를 크게, 활발한 데스크탑 펫 느낌' */ if (window.activate) activate(w);
-        pet.sx = 1; pet.sy = 1; fall(-s * 2.6); pet.act.vy = -5.5; pet.f = HOP() + 20;   /* 떨어질 땐 평소 떨어지는 모습 (사용자 2026-12-06 '쾅 부딪히고 찌그러진 채로 떨어짐' — 'fall'은 그림을 안 바꿔서 +27 납작이 끝까지 남았음) */
+        pet.sx = 1; pet.sy = 1; fall(-s * 2.6); pet.act.vy = -5.5; pet.f = FALLF();   /* 떨어질 땐 평소 떨어지는 모습 (사용자 2026-12-06 '쾅 부딪히고 찌그러진 채로 떨어짐' — 'fall'은 그림을 안 바꿔서 +27 납작이 끝까지 남았음) */
       }
     } };
   }
@@ -3460,7 +3460,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function fallFn(next, vx = 0) {                                       // 바닥(작업 표시줄)까지 중력대로 떨어져 착지 → next
     const floor = FLOOR(); pet.surf = null; pet.cancelLift = true;
     pet.act = { type: 'fn', vy: 0, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
-      b.vy += .55 * dt; pet.y += b.vy * dt; pet.x += vx * dt; pet.f = HOP() + 20;
+      b.vy += .55 * dt; pet.y += b.vy * dt; pet.x += vx * dt; pet.f = FALLF();
       if (pet.y >= floor) { pet.y = floor; const tb = surfById('tb'); pet.surf = tb && pet.x >= tb.l && pet.x <= tb.r ? 'tb' : null; pet.sl = null; land(next); } } };   // 화면 밖(작업 표시줄 끝 너머)에 떨어졌으면 땅에 안 올림 → 끝에서 떨어져 위에서 나타나던 것 막음
   }
   function fetchHidden(w) {                                            // 가려진 창을 화면 밖으로 (앞 창 뒤로 미끄러지듯) 뺐다가, 쭈랭이가 옆에서 끌고/밀고 들어옴
@@ -3548,7 +3548,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       const vy0 = -Math.sqrt(2 * .55 * (pet.y - floor + 70));             // ② 튀어나와 70px 솟았다가 작업 표시줄에 착지
       pet.cancelLift = true;
       pet.act = { type: 'fn', vy: vy0, lt: t + 120, fn(t2, c) { if (t2 < c.lt) return; const dt = Math.min(50, t2 - c.lt) / 16.7; c.lt = t2;
-        c.vy += .55 * dt; pet.y += c.vy * dt; pet.f = HOP() + (c.vy < 0 ? 15 : 20);
+        c.vy += .55 * dt; pet.y += c.vy * dt; pet.f = c.vy < 0 ? HOP() + 15 : c.vy > 4 ? FALLF(c.vy) : HOP() + 20;
         if (c.vy > 0 && pet.y >= floor) { pet.y = floor; pet.surf = 'tb'; pet.sl = null; land(() => { pet.act = { type: 'wait', until: now() + rnd(400, 700), next: () => bonkUp(0) }; pet.f = REST; }); } } };   // ③ 잠깐 숨 고르고 박치기
     } };
   }
@@ -3601,12 +3601,12 @@ let noT; $('donCancel').addEventListener('click', e => {
       pet.dir = s; pet.surf = null; pet.cancelLift = true;
       pet.act = { type: 'fn', vx, vy, pw, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
         if (cut()) return fallFn(done, b.vx * .3);
-        b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
+        b.vy += G * dt; pet.x += b.vx * dt; pet.y += b.vy * dt; pet.f = b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20; pet.sx = 1; pet.sy = 1;
         if (s * (pet.x + s * half - side()) >= 0) {
           pet.x = side() - s * half;
           if (bodyIn(pet.y, w.offsetTop, w.offsetTop + wh)) {             // 몸 대부분이 창 높이 안 = 옆면에 닿음
             const d = step(b.pw || 1); acts++; miss = 0;
-            slideWin(w, Math.round(d)); quake(Math.abs(d) > 300 ? 7 : Math.abs(d) > 160 ? 5 : 3, 240); pet.f = HOP() + 20;   /* 떨어질 땐 평소 모습 */
+            slideWin(w, Math.round(d)); quake(Math.abs(d) > 300 ? 7 : Math.abs(d) > 160 ? 5 : 3, 240); pet.f = FALLF();   /* 떨어질 땐 평소 모습 */
             if (pet.x + PW() / 2 < 0 || pet.x - PW() / 2 > DW) { pet.y = floor; pet.surf = null; pet.f = REST; pet.__qk = 1; pet.act = { type: 'wait', until: now() + 120, next: after }; return; }   // 화면 밖이면 떨어지는 걸 안 보여 줘도 됨
             return fallFn(after, -s * rnd(1.8, 3));
           }
@@ -3697,7 +3697,7 @@ let noT; $('donCancel').addEventListener('click', e => {
         b.ph = 'bounce'; b.vx = k >= N ? s * 2.2 : -s * 2.6; b.vy = -6;   // 마지막엔 뒤로 안 튕기고 창 따라 앞으로
         b.sq = t + 90; pet.sx = .78; pet.sy = 1.2;
       }
-      pet.f = t < (b.sq || 0) ? HOP() + 27 : HOP() + (b.vy < 0 ? 15 : 20);
+      pet.f = t < (b.sq || 0) ? HOP() + 27 : (b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20);
     } };
   }
   // 확인용 버튼 (치즈 고르기 패널의 '박치기'·'엉덩방아'): 조랭이를 꺼내서 알맞은 창 옆에 데려다 놓고 바로 함
@@ -3725,7 +3725,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const fly = (x0, y0, vy0) => { const fr = (-vy0 + Math.sqrt(vy0 * vy0 + 4 * .275 * (s.y - y0))) / (2 * .275), vx = (tx - x0) / fr;
       pet.x = x0; pet.y = y0; pet.surf = null; pet.dir = vx >= 0 ? 1 : -1; pet.cancelLift = true;
       pet.act = { type: 'fn', vy: vy0, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
-        b.vy += .55 * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = HOP() + (b.vy < 0 ? 15 : 20); pet.sx = 1; pet.sy = 1;
+        b.vy += .55 * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20; pet.sx = 1; pet.sy = 1;
         if (b.vy > 0 && pet.y >= s.y) { pet.y = s.y; pet.x = tx; pet.surf = s.id; pet.sl = null; land(decide); } } }; };
     if (way < .4) return fly(tx + R(-120, 120), -PH() - R(0, 260), R(0, 4));   // ① 떨어지며: 화면 위 밖에서, 곧게~조금 비스듬히
     /* ② 옆 화면 밖에서: 낮고 빠르게 휙(대시) ~ 높은 포물선 점프까지 랜덤 */
@@ -4008,10 +4008,10 @@ let noT; $('donCancel').addEventListener('click', e => {
         const st = Math.min(.3, Math.abs(b.vy) * .024), tx = 1 - st * .75, ty = 1 + st;
         pet.sx += (tx - pet.sx) * .3; pet.sy += (ty - pet.sy) * .3; pet.sxv = pet.syv = 0; }
       if (pet.y > D.clientHeight + PH()) { gone(b.vx, b.vy); draw(); raf = requestAnimationFrame(tick); return; }   // 작업 표시줄 밑으로 떨군 경우도
-      pet.f = t < (b.squash || 0) ? HOP() + 27 : HOP() + (b.vy < 0 ? 15 : 20);   // 부딪힌 순간은 납작, 날 때는 늘어남
+      pet.f = t < (b.squash || 0) ? HOP() + 27 : (b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20);   // 부딪힌 순간은 납작, 날 때는 늘어남
     } else if (b.type === 'fall') {
       const dt = Math.min(50, t - b.t) / 16.7; b.t = t; const py = pet.y;
-      b.vy = b.slam || b.dive ? Math.min(40, b.vy + .45 * dt) : Math.min(34, b.vy + .55 * dt); pet.y += b.vy * dt;   // 사용자 2026-12-05 '일정한 속도로만 떨어짐' → 속도 한도 14 → 34 (화면 높이만큼 떨어져야 닿는 속도라 계속 빨라지는 게 보임). 엉덩방아는 올라갈 때와 같은 중력(.45)으로 서서히 가속, 속도 한도만 높여서 오래 떨어질수록 계속 빨라짐 (사용자)
+      b.vy = b.slam || b.dive ? Math.min(40, b.vy + .45 * dt) : Math.min(34, b.vy + .55 * dt); pet.y += b.vy * dt; if (b.vy > 4) pet.f = FALLF(b.vy);   // 사용자 2026-12-05 '일정한 속도로만 떨어짐' → 속도 한도 14 → 34 (화면 높이만큼 떨어져야 닿는 속도라 계속 빨라지는 게 보임). 엉덩방아는 올라갈 때와 같은 중력(.45)으로 서서히 가속, 속도 한도만 높여서 오래 떨어질수록 계속 빨라짐 (사용자)
       if (b.vx) { const half = PW() / 2 - 10, W = D.clientWidth, inside = pet.x >= half && pet.x <= W - half; pet.x += b.vx * dt;
         if (inside && (pet.x < half || pet.x > W - half)) { pet.x = Math.max(half, Math.min(W - half, pet.x)); b.vx = -b.vx * .7; } }   // 화면 안에서는 벽에 튕김
       const pool = surfaces();
@@ -6280,7 +6280,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211184341');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211184949');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
