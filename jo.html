@@ -2082,7 +2082,7 @@ html.nodata .wkbox{display:none !important}
 .earth.epx canvas{position:absolute;left:0;top:0;width:548px;height:548px;image-rendering:pixelated}
 .earth.epx .eaura{position:absolute;left:-60px;top:-60px;width:668px;height:668px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,246,255,.0) 70%,rgba(232,246,255,.38) 77%,rgba(232,246,255,.14) 86%,rgba(232,246,255,0) 100%);pointer-events:none}
 .gate{--nite:0}.gate[data-sky="night"]{--sky-a:#152a66;--sky-b:#2b4c9a;--sky-c:#6f8fd0;--ground-a:#cfe0f7;--ground-b:#d6e6f9;--ground-c:#c3d8f3;--nite:1}
-.gate .hill.pxsnow,.gate .hill.front.pxsnow,.mjrs .mprop{filter:brightness(calc(1 - .06 * var(--nite)))!important}#brand::before,#brand::after{display:none!important}#brand{left:38px!important;top:18px!important}.hill.back{transform:translateX(calc(var(--px,0) * -7px))!important;transition:transform 1s ease-out!important}.hill.mid{transform:translateX(calc(var(--px,0) * -15px))!important;transition:transform .35s ease-out!important}   /* 로고 왼쪽 여백 = 카드 오른쪽 여백(그림자까지 30), 위 여백 = 아이콘 몸통 위 여백(눈 뺀 20) (사용자 2026-12-11) */   /* 제목 옆 반짝임 뺌 — 하늘 반짝임과 헷갈림(2026-12-11) */.earth.epx canvas{filter:brightness(calc(1 - .25 * var(--nite))) saturate(calc(1 + .25 * var(--nite)))}   /* 땅은 하얀 그대로에 아주 살짝만 (사용자 2026-12-11) */
+.gate .hill.pxsnow,.gate .hill.front.pxsnow,.mjrs .mprop{filter:brightness(calc(1 - .06 * var(--nite)))!important}#brand::before,#brand::after{display:none!important}#brand{left:38px!important;top:18px!important}.hill.back{transform:translateX(calc(var(--qxS,0) * -7px))!important;transition:none!important}.hill.mid{transform:translateX(calc(var(--qxF,0) * -15px))!important;transition:none!important}.earth{transform:translate(calc(var(--qx,0) * -7px),calc(var(--qy,0) * -5px))!important;transition:none!important}.haku{transform:translate(calc(var(--qx,0) * 12px),calc(var(--qy,0) * 4px)) rotate(calc(var(--qx,0) * 1.5deg))!important;transition:none!important}   /* 로고 왼쪽 여백 = 카드 오른쪽 여백(그림자까지 30), 위 여백 = 아이콘 몸통 위 여백(눈 뺀 20) (사용자 2026-12-11) */   /* 제목 옆 반짝임 뺌 — 하늘 반짝임과 헷갈림(2026-12-11) */.earth.epx canvas{filter:brightness(calc(1 - .25 * var(--nite))) saturate(calc(1 + .25 * var(--nite)))}   /* 땅은 하얀 그대로에 아주 살짝만 (사용자 2026-12-11) */
 .ehaze{opacity:calc(1 - .6 * var(--nite));position:absolute;left:0;top:420px;width:834px;height:200px;background:linear-gradient(180deg,rgba(236,247,255,0),rgba(236,247,255,.42) 70%,rgba(236,247,255,.55));pointer-events:none}
 </style></head>
 <body>
@@ -4080,6 +4080,18 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     for (const sel of HOLE) { const e = GT.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (!r.width) continue; GF.clearRect((r.left - gr.left) / k - 2, (r.top - gr.top) / k - 2, r.width / k + 6, r.height / k + 6); }
     g.globalAlpha = 1; requestAnimationFrame(step); };
   requestAnimationFrame(step);
+})();
+(() => {   /* 마우스 시차를 매 화면 부드럽게(사용자 2026-12-12 '더 자연스럽고 부드럽게, 지구 끊김'): CSS transition은 마우스가 움직일 때마다 처음부터 다시 시작해 툭툭 끊겼음
+     → B님이 쓰는 --px/--py(목표)를 매 화면 조금씩 따라가는 값(--qx 보통, --qxF 빠름=가운데 언덕, --qxS 느림=맨 뒤 언덕)으로 바꿔 씀. 다 따라가면 멈춤 */
+  const G = document.getElementById('gate'); if (!G) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const q = { x: 0, y: 0, f: 0, s: 0 }; let last = performance.now(), run = false;
+  const tick = (now) => { const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const tx = parseFloat(G.style.getPropertyValue('--px')) || 0, ty = parseFloat(G.style.getPropertyValue('--py')) || 0, e = (tau) => 1 - Math.exp(-dt / tau);
+    q.x += (tx - q.x) * e(.28); q.y += (ty - q.y) * e(.28); q.f += (tx - q.f) * e(.16); q.s += (tx - q.s) * e(.55);
+    G.style.setProperty('--qx', q.x.toFixed(4)); G.style.setProperty('--qy', q.y.toFixed(4)); G.style.setProperty('--qxF', q.f.toFixed(4)); G.style.setProperty('--qxS', q.s.toFixed(4));
+    if (Math.abs(tx - q.s) + Math.abs(tx - q.x) + Math.abs(ty - q.y) > .0005) requestAnimationFrame(tick); else run = false; };
+  new MutationObserver(() => { const tx = parseFloat(G.style.getPropertyValue('--px')) || 0, ty = parseFloat(G.style.getPropertyValue('--py')) || 0; if (!run && Math.abs(tx - q.s) + Math.abs(tx - q.x) + Math.abs(ty - q.y) > .0005) { run = true; last = performance.now(); requestAnimationFrame(tick); } }).observe(G, { attributes: true, attributeFilter: ['style'] });
 })();
 (() => {   /* 뒤 언덕 다시(사용자 2026-12-11 '파도처럼 층층 → 자연스럽게', 시안 2): 테두리 선 있는 띠 대신 먼 능선 하나 + 가까운 눈 둔덕 하나, 윗면에만 밝은 1칸 */
   const W = 417, H = 70, fbm = (x, s) => { let v = 0, a = 1, f = 1; for (let o = 0; o < 4; o++) { v += a * Math.sin(x * f * .013 + s * o * 1.7 + o); a *= .5; f *= 2.1; } return v; };
