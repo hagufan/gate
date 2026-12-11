@@ -2954,7 +2954,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (q < .8) return hop(nx, pet.y, 28, 410, null, () => fall());
     const H = rnd(40, 70); return hop(e + pet.dir * rnd(90, 150), pet.y, H, 0, null, () => fall(), false, FAR(150, H + 120));
   }
-  function land(next, blink, quick) { const s = pet.js != null ? pet.js : blink ? BLINK() : HOP(); pet.js = null; pet.cancelLift = false; const next0 = next; if (pet.out0 && petUnder()) { const n0 = pet.__oc || 0; next = () => outCover(next0, n0); } else pet.behind = pet.out0 = false; playClip(s, 27, 36, Array(10).fill(quick ? 12 : 30), next); }
+  function land(next, blink, quick) { const s = pet.js != null ? pet.js : blink ? BLINK() : HOP(); pet.js = null; pet.cancelLift = false; const next0 = next; if (pet.out0 && petUnder()) { const n0 = pet.__oc || 0; next = () => outCover(next0, n0); } else pet.behind = pet.out0 = false; playClip(s, 27, 36, Array(10).fill(s === HOP() || s === BLINK() ? (quick ? 12 : 30) : (quick ? 30 : 55)), next); }
   // 화면 밑으로 사라질 때 옆으로 가던 속도(vx)를 기억 → 위에서 나타날 때도 같은 사선으로 이어서 떨어짐 (사용자: 직선 말고 사선이면 사선으로)
   // vy도 기억 → 위에서 나타날 때 떨어지던 속도 그대로 이어서 (사용자: 작업 표시줄 밑으로 떨어진 속도와 천장에서 떨어지는 속도가 이어져야)
   function gone(vx = 0, vy = 0) { pet.surf = null; pet.behind = pet.out0 = false; pet.act = { type: 'gone', until: now() + rnd(700, 1300), vx: Math.max(-7, Math.min(7, vx)), vy, ex: pet.x }; pet.el.style.visibility = 'hidden'; hidePop(); }
@@ -6289,7 +6289,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211200811');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211201318');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
