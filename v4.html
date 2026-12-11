@@ -301,7 +301,7 @@
   /* 쭈랭이가 통 '사이'에 들어감 (사용자: '잘리게 하지 마라, 작아지면서 구멍에 맞게 자연스럽게'):
      통 그림(뒷벽·종이 더미) → .jp(쭈랭이, 줄여서) → 앞 가림(빈 통 = V자 앞 테두리부터 아래 / 찬 통 = 들쭉날쭉한 앞 종이부터 아래).
      통이 꿀꺽·꿈틀·덜덜 할 땐 .pic 통째로 움직여서 안에 든 쭈랭이도 같이 흔들림 */
-  #trashIc .jp { left: 0; top: 0; opacity: 1; z-index: 1; background: url(assets/w9x/joraeng-pet-half.png) 0 0 no-repeat; }   /* 통 안 쭈랭이 = 반 크기로 새로 찍은 도트(통과 같은 2px 도트, 믹셀 없음) */
+  #trashIc .jp { left: 0; top: 0; opacity: 1; z-index: 1; background: url(assets/w9x/joraeng-pet-santa-half.png) 0 0 no-repeat; }   /* 통 안 쭈랭이 = 반 크기로 새로 찍은 도트(통과 같은 2px 도트, 믹셀 없음) */
   /* 통 속 종이 = 새로 그린 구겨진 종이 뭉치 6개 도트 애니메이션 (art/_draw_joraeng_bin.py, 칸 50ms). 뒤 층(.jb) → 쭈랭이(.jp) → 앞 층(.jf). 위 줄 = 뒤, 아래 줄 = 앞
      jor-enter: 풍압에 솟았다가 쭈랭이 위로 쌓임(마지막 칸 = 쌓인 모습) / jor-squirm: 밑에서 밀려 차례로 들썩 / jor-exit: 뚫고 나올 때 튀어 올랐다가 통 안으로 다시 떨어짐(마지막 칸 = 빈 통) */
   #trashIc .jb, #trashIc .jf { left: -2px; top: -50px; width: 100px; height: 144px; opacity: 1; background: url(assets/w9x/jor-enter-e.png?v=1205t) -2300px 0 / 2400px 288px no-repeat; }
@@ -3037,7 +3037,7 @@ let noT; $('donCancel').addEventListener('click', e => {
      쭈랭이(돌아다니는 쪽)를 끌어 휴지통 위에서 놓거나, 바탕화면의 JORAENG.exe 아이콘을 휴지통에 끌어 놓으면 → 그 자리에서 살짝 떴다가 통 입구로 쏙.
      끌어서 넣은 동안은 JORAENG.exe 아이콘(이름 포함)이 바탕화면에서 사라짐(휴지통에 든 것) → 펑 튀어나오는 순간 다시 생김. 혼자 뛰어든 때는 그대로. */
   function overHome(cx, cy) { if (J.classList.contains('binned') || J.classList.contains('drag')) return false; const r = J.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6; }
-  function overBin(cx, cy) { if (!T || !T.offsetParent || T.classList.contains('drag')) return false; const r = T.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10; }
+  function overBin(cx, cy) { if (!T || !T.offsetParent || T.classList.contains('drag')) return false; const r = T.querySelector('.pic').getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10 && binOpen(); }
   function binIcon(on, listOnly) { const was = J.classList.contains('binned'); if (pet) pet.binned = on; J.classList.toggle('binned', on && !listOnly); D.dispatchEvent(new CustomEvent('jorbinstate', { detail: on })); if (!on && was) { J.classList.remove('back'); void J.offsetWidth; J.classList.add('back'); } }   // listOnly = 혼자 뛰어듦: 휴지통 목록에만 넣고 아이콘 이름은 그대로
   function fallIn(g) {                                                  // 떨어지던 그대로 입구로 (위로 안 튐)
     lastBin = now(); pet.curious = null; pet.surf = null; pet.sl = null; hidePop(); binIcon(true, true);
@@ -3058,7 +3058,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   }
   // 사용자 2026-12-05: '들어갈 때 쭈랭이가 깜빡거림' → 통 안 그림(반 크기 쭈랭이·종이 시트)이 처음 쓰일 때 그제야 불러와서 한순간 비었음 → 미리 불러 둠
   // 사용자 2026-12-05 '다이빙할 때 아이콘이 살짝 없어짐': new Image()로만 불러 두면 브라우저가 풀어 둔 그림을 버려서 처음 쓸 때 또 비었음 → 화면 구석 1px 칸에 계속 그려 둬서 늘 준비된 상태로
-  (() => { const N = ['joraeng-pet-half.png', 'jor-enter-e.png?v=1205t', 'jor-enter-f.png?v=1205t', 'jor-squirm.png?v=1205t', 'jor-exit-e.png?v=1205t', 'jor-exit-f.png?v=1205t', 'trash-full.png?v=1205t', 'trash-empty.png?v=1205t'];
+  (() => { const N = ['joraeng-pet-santa-half.png', 'jor-enter-e.png?v=1205t', 'jor-enter-f.png?v=1205t', 'jor-squirm.png?v=1205t', 'jor-exit-e.png?v=1205t', 'jor-exit-f.png?v=1205t', 'trash-full.png?v=1205t', 'trash-empty.png?v=1205t'];
     const k = document.createElement('div'); k.setAttribute('aria-hidden', 'true');
     k.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1;background-repeat:no-repeat;background-size:1px 1px;background-image:' + N.map(n => `url(assets/w9x/${n})`).join(',');
     document.body.appendChild(k); })();
@@ -6280,7 +6280,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211171053');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211171924');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
