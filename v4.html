@@ -919,7 +919,7 @@
 /* 카페 iframe(834x1611) 안에서 여백 없이 딱 맞게: 바탕화면을 0,0에 (사용자 2026-12-09) */
 html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 막지 않음 — 카페 틀은 scrolling=no라 상관없고, 테스트 사이트에선 내려 봐야 함 (사용자 2026-12-09) */ #desktop { margin: 0 !important; }
 </style>
-</head>
+<style>#onairIc{display:none!important}</style></head>
 <body>
 
 
@@ -965,7 +965,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
   <a class="dicon gloss" data-id="x" style="left:0px;top:288px" href="https://x.com/johagu0506" target="_blank"><span class="pic"><img src="assets/w9x/i-x-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-x-face.png?v=1204t)"></i></span><br><span class="n">트위터</span></a>
   <a class="dicon gloss" data-id="fansim" style="left:0px;top:420px" href="https://fancim.me/celeb/profile.aspx?cu_id=RDMdEDPlp1zcJjJ9w5rqgw==" target="_blank"><span class="pic"><img src="assets/w9x/i-fansim-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-fansim-face.png?v=1204t)"></i></span><br><span class="n">팬심</span></a>
   <a class="dicon gloss" data-id="cal" style="left:0px;top:552px" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top"><span class="pic"><img src="assets/w9x/i-cal-95x2.png?v=1204l" alt=""><i class="shine" style="--m:url(assets/w9x/i-cal-face.png?v=1204t)"></i></span><br><span class="n">일정표</span></a>
-  <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime.png" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
+  <a class="dicon" id="jor" data-id="jor" style="left:690px;top:176px" href="#"><span class="pic"><img src="assets/w9x/joraeng-slime-santa.png" style="margin-right:-9px" alt="조랭이"></span><br><span class="n">JORAENG.exe</span></a>
   <a class="dicon alive" id="gameIc" data-id="game" style="left:690px;top:308px" href="#"><span class="pic"><img src="assets/w9x/gamepad.png?v=1207g" alt=""><i class="ani"></i></span><br><span class="n">GAME.exe</span></a>
   <!-- 오목 (사용자 2026-12-06 '대문에 접속한 사람끼리 오목'): 그림 art/_draw_icon_omok.py -->
   <a class="dicon" id="omokIc" data-id="omok" style="left:690px;top:968px" href="#"><span class="pic"><img src="assets/w9x/omok.png?v=1206a" alt="" style="image-rendering:pixelated"></span><br><span class="n">5MOK.exe</span></a>
@@ -5877,7 +5877,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     drawTree();
     const L = $('dirList'); if (L.querySelector('.edit')) return;   // 이름 바꾸는 중엔 다시 그리지 않음
     DS.sel = new Set([...DS.sel].filter(k => d.items.includes(k)));
-    const ji = !desk && jorDir === curDir && !jorEsc ? `<div class="bi jorIn" data-k="jorIn" title="누르면 튀어나와요"><i class="ib"><img src="assets/w9x/joraeng-slime.png" alt="" draggable="false"${intSize('jor')}></i><span>JORAENG.exe</span></div>` : '';   // 쭈랭이가 든 폴더 = 목록에도 쭈랭이 (저장되는 항목은 아님)
+    const ji = !desk && jorDir === curDir && !jorEsc ? `<div class="bi jorIn" data-k="jorIn" title="누르면 튀어나와요"><i class="ib"><img src="assets/w9x/joraeng-slime-santa.png" style="margin-right:-9px" alt="" draggable="false"${intSize('jor')}></i><span>JORAENG.exe</span></div>` : '';   // 쭈랭이가 든 폴더 = 목록에도 쭈랭이 (저장되는 항목은 아님)
     L.innerHTML = (d.items.length || ji) ? ji + d.items.map(k => `<div class="bi${DS.sel.has(k) ? ' on' : ''}${clip.includes(k) ? ' cut' : ''}${isPh(k) ? ' ph' : ''}" data-k="${k}"><i class="ib">${isPh(k) ? '<i class="phm">' : ''}<img src="${esc(isDir(k) ? `assets/w9x/userdir-l-${S.dirs[k.slice(2)].items.length || jorDir === k.slice(2) ? 'full' : 'empty'}.png?v=1207d` : k === 'photos' ? 'assets/w9x/photos-folder-l.png?v=1206e' : icons[k].querySelector('img').getAttribute('src'))}" alt="" draggable="false"${isPh(k) ? '' : intSize(k)}>${isPh(k) ? '</i>' : ''}</i><span>${esc(icons[k].querySelector('.n').textContent)}</span></div>`).join('')
                                  : '<div class="binEmptyMsg">이 폴더는 비어 있습니다.</div>';
     $('dirStat').querySelector('.stx').innerHTML = DS.sel.size ? `개체 ${DS.sel.size}개 선택` : `개체 ${d.items.length + (ji ? 1 : 0)}개`;   /* 95처럼 (사용자 2026-12-06 '크기는 넣지 말고 95 스타일로') */   /* 사용자 2026-12-06 '7개 항목 | 1개 항목 선택함' */
@@ -6279,7 +6279,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211163906');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211164216');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6310,7 +6310,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     await new Promise((r) => { const u = C.onAuthStateChanged(auth, (x) => { user = x; u(); r(); }); }); };
   const rect = (el) => el.getBoundingClientRect();
   /* 관리자 창은 작업 표시줄 바로 위에 띄움 (사용자 2026-12-11 '시작 버튼 누르려고 스크롤 내렸는데 창은 위에 떠서 불편') */
-  const place = (w) => { const tb = $('taskbar'), op = w.offsetParent; if (!tb || !op) return; const y = tb.getBoundingClientRect().top - op.getBoundingClientRect().top; w.style.top = Math.max(4, Math.round(y - w.offsetHeight - 8)) + 'px'; };
+  const place = (w) => { const tb = $('taskbar'), op = w.offsetParent; if (!tb || !op) return; const y = tb.getBoundingClientRect().top - op.getBoundingClientRect().top; w.style.top = Math.max(4, Math.round((y - w.offsetHeight) / 2)) + 'px'; };   /* 대문 전체 높이(작업 표시줄 위까지)의 가운데 — 사용자 2026-12-11 '바닥에 처박지 말고 중간쯤' */
   const show = (w, from) => { const t = task(w); if (t) t.style.display = ''; if (w.dataset.min) { if (!flying) restore(w); return; } w.style.visibility = 'hidden'; w.style.display = ''; activate(w); place(w); const to = rect(w.querySelector('.title')); if (from && !flying) fly(w, from, to, () => { w.style.visibility = ''; }); else w.style.visibility = ''; };
   const task = (w) => document.querySelector(`.task[data-w=${w.id}]`);
   const hide = (w) => { const t = task(w); if (t) t.style.display = 'none'; if (w.style.display === 'none') return; const from = rect(w.querySelector('.title')); w.style.display = 'none'; if (!flying) fly(w, from, rect($('start'))); };
