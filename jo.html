@@ -4009,7 +4009,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       const v = Math.min(MH - 1, Math.max(0, Math.round((1 - la) / 2 * (MH - 1))));
       const uL = Math.floor((((lon0 - rL) % 1 + 1) % 1) * MW) % MW, uC = Math.floor((((lon0 - rC) % 1 + 1) % 1) * MW) % MW;
       const ld = MP[(v * MW + uL) * 4] / 255, cl = MP[(v * MW + uC) * 4 + 1] / 255 * .85;
-      const land = ld > CFG.q62 || Math.abs(la) > .86; let c;
+      const land = ld > CFG.q62 || Math.abs(la) > .95 - .2 * ld;   /* 극 얼음 경계를 위도선(완전한 원) 대신 땅 높이 따라 들쭉날쭉하게 (사용자 2026-12-11 '둥근 라인 어색') */ let c;
       if (land) { const t = Math.min(1, Math.max(0, L * .85 + (ld - CFG.q62) * 1.2)); c = LD.map((a, n) => a + (LL[n] - a) * t); }
       else { const t = Math.pow(L, 1.1); c = OD.map((a, n) => a + (OL[n] - a) * t); if (ld > CFG.q58) c = c.map((a, n) => a * .6 + SH[n] * .4); }
       const w = .75 + .25 * L; c = c.map((a) => a * (1 - cl) + 255 * cl * w);
