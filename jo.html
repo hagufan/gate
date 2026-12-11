@@ -3401,7 +3401,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   /* 바뀐 글은 그려지기 전에 바로 흐름 틀(페더)을 씌움 — 300ms 늦게 하면 페더 없이 잠깐 보였다가 생김 (사용자 2026-12-09) */
   window.__scanAll = scanAll;
   const scanSoon = () => { if (!scanT) { scanT = 1; queueMicrotask(scanAll); } };
-  if (gateEl) { new MutationObserver(scanSoon).observe(gateEl, { childList: true, subtree: true, characterData: true }); scanSoon(); }
+  const quiet = (r) => { const el = r.target.nodeType === 1 ? r.target : r.target.parentElement; return !!(el && el.closest && el.closest('.mjrs, #snow, .earth, canvas')); };   /* 쭈랭이 앞뒤 순서·눈·지구가 바뀔 때마다 글자 전체를 다시 재던 것(매 화면 수백 번) → 글자 쪽이 바뀔 때만 (사용자 2026-12-12 끊김) */
+  if (gateEl) { new MutationObserver((rs) => { if (rs.some((r) => !quiet(r))) scanSoon(); }).observe(gateEl, { childList: true, subtree: true, characterData: true }); scanSoon(); }
   document.addEventListener('click', () => setTimeout(scanAll, 350), true);   /* 탭을 바꾸면 숨어 있던 쪽이 보이므로 다시 잼 */
   /* 글꼴이 늦게 뜨면 처음 잰 폭이 틀림 → 글꼴이 다 뜬 뒤 다시 잼 */
   document.fonts && document.fonts.ready.then(() => { document.querySelectorAll('.mq, .st-t, .last p').forEach((e) => { e.__mqk = null; }); fitTitle(); lv(); scanAll(); });   /* 방송 중 제목도 22px: 넘치면 다른 제목처럼 끝 페더 + 마우스 올리면 흐름 (marq는 같은 글이면 바로 끝나서 감시가 반복되지 않음) */
@@ -4218,7 +4219,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   let last = performance.now();
   /* 최적화(사용자 2026-12-11 '알아서 최적으로'): 움직임 줄이기 설정이면 안 내림, 화면 밖·다른 탭(.still)이면 그리기 멈춤, 60fps 상한, 바람은 가끔 살짝 */
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { GF.canvas.remove(); return; }
-  let T = 0;
+  let T = 0, holeT = -1e9, holes = [];
   const step = (now) => { if (GT.classList.contains('still') || now - last < 15) { if (GT.classList.contains('still')) last = now; requestAnimationFrame(step); return; }
     const dt = Math.min(.1, (now - last) / 1000); last = now; T += dt; GB.clearRect(0, 0, W, H); GF.clearRect(0, 0, W, H);
     const wind = 10 * Math.sin(T / 9) * Math.max(0, Math.sin(T / 23));
@@ -4226,8 +4227,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       const x = Math.round(f.x + Math.sin(f.a) * f.sw + wind * [.4, .7, 1][f.t]), y = Math.round(f.y), fade = Math.min(1, (H - 20 - y) / 80, (y + 8) / 24); X0 = x; Y0 = y; if (fade <= 0) continue; const o = f.o * fade; g = f.fr ? GF : GB;
       const SH = f.t === 0 ? [[0, 0, .8]] : f.t === 1 ? [[0, 0, 1]] : [[0, 0, 1], [1, 0, .9], [0, 1, .9], [1, 1, .5]];
       for (const [dx, dy, w] of SH) dot(dx + x, dy + y, o * (w > .7 ? 1 : w + .2), w > .7 ? '#ffffff' : '#d4e6fb'); }
-    const gr = GT.getBoundingClientRect(), k = gr.width / GT.offsetWidth; GF.globalAlpha = 1;
-    for (const sel of HOLE) { const e = GT.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (!r.width) continue; GF.clearRect((r.left - gr.left) / k - 2, (r.top - gr.top) / k - 2, r.width / k + 6, r.height / k + 6); }
+    if (now - holeT > 1000) { holeT = now; const gr = GT.getBoundingClientRect(), k = gr.width / GT.offsetWidth; holes = []; for (const sel of HOLE) { const e = GT.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (!r.width) continue; holes.push([(r.left - gr.left) / k - 2, (r.top - gr.top) / k - 2, r.width / k + 6, r.height / k + 6]); } }   /* 빈자리 위치는 1초에 한 번만 잼(매 화면 재면 시차 값 바뀔 때마다 배치를 통째로 다시 계산 → 끊김, 사용자 2026-12-12) */
+    GF.globalAlpha = 1; for (const h of holes) GF.clearRect(h[0], h[1], h[2], h[3]);
     g.globalAlpha = 1; requestAnimationFrame(step); };
   requestAnimationFrame(step);
 })();
@@ -4275,7 +4276,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const SH = FR.map((_, i) => shp(i)), S = [[800, 24, 6, .1], [700, 112, 7, .55], [392, 96, 6.5, .3], [816, 470, 7.5, .8], [150, 98, 8, .05], [746, 40, 5.5, .7], [668, 70, 6.8, .2], [820, 120, 7.2, .45], [818, 220, 5.8, .9], [822, 330, 6.6, .35], [372, 64, 7.6, .6], [24, 120, 6.2, .15], [14, 250, 7.4, .5], [660, 396, 6.9, .75], [770, 412, 5.6, .25]];   /* 보이는 하늘 곳곳에 15개(사용자 '너무 없음') */
   const D = Array.from(document.querySelectorAll('.stars i')).map((e) => [parseFloat(e.style.left) / 2 | 0, parseFloat(e.style.top) / 2 | 0, Math.random()]);
   const px = (X, Y, a) => { x.fillStyle = 'rgba(255,255,255,' + a + ')'; x.fillRect(X, Y, 1, 1); };
-  const fr = () => { const t = performance.now() / 1000; x.clearRect(0, 0, 417, 320); c.style.opacity = getComputedStyle(G).getPropertyValue('--star').trim() || 1;
+  const fr = () => { const t = performance.now() / 1000; x.clearRect(0, 0, 417, 320); if (t - (fr.st || 0) > 1) { fr.st = t; fr.op = getComputedStyle(G).getPropertyValue('--star').trim() || 1; } c.style.opacity = fr.op;   /* 별 밝기는 1초에 한 번만 읽음(매 화면 스타일 다시 계산 → 끊김) */
     for (const [X, Y, ph] of D) px(X, Y, .45 + .35 * (.5 + .5 * Math.sin(2 * Math.PI * (t / 9 + ph))));
     for (const [X, Y, per, ph] of S) { const u = ((t + ph * per) % per) / 1.8, cx = X >> 1, cy = Y >> 1; if (u >= 1) { px(cx, cy, .4); continue; }
       const fp = u * 7, f0 = fp | 0, f = fp - f0, A = SH[f0], B = SH[Math.min(7, f0 + 1)], g = Math.sin(Math.PI * u);
