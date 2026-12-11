@@ -3847,7 +3847,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   /* 트리 조명 반짝임은 시간으로 직접 계산(사용자 2026-12-11 '루프가 아니라 중간에 끊김': CSS 애니메이션은 앞뒤 순서 정리로 트리가 다시 붙을 때마다 처음부터 다시 시작했음) */
   /* 밤이 되면 2초에 걸쳐 서서히 켜지고, 낮이 되면 서서히 꺼짐(사용자 2026-12-11 '뚝 켜지고 사라지면 안 됨') */
   const LITES = []; let LF = 0; setInterval(() => { if (!LITES.length) return; const on = mi.classList.contains('night'); if (!on && LF === 0) return; LF = Math.max(0, Math.min(1, LF + (on ? .03 : -.03))); const F = LF * LF * (3 - 2 * LF), t = performance.now() / 1000, w = (x) => .5 + .5 * Math.sin(2 * Math.PI * x);
-    LITES.forEach(([l, g]) => { l.style.opacity = (F * (g < 2 ? .2 + .8 * w(t / 2.4 + g / 2) : g === 2 ? .5 + .35 * w(t / 3) : (.15 + .45 * w(t / 6 - (g - 3) / 3)) / .6)).toFixed(3); }); }, 60);
+    LITES.forEach(([l, g]) => { l.style.opacity = (F * (g < 2 ? (() => { const L = Math.round(1 + Math.cos(2 * Math.PI * t / 2.4)); return [.2, .6, 1][g ? 2 - L : L]; })() : g === 2 ? .5 + .35 * w(t / 3) : (.15 + .45 * w(t / 6 - (g - 3) / 3)) / .6)).toFixed(3); }); }, 60);
   const P = PROPS.map(([img, w, h, n, seq, ms, cx0, fr, x, hw, dep, lights, nimg]) => { const e = document.createElement('i'); e.className = 'mjr mprop'; const p = { e, x, y: 570, hw };
     Object.assign(e.style, { width: w + 'px', height: h + 'px', transform: 'scale(2)', transformOrigin: '0 0', backgroundImage: 'url(' + img + ')', backgroundSize: (w * n) + 'px ' + h + 'px', zIndex: 5 });
     p.put = () => { const [t, b] = edge(x); p.y = dep > 1 ? dep : dep ? t + (b + 12 - t) * dep : t - 4; e.style.zIndex = p.y >= POLE_Y ? 6 : 5; e.style.left = (x - cx0 * S) + 'px'; e.style.top = Math.round(p.y - fr * S) + 'px'; }; p.put(); mi.appendChild(e);
