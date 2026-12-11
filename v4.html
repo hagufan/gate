@@ -3790,12 +3790,12 @@ let noT; $('donCancel').addEventListener('click', e => {
     const r = pet.want ? Math.random() * .3 + .24 : Math.random();     // 부탁받은 동안엔 주로 다른 창으로 옮겨 다니며 자리를 찾음
     // 사용자 2026-12-05 '너무 많이 움직인다, 보통은 idle로 있다가 좀 움직이고 다시 idle': 꼼지락 14%·쉬기 10% → 대부분(62%)은 4~12초 동안 꼼지락만, 움직임은 가끔
     if (pet.first == null) pet.first = now() + rnd(20000, 40000);
-    if (!pet.want && r < .5) { const until = now() + rnd(3000, 8000);   /* 2026-12-07 꼼지락 62%·4~12초 → 50%·3~8초 (시작 버튼 위에서 한참 안 움직임) */ const loop = () => now() < until && !pet.party ? idle(loop) : decide(); return idle(loop); }
-    if (r < .74 || (cur.id === 'video' && r < .95)) {   /* 조어게인 창 위에 올라가 있으면 거의 매번 다른 데로 뛰어내림 */                                                      // 다른 창 위로 점프 (2026-12-07 12% → 24%, 멀리 있는 창도: 높이 560·거리 640까지, 멀면 힘을 조금 더 모음)
+    if (!pet.want && r < .5 && !/^(video|jo-)/.test(cur.id || '')) { const until = now() + rnd(3000, 8000);   /* 2026-12-07 꼼지락 62%·4~12초 → 50%·3~8초 (시작 버튼 위에서 한참 안 움직임) */ const loop = () => now() < until && !pet.party ? idle(loop) : decide(); return idle(loop); }
+    if (r < .74 || (/^(video|jo-)/.test(cur.id || '') && r < .97)) {   /* 조어게인 창 위에 올라가 있으면 거의 매번 다른 데로 뛰어내림 */                                                      // 다른 창 위로 점프 (2026-12-07 12% → 24%, 멀리 있는 창도: 높이 560·거리 640까지, 멀면 힘을 조금 더 모음)
       /* 2026-12-07 '작업 표시줄에서 맨 위 메모장으로도': 높이 제한 없앰, 화면 폭 어디든. 먼 곳(높이 560·거리 400 넘음)은 가까운 곳의 절반 확률로 뽑힘.
          얼마나 더 솟을지도 매번 다름 (사용자 '점프 높이가 거기서 거기, 어쩔 땐 높게 어쩔 땐 낮게') */
       const c = surfaces().filter(s => s.id !== cur.id && s.r - s.l > 90 && Math.abs(s.y - pet.y) > 20)
-        .map(s => { const tx = Math.max(s.l + 40, Math.min(s.r - 40, pet.x + rnd(-60, 60))), d = Math.abs(tx - pet.x), up = pet.y - s.y; return { s, tx, d, up, wt: (s.id === 'video' ? .1 : 1) * (up > 560 || d > 400 ? .2 : 1) }; });   /* 2026-12-07 '크게 점프는 빈도 낮게': 먼 곳 .5 → .2 */
+        .map(s => { const tx = Math.max(s.l + 40, Math.min(s.r - 40, pet.x + rnd(-60, 60))), d = Math.abs(tx - pet.x), up = pet.y - s.y; return { s, tx, d, up, wt: (/^(video|jo-)/.test(s.id || '') ? .04 : 1) * (up > 560 || d > 400 ? .2 : 1) }; });   /* 2026-12-07 '크게 점프는 빈도 낮게': 먼 곳 .5 → .2 */
       if (c.length) {
         let k = Math.random() * c.reduce((a, o) => a + o.wt, 0), o = c[0]; for (const e of c) { k -= e.wt; if (k <= 0) { o = e; break; } }
         const up = o.up, H = (36 + o.d * .08) * (Math.random() < .15 ? rnd(1.6, 2.6) : rnd(.6, 1.3));
@@ -3831,7 +3831,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     const P = pet.party; P.n++;
     if (P.n % 4 === 0) say(P.on ? pick(ONAIR) : PARTY[1 + Math.floor(Math.random() * (PARTY.length - 1))]);   // 방송 중이면 '방송 중' 대사로
     if (Math.random() < .25) {                                          // 가끔 다른 창 위로 힘껏 (2026-12-07 18% → 25%, 높이·거리 제한 없음 — 맨 위 창까지)
-      const c = surfaces().filter(s2 => s2.id !== cur.id && s2.r - s2.l > 90 && Math.abs(s2.y - pet.y) > 20 && (s2.id !== 'video' || Math.random() < .1))
+      const c = surfaces().filter(s2 => s2.id !== cur.id && s2.r - s2.l > 90 && Math.abs(s2.y - pet.y) > 20 && (!/^(video|jo-)/.test(s2.id || '') || Math.random() < .05))
         .map(s2 => ({ s2, tx: Math.max(s2.l + 40, Math.min(s2.r - 40, pet.x + rnd(-80, 80))) }));
       if (c.length) { const o = c[Math.floor(Math.random() * c.length)], H = rnd(70, 200); pet.dir = o.tx < pet.x ? -1 : 1;
         return hop(o.tx, o.s2.y, H + Math.abs(o.tx - pet.x) * .08, 0, o.s2.id, () => land(decide, false, true), false, { quick: 1, windup: Math.min(26, (FAR(o.tx - pet.x, pet.y - o.s2.y + H) || { windup: 30 }).windup - 30 + 12) }); }   // 신나서 힘 모으기는 평소보다 짧게, 그래도 멀수록 조금 더
@@ -3967,7 +3967,7 @@ let noT; $('donCancel').addEventListener('click', e => {
       b.next = Math.max(b.next, t + 700); }   // 사용자 2026-12-05: 30~60초 → '20~50초로 줄여': 그다음은 20~50초마다 (평균 2분 머무는 동안 3~5번)
       else if (t >= b.next) {
         const age = t - b.t0;
-        if ((age > 20000 && Math.random() < .1) || age > 240000) binEscape(); else b.next = t + rnd(9000, 11000);   // 탈출 (사용자 2026-12-05 '10초마다 10%'): 20초 뒤부터 약 10초마다 10%(평균 약 2분), 4분이면 반드시. 혼자 들어갔든 끌어 넣었든 같음
+        if (binOpen() && ((age > 20000 && Math.random() < .1) || age > 240000)) binEscape(); else b.next = t + rnd(binOpen() ? 9000 : 2000, binOpen() ? 11000 : 3000);   // 탈출 (사용자 2026-12-05 '10초마다 10%'): 20초 뒤부터 약 10초마다 10%(평균 약 2분), 4분이면 반드시. 혼자 들어갔든 끌어 넣었든 같음
       }
       if (pet.act === b) pet.y = hideY(g);
     } else if (b.type === 'burst') {                                    // 통이 덜덜 떠는 동안 안에서 꾹 웅크림(준비 도트) → 통이 꾹 눌렸다 '펑' 하는 순간 튀어 오름
@@ -4184,7 +4184,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   // 사용자 2026-12-05: 쭈랭이가 안에 있을 때 마우스 올림 idle (평소 idle은 통 그림이 겹쳐 꺼져 있음) → 쭈랭이 버전 = 바로 한 번 꿈틀. 3초에 한 번까지, 꿈틀 중이면 안 함
   let hoverSq = -1e9;
   if (T) T.addEventListener('mouseenter', () => {
-    const b = pet && pet.act; if (!b || b.type !== 'inbin' || T.classList.contains('jSq') || now() - hoverSq < 3000) return;
+    const b = pet && pet.act; if (!b || b.type !== 'inbin' || now() - hoverSq < 900) return;
     hoverSq = now(); binSquirm(); b.next = Math.max(b.next, now() + 700); b.sq = Math.max(b.sq, now() + 5000);   // 바로 뒤에 저절로 또 꿈틀하지 않게
   });
   D.addEventListener('jorbin', ev => {                                 // 아이콘을 휴지통에 놓음 (놓은 자리 = ev.detail, 바탕화면 좌표)
@@ -6280,7 +6280,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211171924');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211184341');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
