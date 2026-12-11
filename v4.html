@@ -2842,11 +2842,11 @@ let noT; $('donCancel').addEventListener('click', e => {
    JORAENG.exe를 더블클릭하면 조랭이가 아이콘에서 나와 꼼지락(눈 깜빡, 귀 쫑긋) → 통통 뛰어다님.
    창 제목줄 위로 점프해 올라가고, 작업 표시줄 위를 걸어 다니고, 가장자리에서 떨어지면 화면 밑으로 사라졌다가 위에서 다시 떨어져 내려옴.
    올라탄 창을 끌면 같이 따라가고, 창을 최소화·닫으면 아래로 떨어짐. 조랭이를 누르면 제자리 점프, 더블클릭하면 집(아이콘)으로 돌아감.
-   그림: assets/w9x/joraeng-pet.png (귀·리본 고친 3px GIF 대기·점프 2종을 1배로 줄여 붙인 시트, art/_make_joraeng_pet_sheet.py) → 화면 2배, 믹셀 없음. */
+   그림: assets/w9x/joraeng-pet-santa.png (귀·리본 고친 3px GIF 대기·점프 2종을 1배로 줄여 붙인 시트, art/_make_joraeng_pet_sheet.py) → 화면 2배, 믹셀 없음. */
 (function joraengPet() {
   const D = document.getElementById('desktop'), J = document.getElementById('jor'), TB = document.getElementById('taskbar');
   const SC = 2; let M = null, pet = null, raf = 0;
-  fetch('assets/w9x/joraeng-pet.json').then(r => r.json()).then(m => { M = m; });
+  fetch('assets/w9x/joraeng-pet-santa.json').then(r => r.json()).then(m => { M = m; });
   const PW = () => M.fw * SC, PH = () => M.fh * SC;
   const rnd = (a, b) => a + Math.random() * (b - a), now = () => performance.now();
   const REST = 48;                                                   // 기본 자세 (대기 마지막 칸)
@@ -3135,7 +3135,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   // (사용자: 창에 제대로 안 닿았는데 박치기가 됨 → 전에는 그림 칸 높이 PH를 써서 40px 모자랐음)
   // 그림 칸마다 발(pet.y)부터 보이는 머리 꼭대기까지 거리. 그림 위쪽 빈칸·떠오름 값을 빼야 머리가 진짜로 창에 닿음
   // (사용자: 창에 제대로 안 닿았는데 박치기가 됨 → 전에는 그림 칸 높이 PH를 써서 40px 모자랐음)
-  const headCache = {}; const sheet = new Image(); sheet.src = 'assets/w9x/joraeng-pet.png';
+  const headCache = {}; const sheet = new Image(); sheet.src = 'assets/w9x/joraeng-pet-santa.png';
   function headAt(f) {
     if (headCache[f] != null) return headCache[f];
     const lift = (M.lift[f] || 0) * SC;
@@ -4034,7 +4034,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     raf = requestAnimationFrame(tick);
   }
 
-  window.__petImg || (() => { const im = new Image(), o = window.__petImg = { t: now(), ok: false }; im.onload = () => { Promise.race([(im.decode ? im.decode() : Promise.resolve()).catch(() => {}), new Promise((r) => setTimeout(r, 400))]).then(() => { o.ok = true; }); };   /* decode가 안 끝나는 경우가 있어 받은 뒤 0.4초면 됨 (2026-12-11) */ im.onerror = () => { o.ok = true; }; im.src = 'assets/w9x/joraeng-pet.png'; })();
+  window.__petImg || (() => { const im = new Image(), o = window.__petImg = { t: now(), ok: false }; im.onload = () => { Promise.race([(im.decode ? im.decode() : Promise.resolve()).catch(() => {}), new Promise((r) => setTimeout(r, 400))]).then(() => { o.ok = true; }); };   /* decode가 안 끝나는 경우가 있어 받은 뒤 0.4초면 됨 (2026-12-11) */ im.onerror = () => { o.ok = true; }; im.src = 'assets/w9x/joraeng-pet-santa.png'; })();
   function spawn(home, from = 0) {
     if (!M || pet) return; if (!(window.__petImg && (window.__petImg.ok || now() - window.__petImg.t > 15000))) { if (!spawn.w) { spawn.w = 1; setTimeout(() => { spawn.w = 0; spawn(home, from); }, 100); } return; }   /* 그림 다 받기 전엔 어디로든 안 나옴 (사용자 2026-12-11 꼬리표로 꺼내면 투명) */                                      // from: 아이콘에 마우스 올려 꼼지락하던 칸 → 그 칸부터 이어서                                                // home: 'idle' | 'still' → 집(아이콘 자리)에 고정된 채로 나옴
     if (!M || pet) return;
@@ -4222,7 +4222,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   function hoverStart() {   // 마우스 올림 꼼지락 그림은 아이콘처럼 창 뒤 (z 3, 집에 있는 쭈랭이와 같음). 사용자 2026-12-05: 창 뒤 아이콘에 올리면 꼼지락이 창 위로 보임
     if (pet || locked || !M || hov) return;
     const e = document.createElement('div'), c = M.clips.idle;
-    e.style.cssText = `position:absolute;left:0;top:0;z-index:3;pointer-events:none;image-rendering:pixelated;background:url(assets/w9x/joraeng-pet.png) 0 0 no-repeat;width:${PW()}px;height:${PH()}px;background-size:${M.cols * PW()}px auto`;
+    e.style.cssText = `position:absolute;left:0;top:0;z-index:3;pointer-events:none;image-rendering:pixelated;background:url(assets/w9x/joraeng-pet-santa.png) 0 0 no-repeat;width:${PW()}px;height:${PH()}px;background-size:${M.cols * PW()}px auto`;
     D.appendChild(e); J.classList.add('out');
     const [x, y] = homeXY(), X = Math.round(x - PW() / 2), Y = Math.round(y - PH());
     e.style.transform = `translate(${X - X % 2}px, ${Y - Y % 2}px)`;     // 조랭이가 나올 때와 같은 자리·같은 계산
@@ -4277,7 +4277,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   .win.photo { box-sizing: border-box; }
   .win.photo .title .tt { text-overflow: ellipsis; }
   #pet.atHome { z-index: 3; }   /* 아이콘(2) 바로 위, 창(5~) 아래 */
-  #pet { transform-origin: 50% 100%; position: absolute; left: 0; top: 0; z-index: 1000; touch-action: none; background: url(assets/w9x/joraeng-pet.png) 0 0 no-repeat; image-rendering: pixelated; cursor: pointer; will-change: transform; }
+  #pet { transform-origin: 50% 100%; position: absolute; left: 0; top: 0; z-index: 1000; touch-action: none; background: url(assets/w9x/joraeng-pet-santa.png) 0 0 no-repeat; image-rendering: pixelated; cursor: pointer; will-change: transform; }
   #jor.binned { visibility: hidden; }   /* JORAENG.exe 아이콘(파일)을 휴지통에 넣은 동안만 = 아이콘이 휴지통 속. 쭈랭이를 잡아 넣거나 혼자 뛰어든 때는 이름 그대로 (사용자 2026-12-05) */
   #jor.back .pic, #jor.back .n { animation: jorBack 1.1s ease-out .25s both; }   /* 쭈랭이가 튀어나간 뒤 아이콘(이름)이 서서히 다시 생김 (사용자 2026-12-06 '조랭.exe 이름이 너무 뿅 하고 나타남') */
   @keyframes jorBack { from { opacity: 0; } to { opacity: 1; } }
@@ -6279,7 +6279,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211161130');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1211161423');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
