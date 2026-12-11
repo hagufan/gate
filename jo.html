@@ -3851,7 +3851,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     return p; });
   const order = () => { M.forEach((m) => mi.appendChild(m.sh)); [...M, ...P].sort((p, q) => p.y - q.y).forEach((m) => mi.appendChild(m.e)); };   /* 앞(아래)일수록 나중에 그림, 트리·눈사람 포함 */   /* 앞(아래)일수록 나중에 그림 */
   const place = (m) => { m.e.style.left = Math.round(m.x - PX * S) + 'px'; m.e.style.top = Math.round(m.y - PY * S + (m.off || 0)) + 'px';
-    m.sh.style.left = Math.round(m.x - 32) + 'px'; m.sh.style.top = Math.round(m.y - 3) + 'px'; m.e.style.zIndex = m.sh.style.zIndex = m.tr || m.lv === 't' ? 7 : m.y >= POLE_Y ? 6 : 5; m.sh.style.display = m.tr ? 'none' : ''; };
+    m.sh.style.left = Math.round(m.x - 32) + 'px'; m.sh.style.top = Math.round(m.y - 3) + 'px'; m.e.style.zIndex = m.sh.style.zIndex = m.tr ? (m.front ? 8 : 5) : m.lv === 't' ? 5 : m.y >= POLE_Y ? 6 : 5;   /* 카드 위 쭈랭이는 카드(z6)보다 뒤 = OFFLINE 팻말·지붕 눈 뒤. 오르내리는 중엔 앞쪽 땅이면 카드·굿즈 띠 둘 다 앞(8), 뒤쪽이면 둘 다 뒤(5) — 사용자 2026-12-11 */ m.sh.style.display = m.tr ? 'none' : ''; };
   const free = (m, x, lv) => M.every((o) => o === m || o.lv !== lv || OFF(o.x) || Math.abs(o.x - x) > 80);
   const pick = (m) => {   /* 다음 착지 자리 [x, y, 층]: 가까운 곳, 다른 쭈랭이와 겹치지 않게. 땅에서는 화면 끝을 넘어가면 반대쪽에서 들어옴 */
     const tops = M.filter((o) => o.lv === 't').length;
@@ -3883,9 +3883,10 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const run = (name, travel, done) => { const c = o.clips[name], st = c.start, du = c.dur, n_ = du.length;
       let a0 = -1, a1 = -1; for (let i = 0; i < n_; i++) if (LIFT[st + i] > 0) { if (a0 < 0) a0 = i - 1; a1 = i + 1; }
       const from = [m.x, m.y, m.lv], to = travel && a0 >= 0 ? pick(m) : from, jump = to[2] !== from[2], moving = to !== from;
+      if (jump) m.front = (from[2] === 'g' ? from[1] : to[1]) > 584;
       /* 층을 바꾸는 점프(카드 위↔땅): 공중 칸만 2.6배 느리게(보통 점프는 원래 속도 — 사용자 "카드 오르내림만 느리게"), 그림에 든 뜀 높이는 지우고 위치만 포물선(일정한 중력)으로 —
          올라갈수록 느려지고 꼭대기에서 멈췄다가 내려올수록 빨라짐, 큰 쭈랭이와 같은 방식(사용자 2026-12-11) */
-      const T = [0]; du.forEach((d, i) => T.push(T[T.length - 1] + d * (jump && i > a0 && i < a1 ? 2.6 : 1)));
+      const T = [0]; du.forEach((d, i) => T.push(T[T.length - 1] + d * (jump && i > a0 && i < a1 ? 2.3 : 1)));
       const t0 = performance.now(); let last = -1;
       const step = (now) => { const t = now - t0; if (t >= T[n_]) { m.off = 0; at(st); return done(); }
         let i = last < 0 ? 0 : last; while (i < n_ - 1 && T[i + 1] <= t) i++;
