@@ -2079,7 +2079,7 @@ html.nodata .wkbox{display:none !important}
 #status .gimg i{--fzR:40cqw}</style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js" crossorigin>   <!-- 일정 수정 받는 Firebase를 일찍 받아 둠 -->
 <style>
-.earth.epx canvas{position:absolute;left:0;top:0;width:548px;height:548px;image-rendering:pixelated}
+.earth.epx canvas{position:absolute;left:0;top:0;width:548px;height:548px}
 .earth.epx .eaura{position:absolute;left:-60px;top:-60px;width:668px;height:668px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,246,255,.0) 70%,rgba(232,246,255,.38) 77%,rgba(232,246,255,.14) 86%,rgba(232,246,255,0) 100%);pointer-events:none}
 .gate{--nite:0}.gate[data-sky="night"]{--sky-a:#152a66;--sky-b:#2b4c9a;--sky-c:#6f8fd0;--ground-a:#cfe0f7;--ground-b:#d6e6f9;--ground-c:#c3d8f3;--nite:1}
 .gate .hill.pxsnow,.gate .hill.front.pxsnow,.mjrs .mprop:not(.mlit),.mjrs > i.mjr:not(.mprop){filter:brightness(calc(1 - .06 * var(--nite)))!important}.mjrs .mdim{position:absolute;left:0;top:0;width:100%;height:100%;background:#000;opacity:calc(.06 * var(--nite));pointer-events:none}#brand::before,#brand::after{display:none!important}#brand{left:38px!important;top:18px!important}.hill.back{transform:translateX(calc(var(--qxS,0) * -7px))!important;transition:none!important}.hill.mid{transform:translateX(calc(var(--qxF,0) * -15px))!important;transition:none!important}.earth{transform:translate(calc(var(--qx,0) * -7px),calc(var(--qy,0) * -5px))!important;transition:none!important;will-change:transform}.haku{transform:translate(calc(var(--qx,0) * 12px),calc(var(--qy,0) * 4px)) rotate(calc(var(--qx,0) * 1.5deg))!important;transition:none!important}   /* 로고 왼쪽 여백 = 카드 오른쪽 여백(그림자까지 30), 위 여백 = 아이콘 몸통 위 여백(눈 뺀 20) (사용자 2026-12-11) */   /* 제목 옆 반짝임 뺌 — 하늘 반짝임과 헷갈림(2026-12-11) */.earth.epx canvas{filter:brightness(calc(1 - .25 * var(--nite))) saturate(calc(1 + .25 * var(--nite)))}   /* 땅은 하얀 그대로에 아주 살짝만 (사용자 2026-12-11) */
@@ -4151,7 +4151,9 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 <script>
 (() => {
   const CFG = {"q62": 0.6151686936349483, "q58": 0.600044809391122, "pal": [[123, 175, 236], [153, 196, 242], [174, 214, 251], [198, 219, 237], [187, 218, 249], [201, 226, 247], [205, 232, 252], [224, 235, 243], [211, 238, 254], [229, 241, 250], [228, 246, 254], [243, 251, 254]]}, cv = document.querySelector('.earth.epx canvas'); if (!cv) return;
-  const N = 274, R = 125, C = N / 2, x = cv.getContext('2d'), out = x.createImageData(N, N), D = out.data;
+  /* 마우스 시차로 움직일 때 1px씩 툭툭 넘어가지 않고 하구 그림처럼 부드럽게(사용자 2026-12-12): 274칸에 그린 뒤, 보이는 캔버스는 실제 화면 픽셀 크기(548×기기배율)로 칸을 또렷하게 키워 옮겨 그림 → CSS는 부드럽게 보간 */
+  const SRC = document.createElement('canvas'); SRC.width = SRC.height = 274; const vx = cv.getContext('2d'); const fitV = () => { const s_ = Math.max(1, Math.round(548 * (devicePixelRatio || 1))); if (cv.width !== s_) { cv.width = cv.height = s_; } vx.imageSmoothingEnabled = false; }; fitV(); addEventListener('resize', () => { fitV(); vx.drawImage(SRC, 0, 0, cv.width, cv.height); });
+  const N = 274, R = 125, C = N / 2, x = SRC.getContext('2d'), out = x.createImageData(N, N), D = out.data;
   const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16), P = CFG.pal;
   const hx = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const OD = hx('#4f8fe0'), OL = hx('#a9d4fb'), LD = hx('#b9dcf6'), LL = hx('#f2f9ff'), SH = hx('#c6e6ff'), WH = [255, 255, 255], AT = hx('#d6ecff');
@@ -4183,7 +4185,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       let i1 = 0, i2 = 0, d1 = 1e9, d2 = 1e9; for (let n = 0; n < P.length; n++) { const p = P[n], d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2; if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = n; } else if (d < d2) { d2 = d; i2 = n; } }
       const t = Math.sqrt(d1) / (Math.sqrt(d1) + Math.sqrt(d2) + 1e-6), tt = Math.min(1, Math.max(0, (t - .3) / .4)), q = (k % N) % 4 + (Math.floor(k / N) % 4) * 4;
       const p = P[tt > BAY[q] ? i2 : i1]; D[k * 4] = p[0]; D[k * 4 + 1] = p[1]; D[k * 4 + 2] = p[2]; D[k * 4 + 3] = 255; }
-    x.putImageData(out, 0, 0); }
+    x.putImageData(out, 0, 0); fitV(); vx.clearRect(0, 0, cv.width, cv.height); vx.drawImage(SRC, 0, 0, cv.width, cv.height); }
   /* 하늘색: 한국 시각 따라 기준색 사이를 1분마다 섞음(자정 넘어 이어짐). 미리보기에서 시간대를 고르면(지금 시각과 다른 시간대) 손대지 않음 */
   const G = document.getElementById('gate'); if (!G) return;
   /* 시간대 차이 크게(사용자 2026-12-11 '밤에 밝아서 트리 빛이 안 보임'): 밤은 짙은 남색, 해 질 녘은 분홍·보라. 마지막 수 = 밤 어둡기(눈 언덕·지구도 같이 어두워짐) */
