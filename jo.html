@@ -3068,9 +3068,9 @@ function wire() {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     gate.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; const r = gate.getBoundingClientRect(); const y = (e.clientY - r.top) / r.height * 1483; if (y > 640) return; gate.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); gate.style.setProperty('--py', (y / 320 - 1).toFixed(3)); });
+      raf = requestAnimationFrame(() => { raf = 0; const r = gate.__gr || (gate.__gr = gate.getBoundingClientRect()); const y = (e.clientY - r.top) / r.height * 1483; if (y > 640) return; gate.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); gate.style.setProperty('--py', (y / 320 - 1).toFixed(3)); });
     });
-    gate.addEventListener('pointerleave', () => { gate.style.setProperty('--px', 0); gate.style.setProperty('--py', 0); });
+    addEventListener('scroll', () => { gate.__gr = null; }, { passive: true }); addEventListener('resize', () => { gate.__gr = null; }); gate.addEventListener('pointerleave', () => { gate.style.setProperty('--px', 0); gate.style.setProperty('--py', 0); });
   }
   // 안 보일 때는 움직임을 멈추고 방송 화면도 받지 않는다
   let heroIn = true;
@@ -3829,7 +3829,9 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   /* 다니는 곳: 오늘 방송 카드 밑 눈 바닥 전체(x 470~800). 칸 x마다 앞 언덕 도트 캔버스의 윗선·아랫선 사이(위 +10, 아래 -8).
      굿즈 띠(x 558~, 아래 492) 밑에서는 서 있는 머리가 안 가리게 발 566 아래로. 깃대 발(574)보다 뒤면 깃발 뒤, 앞이면 앞. */
   const X0 = 30, X1 = 800, POLE_Y = 574;   /* 눈밭 전체(하구 앞까지) — 사용자 '눈밭 전체로' */
-  const edge = (x) => { const c = document.querySelector('.hill.front.pxsnow'); if (!c) return [566, 600];
+  const EC = new Map(); addEventListener('resize', () => EC.clear());   /* 땅 윗선은 잘 안 바뀜 → x마다 한 번만 재고 저장(매 화면 캔버스 읽기·스타일 계산이 끊김 원인, 사용자 2026-12-12) */
+  const edge = (x) => { const k_ = Math.round(x); let v = EC.get(k_); if (!v) { v = edge0(k_); if (!(v[0] === 566 && v[1] === 600)) EC.set(k_, v); } return v; };
+  const edge0 = (x) => { const c = document.querySelector('.hill.front.pxsnow'); if (!c) return [566, 600];
     const k = c.width / 834, cx = Math.max(0, Math.min(c.width - 1, Math.floor(x * k))), d = c.getContext('2d').getImageData(cx, 0, 1, c.height).data;
     let t = -1, b = -1; for (let y = 0; y < c.height; y++) if (d[y * 4 + 3]) { if (t < 0) t = y; b = y; }
     const top0 = parseFloat(getComputedStyle(c).top) || 480; if (t < 0) return [566, 600];
@@ -3952,7 +3954,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const night = () => { const h = new Date().getHours(); const sk = (document.getElementById('gate') || {}).dataset?.sky, on = /[?&]night=1/.test(location.search) || (sk ? sk === 'evening' || sk === 'night' || (sk === 'morning' && (h < 7 || h >= 17)) : h >= 18 || h < 7);   /* 새벽(아침 하늘이지만 아직 어두운 7시 전)에도 켬 (사용자 2026-12-12 새벽 5시 반 '밤인데 왜 안 켜짐') */   /* 대문 하늘빛(시간대)과 같이: 저녁·밤이면 켬 — 시안 패널 '시간대' 단추도 따름 */ mi.classList.toggle('night', on); P.forEach((p) => p.night && p.night(on)); }; night(); setInterval(night, 60000); { const g = document.getElementById('gate'); if (g) new MutationObserver(night).observe(g, { attributes: true, attributeFilter: ['data-sky'] }); }
   /* 처음 자리: 0.7초 기다렸다 놓던 것 → 눈 바닥·카드 지붕 눈이 그려지고 자리가 안 바뀔 때(두 번 잰 값이 같을 때)까지 매 화면 확인해서 바로 놓고 보이게.
      늦게 뜨거나(사용자 2026-12-11 '미니 쪼랭이가 나중에 로딩') 처음엔 딴 자리였다가 바로 옮겨지는 것(대문 크기가 나중에 바뀜) 막음. 크기가 바뀌면 서 있는 쭈랭이는 새 바닥에 다시 붙임 */
-  const reseat = () => { P.forEach((p) => p.put()); M.forEach((m) => { if (m.tr) return; if (m.lv === 't') m.y = capTop(m.x); else { const [t, b] = edge(Math.max(X0, Math.min(X1, m.x))); m.y = t + (b - t) * (m.dep != null ? m.dep : .5); } place(m); }); order(); };
+  const reseat = () => { EC.clear(); P.forEach((p) => p.put()); M.forEach((m) => { if (m.tr) return; if (m.lv === 't') m.y = capTop(m.x); else { const [t, b] = edge(Math.max(X0, Math.min(X1, m.x))); m.y = t + (b - t) * (m.dep != null ? m.dep : .5); } place(m); }); order(); };
   const geo = () => { const c = document.querySelector('.hill.front.pxsnow'), k = document.querySelector('.card > .cap.pxsnow'); if (!c || !c.width || !k || !k.width) return null; return edge(400).concat(edge(700), capTop(700)).map(Math.round).join(','); };
   let g0 = null, n0 = 0; const t00 = performance.now();
   (function ready() { const g = geo(); if ((g && g === g0) || performance.now() - t00 > 3000) {
