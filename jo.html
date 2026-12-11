@@ -2070,6 +2070,9 @@ html.nodata .wkbox{display:none !important}
 #brand:hover::before,#brand:hover::after{animation-duration:.9s}
 @media (prefers-reduced-motion: reduce){#brand::before,#brand::after{animation:none}#brand:hover b::after{animation:none}}
 
+/* 맨 아래 "…기준" 글줄 칸(폭 전체, 투명)이 하구 글 마지막 줄을 덮어 마우스가 반쯤만 먹혔음 → 클릭 통과 (사용자 2026-12-12) */
+.gate > footer.foot{pointer-events:none}
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
