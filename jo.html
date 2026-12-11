@@ -3966,8 +3966,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const wait = () => { const J = window.__MJ; if (!J) return setTimeout(wait, 500); if (J.still) return;
     /* 시안 미리보기 칸에 단추: 눈덩이 이벤트 바로 보기 (사용자 2026-12-12) */
     const demo = document.getElementById('demo'), addB = () => { if (!demo || demo.querySelector('.ball-demo')) return; const note = demo.querySelector('#demo-note'); if (!note) return;
-      const h = document.createElement('div'); h.className = 'ball-demo'; h.innerHTML = '<h4>미니 쭈랭이 눈덩이</h4><div class="g"><button type="button" data-bl="1">하나가 눈덩이 굴려 옴</button><button type="button" data-bl="2">다 같이 나갔다 쫓겨 옴</button></div>';
-      note.before(h); h.addEventListener('click', (e) => { const b = e.target.closest('button[data-bl]'); if (b) start(J, +b.dataset.bl); }); };
+      const h = document.createElement('div'); h.className = 'ball-demo'; h.innerHTML = '<h4>미니 쭈랭이 눈덩이</h4><div class="g"><button type="button" data-bl="1">하나가 눈덩이 굴려 옴</button><button type="button" data-bl="2">다 같이 나갔다 쫓겨 옴</button></div><h4>굿즈 광고</h4><div class="g"><button type="button" data-ad="1">광고 띄우기 (큰 쭈랭이가 나와 있을 때 끌고 옴)</button></div>';
+      note.before(h); h.addEventListener('click', (e) => { const b = e.target.closest('button[data-bl]'); if (b) start(J, +b.dataset.bl); if (e.target.closest('button[data-ad]')) { try { parent.__adNow && parent.__adNow(); } catch (x) {} } }); };
     if (demo) { new MutationObserver(addB).observe(demo, { childList: true }); addB(); }
     if (T) return setTimeout(() => start(J), 3000);
     setTimeout(function roll() { if (done) return; if (document.hidden || start(J, 'auto') === false) setTimeout(roll, 20000); }, 40000); };
