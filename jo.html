@@ -2072,6 +2072,13 @@ html.nodata .wkbox{display:none !important}
 
 /* 맨 아래 "…기준" 글줄 칸(폭 전체, 투명)이 하구 글 마지막 줄을 덮어 마우스가 반쯤만 먹혔음 → 클릭 통과 (사용자 2026-12-12) */
 .gate > footer.foot{pointer-events:none}
+/* 시간 흔들리는 날 공지 단추 (사용자 2026-12-12 '긴급공지만 커서 튐, 색감 유지하며 강조'): 크기는 다른 칩(22px)과 같게, 테두리 없앰.
+   강조 = 노랑 한 단계 진한 바탕 + 앞에 갈색 도트 '!' 칸. 글자는 '하구 공지' 그대로 */
+.grp>.st-call{height:22px !important;gap:5px !important;padding:0 6px 0 5px !important;border:0 !important;background:#ffe6a6 !important;color:#8a5a00 !important;font-size:12px !important}
+.grp>.st-call b{display:flex;align-items:center;gap:5px;height:auto !important;padding:0 !important;background:none !important;color:#8a5a00 !important;line-height:22px !important}
+.grp>.st-call b::before{content:"!";flex:none;width:12px;height:12px;background:#8a5a00;color:#ffe6a6;font:400 10px/12px 'Galmuri11';text-align:center}
+.grp>.st-call i{color:#8a5a00 !important}
+.grp>.st-call:hover{background:#ffdb85 !important}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
