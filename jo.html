@@ -3257,7 +3257,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const card = document.getElementById('card'), box = document.getElementById('status'), ev = document.getElementById('event'); if (!card || !box) return;
   const EASE = '.35s cubic-bezier(.2,.8,.2,1)'; let last = 0, busy = false, key = null, fadeT = 0;
   const sync = () => {
-    if (busy) return; busy = true;
+    if (busy) return; if (!card.offsetParent || !card.getClientRects().length) return;   /* 창이 최소화·닫혀 안 보이면(높이 0) 재지 않음 — 그때 재면 굿즈 띠가 top 12px(맨 위)로 날아감(사용자 2026-12-11 '이벤트 하늘로 솟음') */
+    busy = true;
     const cur = card.getBoundingClientRect().height;
     card.style.transition = 'none'; card.style.height = '';
     const h = card.offsetHeight;                                   // 내용에 맞는 높이 (최소 304)
@@ -3273,6 +3274,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const mo = new MutationObserver(sync);
   mo.observe(box, { childList: true, subtree: true, characterData: true });
   mo.observe(card, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', () => requestAnimationFrame(sync));   /* 창을 다시 펴면(크기 0 → 원래) 굿즈 띠 자리 다시 잼 */
   sync(); document.fonts?.ready.then(sync);
 })();
 </script>
