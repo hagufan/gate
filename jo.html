@@ -2048,7 +2048,7 @@ html.nodata .wkbox{display:none !important}
 /* 트리 밤 조명(사용자 2026-12-11): 구슬 줄 전체를 세 무리로 나눠 차례로 반짝(쫓아가는 불빛) + 별은 늘 켜짐. 빛 번짐은 전구 겹에만. 움직임 줄이기 설정이면 깜빡임 없이 켜 두기만 */
 .mjrs .mlite{position:absolute;left:0;top:0;display:none;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 .mjrs.night .mlite{display:block;opacity:.6}   /* 반짝임 박자는 jo 스크립트가 시간으로 (사용자 2026-12-11) */
-.mjrs .mlite.mglow{background-size:100% 100%;image-rendering:auto}   /* 빛 번짐: 미리 구운 부드러운 그림(시안 v7) */
+.mjrs .mlite.mglow{background-size:100% auto;image-rendering:auto}   /* 빛 번짐: 미리 구운 부드러운 그림(시안 v7) */
 @media (prefers-reduced-motion: reduce){.mjrs.night .mlite{animation:none;opacity:.9}}
 
 /* 로고: '조어게인' 글자 대신 JO AGAIN 도트 로고(art/logo/joagain_logo_draft3.py 파랑 A, 1칸=1px) — 사용자 2026-12-11 '각진 걸로 해 보자'. 글자는 숨기기만(읽기 도구용 aria-label 그대로) */
