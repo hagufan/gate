@@ -2055,6 +2055,11 @@ html.nodata .wkbox{display:none !important}
 @keyframes mstar{0%,100%{opacity:.8}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.mjrs.night .mlite{animation:none;opacity:.9}}
 
+/* 로고: '조어게인' 글자 대신 JO AGAIN 도트 로고(art/logo/joagain_logo_draft3.py 파랑 A, 1칸=1px) — 사용자 2026-12-11 '각진 걸로 해 보자'. 글자는 숨기기만(읽기 도구용 aria-label 그대로) */
+#brand b{display:block!important;width:250px!important;height:46px!important;margin:6px 0 0 -6px;background:url(assets/w9x/joagain-logo.png?v=1211a) no-repeat 0 0;image-rendering:pixelated;color:transparent!important;font-size:0!important;line-height:0!important;text-shadow:none!important;-webkit-text-stroke:0!important;filter:none!important}
+#brand b *{display:none!important}
+#brand small{display:none!important}   /* 위 '조하구 팬카페' 글씨도 치움(사용자 2026-12-11) — 로고만 */
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
