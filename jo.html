@@ -3865,10 +3865,10 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const oa = document.querySelector('.onair'); m.e.style.clipPath = '';
     if (oa && m.e.style.zIndex === '7') { const er = m.e.getBoundingClientRect(), orr = oa.getBoundingClientRect(), k = er.width / FW;
       if (er.width && orr.right > er.left && orr.left < er.right && orr.bottom > er.top && orr.top < er.bottom) {
-        /* 팻말이 3° 기울어 있어 네모 상자로 자르면 모서리 하늘까지 잘려 쭈랭이가 투명해 보였음 → 기울어진 팻말 모양(+위 눈 6px) 그대로 자름 (사용자 2026-12-11) */
+        /* 팻말이 3° 기울어 있어 네모 상자로 자르면 모서리 하늘까지 잘려 쭈랭이가 투명해 보였음 → 기울어진 팻말 판 모양 그대로 자름(위 눈 칸까지 자르면 팻말 위 빈 하늘에서 잘려 보여 뺌) (사용자 2026-12-11) */
         const mt = new DOMMatrix(getComputedStyle(oa).transform), gk = orr.width / (oa.offsetWidth * Math.abs(mt.a) + oa.offsetHeight * Math.abs(mt.c)) || 1;
-        const cx = (orr.left + orr.right) / 2, cy = (orr.top + orr.bottom) / 2, hw = oa.offsetWidth / 2 + 1, hh = oa.offsetHeight / 2 + 1;
-        const pts = [[-hw, -hh - 6], [hw, -hh - 6], [hw, hh], [-hw, hh]].map(([x, y]) => [((cx + (mt.a * x + mt.c * y) * gk) - er.left) / k, ((cy + (mt.b * x + mt.d * y) * gk) - er.top) / k]);
+        const cx = (orr.left + orr.right) / 2, cy = (orr.top + orr.bottom) / 2, hw = oa.offsetWidth / 2, hh = oa.offsetHeight / 2;
+        const pts = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [((cx + (mt.a * x + mt.c * y) * gk) - er.left) / k, ((cy + (mt.b * x + mt.d * y) * gk) - er.top) / k]);
         m.e.style.clipPath = `path(evenodd, 'M-50 -50H${FW + 50}V${FH + 50}H-50Z M${pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L')}Z')`; } } };
   /* 겹침 막기(사용자 2026-12-11 '카드 위에서 쭈랭이끼리 겹쳐 오래 있음'): 뛰는 중인 쭈랭이는 지금 자리 말고 '내릴 자리'로 셈 */
   const free = (m, x, lv) => M.every((o) => { if (o === m) return true; const ox = o.to ? o.to[0] : o.x, ol = o.to ? o.to[2] : o.lv; return ol !== lv || OFF(ox) || Math.abs(ox - x) > 80; });
