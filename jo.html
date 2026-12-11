@@ -3883,9 +3883,9 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const run = (name, travel, done) => { const c = o.clips[name], st = c.start, du = c.dur, n_ = du.length;
       let a0 = -1, a1 = -1; for (let i = 0; i < n_; i++) if (LIFT[st + i] > 0) { if (a0 < 0) a0 = i - 1; a1 = i + 1; }
       const from = [m.x, m.y, m.lv], to = travel && a0 >= 0 ? pick(m) : from, jump = to[2] !== from[2], moving = to !== from;
-      /* 층을 바꾸는 점프(카드 위↔땅): 공중 칸을 3.6배 느리게 틀고(사용자 "올라갈 때·떨어질 때 너무 빠름", 보통 점프도 공중 1.5배), 그림에 든 뜀 높이는 지우고 위치만 포물선(일정한 중력)으로 —
+      /* 층을 바꾸는 점프(카드 위↔땅): 공중 칸만 2.6배 느리게(보통 점프는 원래 속도 — 사용자 "카드 오르내림만 느리게"), 그림에 든 뜀 높이는 지우고 위치만 포물선(일정한 중력)으로 —
          올라갈수록 느려지고 꼭대기에서 멈췄다가 내려올수록 빨라짐, 큰 쭈랭이와 같은 방식(사용자 2026-12-11) */
-      const T = [0]; du.forEach((d, i) => T.push(T[T.length - 1] + d * (i >= a0 && i < a1 ? (jump ? 3.6 : 1.5) : 1)));
+      const T = [0]; du.forEach((d, i) => T.push(T[T.length - 1] + d * (jump && i > a0 && i < a1 ? 2.6 : 1)));
       const t0 = performance.now(); let last = -1;
       const step = (now) => { const t = now - t0; if (t >= T[n_]) { m.off = 0; at(st); return done(); }
         let i = last < 0 ? 0 : last; while (i < n_ - 1 && T[i + 1] <= t) i++;
