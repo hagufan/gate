@@ -3907,7 +3907,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   });
   order();
   /* 밤(보는 사람 시계 저녁 6시~아침 6시)엔 트리 전구가 은은하게 번갈아 빛남 — 사용자 2026-12-11. 주소에 ?night=1 이면 낮에도 켜서 확인 */
-  const night = () => { const h = new Date().getHours(); const on = /[?&]night=1/.test(location.search) || h >= 18 || h < 6; mi.classList.toggle('night', on); P.forEach((p) => p.night && p.night(on)); }; night(); setInterval(night, 60000);
+  const night = () => { const h = new Date().getHours(); const sk = (document.getElementById('gate') || {}).dataset?.sky, on = /[?&]night=1/.test(location.search) || (sk ? sk === 'evening' || sk === 'night' : h >= 18 || h < 6);   /* 대문 하늘빛(시간대)과 같이: 저녁·밤이면 켬 — 시안 패널 '시간대' 단추도 따름 */ mi.classList.toggle('night', on); P.forEach((p) => p.night && p.night(on)); }; night(); setInterval(night, 60000); { const g = document.getElementById('gate'); if (g) new MutationObserver(night).observe(g, { attributes: true, attributeFilter: ['data-sky'] }); }
   setTimeout(() => { P.forEach((p) => p.put()); M.forEach((m) => { if (m.lv === 't') m.y = capTop(m.x); else { const [t, b] = edge(m.x); m.y = t + (b - t) * m.dep; } place(m); }); order();
     if (!still) M.forEach((m, n) => setTimeout(m.go, 300 + n * 700 + Math.random() * 900)); }, 700);
 })();
