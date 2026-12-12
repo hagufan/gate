@@ -3678,7 +3678,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 윗줄(파란 글, small)과 아랫줄(p) 둘 다: 아랫줄 지움 → 윗줄이 바뀌면 윗줄도 지움 → 윗줄 침 → 아랫줄 침 (사용자 2026-12-09)
   const els = () => [b.querySelector('small'), b.querySelector('p:last-of-type')];
-  const read = () => els().map((x) => (x ? x.textContent : null));
+  const read = () => els().map((x) => (x ? x.textContent.replace(/\n/g, ' ') : null));   /* 문장 끝 줄바꿈(brk)은 내가 넣은 것 → 원래 글은 띄어쓰기 */
   let shown = null, tok = 0, NXT = null;
   const deco = (n) => n === b.__title || n === b.__menu || (n.classList && n.classList.contains('rsz'));
   const obs = new MutationObserver((recs) => {
@@ -3728,7 +3728,9 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     first.observe(b, { childList: true, subtree: true, characterData: true }); }
   const btnAt = (e) => { const c = e.target.closest && e.target.closest('.ntitle .cb'); if (c) return { close: 'x', max: 'm', min: 'n' }[c.dataset.s] || ''; if (b.__title) return ''; if (e.target !== b || e.offsetY < 5 || e.offsetY > 27) return ''; const r = b.offsetWidth - e.offsetX; return r >= 3 && r <= 25 ? 'x' : r >= 27 && r <= 49 ? 'm' : r > 49 && r <= 71 ? 'n' : ''; };
   const onX = (e) => btnAt(e) !== '';
-  b.addEventListener('click', (e) => { const k = btnAt(e); if (k === 'x') { b.classList.add('closed'); b.classList.remove('min', 'max'); } else if (k === 'n') { let P = null; try { P = window.parent !== window && window.parent.__noteMin; } catch (e) {} if (P) P(); else b.classList.add('closed', 'min'); } });   /* □는 바탕화면 하구.txt처럼 눌리기만 하고 기능 없음 — 크기는 테두리·모서리를 끌어서 (사용자 2026-12-09) */
+  /* 글 칸을 누르면 하구를 누른 것처럼 다음 글 (사용자 2026-12-13 '내용 누르면 변하게'): 하구가 가려져 있어도 넘길 수 있게 */
+  b.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('small, p'))) return; const hk = document.getElementById('haku'); if (hk) hk.click(); });
+  b.addEventListener('click', (e) => { const k = btnAt(e); if (k === 'x') { let P = null; try { P = window.parent !== window && window.parent.__noteClose; } catch (e) {} const hk = document.getElementById('haku'); if (P && hk) P(hk.getBoundingClientRect()); else { b.classList.add('closed'); b.classList.remove('min', 'max'); } } else if (k === 'n') { let P = null; try { P = window.parent !== window && window.parent.__noteMin; } catch (e) {} if (P) P(); else b.classList.add('closed', 'min'); } });   /* □는 바탕화면 하구.txt처럼 눌리기만 하고 기능 없음 — 크기는 테두리·모서리를 끌어서 (사용자 2026-12-09) */
   /* 크기 조절: 오른쪽·아래 테두리, 오른쪽 아래 모서리(95 손잡이)를 끌기. 최소 = 처음 크기, 최대 = 대문 안 */
   const grip = document.createElement('i'); grip.className = 'rsz'; b.appendChild(grip);
   /* 바깥 v4가 바탕화면 하구.txt 창의 제목줄·메뉴줄을 그대로 복사해 b.__title·b.__menu로 넣어 줌. 글이 바뀌면(innerHTML) 지워지니 다시 붙임 */

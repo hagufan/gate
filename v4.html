@@ -6316,7 +6316,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213005307');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213041011');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7035,7 +7035,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const hide = () => { const b = B(); if (!b || busy || b.classList.contains('closed')) return; b.__deco && b.__deco(); const from = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed', 'min'); sync();
     if (typeof fly === 'function' && N && T) fly(N, from, T.getBoundingClientRect()); };
   window.__noteOpen = (r) => { { const b = B(); if (b && b.classList.contains('min') && T && T.style.display !== 'none') return show(T.getBoundingClientRect()); }   /* 최소화돼 있으면 작업 표시줄 단추에서, 닫혀 있으면 하구에게서 (사용자 2026-12-09) */
-    if (r && r.width > 120) { const cx = r.left + r.width / 2, cy = r.top + r.height * .3; r = { left: cx - 40, top: cy - 13, width: 80, height: 26 }; } show(r ? inFrame(r) : null); };   /* 하구 그림 전체 말고 얼굴쯤 작은 칸에서 */ window.__noteMin = hide;   /* 조어게인 창 안(하구 누르기·_ 단추)에서 부름 */
+    if (r && r.width > 120) { const cx = r.left + r.width / 2, cy = r.top + r.height * .3; r = { left: cx - 40, top: cy - 13, width: 80, height: 26 }; } show(r ? inFrame(r) : null); };   /* 하구 그림 전체 말고 얼굴쯤 작은 칸에서 */ window.__noteMin = hide;
+  /* 조어게인이 닫혀 있을 때 하구.txt 아이콘·시작 메뉴·작업 표시줄 → 먼저 조어게인을 켜고 그 안에 하구.txt (사용자 2026-12-13 '조어게인이 꺼져 있으면 화면 밖 엉뚱한 데로 날아가듯 보이고 조어게인이 안 켜짐': 닫힌 창 안 자리로 날아갔음). 창(window) 단계에서 먼저 가로챔 */
+  addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#noteIc, #taskbar .task[data-w=note], .it[data-k=note]'); const v = document.getElementById('video'), J = document.getElementById('joIc');
+    if (!t || !v || !v.dataset.closed || !J) return; e.preventDefault(); e.stopImmediatePropagation(); const from = t.getBoundingClientRect(); J.click(); setTimeout(() => { const b = B(); if (!b) return; b.classList.add('closed'); b.classList.remove('min'); show(from); }, 500); }, true);   /* 조어게인이 다 켜진 뒤 하구.txt도 누른 아이콘에서 날아 나옴 (평소 아이콘으로 열 때와 같게, 사용자 2026-12-13 '알아서') */
+  /* X = 하구 얼굴 쪽으로 날아들어가며 닫힘 (사용자 2026-12-13 'x 누르면 그냥 사라짐 … 하구한테 들어가고 나오게, 알아서'): 하구를 눌러 열 때 얼굴에서 나오는 것과 짝. 바탕화면 하구.txt 아이콘은 그대로(하구가 안 보일 때도 열 수 있게) */
+  window.__noteClose = (hr) => { const b = B(); if (!b || b.classList.contains('closed')) return; b.__deco && b.__deco(); const from = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect());
+    b.classList.add('closed'); b.classList.remove('min', 'max'); sync();
+    if (hr && hr.width && typeof fly === 'function' && N) { const cx = hr.left + hr.width / 2, cy = hr.top + hr.height * .3; fly(N, from, inFrame({ left: cx - 40, top: cy - 13, width: 80, height: 26 })); } };   /* 조어게인 창 안(하구 누르기·_ 단추)에서 부름 */
   if (I) I.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show(I.getBoundingClientRect()); }, true);
   if (T) T.addEventListener('click', (e) => { e.stopImmediatePropagation(); const b = B(); if (!b) return; if (b.classList.contains('closed')) show(T.getBoundingClientRect()); else hide(); }, true);
   let mo = null; const hook = () => { const b = B(); if (!b) return; if (mo) mo.disconnect(); mo = new MutationObserver(sync); mo.observe(b, { attributes: true, attributeFilter: ['class'] }); sync(); };
