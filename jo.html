@@ -3159,6 +3159,11 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
             if (A.t < B.t) { for (let k = 0; k < 4; k++) a[nt + k] = a[it + k]; }          // 들어간 곳: 한 칸 위를 채움
             else { for (let k = 0; k < 4; k++) a[nt + k] = a[it + k]; a[it + 3] = 0; } }   // 튀어나온 곳: 윗칸 색을 한 칸 아래로, 윗칸은 지움
           B.t = A.t; }
+        if (svg.parentElement && svg.parentElement.id === 'card') {   /* 방송 카드 눈 (사용자 2026-12-12 '평평한 부분이 너무 김'): 긴 평평한 꼭대기에 낮은 눈 둔덕 두 개(한 칸 높이) */
+          const R2 = []; for (const r of R) { const L = R2[R2.length - 1]; if (L && L.t === r.t) L.n += r.n; else R2.push({ ...r }); }   // 다듬은 뒤 같은 높이끼리 다시 묶음
+          const F = R2.filter((r) => r.t > 0 && r.n > 40).sort((p, q) => q.n - p.n)[0];
+          if (F) [[.14, .44], [.58, .86]].forEach(([u, v]) => { for (let xx = F.s + Math.round(F.n * u); xx < F.s + Math.round(F.n * v); xx++) { const it = (F.t * cw + xx) * 4, up = ((F.t - 1) * cw + xx) * 4; for (let k = 0; k < 4; k++) a[up + k] = a[it + k]; } });
+        }
       }
       if (svg.classList.contains('hill')) {   /* 눈밭 아주 옅은 명암 (사용자 2026-12-11 '눈밭에 명암 아주 살짝'): 윗선 1칸 밝게, 아래로 옅은 파랑 띠 2단 */
         const FL = svg.classList.contains('front'), SH = [200, 221, 245], mixc = (i, t, c) => { for (let k = 0; k < 3; k++) a[i + k] = Math.round(a[i + k] + (c[k] - a[i + k]) * t); };
