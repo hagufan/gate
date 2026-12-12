@@ -3165,21 +3165,26 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
           if (F) [[.14, .44], [.58, .86]].forEach(([u, v]) => { for (let xx = F.s + Math.round(F.n * u); xx < F.s + Math.round(F.n * v); xx++) { const it = (F.t * cw + xx) * 4, up = ((F.t - 1) * cw + xx) * 4; for (let k = 0; k < 4; k++) a[up + k] = a[it + k]; } });
         }
       }
-      if (svg.classList.contains('hill') && svg.classList.contains('front')) {   /* 앞 눈밭 아래 끝을 3칸(6px) 올림 (사용자 2026-12-12 '탭 버튼과 눈 덮인 땅이 너무 가까움 → 눈 부분을 약간 줄이기'): 물결 모양은 그대로 */
-        for (let xx = 0; xx < cw; xx++) { let b = -1; for (let yy = ch - 1; yy >= 0; yy--) if (a[(yy * cw + xx) * 4 + 3]) { b = yy; break; } for (let q = 0; q < 3 && b - q >= 0; q++) a[((b - q) * cw + xx) * 4 + 3] = 0; }
-      }
       if (svg.classList.contains('hill')) {   /* 눈밭 아주 옅은 명암 (사용자 2026-12-11 '눈밭에 명암 아주 살짝'): 윗선 1칸 밝게, 아래로 옅은 파랑 띠 2단 */
         const FL = svg.classList.contains('front'), SH = [200, 221, 245], mixc = (i, t, c) => { for (let k = 0; k < 3; k++) a[i + k] = Math.round(a[i + k] + (c[k] - a[i + k]) * t); };
         for (let xx = 0; xx < cw; xx++) { let top = -1;
           for (let yy = 0; yy < ch; yy++) { const i = (yy * cw + xx) * 4; if (!a[i + 3]) { top = -1; continue; } if (top < 0) top = yy; const dp = yy - top;
             if (FL) { let lip = 0; for (let q = 1; q <= 2; q++) if (yy + q >= ch || !a[((yy + q) * cw + xx) * 4 + 3]) lip = 1;
-              if (dp === 0) continue; if (lip) mixc(i, .1, SH); else if (dp <= 3) mixc(i, .1, SH); else if (dp <= 9) mixc(i, .05, SH); continue; }
+              if (dp === 0) continue; if (lip) continue; else if (dp <= 3) mixc(i, .1, SH); else if (dp <= 9) mixc(i, .05, SH); continue; }
             if (dp === 0) mixc(i, .6, [255, 255, 255]); else if (dp >= 12) mixc(i, .12, SH); else if (dp >= 5) mixc(i, .06, SH); } }
       }
       x.putImageData(d, 0, 0);
       cv.className = svg.getAttribute('class') + ' pxsnow'; cv.setAttribute('style', svg.getAttribute('style') || ''); cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.setAttribute('aria-hidden', 'true');
       if (svg.classList.contains('cap')) svg.parentElement.querySelectorAll(':scope > canvas.pxsnow').forEach((o) => o.remove());   // 다시 그린 눈이면 옛 도트 지움
       svg.after(cv); svg.style.display = 'none';
+      if (svg.classList.contains('hill') && svg.classList.contains('front') && !document.querySelector('.gate > .snowfade')) {   /* 눈밭 → 땅 이음 (사용자 2026-12-12 '층이 져서 경계처럼 보임, 그라데이션처럼'):
+           (띠 시작 618px: 원래 눈 영역은 그대로 두고 끝만 번지게, 사용자 2026-12-12 '너무 좁아 보임') 눈밭에 구멍을 내면 뒤 밤하늘이 비쳐서(사용자 '빵꾸 뚫림') 대신 눈밭 위에 땅 색(#cfe0f7) 띠를 2px 단위로 점점 진하게 덮음. 땅·띠 둘 다 밤 어둡기 영향을 안 받아 늘 땅과 이어짐. 쭈랭이(z5)·탭 아래 */
+        /* 띠는 앞 눈밭 '뒤'(z3)에 깔아 흰 눈 모양은 그대로, 눈 끝 바로 밑 땅을 눈 색에서 시작해 아래로 내려가며 땅 색(#cfe0f7)이 되게 (사용자 '영역은 그대로, 경계만 자연스럽게') */
+        const F = document.createElement('canvas'); F.className = 'snowfade'; F.width = 417; F.height = 26; F.setAttribute('aria-hidden', 'true');
+        const fx = F.getContext('2d'), C0 = [238, 243, 251], C1 = [207, 224, 247];
+        for (let y = 0; y < 26; y++) { const t = Math.min(1, Math.floor(y / 2) / 11); fx.fillStyle = `rgb(${C0.map((v, n) => Math.round(v + (C1[n] - v) * t)).join(',')})`; fx.fillRect(0, y, 417, 1); }
+        Object.assign(F.style, { position: 'absolute', left: '0', top: '600px', width: '100%', height: '52px', zIndex: 3, pointerEvents: 'none', imageRendering: 'pixelated' });
+        cv.before(F); }
     };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
   };
@@ -3887,7 +3892,19 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   B.onValue(B.ref(db, 'sched'), (s) => { RAW = s.val() || {}; ingest(cp(RAW)); keep(); }); } catch (_) {} })();
 })();
 </script>
+<style>.jotip{position:fixed;z-index:2147483000;padding:3px 6px;background:#f6ecff;border:1px solid #2b3a8f;font:12px/1.35 'Galmuri11','Malgun Gothic',sans-serif;color:#1b2148;white-space:nowrap;pointer-events:none;max-width:420px;overflow:hidden;text-overflow:ellipsis}</style>
 <script>
+(() => { let tip = null, tm = 0, cur = null;
+  const hide = () => { clearTimeout(tm); if (cur && cur.dataset.ttl != null) { cur.setAttribute('title', cur.dataset.ttl); delete cur.dataset.ttl; } cur = null; if (tip) { tip.remove(); tip = null; } };
+  const show = (el, t) => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); if (!tip) { tip = document.createElement('div'); tip.className = 'jotip'; document.body.appendChild(tip); } tip.textContent = t;
+    let y = r.top - tip.offsetHeight - 6; if (y < 2) y = r.bottom + 6;
+    tip.style.left = Math.max(2, Math.min(innerWidth - tip.offsetWidth - 2, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.round(y) + 'px'; };
+  document.addEventListener('mouseover', (e) => { const el = e.target.closest && e.target.closest('[title]'); if (!el || el === cur || el.tagName === 'IFRAME') return;
+    hide(); const t = el.getAttribute('title'); if (!t) return; cur = el; el.dataset.ttl = t; el.removeAttribute('title'); tm = setTimeout(() => show(el, t), 400); });
+  document.addEventListener('mouseout', (e) => { if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); });
+  ['pointerdown', 'keydown', 'scroll', 'wheel'].forEach((ev) => document.addEventListener(ev, hide, true));
+})();
+</script><script>
 (function miniJor() { const m0 = document.getElementById('minis'); if (!m0) return;
   /* B님 코드가 장면이 바뀌면 #minis 안을 통째로 다시 써서 지워짐 → 바로 옆에 따로 둔 칸에 넣음 */
   const mi = document.createElement('div'); mi.className = 'mjrs'; mi.setAttribute('aria-hidden', 'true'); m0.after(mi);   mi.style.opacity = '0';   /* 눈 바닥 모양을 잰 뒤(0.7초 뒤) 제자리에 놓고 나서 보이게 — 처음엔 임시 자리였다가 옮겨져 '로딩 때 위치가 바뀜'(사용자 2026-12-11) */
