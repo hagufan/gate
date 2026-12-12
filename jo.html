@@ -3896,10 +3896,12 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
 <script>
 (() => { let tip = null, tm = 0, cur = null;
   const hide = () => { clearTimeout(tm); if (cur && cur.dataset.ttl != null) { cur.setAttribute('title', cur.dataset.ttl); delete cur.dataset.ttl; } cur = null; if (tip) { tip.remove(); tip = null; } };
-  let MX = 0, MY = 0; document.addEventListener('mousemove', (e) => { MX = e.clientX; MY = e.clientY; }, true);
+  let MX = 0, MY = 0, SX = 0, SY = 0, tt = 0;
+  /* 이름표가 뜬 자리에서 마우스가 24px 넘게 움직이면 끔, 뜬 지 5초 지나도 끔 (사용자 2026-12-12 '마우스를 옮겨도 그 자리에 계속 떠 있음'): 하구 그림 단추는 투명한 곳까지 커서 그림 밖으로 나가도 안 꺼졌음 */
+  document.addEventListener('mousemove', (e) => { MX = e.clientX; MY = e.clientY; if (tip && Math.hypot(MX - SX, MY - SY) > 24) { const c = cur; hide(); if (c) { cur = c; c.dataset.ttl = c.getAttribute('title') || c.dataset.ttl || ''; c.removeAttribute('title'); } } }, true);
   const show = (el, t) => { if (!el.isConnected) return; if (!tip) { tip = document.createElement('div'); tip.className = 'jotip'; document.body.appendChild(tip); } tip.textContent = t;
     let y = MY + 20; if (y + tip.offsetHeight > innerHeight - 2) y = MY - tip.offsetHeight - 8;   /* 기본 이름표처럼 마우스 바로 아래 (큰 하구 그림에서도 손 옆에 뜨게) */
-    tip.style.left = Math.max(2, Math.min(innerWidth - tip.offsetWidth - 2, MX + 2)) + 'px'; tip.style.top = Math.round(y) + 'px'; };
+    tip.style.left = Math.max(2, Math.min(innerWidth - tip.offsetWidth - 2, MX + 2)) + 'px'; tip.style.top = Math.round(y) + 'px'; SX = MX; SY = MY; clearTimeout(tt); tt = setTimeout(() => { if (tip) { tip.remove(); tip = null; } }, 5000); };
   document.addEventListener('mouseover', (e) => { const el = e.target.closest && e.target.closest('[title]'); if (!el || el === cur || el.tagName === 'IFRAME') return;
     hide(); const t = el.getAttribute('title'); if (!t) return; cur = el; el.dataset.ttl = t; el.removeAttribute('title'); tm = setTimeout(() => show(el, t), 400); });
   document.addEventListener('mouseout', (e) => { if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); });
