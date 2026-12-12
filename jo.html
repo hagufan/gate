@@ -3936,6 +3936,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     const m = { e, sh, x: START[n][0], y: 566 + 34 * Math.max(0, START[n][1]), dep: START[n][1], lv: START[n][1] < 0 ? 't' : 'g' }; M.push(m); place(m);
     const at = (f) => { e.style.backgroundPosition = `${-(f % COLS) * FW}px ${-Math.floor(f / COLS) * FH}px`; const l = LIFT[f]; sh.dataset.s = l < 3 ? 0 : l < 10 ? 1 : 2; };
     m.at = at; at(o.clips.idle.start);
+    { for (const nm of ['hop', 'hopBlink']) { const cl = o.clips[nm]; if (!cl || cl.__even) continue; cl.__even = 1; let la = -1; cl.dur.forEach((d, i) => { if (LIFT[cl.start + i] > 0) la = i; }); cl.dur = cl.dur.slice(0, la + 11); } }   /* 큰 쭈랭이처럼 (사용자 2026-12-12 '모션마다 속도가 일정해서 좋았다'): 큰 쭈랭이는 착지 칸 10개만 같은 속도로 보이고 뒤 꼬리(50~260ms 들쭉날쭉)는 안 씀 → 작은 쭈랭이도 점프는 착지 칸까지만 */
     const run = (name, travel, done, tgt, sp = 1, trim) => {   /* tgt·sp: 눈덩이 이벤트가 쓰는 정해진 착지 자리·배속(평소 모션 그대로 빠르게) */ const c = o.clips[name], st = c.start, du = c.dur, n_ = du.length;
       let a0 = -1, a1 = -1; for (let i = 0; i < n_; i++) if (LIFT[st + i] > 0) { if (a0 < 0) a0 = i - 1; a1 = i + 1; }
       const from = [m.x, m.y, m.lv], to = travel && a0 >= 0 ? (tgt || pick(m)) : from, jump = to[2] !== from[2], moving = to !== from; m.to = moving ? to : null;
@@ -3945,7 +3946,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       const iw = trim ? a1 + 2 : n_, iv = trim ? Math.max(0, a0 - 3) : 0;   /* 착지 둘째 칸 → 웅크림 넷째 칸 전으로 이으면 귀마개·모자 모양이 거의 같음(그림 비교) → 귀 쪽이 순간이동처럼 안 튐 */   /* trim: 웅크림 조금 → 점프 → 착지 조금만 (땅에 머무는 칸을 줄여 쉬는 틈 없게) */   /* trim: 착지 뒤 쉬는·눈깜빡 칸(긴 칸)은 빼고 웅크림→점프→착지만 */
       const T = [0]; du.forEach((d, i) => T.push(T[T.length - 1] + (i >= iw || i < iv ? 0 : d * (jump && i > a0 && i < a1 ? 2.3 : trim ? (i > a0 && i < a1 ? (typeof trim === 'number' ? trim : .76) : .4) : 1) / sp)));   /* trim: 땅에 닿아 있는 칸(착지·웅크림)은 큰 쭈랭이 이어 뛰기처럼 짧게 — 눌린 모양이 0.2초씩 멈춰 보이던 것(사용자 2026-12-12) */   /* trim: 공중 시간을 큰 쭈랭이와 같은 중력(G .0016)에 맞춤 — 32px 뛰는 데 0.4초(전엔 0.53초라 둥둥 뜸) */
       const t0 = performance.now(); let last = -1; m.running = 1; const rid = m.rid = (m.rid || 0) + 1; m.act = t0;
-      const step = (now) => { const t = now - t0; if (t >= T[n_] || (m.abort && (!moving || a0 < 0 || t < T[a0 + 1] || (t >= T[a1] && !m.tr && m.x === to[0])))) { m.abort = false; m.off = 0; m.to = null; m.running = 0; m.act = now; if (!trim) { at(st); const ic = o.clips.idle, idu = ic.dur, i0 = performance.now(); let k = 0, kt = idu[0]; const rest = (t2) => { if (m.running || m.rid !== rid) return; while (t2 - i0 >= kt) { k = (k + 1) % idu.length; kt += idu[k]; at(ic.start + k); } requestAnimationFrame(rest); }; requestAnimationFrame(rest); }   /* 쉬는 동안(0.2~1.6초) 같은 그림 한 장에 멈춰 있지 말고 제자리 대기 그림(idle)을 이어 재생 — 자리는 그대로 (사용자 2026-12-12 '가만히 있어도 되는데 프레임이 똑같다') */ else setTimeout(() => { if (!m.running && m.rid === rid) at(o.clips.idle.start); }, 60);   /* 이어 뛰기가 끝났는데 다음 점프가 바로 안 오면 착지 그림(눌린 모양)에 멈춰 있지 말고 서 있는 그림으로 (사용자 2026-12-12) */
+      const step = (now) => { const t = now - t0; if (t >= T[n_] || (m.abort && (!moving || a0 < 0 || t < T[a0 + 1] || (t >= T[a1] && !m.tr && m.x === to[0])))) { m.abort = false; m.off = 0; m.to = null; m.running = 0; m.act = now; if (!trim) at(st); else setTimeout(() => { if (!m.running && m.rid === rid) at(o.clips.idle.start); }, 60);   /* 이어 뛰기가 끝났는데 다음 점프가 바로 안 오면 착지 그림(눌린 모양)에 멈춰 있지 말고 서 있는 그림으로 (사용자 2026-12-12) */
         return done(); }   /* trim이면 끝에 대기 그림으로 안 돌아감 */   /* abort: 땅에 있을 때 바로 끝냄(눈덩이 보고 놀람) */
         let i = last < 0 ? 0 : last; while (i < n_ - 1 && T[i + 1] <= t) i++;
         if (i !== last) { at(st + i); last = i; }
@@ -3955,12 +3956,13 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
             m.x = from[0] + (to[0] - from[0]) * u; m.y = jump ? arc(from[1], to[1], u) : from[1] + (to[1] - from[1]) * u; place(m);   /* 카드 오르내림: 가로는 일정 속도, 세로는 중력 포물선 → 곧게 솟았다 꺾이지 않고 한 줄 포물선 (사용자 2026-12-12 그림) */
             if (u === 1) { m.lv = to[2]; m.tr = false; m.off = 0; if (m.lv === 'g') { const [t_, b_] = edge(Math.max(X0, Math.min(X1, m.x))); m.dep = b_ > t_ ? Math.max(0, Math.min(1, (m.y - t_) / (b_ - t_))) : .5; } if (!tgt) { if (m.x < -40) m.x = 880; else if (m.x > 874) m.x = -46; } place(m); order(); } } }   /* 화면 밖으로 나가면 반대쪽 밖에서 대기 → 다음 점프에 들어옴 */
         requestAnimationFrame(step); }; requestAnimationFrame(step); };
-    m.o = o; m.run = run; m.go = () => { clearTimeout(m.pend); if (m.hold) { m.parked = 1; return; } if (m.running) return; m.parked = 0; const r = Math.random(), next = () => { clearTimeout(m.pend); m.pend = setTimeout(m.go, 200 + Math.random() * 1400); };   /* 걸음 사이 쉬는 시간: 눈덩이 작업 전 원래 값 (사용자 2026-12-12 '그때처럼') */   /* 걷기 줄은 한 줄만: 두 줄이 겹치면 두 점프가 서로 자리를 당겨 덜덜 떪(사용자 2026-12-12 '지진') */
-      if (r < .15) run('idle', false, next); else run(Math.random() < .3 ? 'hopBlink' : 'hop', Math.random() < .92, next); };
+    const IDLE_CUT = [0, 430, 780, 910, 2200, 2250, 2320, 2390];   /* 꼼지락 중 다음 점프로 넘어가도 되는 시각(ms): 그 칸 그림이 점프 첫 그림과 픽셀 차이 80 미만 (0·6·14·18·31~34번째 칸) */
+    m.o = o; m.run = run; m.go = (first) => { clearTimeout(m.pend); if (m.hold) { m.parked = 1; return; } if (m.running) return; m.parked = 0; const r = Math.random(), next = () => { clearTimeout(m.pend); m.pz = 200 + Math.random() * 1400 + (m.extra || 0); m.extra = 0; m.pend = setTimeout(m.go, m.pz); };   /* 걸음 사이 쉬는 시간: 눈덩이 작업 전 원래 값 (사용자 2026-12-12 '그때처럼') */   /* 걷기 줄은 한 줄만: 두 줄이 겹치면 두 점프가 서로 자리를 당겨 덜덜 떪(사용자 2026-12-12 '지진') */
+      const fid = (ph = 0) => { if (m.hold) return next(); const q = m.x < 0 || m.x > 834 ? 0 : Math.random(), tg = q < .1 ? 300 + Math.random() * 600 : q < .7 ? 2000 + Math.random() * 400 : 3500 + Math.random() * 4500, ic = o.clips.idle, du = ic.dur, Cy = du.reduce((a, b) => a + b, 0); let end = 0; for (let c = 0; !end; c += Cy) for (const p_ of IDLE_CUT) if (c + p_ >= tg + ph && c + p_ > 0) { end = c + p_; break; } const t0 = performance.now() - ph; let k = -1; m.resting = 1; const f = (t) => { if (m.running || m.hold || !m.resting) { m.resting = 0; if (m.hold && !m.running) next(); return; } const e = t - t0; m.act = t; if (e >= end) { m.resting = 0; return m.go(); } let tt = e % Cy, i = 0; while (i < du.length - 1 && tt >= du[i]) { tt -= du[i]; i++; } if (i !== k) { k = i; at(ic.start + i); } requestAnimationFrame(f); }; requestAnimationFrame(f); }; if (first === 1) return fid(Math.random() * 4300); run(Math.random() < .3 ? 'hopBlink' : 'hop', Math.random() < .92, fid); };   /* 사용자 2026-12-12 '전처럼 움직이되 꼼지락만 자연스럽게, 가끔 연달아': 점프(착지 칸까지, 큰 쭈랭이처럼 고른 속도) 뒤 땅에 있는 동안은 큰 쭈랭이 꼼지락(대기 동작)을 처음부터 재생·모자라면 반복. 얼마나 있을지: 10%는 0.3~0.9초(거의 이어 뛰기), 60%는 2.0~2.4초(전의 착지 꼬리+쉬기와 비슷), 30%는 3.5~8초 — 점프 횟수가 원래(1분에 약 13번)와 비슷하게(실측 비교). 끝내는 순간은 꼼지락 그림이 점프 첫 그림과 거의 같은 칸(IDLE_CUT)에서만 → 다음 점프로 튀지 않고 이어짐 */   /* 큰 쭈랭이처럼 (사용자 2026-12-12): 반은 3~8초 동안 제자리 꼼지락(대기 동작 전체, 눈 깜빡임 포함)을 이어 하고, 반은 점프 (전엔 꼼지락 15%·한 번만) */
   });
   order();
   setInterval(() => { const now = performance.now(); M.forEach((m) => { if (!m.hold && !m.running && now - (m.act || 0) > 3500) { m.act = now; m.go(); } }); }, 1000);   /* 지킴이: 걷기 줄이 끊겨 한 그림으로 3.5초 넘게 서 있으면 다시 걷게 (사용자 2026-12-12 '이 프레임에서 오래 멈춤') */
-  window.__MJ = { M, P, mi, place, order, edge, S, LIFT, X0, X1, still };   /* 눈덩이 이스터에그가 씀 (사용자 2026-12-12) */
+  window.__MJ = { M, P, mi, place, order, edge, S, LIFT, X0, X1, still, IDLE_CUT: [0, 430, 780, 910, 2200, 2250, 2320, 2390] };   /* 눈덩이 이스터에그가 씀 (사용자 2026-12-12) */
   /* 밤(보는 사람 시계 저녁 6시~아침 6시)엔 트리 전구가 은은하게 번갈아 빛남 — 사용자 2026-12-11. 주소에 ?night=1 이면 낮에도 켜서 확인 */
   const night = () => { const h = new Date().getHours(); const sk = (document.getElementById('gate') || {}).dataset?.sky, on = /[?&]night=1/.test(location.search) || (sk ? sk === 'evening' || sk === 'night' || (sk === 'morning' && (h < 7 || h >= 17)) : h >= 18 || h < 7);   /* 새벽(아침 하늘이지만 아직 어두운 7시 전)에도 켬 (사용자 2026-12-12 새벽 5시 반 '밤인데 왜 안 켜짐') */   /* 대문 하늘빛(시간대)과 같이: 저녁·밤이면 켬 — 시안 패널 '시간대' 단추도 따름 */ mi.classList.toggle('night', on); P.forEach((p) => p.night && p.night(on)); }; night(); setInterval(night, 60000); { const g = document.getElementById('gate'); if (g) new MutationObserver(night).observe(g, { attributes: true, attributeFilter: ['data-sky'] }); }
   /* 처음 자리: 0.7초 기다렸다 놓던 것 → 눈 바닥·카드 지붕 눈이 그려지고 자리가 안 바뀔 때(두 번 잰 값이 같을 때)까지 매 화면 확인해서 바로 놓고 보이게.
@@ -3971,7 +3973,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   (function ready() { const g = geo(); if ((g && g === g0) || performance.now() - t00 > 3000) {
       reseat(); mi.style.opacity = '';   /* 서서히 말고 바로 (처음엔 다른 일이 많아 서서히 나타나기가 중간에 멈춰 반투명으로 보였음) */
       addEventListener('resize', () => requestAnimationFrame(reseat));
-      if (!still) M.forEach((m, n) => setTimeout(m.go, 300 + n * 700 + Math.random() * 900)); return; }
+      if (!still) M.forEach((m) => m.go(1)); return; }   /* 화면 밖(반대쪽으로 넘어가 대기·눈덩이 뒤)에서는 꼼지락을 길게 하지 않고 0.3~0.9초 만에 들어옴 */ /* 처음부터 바로 꼼지락(마리마다 다른 칸에서) → 대문을 열면 몇 초 정지 그림으로 서 있던 것 없앰 (사용자 2026-12-12) */
     g0 = g; n0++; setTimeout(ready, 50); })();
 })();
 </script><script>
@@ -4032,23 +4034,26 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     if (!chase) window.__MJnoDown = 1;
     /* 한 명씩 '데려오기': 그 애 차례가 됐을 때만 하던 걸음을 땅에 닿는 대로 끊고 넘겨받음 — 다른 애들은 그동안 평소처럼 돌아다님 (사용자 '한 명 가기 시작할 때 다른 애들이 멈춤') */
     const take = (m, fn) => { if (m.taken) return fn(); m.hold = true; m.abort = true; (function w() { if (m.running || m.tr) return setTimeout(w, 30); m.abort = false; m.taken = 1; fn(); })(); };   /* 하던 점프가 땅에 닿으면 바로 넘겨받음(다음 걸음 대기 시간까지 기다리지 않음) */
-    let scared = false; const lag = new Map();
+    let scared = false; const lag = new Map(), started = new Set(), fled = new Set();   /* started도 take 전에: 가져올 애가 점프 중이 아니면(이제 땅에서 꼼지락 중이 많음) go()가 바로 불려 '선언 전 사용' 오류 (2026-12-12) */
     take(pusher, () => go());   /* scared를 먼저 선언: 가져올 애가 이미 넘겨받은 상태면 go()가 바로 불려 '선언 전 사용' 오류였음 */
     function go() { const oth = fleers.filter((m) => m.lv === 'g'); dir = !chase && oth.length ? (oth.reduce((a, m) => a + m.x, 0) / oth.length > pusher.x ? 1 : -1) : pusher.x < 417 ? 1 : -1;   /* 혼자 판: 모여 있는 애들 반대쪽으로 나가서 그쪽을 향해 굴려 옴 */   /* 멈춘 뒤 자리로 방향 정함(멈추기 전 마지막 점프로 반대쪽에 넘어가 있으면 화면을 가로질러 걸어감) */
       if (chase) { scared = true; let out = 0; const outX = dir < 0 ? 940 : -110;
-        mine.forEach((m, i) => { started.add(m); fled.add(m);
-          setTimeout(() => take(m, () => { if (m.lv === 't' || m.dep == null || m.dep < 0) m.dep = .25 + Math.random() * .6; const far = Math.min(1, Math.abs(outX - m.x) / 834); hopTo(m, outX + (dir < 0 ? i * 12 : -i * 12), 100, () => { if (++out === mine.length) setTimeout(chaseIn, 1000); }, 1, far > .4 ? 0 : 2);   /* 최고 속도 = 도망칠 때 속도. 멀리 있는 애는 처음부터 서둘러(천천히 걷는 칸 없이) 가속 */ }), i ? 250 + Math.random() * 750 : 0); });   /* 알아차리는 시간이 저마다 달라 살짝 엇박으로 출발 (사용자 2026-12-12) */   /* '나가자!' 하면 다 같이 출발, 멀리 있는 애일수록 더 빨리·멀리 뜀 (사용자 2026-12-12) */   /* 처음 두 번은 평소 걸음 그대로 → 점점 빨라짐 */   /* 한 명 먼저 나가고, 나머지는 궁금해서 하나씩 따라 나감(떼거지로 한꺼번에 X) */
+        const lastM = mine.length >= 3 ? mine.reduce((a, m) => (Math.abs(outX - m.x) > Math.abs(outX - a.x) ? m : a)) : null, grp = mine.filter((m) => m !== lastM);
+        let sGo = 0; const goOut = (m, i, rush) => take(m, () => { if (m.lv === 't' || m.dep == null || m.dep < 0) m.dep = .25 + Math.random() * .6; m.hurry = 0; m.lazy = rush && !(out && sGo === grp.length) ? 1 : 0; hopTo(m, outX + (dir < 0 ? i * 12 : -i * 12), rush ? 100 : 75, () => { m.hurry = 0; m.lazy = 0; ++out; if (lastM && sGo === grp.length) lastM.lazy = 0; if (lastM && out >= grp.length - 1) lastM.hurry = 1; if (out === mine.length) setTimeout(chaseIn, 1000); }, 1, 99); });
+        const gT = grp.map((m, i) => (i ? i * (1100 + Math.random() * 700) : 0)); grp.forEach((m, i) => { started.add(m); fled.add(m); setTimeout(() => { goOut(m, i, 0); if (++sGo === grp.length && out && lastM) lastM.lazy = 0; }, gT[i]); }); if (lastM) { started.add(lastM); fled.add(lastM); setTimeout(() => goOut(lastM, mine.length - 1, 1), 500 + Math.random() * 500); }
+        /* 나가는 장면 (사용자 2026-12-12 '한 명이 가자 → 뭐? 그래 가자 → 아 같이 가~, 갑자기 와다다 X'): 한 명씩 0.7~1.2초 간격으로 출발, 모두 평소 걸음 속도(빨라지지 않음).
+           가장 멀리 있던 애 (사용자 2026-12-12): ① 처음엔 평소처럼 '점프 → 꼼지락 대기 → 점프'로 그쪽으로 천천히 ② 친구들이 다 출발했고 한 명이라도 화면 밖으로 나가면(우르르) 대기 없이 점프만 ③ 하나 빼고 다 나가면 점점 빨라져 최고 속도 (사용자 '왜 이렇게 늦게 가') */
         return; }
       /* 1) 미는 애: 가까운 화면 끝 밖으로 깡충깡충 */
       hopTo(pusher, dir < 0 ? 940 : -110, 85, () => setTimeout(roll, 500), 1, 2);
       /* 다른 애들: 궁금해서 나간 쪽으로 평소처럼 조금씩 다가감 → 공이 보이면 놀라서 도망 (사용자 2026-12-12) */
       const exitX = dir < 0 ? 834 : 0, J2 = J;
       }   /* (다가가기 없앰 — 나머지는 그냥 평소대로) */ /* 나머지는 붙잡지 않음: 평소 걷기 그대로(쉬기·눈깜빡 포함), 가는 방향만 눈덩이 가지러 간 쪽으로 (사용자 2026-12-12 '평소처럼 움직이되 그 방향으로') */
-    const started = new Set();
+    /* started: 위로 옮김 */
     function chaseIn() {   /* 셋이 먼저 쫓겨서 뛰어 들어와 반대쪽으로 → 조금 뒤 눈덩이 */
-      fleers.forEach((m, i) => setTimeout(() => { m.fy = 0; const [t, b] = J.edge(dir > 0 ? 40 : 790); m.y = Math.min(b, Math.max(...J.P.map((p) => p.y)) + 4 + Math.random() * 8); J.place(m); hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, 1, 0, 1); }, i * 350 + Math.random() * 200));
+      fleers.forEach((m, i) => setTimeout(() => { m.fy = 0; const [t, b] = J.edge(dir > 0 ? 40 : 790); m.y = Math.min(b, Math.max(...J.P.map((p) => p.y)) + 4 + Math.random() * 8); J.place(m); m.fyL = m.y; hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, 1, 0, 1); }, i * 350 + Math.random() * 200));
       setTimeout(roll, fleers.length * 350 + 2000); }   /* 공은 쭈랭이보다 빠름 → 처음 거리를 넉넉히 */   /* 마지막 애도 안 따라잡히게 */
-    const fled = new Set(); function flee(m) { if (fled.has(m)) return; fled.add(m); hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, 1, -2, 1);   /* calm -2 = 처음부터 반쯤 빨라진 걸음 */   /* 점프 속도·거리는 평소 그대로 (사용자 2026-12-12) */ }
+    function flee(m) { if (fled.has(m)) return; fled.add(m); m.fyL = null; hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, .9 + Math.random() * .2, -2, 1);   /* 마리마다 점프 속도 ±10% → 같은 박자였다가 점점 엇갈리기도 (사용자 '정박·엇박 랜덤') */   /* calm -2 = 처음부터 반쯤 빨라진 걸음 */   /* 점프 속도·거리는 평소 그대로 (사용자 2026-12-12) */ }
     function roll() {
       const [t0, b0] = J.edge(417), gy = t0 + (b0 - t0) * .35, bxS = dir > 0 ? -130 : 964, cv = document.createElement('canvas'); cv.width = BW; cv.height = N + 4;
       Object.assign(cv.style, { position: 'absolute', width: BW * 2 + 'px', height: (N + 4) * 2 + 'px', imageRendering: 'pixelated', pointerEvents: 'none', zIndex: 6 });   /* 눈사람·쭈랭이와 같은 층 → y 순서대로 앞뒤 */   /* 눈밭과 같은 필터 → 덮는 눈 색이 땅과 같아짐 */
@@ -4084,7 +4089,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
         /* 2) 공이 다가오면 다른 애들은 깜짝 → 반대쪽 화면 밖으로 */
            /* 도중에 카드 위에서 떨어진 애도 같이 도망 (사용자 2026-12-12) */
         fleers.forEach((m) => { if (started.has(m) || m.lv !== 'g' || ((m.x - B.x) * dir >= R * 2 + 420 && !(scared && performance.now() - scared >= (lag.has(m) ? lag.get(m) : lag.set(m, 250 + Math.random() * 250).get(m))))) return; if (!scared) scared = performance.now(); started.add(m);   /* 한 명이 도망치기 시작하면 나머지도 그걸 보고 0.25~0.5초 뒤 따라 도망(거리 상관없이), 그 전에 공 앞 420px에 들어오면 바로 (사용자 2026-12-12) */   /* 인식은 한 명씩: 공과 가까운 애부터 놀라 도망(공 앞 420px 안에 들어오면), 반응은 사람마다 조금씩 (사용자 2026-12-12) */
-          const go_ = () => { if (!m.taken) return take(m, () => flee(m)); if (m.busy) m.abort = true; else flee(m); }; setTimeout(go_, Math.random() * 200); });
+          const go_ = () => { if (!m.taken) return take(m, () => flee(m)); if (m.busy) m.abort = true; else flee(m); }; setTimeout(go_, Math.random() < .35 ? Math.random() * 60 : 150 + Math.random() * 350); });   /* 35%는 거의 동시(정박), 나머지는 0.15~0.5초 늦게(엇박) */
         if ((dir > 0 && B.x > 1000) || (dir < 0 && B.x < -170)) { cv.remove(); window.__MJB = null; J.order(); back(); return; }
         requestAnimationFrame(tick); };
       /* 미는 애: 평소 점프로 뛰어 공에 착지하며 부딪힘 → 공은 일정 속도로 굴러감 → 다시 점프해 붙음 (사용자 2026-12-12) */
@@ -4100,10 +4105,12 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   /* 깡충 뛰며 x까지 (속도 px/초) — 평소 hop 그림 칸 그대로 */
   /* 평소 점프 그대로 한 번씩 뛰어 x까지: 공중 칸에서만 앞으로 감(착지하면 멈춤 — 사용자 '무빙워크처럼 미끄러짐'), sp = 그림 속도 배수, stepPx = 한 번에 가는 거리 */
   /* 평소 걷기(run 'hop')를 그대로, 쉬지 않고 이어서·배속만 (사용자 2026-12-12 '기존 모션을 배속') — 한 번 뛰는 거리는 평소처럼 50~100px */
-  function hopTo(m, x1, stepPx, done, sp = 1, calm = 0, front = 0) { const J = window.__MJ; let k = -calm; const nx = () => { const d = x1 - m.x; if (Math.abs(d) < 2) return done();
+  function hopTo(m, x1, stepPx, done, sp = 1, calm = 0, front = 0) { const J = window.__MJ; let k = -calm; let w8 = 0, lz = 0; const nx = () => { const d = x1 - m.x; if (Math.abs(d) < 2) return done(); if (m.hurry && k < 0) k = 0; if (m.lazy && w8++) return idleWait(m, Math.max(250, (600 + Math.random() * 500) * Math.pow(.8, lz++)), () => { w8 = 0; nx(); }); w8 = 1;   /* 대기는 짧게, 점점 더 짧게 → 갑자기 빨라지는 느낌 줄임 (사용자 '급발진') */   /* lazy: 평소처럼 점프 → 꼼지락 대기 → 점프 */   /* hurry: 평소 걸음 → 그 순간부터 4번 뛰는 동안 점점 빨라짐 */
       const cm = k < 0, r = Math.max(0, Math.min(1, k++ / 4)), st_ = cm ? 65 + Math.random() * 20 : stepPx * (.7 + .3 * r);   /* calm: 처음 몇 번은 평소 걸음(쉬는 칸 포함) */   /* 평소 걸음(거리·공중 시간 그대로)으로 시작 → 4번 뛰는 동안 점점 빨라짐 (사용자 '갑자기 빨라짐') */
-      const x = Math.abs(d) <= st_ * 1.3 ? x1 : m.x + Math.sign(d) * st_ * (.85 + Math.random() * .3), [t, b] = J.edge(Math.max(J.X0, Math.min(J.X1, x))), y0_ = t + (b - t) * (m.dep != null ? m.dep : .5), y = front ? Math.min(b, Math.max(y0_, Math.max(...J.P.map((p) => p.y)) + 4 + (m.fy || (m.fy = Math.random() * 8)))) : y0_;   /* front: 트리·눈사람보다 앞으로 (도망칠 때, 사용자 2026-12-12) */
+      const x = Math.abs(d) <= st_ * 1.3 ? x1 : m.x + Math.sign(d) * st_ * (.85 + Math.random() * .3), [t, b] = J.edge(Math.max(J.X0, Math.min(J.X1, x))), y0_ = t + (b - t) * (m.dep != null ? m.dep : .5), y = front ? Math.min(b, Math.max(t, m.fyL != null ? m.fyL : (m.fyL = Math.min(b, Math.max(y0_, Math.max(...J.P.map((p) => p.y)) + 4 + (m.fy || (m.fy = Math.random() * 8))))))) : y0_;   /* 도망칠 땐 앞뒤 줄(위아래 자리)을 처음 정한 데 고정 → 서로 앞뒤가 바뀌며 번쩍이던 것 없앰 (사용자 2026-12-12) */   /* front: 트리·눈사람보다 앞으로 (도망칠 때, 사용자 2026-12-12) */
       m.run('hop', true, nx, [x, y, 'g'], sp, cm ? 1 : 1 - .24 * r); }   /* calm도 쉬는 칸·멈춤 없이 이어 뛰되 평소 속도(멀뚱히 서 있다 뛰는 것 X, 사용자 2026-12-12) */; nx(); }   /* 큰 쭈랭이처럼 쉬지 않고 점프 점프 점프 */
+  function idleWait(m, ms, cb) { const ic = m.o.clips.idle, du = ic.dur, Cy = du.reduce((a, b) => a + b, 0), CUT = window.__MJ.IDLE_CUT, t0 = performance.now(); const cut = (from) => { for (let c = 0; ; c += Cy) for (const p_ of CUT) if (c + p_ >= from && c + p_ > 0) return c + p_; }; let end = CUT.filter((p_) => p_ > 0 && p_ < 1200).reduce((a, p_) => (Math.abs(p_ - ms) < Math.abs(a - ms) ? p_ : a)), k = -1, sw = 0;   /* 대기 길이와 가장 가까운 이어지는 칸 (430·780·910ms) */
+    const f = (t) => { const e = t - t0; if (!m.lazy && !sw) { sw = 1; const c_ = cut(e); end = Math.min(end, c_ - e < 400 ? c_ : e); }   /* 애들이 우르르 가면: 다음 이어지는 칸에서 바로 출발 */ if (e >= end) return cb(); let tt = e % Cy, i = 0; while (i < du.length - 1 && tt >= du[i]) { tt -= du[i]; i++; } if (i !== k) { k = i; m.at(ic.start + i); } requestAnimationFrame(f); }; requestAnimationFrame(f); }   /* 눈덩이 장면에서 땅에 있는 동안: 평소 꼼지락 (끝은 점프 첫 그림과 이어지는 칸에서) */
   function pushHop(m, now) { const J = window.__MJ, c = m.o.clips.hop, n = c.dur.length; let a0 = -1, a1 = 0; for (let i = 0; i < n; i++) if (J.LIFT[c.start + i] > 0) { if (a0 < 0) a0 = i - 1; a1 = i + 1; } const s0 = Math.max(0, a0 - 3), D = c.dur.slice(s0, a1 + 3), tot = D.reduce((a, b) => a + b, 0); let k = now % tot, i = 0; while (i < D.length - 1 && k >= D[i]) { k -= D[i]; i++; } m.at(c.start + s0 + i); m.off = 0; J.place(m); }   /* 평소 점프 그림, 쉬는 칸 없이 점프 점프 점프 */
   wait();
 })();
