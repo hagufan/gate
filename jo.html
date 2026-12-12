@@ -3165,6 +3165,9 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
           if (F) [[.14, .44], [.58, .86]].forEach(([u, v]) => { for (let xx = F.s + Math.round(F.n * u); xx < F.s + Math.round(F.n * v); xx++) { const it = (F.t * cw + xx) * 4, up = ((F.t - 1) * cw + xx) * 4; for (let k = 0; k < 4; k++) a[up + k] = a[it + k]; } });
         }
       }
+      if (svg.classList.contains('hill') && svg.classList.contains('front')) {   /* 앞 눈밭 아래 끝을 3칸(6px) 올림 (사용자 2026-12-12 '탭 버튼과 눈 덮인 땅이 너무 가까움 → 눈 부분을 약간 줄이기'): 물결 모양은 그대로 */
+        for (let xx = 0; xx < cw; xx++) { let b = -1; for (let yy = ch - 1; yy >= 0; yy--) if (a[(yy * cw + xx) * 4 + 3]) { b = yy; break; } for (let q = 0; q < 3 && b - q >= 0; q++) a[((b - q) * cw + xx) * 4 + 3] = 0; }
+      }
       if (svg.classList.contains('hill')) {   /* 눈밭 아주 옅은 명암 (사용자 2026-12-11 '눈밭에 명암 아주 살짝'): 윗선 1칸 밝게, 아래로 옅은 파랑 띠 2단 */
         const FL = svg.classList.contains('front'), SH = [200, 221, 245], mixc = (i, t, c) => { for (let k = 0; k < 3; k++) a[i + k] = Math.round(a[i + k] + (c[k] - a[i + k]) * t); };
         for (let xx = 0; xx < cw; xx++) { let top = -1;
