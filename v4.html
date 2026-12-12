@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
+   → 같은 대문 파일 그대로(늘 최신) + Firebase는 test/ 아래만 읽고 씀 + 이 브라우저 저장값(hagu…)도 따로 → 실제 일정·이벤트·그림 별명에 영향 없음 */
+(function () { if (!/[?&]admtest=1/.test(location.search)) return; window.__ADMT = 1;
+  const P = Storage.prototype, k = (x) => (/^hagu/.test(String(x)) ? 'T_' + x : x);
+  ['getItem', 'setItem', 'removeItem'].forEach((m) => { const f = P[m]; P[m] = function (x, ...r) { return f.call(this, k(x), ...r); }; });
+})();</script><script>if (window.__ADMT) addEventListener('DOMContentLoaded', () => { const b = document.createElement('div'); b.textContent = '관리자 테스트 모드 · 실제 일정 아님';
+  b.style.cssText = 'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:2147483600;padding:3px 10px;background:#ff3b6b;color:#fff;font:12px Galmuri11,sans-serif;border:2px solid #2b3a8f;pointer-events:none'; document.body.appendChild(b);
+  const c = document.createElement('button'); c.textContent = '실제 데이터 복사'; c.title = '실제 일정·이벤트·그림 정보를 테스트 칸으로 복사 (실제 쪽은 읽기만)';
+  c.style.cssText = 'position:fixed;left:50%;top:30px;transform:translateX(-50%);z-index:2147483600;padding:2px 8px;font:12px Galmuri11,sans-serif;background:#c0c0c0;border:2px outset #fff;cursor:pointer';
+  c.onclick = async () => { if (!window.__admtCopy) { b.textContent = '먼저 시작 메뉴 → 사용자 전환에서 tester로 로그온하세요'; return; } c.disabled = true; b.textContent = '복사하는 중…';
+    try { const r = await window.__admtCopy(); b.textContent = r === 'ok' ? '복사 끝 · 다시 불러옵니다' : r; if (r === 'ok') setTimeout(() => location.reload(), 900); } catch (e) { b.textContent = '복사 실패: ' + (e.code || e.message); } c.disabled = false; };
+  document.body.appendChild(c); });</script>
 <meta charset="utf-8">
 <script>
 (function freezeKit() { const W = window, q = [], sT = W.setTimeout.bind(W), sI = W.setInterval.bind(W), rA = W.requestAnimationFrame.bind(W), pn = performance.now.bind(performance);
@@ -6338,7 +6349,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213061812');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213064845');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6365,7 +6376,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const idName = (m) => String(m || '').replace(/@jo-again\.invalid$/, '');
   const load = async () => { if (F) return; if (!CFG.apiKey) throw new Error('nokey');
     const [A, B, C] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js'), import(SDK + 'firebase-auth.js')]);
-    const app = A.initializeApp(CFG, 'admin'); db = B.getDatabase(app); auth = C.getAuth(app); F = B; AU = C;
+    const app = A.initializeApp(CFG, 'admin'); db = B.getDatabase(app); auth = C.getAuth(app); F = B; AU = C; if (window.__ADMT) { const r0 = B.ref; F = { ...B, ref: (d, q) => r0(d, q == null || q === '' ? 'test' : 'test/' + q) };
+      /* [실제 데이터 복사]: 실제 칸은 읽기만, test/ 아래에 그대로 덮어씀 */
+      window.__admtCopy = async () => { if (!user) return '먼저 시작 메뉴 → 사용자 전환에서 tester로 로그온하세요'; for (const k of ['sched', 'gev', 'gnick', 'shide', 'sname', 'simg']) { const v = (await B.get(r0(db, k))).val(); await B.set(r0(db, 'test/' + k), v); } return 'ok'; }; }   /* 테스트 모드: test/ 아래만 */
     await new Promise((r) => { const u = C.onAuthStateChanged(auth, (x) => { user = x; u(); r(); }); }); };
   const rect = (el) => el.getBoundingClientRect();
   /* 관리자 창은 작업 표시줄 바로 위에 띄움 (사용자 2026-12-11 '시작 버튼 누르려고 스크롤 내렸는데 창은 위에 떠서 불편') */
@@ -6377,7 +6390,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const lmsg = (t) => { LW.querySelector('.lg-msg').textContent = t; };
   window.adminOpen = async (from) => {
     try { await load(); } catch (e) { LF.reset(); lmsg(e.message === 'nokey' ? '관리자 로그인이 아직 준비 안 됐어요. (Firebase 설정 필요)' : '연결하지 못했어요. 잠시 뒤에 다시 해 주세요.'); show(LW, from); return; }
-    if (user) admOpen(from); else { LF.reset(); LF.u.value = 'admin'; lmsg(''); show(LW, from); LF.p.focus(); } };
+    if (user) admOpen(from); else { LF.reset(); LF.u.value = window.__ADMT ? 'tester' : 'admin';   /* 테스트 모드는 tester로 로그온 */ lmsg(''); show(LW, from); LF.p.focus(); } };
   LF.addEventListener('submit', async (e) => { e.preventDefault(); if (!F) return; lmsg('확인하는 중…');
     try { const r = await AU.signInWithEmailAndPassword(auth, idMail(LF.u.value), LF.p.value); user = r.user; LF.p.value = ''; lmsg(''); const f = rect(LW.querySelector('.title')); LW.style.display = 'none'; admOpen(f); }
     catch (err) { const c = err.code || ''; lmsg(/invalid|wrong|not-found|credential/.test(c) ? '암호가 틀렸어요.' : /too-many/.test(c) ? '여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요.' : '로그인하지 못했어요.'); LF.p.value = ''; } });
