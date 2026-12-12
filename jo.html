@@ -670,7 +670,7 @@ body{-webkit-font-smoothing:none}
 .pv:hover::after{opacity:1}
 .pl-time #onair-len{position:static;padding:0;background:none;box-shadow:none;font:inherit;color:#2b3a8f;text-shadow:none}
 /* 하구.txt = 오늘 방송 카드를 가리지 않게 카드 왼쪽 16px 앞에서 끝남 (사용자 2026-12-09) */
-.bubble{left:216px}
+.bubble{left:216px;top:86px}   /* 위 로고 글자 밑과 오른쪽 방송 카드까지 여백을 같게: 오른쪽은 창 그림자 끝에서 카드까지(그림자가 눈에 보이는 여백을 줄임, 사용자 2026-12-13 '그림자 때문에 위가 더 넓어 보임') (사용자 2026-12-13) */
 .card.live .st-k{display:none}
 .card.live .pv{margin-top:0}   /* 제목줄 아래 방송 화면까지 16px */
 .pv{box-shadow:var(--dn);padding:2px;background:#0d1236;width:auto}   /* 방송 화면 = 카드 안쪽 폭 가득 → 위 경과 시간·아래 제목과 양끝이 같은 선 (사용자 2026-12-09) */
@@ -2002,7 +2002,7 @@ html.nodata .wkbox{display:none !important}
 
 /* 하구.txt 높이 고정 (사용자 2026-12-11 '줄바꿈하면서 영역 늘어나고 위아래로'): 윗줄 + 글 두 줄 자리를 늘 둠, 지웠다 치는 동안 빈 윗줄도 한 줄 자리 */
 #bubble{min-height:110px}
-#bubble small:empty{display:block;min-height:18px}
+#bubble small:empty{display:block;min-height:0}   /* 빈 윗줄은 한 줄 자리를 안 차지함 (사용자 2026-12-13 '커서는 끝에 있는데 위에 엔터가 쳐짐'): 윗줄은 글자를 칠 때 생김 */
 /* 치는 도중 글자가 윗줄·아랫줄로 왔다 갔다 하던 것 (사용자 2026-12-11): 커서(.ncur)가 inline-block이라 낱말 한가운데에 줄 나눌 자리가 생겨
    친 부분은 윗줄, 안 친 부분(.ngh)은 아랫줄로 갈라졌다가 다 치면 낱말째 내려감 → 커서를 글자 위에 띄워(absolute) 줄 나눔에 안 끼게 */
 .bubble .nlast{position:relative}
@@ -2107,6 +2107,9 @@ html.nodata .wkbox{display:none !important}
 .tday .gimg.gicon:has(> i.err404){left:0 !important;right:0 !important;width:100% !important;height:100% !important;background:none !important;-webkit-mask-image:none !important;mask-image:none !important}
 .tday .gimg.gicon i.err404{background-image:url(data:image/png;base64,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) !important;background-size:660px 282px !important;background-repeat:no-repeat !important;background-position:0 calc(50% - 20px) !important;image-rendering:pixelated;left:calc(50% - 181.5px) !important;right:auto !important;width:660px !important}   /* 쭈랭이 몸 기준: 글씨 끝(카드 왼쪽에서 405px)~몸 왼쪽 = 몸 오른쪽~카드 오른쪽 벽. 몸 폭 150, 그림 안 몸 왼쪽 321 → left = 50% + (405-150)/2 - 321, 단 404가 글씨에 붙어 답답해서 12px 오른쪽 */
 .page:has(> #memo[hidden])>.tday:not(.has-ico){flex-grow:0 !important}   /* 데이터 못 받음일 때만 카드가 판 전체로 늘어남 — 아래 칸이 먼저 사라져도 옛 그림이 잠깐 크게 늘어나지 않게 (사용자 2026-12-12) */
+/* 하구.txt 가장 작은 크기 = 글 두 줄 창(90px) (사용자 2026-12-13 '글을 다 지우면 한 줄 칸도 사라짐, 최소 창 크기가 있어야'): 지우는 동안 창이 줄어들지 않고, 남는 자리는 흰 글 칸이 채움 */
+#bubble{min-height:90px !important}
+#bubble p:last-of-type{flex:1 0 auto}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -2622,7 +2625,7 @@ function bubble(html, hold = 0) {
 window.__bubble = (h, t) => bubble(h, t);   /* 꼬리표 '하구가 말하기'용 (2026-12-11) */
 function renderBubble(S, evs, sky, g) {
   const hello = (evs.find((e) => e.active && e.hello) || {}).hello;
-  window.__bHello = hello || ''; bubbleBase = `${hello ? `<small>${hello}</small>` : ''}<p>${esc(SAY[S.key](S.n, g, S))}</p>`;
+  window.__bHello = hello || ''; bubbleBase = `<small>${hello || ''}</small><p>${esc(SAY[S.key](S.n, g, S))}</p>`;
   if (!bubbleHold) bubble(bubbleBase);
 }
 function evAll() { const G = (window.__GEV && window.__GEV()) || {}, out = [];
@@ -3714,6 +3717,10 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   // 닫기: 제목줄 오른쪽 X 단추(그림은 skin95.css) 자리를 누르면 닫힘. 하구를 누르면 다시 열림
   /* 제목줄 단추: 오른쪽부터 × □ _ (각 22px). 하구.txt는 바탕화면 하구.txt와 합친 한 프로그램 — 처음엔 닫힘, 하구·바탕화면 아이콘·시작 메뉴로 열고, _ 는 작업 표시줄로 (사용자 2026-12-09) */
   b.classList.add('closed');
+  /* 하구가 할 말이 있으면 처음부터 열어 둠 (사용자 2026-12-13 '처음부터 하구가 할 대사가 있으면 창이 열려 있게'): 첫 글이 들어오는 순간 한 번만 엶. 그 전에 사람이 닫거나 줄였으면 그대로 */
+  { let touched = false; b.addEventListener('pointerdown', () => { touched = true; }, true);
+    const first = new MutationObserver(() => { const p = b.querySelector('p:last-of-type'); if (!p || !p.textContent.trim()) return; first.disconnect(); if (!touched && b.classList.contains('closed') && !b.classList.contains('min')) b.classList.remove('closed'); });
+    first.observe(b, { childList: true, subtree: true, characterData: true }); }
   const btnAt = (e) => { const c = e.target.closest && e.target.closest('.ntitle .cb'); if (c) return { close: 'x', max: 'm', min: 'n' }[c.dataset.s] || ''; if (b.__title) return ''; if (e.target !== b || e.offsetY < 5 || e.offsetY > 27) return ''; const r = b.offsetWidth - e.offsetX; return r >= 3 && r <= 25 ? 'x' : r >= 27 && r <= 49 ? 'm' : r > 49 && r <= 71 ? 'n' : ''; };
   const onX = (e) => btnAt(e) !== '';
   b.addEventListener('click', (e) => { const k = btnAt(e); if (k === 'x') { b.classList.add('closed'); b.classList.remove('min', 'max'); } else if (k === 'n') { let P = null; try { P = window.parent !== window && window.parent.__noteMin; } catch (e) {} if (P) P(); else b.classList.add('closed', 'min'); } });   /* □는 바탕화면 하구.txt처럼 눌리기만 하고 기능 없음 — 크기는 테두리·모서리를 끌어서 (사용자 2026-12-09) */
@@ -4214,7 +4221,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const mdk = (s) => `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일`;
   const hagu = (e) => { if (!window.__bubble) return;
     { const B = document.getElementById('bubble'); if (B && B.classList.contains('closed')) { let P = null; try { P = window.parent !== window && window.parent.__noteOpen; } catch (_) {} if (P) P(el.getBoundingClientRect()); else B.classList.remove('closed', 'min'); } }   /* 하구.txt 닫혀 있으면 열면서 말함 (사용자 2026-12-11 '하구 말이 안 나옴' = 처음엔 닫힌 창에 쳐졌음) */ const h = e.hsay || e.hello || (e.active ? `오늘은 ${e.name}이에용!` : `${e.name}까지 ${e.dday}일 남았어용!`); const q = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-    window.__bubble(`${window.__bHello ? `<small>${window.__bHello}</small>` : ''}<p>${q(h)}</p>`, 60000); };   /* 윗줄은 평소 인사 그대로 — '하구 · 이름' 꼴은 하구 일기장 글 가져올 때만 (사용자 2026-12-11) */
+    window.__bubble(`<small>${window.__bHello || ''}</small><p>${q(h)}</p>`, 60000); };   /* 윗줄은 평소 인사 그대로 — '하구 · 이름' 꼴은 하구 일기장 글 가져올 때만 (사용자 2026-12-11) */
   const post = (m) => { try { if (parent !== window) parent.postMessage(m, '*'); } catch (_) {} };
   /* 누르면 여러 개 (사용자 2026-12-11): 링크는 a 태그가 그대로 엶(build.py가 다른 동작과 같이면 새 창으로), 나머지는 여기서 한꺼번에 */
   el.addEventListener('click', () => { const e = el.__e;
