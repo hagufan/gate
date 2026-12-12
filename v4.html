@@ -3581,6 +3581,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     pet.el.style.visibility = 'hidden'; pet.surf = null;
     const bonkUp = i => {
       if (i >= N || !w.isConnected || w.dataset.grab) { delete w.dataset.job; return idle(decide); }
+      if (w.dataset.bonk) { pet.f = REST; pet.act = { type: 'wait', until: now() + 100, next: () => bonkUp(i) }; return; }   /* 창이 다 멈춘 뒤에 뜀 (첫 박치기 때 머리가 창에 파묻히던 것) */
       const b = w.offsetTop + wh, tx = Math.max(w.offsetLeft + 30, Math.min(w.offsetLeft + ww - 30, pet.x + rnd(-50, 50)));
       pet.dir = tx >= pet.x ? 1 : -1;
       const after = () => fallFn(() => { pet.act = { type: 'wait', until: now() + (Math.random() < .4 ? rnd(60, 160) : rnd(350, 1000)), next: () => bonkUp(i + 1) }; pet.f = REST; }, -pet.dir * .8);   // 바로 또 / 숨 고르고
@@ -3588,9 +3589,12 @@ let noT; $('donCancel').addEventListener('click', e => {
     };
     pet.act = { type: 'fn', next: now() + 300, fn(t, b) {
       if (t < b.next) return;
-      quake(4, 260); riseWin(w, y0 - T1, () => activate(w));              // ① 안 보이는 데서 쾅
+      if (b.rd === undefined) { const im = w.querySelector('.pv img'); b.rd = !im || (im.complete && im.naturalWidth > 0); if (!b.rd) { (im.decode ? im.decode() : Promise.resolve()).then(() => { b.rd = true; }, () => { b.rd = true; }); setTimeout(() => { b.rd = true; }, 1500); } }   /* 사진을 미리 다 그려 둔 뒤 쾅 (사용자 2026-12-13 '밑에서 나올 때 랙') */
+      if (!b.rd) return;
+      if (!b.hit) { b.hit = 1; quake(4, 260); riseWin(w, y0 - T1, () => activate(w)); }   // ① 안 보이는 데서 쾅
+      if (w.dataset.bonk && w.isConnected) return;   /* 창이 다 솟아 멈춘 뒤에 튀어나옴 */
       pet.x = Math.max(40, Math.min(DW - 40, x + ww * rnd(.3, .7))); pet.y = D.clientHeight + 40; pet.el.style.visibility = '';
-      const vy0 = -Math.sqrt(2 * .55 * (pet.y - floor + 70));             // ② 튀어나와 70px 솟았다가 작업 표시줄에 착지
+      const vy0 = -Math.sqrt(2 * .55 * (pet.y - floor + Math.max(16, Math.min(70, floor - (w.offsetTop + wh) - apexHead() - 12))));   /* 머리가 창 아랫변 밑에서 멈춤 */             // ② 튀어나와 70px 솟았다가 작업 표시줄에 착지
       pet.cancelLift = true;
       pet.act = { type: 'fn', vy: vy0, lt: t + 120, fn(t2, c) { if (t2 < c.lt) return; const dt = Math.min(50, t2 - c.lt) / 16.7; c.lt = t2;
         c.vy += .55 * dt; pet.y += c.vy * dt; pet.f = c.vy < 0 ? HOP() + 15 : c.vy > 4 ? FALLF(c.vy) : HOP() + 20;
@@ -6334,7 +6338,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213053224');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213055453');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
