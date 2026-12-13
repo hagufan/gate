@@ -27,9 +27,16 @@
   const libNick = (id) => { const L = window.__LIB || []; const g = (L || []).find((x) => x.id === id); if (!g || !g.keys || !g.keys.length) return ''; const seen = new Set(), o = [];
     for (const k of g.keys) { const x = String(k).trim().replace(/[()（）,!~]+$/, '').trim(), n = norm(x); if (!n || seen.has(n)) continue; seen.add(n); o.push(x); } return o.join(', '); };
   window.__libNick = (v) => (/^lib:/.test(String(v)) ? libNick(String(v).slice(4)) : '');
+  /* 그림 이름(sname)도 별명처럼 찾음 (사용자 2026-12-14 '이름도 그렇게') — 낱말로 있을 때만, 4글자 이상은 붙여 써도. 자동으로 붙은 이름(스크린샷…, header)은 뺌 */
+  let SN = LS('hagu-gsname') || {};
+  const snOk = (x) => { const t = String(x || '').trim(); return t && !/^(스크린샷|screenshot|캡처|image|img|header|drop|url|clipboard|붙여넣기)/i.test(t) && !/^[\d\s_.:-]+$/.test(t); };
+  const allS = () => { const E = {}; for (const k of Object.keys(SN)) { if (!snOk(SN[k])) continue; const d = dec(k); E[/^lib:/.test(d) ? d : 'up:' + d] = String(SN[k]); } return E; };
+  fetch(DB + 'sname.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { m = m && typeof m === 'object' ? m : {}; if (JSON.stringify(m) !== JSON.stringify(SN)) { SN = m; LS('hagu-gsname', SN); redraw(); } }).catch(() => {});
+  window.__gsnameSet = (m) => { SN = { ...(m || {}) }; LS('hagu-gsname', SN); redraw(); };
   const allN = () => { const E = {}; const L = window.__LIB || []; for (const g of L || []) { const d = libNick(g.id); if (d) E['lib:' + g.id] = d; } return Object.assign(E, N); };
   const nick = (title) => { const t = norm(title), out = []; if (!t) return out; let W_ = null; const W = () => W_ || (W_ = String(title).toLowerCase().normalize('NFKC').split(/[\s\/+&()[\]{},.·!?~:'"“”’_-]+/).map(norm).filter(Boolean));
-    const NN = allN(); for (const k of Object.keys(NN)) { const own = k in N; const hit = String(NN[k] || '').split(',').some((x) => { const n = norm(x); if (!own) return W().includes(n) || (n.length >= 4 && t.includes(n)); return n.length >= 2 ? t.includes(n) : n.length === 1 && W().includes(n); });   /* B님 찾기 이름은 낱말로 있을 때만(스토크≠토크), 4글자 이상은 붙여 써도 */   /* 한 글자 별명(롤)은 낱말로 따로 있을 때만 — '롤러코스터'에는 안 걸림 (사용자 2026-12-14) */ if (!hit) continue;
+    const NN = allN(), SS = allS(); const soft = (x) => { const n = norm(x); return !!n && (W().includes(n) || (n.length >= 4 && t.includes(n))); }, hard = (x) => { const n = norm(x); return n.length >= 2 ? t.includes(n) : n.length === 1 && W().includes(n); };   /* 관리자가 단 별명: 들어 있으면(한 글자는 낱말로) · B님 찾기 이름·그림 이름: 낱말로 있을 때만, 4글자 이상은 붙여 써도 (스토크≠토크) */
+    for (const k of new Set([...Object.keys(NN), ...Object.keys(SS)])) { const own = k in N; const hit = String(NN[k] || '').split(',').some(own ? hard : soft) || String(SS[k] || '').split(',').some(soft); if (!hit) continue;
       const p = pic(dec(k)); if (p && !out.some((x) => x.id === p.id)) out.push(p); }
     return out; };
   const wrap = (title) => { const a = nick(title), b = (orig ? orig(title) : []).filter((x) => !DEL.has('lib:' + x.id)); return a.concat(b.filter((x) => !a.some((y) => y.id === x.id))); };
