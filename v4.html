@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214044206');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214044322');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7205,7 +7205,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       else if (r.status === 401 || r.status === 403 || r.status === 404) { localStorage.removeItem(K); say('열쇠가 틀렸거나 기한이 지났어요(' + r.status + '). 다시 누르면 새 열쇠를 물어요.'); }
       else say('GitHub가 거절했어요 (' + r.status + '). 잠시 뒤 다시 눌러 주세요.'); }
     catch (_) { say('GitHub에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
-    setTimeout(() => { B.disabled = false; }, 60000); }); })();</script><style>#schedw .sw-list div b{width:auto !important;min-width:58px;white-space:nowrap}#fitw .fw-img{outline:1px solid rgba(255,255,255,.75)}</style><script>(() => { const SW = document.getElementById('schedw'), R = SW && SW.querySelector('.sw-steam'); if (!R) return; const I = R.querySelector('input');
+    setTimeout(() => { B.disabled = false; }, 60000); }); })();</script><style>#schedw .sw-list div b{width:auto !important;min-width:58px;white-space:nowrap}#fitw .fw-img{outline:1px solid rgba(255,255,255,.75)}#schedw .sw-find.sw-steam button{min-width:86px !important}</style><script>(() => { const SW = document.getElementById('schedw'), R = SW && SW.querySelector('.sw-steam'); if (!R) return; const I = R.querySelector('input');
   const go = () => { const u = I.value.trim(), m = SW.querySelector('.sw-msg'); if (!/store\.steampowered\.com\/app\/\d+/.test(u)) { if (m) { m.className = 'sw-msg'; m.textContent = '스팀 상점 주소(store.steampowered.com/app/번호…)를 넣어 주세요.'; } return; }
     SW.classList.add('act'); const dt = new DataTransfer(); dt.setData('text', u); SW.querySelector('.sw-grid').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); I.value = ''; };
   R.querySelector('button').addEventListener('click', go); I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); })();</script></body>
