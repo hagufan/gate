@@ -3975,9 +3975,13 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   let MX = 0, MY = 0, SX = 0, SY = 0, tt = 0;
   /* 글이 다 보이면 이름표 안 띄움 (사용자 2026-12-14 '로딩겜 큔앙이라고 써져 있는데 왜 또 설명이 나옴'): 보이는 글에 이름표 글이 다 들어 있고 + 그 칸·안쪽·바로 위 칸 어디도 넘치지(잘리지) 않을 때만. 아이콘 단추·다른 설명이 붙은 곳은 그대로 뜸 */
   const nz = (x) => (x || '').replace(/[\s…]+/g, '').toLowerCase();
-  const over = (x) => x.scrollWidth > x.clientWidth + 1 || (x.clientHeight > 0 && x.scrollHeight > x.clientHeight + 4);   /* 세로는 줄 간격만큼(2px) 넘치는 건 잘린 게 아님 */
-  const same = (el, t) => { if (!nz(el.innerText).includes(nz(t))) return false; if (el.querySelector('.mq,.mqi') || el.closest('.mq')) return false;
-    return ![el, el.parentElement, ...el.querySelectorAll('*')].some((x) => x && x.nodeType === 1 && over(x)); };
+  /* 잘림 = 글자 자체가 자기를 자르는 칸(overflow 숨김) 밖으로 나갔는지. 아이콘 위 눈·반짝이 장식이 칸 밖으로 나온 건 잘린 글이 아님 (사용자 2026-12-14 '치지직 유튜브 아이콘은 왜 나옴') */
+  const clipped = (el) => { const wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange(); let n;
+    while ((n = wk.nextNode())) { if (!n.data.trim()) continue; r.selectNodeContents(n); const rs = [...r.getClientRects()]; if (!rs.length) continue;
+      for (let a = n.parentElement; a && a !== el.parentElement?.parentElement; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const b = a.getBoundingClientRect(); if (rs.some((q) => q.width > 0 && (q.right > b.right + 1 || q.left < b.left - 1 || q.bottom > b.bottom + 4 || q.top < b.top - 4))) return true; } }
+    return false; };
+  const same = (el, t) => { if (!nz(el.innerText).includes(nz(t))) return false; if (el.querySelector('.mq,.mqi') || el.closest('.mq')) return false; return !clipped(el); };
   /* 이름표가 뜬 자리에서 마우스가 24px 넘게 움직이면 끔, 뜬 지 5초 지나도 끔 (사용자 2026-12-12 '마우스를 옮겨도 그 자리에 계속 떠 있음'): 하구 그림 단추는 투명한 곳까지 커서 그림 밖으로 나가도 안 꺼졌음 */
   document.addEventListener('mousemove', (e) => { MX = e.clientX; MY = e.clientY; if (tip && Math.hypot(MX - SX, MY - SY) > 24) { const c = cur; hide(); if (c) { cur = c; c.dataset.ttl = c.getAttribute('title') || c.dataset.ttl || ''; c.removeAttribute('title'); } } }, true);
   const show = (el, t) => { if (!el.isConnected) return; if (!tip) { tip = document.createElement('div'); tip.className = 'jotip'; document.body.appendChild(tip); } tip.textContent = t;
