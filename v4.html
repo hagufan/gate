@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214081623');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214081839');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6984,8 +6984,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     f.onload = () => { MOK[k] = 1; const t = f.__then; f.__then = null; t && t(); };
     f.srcdoc = `<!doctype html><html class="${d.documentElement.className}"><${'head'}><meta charset="utf-8"><base href="${W.location.href.replace(/"/g, '&quot;')}">${css}<style>html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important;min-width:0!important;min-height:0!important}#fit,#gate,#panel,#track,.page,#card,#status{all:unset!important;display:block!important}*{animation-play-state:paused!important}.mpre{position:absolute;left:-9999px;top:0}</style></${'head'}><${'body'} class="${d.body.className}"><div class="mpre"><span style="font-family:Galmuri14">가A1</span><span style="font-family:Galmuri11">가A1</span></div><div id="mroot"></div></${'body'}></html>`;
     box.appendChild(f); MIR[k] = f; };
-  /* 아래 일정 카드 그림 칸 비율 = 그림 비율 (16:9 ~ 2.4:1, 대문과 같게) */
-  const garNow = () => (NAT && NAT.h ? Math.max(16 / 9, Math.min(2.4, NAT.w / NAT.h)) : 16 / 9);
+  /* 아래 일정 카드 그림 칸 비율 = 그림 비율 (16:9 ~ 2.15:1, 대문과 같게) */
+  const garNow = () => (NAT && NAT.h ? Math.max(16 / 9, Math.min(2.15, NAT.w / NAT.h)) : 16 / 9);
   const fwGar = () => { if (FC.clientWidth && FC.clientHeight) PV.style.width = Math.min(1, FC.clientHeight * garNow() / FC.clientWidth) * 100 + '%'; const f = MIR.c, g = MOK.c && f.contentDocument && f.contentDocument.querySelector('#mroot .gimg'); if (g) g.style.setProperty('--gar', String(garNow())); };
   const fwFill = (k, real, wrap) => { const box = k === 'c' ? FC : SC, f = MIR[k], doc = f && f.contentDocument, root = doc && doc.getElementById('mroot'); if (!root) return;
     if (!real || !real.offsetWidth) { f.style.visibility = 'hidden'; box.classList.remove('mirr'); return; }
