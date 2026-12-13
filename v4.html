@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214064923');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214070924');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6515,7 +6515,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const W = SW.querySelector('.sw-nick .nk-who'), tb = v && GR.querySelector(`[data-v="${CSS.escape(v)}"]`); if (W) { W.textContent = tb ? tb.title : ''; W.title = W.textContent; W.hidden = !tb; }
     snShow(); I.disabled = B.disabled = !v; I.placeholder = v ? '예) 쿰쿰, 다이아서버' : '그림을 고르면 달 수 있어요'; I.title = '일정 제목에 이 말이 있으면 자동으로 이 그림이 나와요 (쉼표로 여러 개)'; };
   const nkSave = async () => { const I = SW.querySelector('.sw-nick input'), v = nkTarget(); if (!v) return;
-    const s = I.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 2).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300), k = nkEnc(v);
+    const s = I.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 1).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300), k = nkEnc(v);
     try { if (s) await F.set(F.ref(db, 'gnick/' + k), s); else await F.remove(F.ref(db, 'gnick/' + k)); if (s) GNICK[k] = s; else delete GNICK[k]; I.value = s;
       const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {}
       stat(); smsg(s ? '별명을 저장했어요. 제목에 이 말이 있는 날은 자동으로 이 그림이에요.' : '별명을 지웠어요.', true); }
@@ -6786,7 +6786,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     try { if (s) await F.set(F.ref(db, 'sname/' + k), s); else await F.remove(F.ref(db, 'sname/' + k)); if (s) SNAME[k] = s; else delete SNAME[k]; N.dataset.v = ''; drawGrid(); pcDraw(); pmsg(s ? '이름을 저장했어요.' : '원래 이름으로 돌렸어요.', true); }
     catch (_) { pmsg('이름을 저장하지 못했어요.'); } });
   PCW.querySelector('[data-pcnick]').addEventListener('click', async () => { if (!PID) return; const K = PCW.querySelector('[name=pcnick]'), k = nkEnc(PID);
-    const s = K.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 2).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300);
+    const s = K.value.split(/[,，、]/).map((x) => x.trim()).filter((x) => x.replace(/\s/g, '').length >= 1).filter((x, i, a) => a.indexOf(x) === i).join(', ').slice(0, 300);
     try { if (s) await F.set(F.ref(db, 'gnick/' + k), s); else await F.remove(F.ref(db, 'gnick/' + k)); if (s) GNICK[k] = s; else delete GNICK[k]; K.value = s;
       const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {} stat(); pcDraw(); pmsg(s ? '별명을 저장했어요.' : '별명을 지웠어요.', true); }
     catch (_) { pmsg('별명을 저장하지 못했어요.'); } });

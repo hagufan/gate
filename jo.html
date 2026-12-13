@@ -23,8 +23,8 @@
     fetch(DB + 'simg/' + encodeURIComponent(id) + '.json').then((r) => r.json()).then((s) => { if (typeof s === 'string') { UPI[id] = s; const c = {}; let n = 0; for (const k of Object.keys(UPI)) if (UPI[k] && (n += UPI[k].length) < 2e6) c[k] = UPI[k]; LS('hagu-gnimg', c); redraw(); } }).catch(() => {});
     return null; };
   const pic = (v) => { if (v.startsWith('lib:')) return window.__sovImg ? window.__sovImg(v) : null; if (v.startsWith('up:')) { const s = upImg(v.slice(3)); return s ? { id: 'nk' + v.slice(3), src: s, pos: 'center', name: '올린 그림' } : null; } return null; };
-  const nick = (title) => { const t = norm(title), out = []; if (!t) return out;
-    for (const k of Object.keys(N)) { const hit = String(N[k] || '').split(',').some((x) => { const n = norm(x); return n.length >= 2 && t.includes(n); }); if (!hit) continue;
+  const nick = (title) => { const t = norm(title), out = []; if (!t) return out; let W_ = null; const W = () => W_ || (W_ = String(title).toLowerCase().normalize('NFKC').split(/[\s\/+&()[\]{},.·!?~:'"“”’_-]+/).map(norm).filter(Boolean));
+    for (const k of Object.keys(N)) { const hit = String(N[k] || '').split(',').some((x) => { const n = norm(x); return n.length >= 2 ? t.includes(n) : n.length === 1 && W().includes(n); });   /* 한 글자 별명(롤)은 낱말로 따로 있을 때만 — '롤러코스터'에는 안 걸림 (사용자 2026-12-14) */ if (!hit) continue;
       const p = pic(dec(k)); if (p && !out.some((x) => x.id === p.id)) out.push(p); }
     return out; };
   const wrap = (title) => { const a = nick(title), b = (orig ? orig(title) : []).filter((x) => !DEL.has('lib:' + x.id)); return a.concat(b.filter((x) => !a.some((y) => y.id === x.id))); };
