@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T21:51:17.603Z",
+ "updatedAt": "2026-12-13T22:15:05.763Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
@@ -32,13 +32,6 @@
    "appid": 4150720,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/7d4ab50bd6073a912094cb2b17d0617415e002d3/header.jpg",
    "v": 3
-  },
-  "끝나지않는nowloading": {
-   "name": "Mimic Party",
-   "appid": 5053820,
-   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5053820/cb42d784567e89c1c409e49856ece32c9cf8ab36/header.jpg",
-   "v": 3,
-   "by": "link"
   },
   "forgetax": {
    "name": "ForgeTax",
