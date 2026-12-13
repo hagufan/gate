@@ -1,11 +1,13 @@
 // 일정표 제목 → 스팀 게임 그림 (GitHub Actions에서 10분마다, Node 20, 설치할 것 없음) — 2026-12-09
 // 치지직 카테고리가 '잡담'인 날도 일정표에 게임 이름이 있으면 그림을 붙일 수 있게, 일정 제목에서 게임을 찾아 둔다.
 // 일정 제목은 B 서버(/api/gate)의 dayPlan(날짜별 일정 글자)과 이번·다음 주 일정에서 받는다.
+// + 관리자가 대문에서 고친 제목(Firebase sched)과 관리자 테스트 칸(test/sched)도 읽는다 (사용자 2026-12-14 '관리자 모드로 제목 바꿔도 안 함?'). 읽기만 함.
 // 규칙 (사용자: 틀린 그림보다 없는 게 낫다)
 //  1) 한 날의 제목을 '/', '+', '&', ' or '로 나누고, 괄호·(w.누구)·켠왕·큔앙·합방·쿡방·시각·'N일차' 같은 꼬리를 뗀다.
 //  2) 검색어: 그 글자 그대로 + 숫자를 로마 숫자로 바꾼 것(5→V) + 위키데이터에서 한국어 이름이 똑같은 비디오 게임 항목의 영어 이름.
 //  3) 스팀 상점 검색(한국어 → 영어). 결과 이름이 검색어 중 하나와 '정확히' 같을 때만(®·™·기호·띄어쓰기·대소문자 무시) 받아들인다.
-//  4) 그림 = 스크린샷 첫 장(1920x1080) → 없으면 background_raw → header_image.
+//  4) 그림 = 한국어 상점의 header_image(상점 맨 위 대표 그림, 게임 이름 들어간 것) → 없으면 스크린샷 첫 장 → background_raw (사용자 2026-12-14 '저 헤더 사진').
+//     예전 규칙(스크린샷 먼저)으로 찾아 둔 것도 한 번씩 다시 받아 바꿈 (v:2 표시).
 // 결과: scheduleArt.json → { updatedAt, titles: { "<정리한 이름>": {name, appid, art} }, misses: { "<정리한 이름>": "마지막으로 찾아본 날" } }
 //   대문에서 찾는 법: 일정 글자를 같은 방식으로 나누고 정리한 뒤(아래 cleanItem, keyOf) titles[key]를 본다.
 //   못 찾은 이름은 일주일에 한 번만 다시 찾아본다.
@@ -19,6 +21,8 @@ const OUT = new URL('scheduleArt.json', OUT_DIR);
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', Accept: 'application/json' };
 const WIKI = { 'User-Agent': 'hagu-gate-data/1.0 (https://github.com/hagufan/gate)', Accept: 'application/json' };
 const RETRY_MS = 7 * 864e5;
+const FB = 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app';
+const ART_V = 2;
 
 // ---------- 글자 정리 (대문에서도 똑같이 쓰면 됨) ----------
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFKC').replace(/[®™©:'’"“”\-_.,!?()[\]{}~·\s]/g, '');
@@ -63,7 +67,7 @@ async function steamSearch(term, lang) {
 }
 async function steamArt(appid) {
   const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=koreana`, { headers: UA })).json())?.[appid]?.data;
-  return (d?.screenshots?.[0]?.path_full || d?.background_raw || d?.header_image || '').split('?')[0] || null;
+  return (d?.header_image || d?.screenshots?.[0]?.path_full || d?.background_raw || '').split('?')[0] || null;
 }
 export async function find(item) {
   const terms = new Set([item, romanize(item)]);
@@ -72,7 +76,7 @@ export async function find(item) {
   for (const term of terms) {
     for (const lang of ['koreana', 'english']) {
       const hit = (await steamSearch(term, lang)).find((x) => want.has(norm(x.name)));
-      if (hit) return { name: hit.name, appid: hit.id, art: await steamArt(hit.id) };
+      if (hit) return { name: hit.name, appid: hit.id, art: await steamArt(hit.id), v: ART_V };
     }
   }
   return null;
@@ -83,6 +87,9 @@ async function main() {
   const g = await (await fetch(GATE, { headers: UA })).json();
   const titles = new Set(Object.values(g.dayPlan || {}));
   for (const w of [g.schedule?.current, g.schedule?.upcoming, g.schedule?.latest]) for (const d of w?.days || []) if (!d.off && d.title) titles.add(d.title);
+  for (const path of ['sched', 'test/sched']) {   /* 관리자가 고친 제목 (휴방 표시는 뺌) */
+    try { const v = await (await fetch(`${FB}/${path}.json`, { headers: UA })).json(); for (const o of Object.values(v || {})) if (o && !o.off && o.title) titles.add(String(o.title)); }
+    catch (e) { console.error('관리자 제목 못 받음', path, e.message); } }
   if (!titles.size) throw new Error('일정 제목 0개 — B 데이터를 못 받음. 이전 파일을 그대로 둠');
 
   let prev = { titles: {}, misses: {} };
@@ -92,7 +99,10 @@ async function main() {
   const items = new Map();
   for (const t of titles) for (const it of splitItems(t)) if (keyOf(it).length >= 2) items.set(keyOf(it), it);
   for (const [key, item] of items) {
-    if (out.titles[key]) continue;
+    if (out.titles[key] && out.titles[key].v === ART_V) continue;
+    if (out.titles[key]) {   /* 예전 규칙으로 받은 그림 → 헤더 그림으로 다시 받기 */
+      try { const a = await steamArt(out.titles[key].appid); if (a) out.titles[key] = { ...out.titles[key], art: a, v: ART_V }; } catch (e) { console.error('그림 다시 받기 실패', item, e.message); }
+      continue; }
     if (out.misses[key] && now - Date.parse(out.misses[key]) < RETRY_MS) continue;
     try {
       const r = await find(item);
