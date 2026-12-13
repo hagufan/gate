@@ -4478,5 +4478,5 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     requestAnimationFrame(fr); };
   fr();
 })();
-</script></body>
+</script><script>/* 브라우저 오른쪽 클릭 메뉴 막기 (사용자 2026-12-14 '우리 모양 아니고 쓸데없음'): 입력 칸·글자를 고른 때만 그대로 */document.addEventListener('contextmenu', (e) => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable=true]')) return; if (String(getSelection()).trim()) return; e.preventDefault(); });</script></body>
 </html>
