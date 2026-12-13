@@ -96,7 +96,7 @@ async function main() {
     try { const v = await (await fetch(`${FB}/${path}.json`, { headers: UA })).json();
       for (const o of Object.values(v || {})) { if (!o || o.off) continue; if (o.title) titles.add(String(o.title));
         const ids = (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []).map((x) => /^steam:(\d+)$/.exec(String(x))).filter(Boolean).map((m) => m[1]);
-        for (const id of ids) links.push([String(o.title || ''), id]); } }
+        if (path === 'sched') for (const id of ids) links.push([String(o.title || ''), id]); } }   /* 테스트 칸(test/sched)의 스팀 주소는 실제 대문에 기억시키지 않음 (사용자 2026-12-14) */
     catch (e) { console.error('관리자 제목 못 받음', path, e.message); } }
   if (!titles.size) throw new Error('일정 제목 0개 — B 데이터를 못 받음. 이전 파일을 그대로 둠');
 
@@ -118,6 +118,9 @@ async function main() {
     } catch (e) { console.error('찾기 실패', item, e.message); }
   }
   mkdirSync(OUT_DIR, { recursive: true });
+  /* 스팀 주소로 기억한 제목: 그 주소를 쓴 날이 더는 없으면(그림을 빼거나 바꿈) 잊음 → 다음번에 이름으로 다시 찾음 (사용자 2026-12-14 '테스트로 넣은 게 자동으로 붙음') */
+  { const live = new Set(); for (const [title, id] of links) for (const it of splitItems(title)) live.add(keyOf(it) + '|' + id);
+    for (const [k, v] of Object.entries(out.titles)) if (v && v.by === 'link' && !live.has(k + '|' + v.appid)) { delete out.titles[k]; delete out.misses[k]; } }
   /* 스팀 주소로 고른 게임: 헤더 그림 받기 + 그날 제목을 그 게임으로 기억 */
   for (const [title, id] of links) {
     if (!out.apps[id]) { try { const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana`, { headers: UA })).json())?.[id]?.data;
