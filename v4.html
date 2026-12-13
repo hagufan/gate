@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214084043');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214084405');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6914,9 +6914,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const ir = NAT.w / NAT.h, br = brOf('s'), W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir;
     const z = zc(H / (ih * vh), zMin('s')), sw = W / (z * iw), u0 = us - sw * GS.s;
     return fitIn({ tx: r1((W / 2 - z * iw / 2 - (-u0 * z * iw)) / W * -100), ty: r1(z * ih * (0.5 - vc) / H * 100), z }, br, 's'); };
-  const derive = (c) => { const d = derive0(c); if (!d || !NAT) return d; const z0 = derive0(D0), off = defS().tx - ((z0 && z0.tx) || 0); return off ? fitIn({ ...d, tx: d.tx + off }, brOf('s'), 's') : d; };
+  const derive = (c) => leftS(); const derive_b = (c) => { const d = derive0(c); if (!d || !NAT) return d; const z0 = derive0(D0), off = defS().tx - ((z0 && z0.tx) || 0); return off ? fitIn({ ...d, tx: d.tx + off }, brOf('s'), 's') : d; };
   const defS = () => { const w = joW(), L = w && w.__sovImg && w.__sovImg(fv), p = String((L && L.pos) || ''); return { tx: /px$/.test(p) ? r1(parseFloat(p) / 334 * 100) : 0, ty: 0, z: 1 }; };
-  const sOf = (f) => (f ? (f.sep ? f.s : f.fol && f.s ? f.s : derive(f)) : defS()) || D0;
+  const leftS = () => (NAT ? fitIn({ tx: 100, ty: 0, z: zc(1, zMin('s')) }, brOf('s'), 's') : { tx: 100, ty: 0, z: 1 }); const sOf = (f) => (f && f.sep && f.s ? f.s : leftS());
   const ctrOf = (f, br) => { const g = geo(f, br); return [(g.u0 + g.u1) / 2, (g.v0 + g.v1) / 2]; };
   const follow = (s0, c0, c1) => { const [a0, b0] = ctrOf(c0, brOf('c')), [a1, b1] = ctrOf(c1, brOf('c')), [su, sv] = ctrOf(s0, brOf('s')), z = zc(s0.z * c1.z / c0.z), br = brOf('s'), ir = NAT.w / NAT.h, W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir, rd = (x) => Math.round(x * 10) / 10;
     return fitIn({ tx: rd((0.5 - (su + a1 - a0)) * 100 * z * iw / W), ty: rd((0.5 - (sv + b1 - b0)) * 100 * z * ih / H), z }, br, true); };
@@ -7011,7 +7011,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     show(FW); fitShape(); fitPick(L[0]); });
   FT.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) fitPick(b.dataset.v); });
   /* 처음 위치 = 지금 고르는 틀만 가운데·100%, 마지막 저장대로 = 이 날 저장된 모양(없으면 이 그림을 마지막으로 맞춘 날 모양) (사용자 2026-12-09) */
-  FW.querySelector('[data-fc]').addEventListener('click', () => setP(tgt === 's' && ff && ff.sep ? defS() : { ...D0 }));
+  FW.querySelector('[data-fc]').addEventListener('click', () => setP(tgt === 's' && ff && ff.sep ? leftS() : { ...D0 }));
   FW.querySelector('[data-fl]').addEventListener('click', () => { const o = SOV[cur] || {}, i = (o.imgs || []).indexOf(fv), f = i >= 0 && (o.fits || [])[i];
     const sv = f && typeof f === 'object' && 'tx' in f ? f : (lastFit(fv) || {}).f || null;
     if (sv) { FIT[fv] = JSON.parse(JSON.stringify(sv)); ff = FIT[fv]; } else { delete FIT[fv]; ff = null; } fitDraw(); });

@@ -3413,7 +3413,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     /* 관리자가 그 날 고른 그림이 있으면 그걸 씀 (사용자 2026-12-09 '오늘 위에는 왜 포지텍스 안 나와'). 날짜 = '오늘' 또는 칸에 적힌 'MM.DD' */
     if (g && !noimg && window.__SOV && window.__sovImg) { const tx = g.textContent, td = window.__wkToday || '', m = tx.match(/(\d{1,2})\.(\d{1,2})/);
       const day = /오늘/.test(g.querySelector(':scope > .st-k')?.textContent || '') && !/다음 방송/.test(tx) ? td : m && td ? `${td.slice(0, 4)}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : '';
-      const o = day && window.__SOV[day], Ls = o && Array.isArray(o.imgs) ? o.imgs.map((v, k) => { const L = window.__sovImg(v); return L && { ...L, id: L.id || v.slice(0, 40), fit: ((F) => F && F.s ? { ...F.s, ar: F.ar } : null)(window.__fitLast((o.fits || [])[k], v)) }; }).filter(Boolean) : [];   /* 위 상태 칸은 상태 칸용 모양(s) */
+      const o = day && window.__SOV[day], Ls = o && Array.isArray(o.imgs) ? o.imgs.map((v, k) => { const L = window.__sovImg(v); return L && { ...L, id: L.id || v.slice(0, 40), fit: ((F) => F && F.sep && F.s ? { ...F.s, ar: F.ar } : null)(window.__fitLast((o.fits || [])[k], v)) }; }).filter(Boolean) : [];   /* 위 상태 칸은 상태 칸용 모양(s) */
       if (Ls.length) list = Ls; }
     // 못 찾으면 기본 그림: 휴방·쉬는 중·일정 없음이면 밤하늘(휴방), 그 밖은 낮 하늘 모니터(방송 예정)
     // 못 찾으면 그림 대신 아이콘만: 휴방일 때만 달(윗줄 '오늘은 휴방이에요'), 그 밖은 게임패드 (사용자 2026-12-09)
