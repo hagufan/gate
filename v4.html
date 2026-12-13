@@ -1261,7 +1261,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">그림 보이는 모양</span><span class="cb btn" data-s="close"></span></div>
     <div class="fw-body">
       <div class="fw-tabs" role="tablist" aria-label="고른 그림"></div>
-      <div class="fw-mode"><label><input type="radio" name="fwm" value="same" checked> 똑같이 맞추기</label><label><input type="radio" name="fwm" value="sep"> 따로 정하기</label><span class="fw-tgt"><button class="btn" type="button" data-t="c">일정 카드</button><button class="btn" type="button" data-t="s">위 상태 칸</button></span></div>
+      <div class="fw-mode"><label hidden><input type="radio" name="fwm" value="same" checked></label><label hidden><input type="radio" name="fwm" value="sep"></label><span class="fw-tgt"><button class="btn" type="button" data-t="c">일정 카드</button><button class="btn" type="button" data-t="s">위 상태 칸</button></span></div>
       <div class="fw-stage sunk"><img class="fw-img" alt="" draggable="false"><div class="fw-frame" title="끌어서 옮기기"><span></span></div></div>
       <p class="fw-note">원본 그림에서 파란 틀(대문에 보일 곳)을 끌어서 옮기고, 밀대로 크기를 바꿔요.<br>틀이 그림보다 크면 그림 밖으로 나갈 수 있고, 틀 끝이 그림 끝에 걸려요.</p>
       <div class="fw-pvs">
@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214084405');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214084507');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6943,9 +6943,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     IM.style.left = Math.round(sw / 2 + (0.5 - (U0 + U1) / 2) * Wd) + 'px'; IM.style.top = Math.round(sh / 2 + (0.5 - (V0 + V1) / 2) * Hd) + 'px'; fd0(); };
   const defPaint = (I, box) => { const w = joW(), L = w && w.__sovImg && w.__sovImg(fv), p = String((L && L.pos) || 'center'), x = /px$/.test(p) ? parseFloat(p) * box.clientWidth / 334 + 'px' : p;
     I.style.cssText = `background-image:url("${srcOf(fv)}");background-size:auto 100%;background-repeat:no-repeat;background-position:${x} center;inset:0;transform:none`; };
-  const fitDraw = () => { paint(PI, ff || D0, PV); paint(SI, sOf(ff), SV); const sep = !!(ff && ff.sep); if (!sep) tgt = 'c';
-    FW.querySelector(`input[name=fwm][value=${sep ? 'sep' : 'same'}]`).checked = true; TG.hidden = !sep; TG.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tgt));
-    FR.querySelector('span').textContent = !sep ? '대문에 보일 곳 (두 칸 똑같이)' : tgt === 's' ? '위 상태 칸에 보일 곳' : '아래 일정 카드에 보일 곳';
+  const fitDraw = () => { paint(PI, ff || D0, PV); paint(SI, sOf(ff), SV); const sep = !!(ff && ff.sep);
+    FW.querySelector(`input[name=fwm][value=${sep ? 'sep' : 'same'}]`).checked = true; TG.hidden = false; TG.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tgt));
+    FR.querySelector('span').textContent = tgt === 's' ? '위 상태 칸에 보일 곳' : '아래 일정 카드에 보일 곳';
     const p = part(); FZ.step = 1; FZ.min = Math.round(zMin(tgt) * 100); FZ.value = Math.round(p.z * 100); FW.querySelector('output').textContent = FZ.value + '%'; FZ.style.setProperty('--p', (FZ.value - FZ.min) / (FZ.max - FZ.min));
     const L = !FIT[fv] && lastFit(fv); FW.querySelector('.fw-last').textContent = L ? `${L.d.slice(5).replace('-', '.')}에 맞춘 모양을 그대로 쓰고 있어요` : '';
     FT.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === fv)); frameDraw(); axState(); };
@@ -6955,7 +6955,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     setP({ tx: tgt === 's' ? 20 : 0, ty: 0, z }, 1); });   /* 맞춘 뒤엔 가운데 정렬 (위 상태 칸은 보이는 부분의 가운데 = tx 20) */
   /* 지금 고르는 쪽(틀)만 바꿈. 똑같이 맞추기면 상태 칸은 따라옴 */
   const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z, zMin(tgt)) }, brOf(tgt), tgt);   /* 가로만·세로만 잠금 · 그림 안에서만 */
-    if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { const o_ = ff; ff = { ...(ff || {}), ...n }; if (!ff.sep) { ff.s = derive(ff); ff.fol = 1; } }
+    if (tgt === 's') ff = { ...(ff || { ...D0 }), sep: true, s: n }; else { const o_ = ff; ff = { ...(ff || {}), ...n }; if (!ff.sep) { ff.s = derive(ff); ff.fol = 1; } }
     if (NAT) ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; FIT[fv] = ff; fitDraw(); };
   const fitPick = (v) => { fv = v; const f = fitOf(v); ff = f ? JSON.parse(JSON.stringify(f)) : null; NAT = null;
     IM.onload = () => { NAT = { w: IM.naturalWidth, h: IM.naturalHeight }; fwGar(); if (ff) { ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; ff = { ...ff, ...fitIn({ tx: ff.tx || 0, ty: ff.ty || 0, z: zc(ff.z || 1, zMin('c')) }, brOf('c'), 'c') };   /* 예전에 밖으로 나가게 저장한 모양도 안으로 (#3) */
