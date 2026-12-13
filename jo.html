@@ -3494,7 +3494,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
       marq(e);
     } };
   /* 바뀐 글은 그려지기 전에 바로 흐름 틀(페더)을 씌움 — 300ms 늦게 하면 페더 없이 잠깐 보였다가 생김 (사용자 2026-12-09) */
-  window.__scanAll = scanAll;
+  window.__scanAll = scanAll; window.__marq = marq;   /* 대문 밖(body)에 뜨는 달력 정보 창도 흐르게 */
   const scanSoon = () => { if (!scanT) { scanT = 1; queueMicrotask(scanAll); } };
   const quiet = (r) => { const el = r.target.nodeType === 1 ? r.target : r.target.parentElement; return !!(el && el.closest && el.closest('.mjrs, #snow, .earth, canvas')); };   /* 쭈랭이 앞뒤 순서·눈·지구가 바뀔 때마다 글자 전체를 다시 재던 것(매 화면 수백 번) → 글자 쪽이 바뀔 때만 (사용자 2026-12-12 끊김) */
   if (gateEl) { new MutationObserver((rs) => { if (rs.some((r) => !quiet(r))) scanSoon(); }).observe(gateEl, { childList: true, subtree: true, characterData: true }); scanSoon(); }
@@ -3667,6 +3667,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
       w.__t = setInterval(() => { if (card.classList.contains('hv')) return; sl[n].classList.remove('on'); dt[n].classList.remove('on'); n = (n + 1) % sl.length; sl[n].classList.add('on'); dt[n].classList.add('on'); }, 3000); }   /* 그림 여러 장 = 상태 카드처럼 번갈아, 아래 점 */ card.classList.toggle('has-img', !!img); card.classList.remove('hv');
     const vb = card.querySelector('.td-a .btn'); if (vb && card.querySelector('.gimg .th')) { vb.addEventListener('mouseenter', () => card.classList.add('hv')); vb.addEventListener('mouseleave', () => card.classList.remove('hv')); }
     const bg = card.querySelector('.td-big'); if (bg && bg.querySelector('.l')) { bg.classList.add('inl'); if (bg.scrollWidth > bg.clientWidth + 1) bg.classList.remove('inl'); }
+    /* 두 줄을 넘는 제목 = 일정 탭 카드처럼 한 줄 + 끝 흐림, 마우스 올리면 흐름 ('…' 대신, 사용자 2026-12-14) */
+    else if (bg) requestAnimationFrame(() => { if (!bg.isConnected) return; bg.style.webkitLineClamp = 'unset'; bg.style.display = 'block'; const n = Math.round(bg.scrollHeight / parseFloat(getComputedStyle(bg).lineHeight)); bg.style.webkitLineClamp = ''; bg.style.display = ''; if (n > 2) { bg.classList.add('one'); bg.__mqk = null; window.__marq && window.__marq(bg); } });
     const r = cal.getBoundingClientRect(), pr = page.getBoundingClientRect(); w.style.top = Math.round(r.top + scrollY + 24) + 'px'; w.style.left = Math.round(pr.left + scrollX + pr.width / 2) + 'px'; dim.classList.add('open');
     w.dataset.d = d; if (!w.classList.contains('open')) { w.classList.add('open'); const cell = document.querySelector('#cal [data-d="' + d + '"]'); if (cell && !matchMedia('(prefers-reduced-motion: reduce)').matches) { w.style.visibility = 'hidden'; const to = w.querySelector('.cp-tb').getBoundingClientRect(); { const r = cell.getBoundingClientRect(); window.__cpFly(w, { left: r.left, top: r.top, width: r.width, height: to.height }, to, () => { w.style.visibility = ''; }); } } }   /* 열기 = 바탕화면 창처럼 날짜 칸에서 제목줄이 9칸 뚝뚝 커지며 날아옴 (v4 fly와 같은 9칸 x 26ms) */
   };
