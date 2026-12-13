@@ -3381,7 +3381,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     .replace(/\s+/g, ' ').trim();
   const gSplit = (title) => String(title || '').replace(/\((?:[^()]|\([^()]*\))*\)/g, ' ').split(/\s*(?:\/|\+|&|\bor\b)\s*/i).map(gClean).filter(Boolean);
   let SART = (() => { try { return JSON.parse(localStorage.getItem('hagu-sart') || '{}') || {}; } catch (_) { return {}; } })();   /* 지난번에 받은 것으로 바로 (새로고침 때 기본 그림·하트로 기다리지 않게) */
-  fetch('https://raw.githubusercontent.com/hagufan/gate/data/scheduleArt.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { SART = (j && j.titles) || {}; try { localStorage.setItem('hagu-sart', JSON.stringify(SART)); } catch (_) {} sig = ''; apply(); window.__tdayDraw && window.__tdayDraw(); }).catch(() => {});
+  window.__artA = (j, f) => { if (!f && j && j.updatedAt && j.updatedAt < (localStorage.getItem('hagu-sart-at') || '')) return; SART = (j && j.titles) || {}; try { localStorage.setItem('hagu-sart', JSON.stringify(SART)); } catch (_) {} sig = ''; apply(); window.__tdayDraw && window.__tdayDraw(); };   /* 새로고침 바로 반영 (사용자 2026-12-14): 관리자 창이 받은 새 데이터를 바로 넣고, 캐시된 옛 데이터(5분)는 날짜로 거름 */
+  fetch('https://raw.githubusercontent.com/hagufan/gate/data/scheduleArt.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => window.__artA(j)).catch(() => {});
   window.__gMatch = (title) => { const out = [];
     for (const it of gSplit(title)) { const k = gNorm(it); if (!k) continue;
       const L = LIB.find((g) => g.keys.some((x) => gNorm(x) === k)), s = SART[k];
@@ -3945,7 +3946,7 @@ window.__fz = (L) => { const f = L && L.fit; if (!f) return ''; const c = (v, lo
   return `;background-position:center !important;transform:translate(${tx}%, ${ty}%) scale(${z});transform-origin:center`; };
 /* 스팀 주소로 고른 그림 'steam:<appid>' = 데이터의 apps[appid] 헤더 그림 (사용자 2026-12-14, 용량 0) — 10분~1시간 뒤 스크립트가 채움 */
 window.__SAPPS = (() => { try { return JSON.parse(localStorage.getItem('hagu-sapps') || '{}') || {}; } catch (_) { return {}; } })();
-fetch('https://raw.githubusercontent.com/hagufan/gate/data/scheduleArt.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { window.__SAPPS = (j && j.apps) || {}; try { localStorage.setItem('hagu-sapps', JSON.stringify(window.__SAPPS)); } catch (_) {} window.__gateRender && window.__gateRender(); }).catch(() => {});
+window.__artB = (j, f) => { if (!f && j && j.updatedAt && j.updatedAt < (localStorage.getItem('hagu-sart-at') || '')) return; window.__SAPPS = (j && j.apps) || {}; try { localStorage.setItem('hagu-sapps', JSON.stringify(window.__SAPPS)); } catch (_) {} window.__gateRender && window.__gateRender(); }; window.__artLoad = (j) => { try { localStorage.setItem('hagu-sart-at', (j && j.updatedAt) || ''); } catch (_) {} window.__artA && window.__artA(j, 1); window.__artB(j, 1); }; fetch('https://raw.githubusercontent.com/hagufan/gate/data/scheduleArt.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => window.__artB(j)).catch(() => {});
 window.__sovImg = (v) => { v = String(v || ''); if (v.startsWith('steam:')) { const a = (window.__SAPPS || {})[v.slice(6)]; return a && a.art ? { src: a.art, pos: 'center', name: a.name } : null; } if (v.startsWith('lib:')) { const id = v.slice(4); return (window.__GLIB || []).find((G) => G.id === id) || (window.__GDEF || {})[id] || null; } return /^https?:|^data:image/.test(v) ? { src: v, pos: 'center' } : null; };
 window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.keys(O).filter((k) => O[k]); if (!ks.length) return g0;
   const g = JSON.parse(JSON.stringify(g0)); g.dayPlan = g.dayPlan || {}; const S = g.schedule || {}; const scs = [S.current, S.upcoming, S.latest].filter(Boolean); const DW = '일월화수목금토';
