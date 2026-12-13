@@ -2748,7 +2748,7 @@ function renderWeek(g, now, dir) {
   lis.forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.classList.contains('today'))));
   let nav = document.querySelector('.wknav');
   if (!nav && $('week-range')) { nav = document.createElement('span'); nav.className = 'wknav';
-    nav.innerHTML = '<button type="button" data-w="-1" title="지난주">‹</button><button type="button" data-w="1" title="다음 주">›</button><button type="button" data-w="wk">이번 주</button><button type="button" data-w="td">오늘</button>';
+    nav.innerHTML = '<button type="button" data-w="-1" title="지난주">‹</button><button type="button" data-w="1" title="다음 주">›</button><button type="button" data-w="td">오늘</button>';
     $('week-range').after(nav);
     nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const w = b.dataset.w, old = WK;
       if (w === 'wk') WK = 0; else if (w === 'td') { WK = 0; WSEL = null; } else WK += +w;
@@ -2759,7 +2759,7 @@ function renderWeek(g, now, dir) {
       WSEL = li.dataset.date === window.__wkToday ? null : li.dataset.date;
       [...wk.children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; window.__tdayDraw && window.__tdayDraw(); }); }
   if (nav) { const [lo2, hi2] = wRange(g); nav.querySelector('[data-w="-1"]').disabled = WK <= lo2; nav.querySelector('[data-w="1"]').disabled = WK >= hi2;
-    nav.querySelector('[data-w="wk"]').disabled = WK === 0; nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; }
+    /* '이번 주' 단추는 뺌 — '오늘'이 이번 주로 돌아가며 오늘을 고르는 것까지 다 함 (사용자 2026-12-13 '이번 주랑 오늘 버튼이 똑같아서 의미 없음') */ nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; }
   window.__wkSel = () => WSEL;
   if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) wk.animate([{ opacity: 0, transform: `translateX(${dir * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
