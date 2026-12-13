@@ -2695,7 +2695,8 @@ function renderToday(g, now) {
   const tn = (g.notices || []).find((n) => kDate(n.at) === today);
   set($('tnote'), tn ? `<a class="tnote" href="${art(tn.id)}" target="_top" title="${esc(tn.title)}"><b>오늘의 공지</b><span>${esc(tn.title)}</span>${I.go.replace('<svg ', '<svg width="12" height="12" ')}</a>` : '');
   // 하구의 한마디: 일정표 글에 적힌 말
-  const s = g.schedule?.current || g.schedule?.latest; const notes = (s?.notes || []).join(' ');
+  const s = g.schedule?.current || g.schedule?.latest; const notes = ((b) => { const T = (window.MY_SCHED || {})[s && s.articleId]; if (!T || !b.length) return b.join(' '); const n = (x) => String(x).replace(/\s+/g, ''); const i = T.findIndex((l) => n(l) === n(b[0])); return i >= 0 && T.length - i >= b.length ? T.slice(i, i + 12).join(' ') : b.join(' '); })(s?.notes || []);
+  if (!window.__mySchedReq) { window.__mySchedReq = 1; fetch('https://raw.githubusercontent.com/hagufan/gate/data/hagu.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (d && d.schedText) { window.MY_SCHED = d.schedText; renderToday(g, now); } }).catch(() => {}); }
   $('memo').hidden = !!g.empty;
   set($('memo'), `<div class="av">${g.channel?.image ? img(g.channel.image, '조하구') : ''}</div><div><h3>하구의 한마디</h3><p>${notes ? esc(notes) : '일정표에 적힌 한마디가 여기에 나와요.'}</p></div>`);
   // 다가오는 방송: 방송 중(또는 방금 꺼짐)이면 그 방송을 시작한 날 기준. 자정을 넘겨도 다음 날 방송이 목록에서 안 빠지게 (지금 대문과 같다)

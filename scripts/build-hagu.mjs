@@ -1,6 +1,8 @@
 // 하구 글 수집기 (GitHub Actions에서 10분마다 실행, Node 20, 설치할 것 없음)
 // B(johagu-gate)의 api/_core.js 와 같은 네이버 카페 공개 목록 API를 쓴다. 로그인·비밀번호 없음.
-// 결과: data/hagu.json  →  { updatedAt, hagu: [ {id,title,menu,at,comments,img}, ... ] }
+// 결과: data/hagu.json  →  { updatedAt, hagu: [ {id,title,menu,at,comments,img}, ... ], schedText: { "<글 번호>": [본문 줄, ...] } }
+// schedText: 최근 주간 일정표 글 2개의 본문 줄 전체. B 서버는 한마디(notes)를 목록 요약(약 460자에서 잘림)에서 6줄까지만 가져와서
+//   끝인사 줄이 빠진다 (2026-12-14 '항상 봐주셔서 감사해용~'). 대문은 B의 첫 한마디 줄을 이 본문에서 찾아 그 뒤를 다 쓴다.
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 
 const CAFE_ID = 31662361;                                   // cafe.naver.com/johagu
@@ -50,10 +52,25 @@ for (const [, menu] of MENUS) {
 }
 if (hagu.length < 3) throw new Error(`하구 글이 너무 적음 (${hagu.length}) — API가 바뀌었을 수 있음. 이전 파일을 그대로 둠`);
 
+// 주간 일정표 글 본문 (한마디 전체를 위해). 못 읽으면 그 글은 빼고 넘어감
+const htmlLines = (h) => String(h || '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
+  .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|span)>/gi, '\n').replace(/<[^>]+>/g, '')
+  .replace(/&nbsp;|\u200b/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const schedText = {};
+for (const a of lists[MENUS.findIndex(([id]) => id === 16)].filter((x) => x.writerInfo?.memberKey === OWNER_KEY && /일정표|시간표/.test(x.subject || '')).slice(0, 2)) {
+  try {
+    const r = await fetch(`https://apis.naver.com/cafe-web/cafe-articleapi/v2.1/cafes/${CAFE_ID}/articles/${a.articleId}?useCafeId=true`, { headers: HEADERS });
+    if (!r.ok) continue;
+    const L = htmlLines((await r.json())?.result?.article?.contentHtml);
+    if (L.length) schedText[a.articleId] = L.slice(0, 80).map((x) => x.slice(0, 300));
+  } catch {}
+}
+
 // 글 목록이 그대로면 파일을 안 바꾼다 (쓸데없는 커밋 방지)
 mkdirSync(OUT_DIR, { recursive: true });
 if (existsSync(OUT)) {
-  try { if (JSON.stringify(JSON.parse(readFileSync(OUT, 'utf8')).hagu) === JSON.stringify(hagu)) { console.log('변경 없음'); process.exit(0); } } catch {}
+  try { const p = JSON.parse(readFileSync(OUT, 'utf8')); if (JSON.stringify(p.hagu) === JSON.stringify(hagu) && JSON.stringify(p.schedText || {}) === JSON.stringify(schedText)) { console.log('변경 없음'); process.exit(0); } } catch {}
 }
-writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), count: hagu.length, hagu }, null, 1) + '\n');
+writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), count: hagu.length, hagu, schedText }, null, 1) + '\n');
 console.log(`hagu ${hagu.length}개 저장 (공지 ${hagu.filter((x) => x.menu === '공지사항').length} / 일정표 ${hagu.filter((x) => x.menu === '방송 일정표').length} / 일기장 ${hagu.filter((x) => x.menu === '일기장').length})`);
