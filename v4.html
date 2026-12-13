@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214052418');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214052708');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6910,9 +6910,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const GS = { c: 0, s: 0.4 };
   const derive0 = (c) => { if (!NAT) return (c && c.s) || null; const g = geo(c, brOf('c')), us = g.u0 + (g.u1 - g.u0) * GS.c, vh = g.v1 - g.v0, vc = (g.v0 + g.v1) / 2;
     const ir = NAT.w / NAT.h, br = brOf('s'), W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir;
-    const z = zc(H / (ih * vh)), sw = W / (z * iw), u0 = us - sw * GS.s;
-    return fitIn({ tx: r1((W / 2 - z * iw / 2 - (-u0 * z * iw)) / W * -100), ty: r1(z * ih * (0.5 - vc) / H * 100), z }, br); };
-  const derive = (c) => { const d = derive0(c); if (!d || !NAT) return d; const z0 = derive0(D0), off = defS().tx - ((z0 && z0.tx) || 0); return off ? fitIn({ ...d, tx: d.tx + off }, brOf('s'), true) : d; };
+    const z = zc(H / (ih * vh), zMin('s')), sw = W / (z * iw), u0 = us - sw * GS.s;
+    return fitIn({ tx: r1((W / 2 - z * iw / 2 - (-u0 * z * iw)) / W * -100), ty: r1(z * ih * (0.5 - vc) / H * 100), z }, br, 's'); };
+  const derive = (c) => { const d = derive0(c); if (!d || !NAT) return d; const z0 = derive0(D0), off = defS().tx - ((z0 && z0.tx) || 0); return off ? fitIn({ ...d, tx: d.tx + off }, brOf('s'), 's') : d; };
   const defS = () => { const w = joW(), L = w && w.__sovImg && w.__sovImg(fv), p = String((L && L.pos) || ''); return { tx: /px$/.test(p) ? r1(parseFloat(p) / 334 * 100) : 0, ty: 0, z: 1 }; };
   const sOf = (f) => (f ? (f.sep ? f.s : f.fol && f.s ? f.s : derive(f)) : defS()) || D0;
   const ctrOf = (f, br) => { const g = geo(f, br); return [(g.u0 + g.u1) / 2, (g.v0 + g.v1) / 2]; };
@@ -6944,7 +6944,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fitDraw = () => { paint(PI, ff || D0, PV); paint(SI, sOf(ff), SV); const sep = !!(ff && ff.sep); if (!sep) tgt = 'c';
     FW.querySelector(`input[name=fwm][value=${sep ? 'sep' : 'same'}]`).checked = true; TG.hidden = !sep; TG.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tgt));
     FR.querySelector('span').textContent = !sep ? '대문에 보일 곳 (두 칸 똑같이)' : tgt === 's' ? '위 상태 칸에 보일 곳' : '아래 일정 카드에 보일 곳';
-    const p = part(); FZ.min = Math.round(zMin(tgt) * 100); FZ.value = Math.round(p.z * 100); FW.querySelector('output').textContent = FZ.value + '%'; FZ.style.setProperty('--p', (FZ.value - FZ.min) / (FZ.max - FZ.min));
+    const p = part(); FZ.step = 1; FZ.min = Math.round(zMin(tgt) * 100); FZ.value = Math.round(p.z * 100); FW.querySelector('output').textContent = FZ.value + '%'; FZ.style.setProperty('--p', (FZ.value - FZ.min) / (FZ.max - FZ.min));
     const L = !FIT[fv] && lastFit(fv); FW.querySelector('.fw-last').textContent = L ? `${L.d.slice(5).replace('-', '.')}에 맞춘 모양을 그대로 쓰고 있어요` : '';
     FT.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === fv)); frameDraw(); axState(); };
   const axZ = (a) => { if (!NAT) return 0; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)); const fw = (tgt === 's' ? 0.6 : 1) * g.W / g.iw, fh = g.H / g.ih; return a === 'd' ? Math.max(fw, fh) : a === 'w' ? fw : fh; };
@@ -6953,7 +6953,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     setP({ tx: tgt === 's' ? 20 : 0, ty: 0, z }, 1); });   /* 맞춘 뒤엔 가운데 정렬 (위 상태 칸은 보이는 부분의 가운데 = tx 20) */
   /* 지금 고르는 쪽(틀)만 바꿈. 똑같이 맞추기면 상태 칸은 따라옴 */
   const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z, zMin(tgt)) }, brOf(tgt), tgt);   /* 가로만·세로만 잠금 · 그림 안에서만 */
-    if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { const o_ = ff; ff = { ...(ff || {}), ...n }; if (!ff.sep) { ff.s = NAT ? follow(sOf(o_), o_ || D0, n) : derive(ff); ff.fol = 1; } }
+    if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { const o_ = ff; ff = { ...(ff || {}), ...n }; if (!ff.sep) { ff.s = derive(ff); ff.fol = 1; } }
     if (NAT) ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; FIT[fv] = ff; fitDraw(); };
   const fitPick = (v) => { fv = v; const f = fitOf(v); ff = f ? JSON.parse(JSON.stringify(f)) : null; NAT = null;
     IM.onload = () => { NAT = { w: IM.naturalWidth, h: IM.naturalHeight }; if (ff) { ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; ff = { ...ff, ...fitIn({ tx: ff.tx || 0, ty: ff.ty || 0, z: zc(ff.z || 1, zMin('c')) }, brOf('c'), 'c') };   /* 예전에 밖으로 나가게 저장한 모양도 안으로 (#3) */
