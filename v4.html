@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214043102');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214043419');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6448,7 +6448,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const picks = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
     return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), (((O) => O.filter((k) => k in def).concat(Object.keys(def).filter((k) => !O.includes(k))))(['talk', 'default', 'rest', 'noschedh', 'heart', 'restz', 'nosched', 'err404'])).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k), gs: k === 'default' || k === 'heart', del: 'def' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)),
       [{ v: 'file', t: '내 컴퓨터에서 추가' }],
-      upAll().map((u, i) => ({ v: 'up:' + u.id, t: SNAME[u.id] || '추가 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => ({ v: u, t: '주소 그림 ' + (i + 1), src: u, del: 'url' })),
+      upAll().map((u, i) => ({ v: 'up:' + u.id, t: SNAME[u.id] || '추가 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => { const st = /^steam:/.test(u), L = st && joW() && joW().__sovImg ? joW().__sovImg(u) : null; return { v: u, t: st ? (L && L.name ? L.name : '스팀 ' + u.slice(6) + ' (받는 중)') : '주소 그림 ' + (i + 1), src: st ? ((L && L.src) || '') : u, del: 'url' }; }),
       upMore ? [{ v: 'more', t: '더 보기' }] : []); };   /* 올린 그림 = 최근 것 먼저, 처음엔 8장만 받고 [더 보기] (#17). 주소 넣기는 뺌, 예전 주소 그림은 그 날에만 보임 (#15) */
   /* 내 컴퓨터 그림 (사용자 2026-12-09): 가로 960px 이하 webp로 줄여 simg/<id> 에 저장 (무료 요금제라 Storage 대신 DB). 올린 그림은 모든 날에서 다시 고를 수 있고 ✕로 지움 */
   let SNAME = {}, snsub = null, UPS = [], UPX = {}, UPN = 8, upMore = false, usub = null, HIDE = {}, hsub = null;
@@ -6470,7 +6470,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (SW.style.display === 'none' || SW.style.visibility === 'hidden' || SW.dataset.min || !SW.classList.contains('act')) return;
     const t = e.target && e.target.closest ? e.target : null, ed = t && t.closest('input, textarea, select, [contenteditable=""], [contenteditable=true]');
     if (ed && !SW.contains(ed)) return; if (t && t !== document.body && t !== document.documentElement && !SW.contains(t)) return;
-    const fs = imgFiles(e.clipboardData); if (!fs.length) { const u_ = ((e.clipboardData && e.clipboardData.getData('text')) || '').trim(); if (!ed && /^https?:\/\/\S+$/.test(u_)) { e.preventDefault(); smsg('주소의 그림을 받는 중…', true);
+    const fs = imgFiles(e.clipboardData); if (!fs.length) { const u_ = ((e.clipboardData && e.clipboardData.getData('text')) || '').trim(); { const sm_ = /store\.steampowered\.com\/app\/(\d+)/.exec(u_); if (sm_ && (!ed || ed.closest('.sw-find'))) { e.preventDefault(); const v_ = 'steam:' + sm_[1]; if (!URLS.includes(v_)) URLS.push(v_); SEL = SEL.filter(Boolean); if (!SEL.includes(v_)) { if (SEL.length < MAX) SEL.push(v_); else { smsg(`그림은 ${MAX}장까지예요.`); return; } } drawGrid(); mark(); const L_ = joW() && joW().__sovImg && joW().__sovImg(v_); smsg(L_ ? '스팀 그림 ' + (L_.name || '') + '을(를) 골랐어요. 저장을 눌러 주세요.' : '스팀 게임 ' + sm_[1] + '번을 골랐어요. 저장하면 10분~1시간 안에 헤더 그림이 붙고, 이 제목도 기억해요. (용량 안 씀)', true); return; } } if (!ed && /^https?:\/\/\S+$/.test(u_)) { e.preventDefault(); smsg('주소의 그림을 받는 중…', true);
       fetch(u_).then((r) => r.blob().then((b) => { if (!r.ok || !/^image\//.test(b.type)) throw 0; addFiles([new File([b], 'url', { type: b.type })]); })).catch(() => smsg('이 주소의 그림은 가져올 수 없어요.\n그림을 \'이미지 복사\'한 뒤 Ctrl+V 해 주세요.')); return; }
       if (!ed) smsg('붙인 것에 그림이 없어요.\n그림을 \'이미지 복사\'한 뒤 Ctrl+V 해 주세요.'); return; }
     e.preventDefault(); addFiles(fs); });
@@ -6877,7 +6877,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const form = () => { const d = days().find((x) => x.date === cur) || { date: cur, title: '', off: false, tags: [] }, o = SOV[cur] || {};
     SW.querySelector('.sw-day').textContent = cur ? lab(cur) + (SOV[cur] ? ' · 고친 날' : '') : '';
     SF.off.checked = o.off != null ? !!o.off : !!d.off; SF.title.value = o.title || (d.off ? '' : d.title || ''); SF.time.value = o.off ? '' : o.time || d.time || ''; SF.tags.value = (o.tags || d.tags || []).join(', ');
-    SEL = (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []).slice(0, MAX); URLS = SEL.filter((x) => /^https?:/.test(x)); upNeed();
+    SEL = (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []).slice(0, MAX); URLS = SEL.filter((x) => /^https?:|^steam:/.test(x)); upNeed();
     FIT = {}; SEL.forEach((v, k) => { const f = (o.fits || [])[k]; if (f && typeof f === 'object') FIT[v] = f; });
     drawGrid(); lock(); SW.querySelector('.sw-msg').textContent = ''; };
   SW.querySelector('.sw-list').addEventListener('click', (e) => { const el = e.target.closest('[data-d]'); if (!el) return; cur = el.dataset.d; fill(); });

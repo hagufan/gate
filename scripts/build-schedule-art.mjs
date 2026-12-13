@@ -8,7 +8,9 @@
 //  3) 스팀 상점 검색(한국어 → 영어). 결과 이름이 검색어 중 하나와 '정확히' 같을 때만(®·™·기호·띄어쓰기·대소문자 무시) 받아들인다.
 //  4) 그림 = 한국어 상점의 header_image(상점 맨 위 대표 그림, 게임 이름 들어간 것) → 없으면 스크린샷 첫 장 → background_raw (사용자 2026-12-14 '저 헤더 사진').
 //     예전 규칙(스크린샷 먼저)으로 찾아 둔 것도 한 번씩 다시 받아 바꿈 (v:2 표시).
-// 결과: scheduleArt.json → { updatedAt, titles: { "<정리한 이름>": {name, appid, art} }, misses: { "<정리한 이름>": "마지막으로 찾아본 날" } }
+// + 관리자가 그날 그림으로 스팀 상점 주소를 붙이면 'steam:<appid>' 로 저장됨 → 그 게임의 헤더 그림을 apps[appid]에 받아 두고(대문은 주소만 씀, 용량 0),
+//   그날 제목(예: '퓨키 가디스 샷 트릭')을 그 게임으로 기억해 titles에도 넣음 → 다음부터 그 한글 제목은 자동으로 붙음 (사용자 2026-12-14)
+// 결과: scheduleArt.json → { updatedAt, apps: { "<appid>": {name, art} }, titles: { "<정리한 이름>": {name, appid, art} }, misses: { "<정리한 이름>": "마지막으로 찾아본 날" } }
 //   대문에서 찾는 법: 일정 글자를 같은 방식으로 나누고 정리한 뒤(아래 cleanItem, keyOf) titles[key]를 본다.
 //   못 찾은 이름은 일주일에 한 번만 다시 찾아본다.
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -87,14 +89,18 @@ async function main() {
   const g = await (await fetch(GATE, { headers: UA })).json();
   const titles = new Set(Object.values(g.dayPlan || {}));
   for (const w of [g.schedule?.current, g.schedule?.upcoming, g.schedule?.latest]) for (const d of w?.days || []) if (!d.off && d.title) titles.add(d.title);
+  const links = [];   /* [제목, appid] — 관리자가 스팀 주소를 붙인 날 */
   for (const path of ['sched', 'test/sched']) {   /* 관리자가 고친 제목 (휴방 표시는 뺌) */
-    try { const v = await (await fetch(`${FB}/${path}.json`, { headers: UA })).json(); for (const o of Object.values(v || {})) if (o && !o.off && o.title) titles.add(String(o.title)); }
+    try { const v = await (await fetch(`${FB}/${path}.json`, { headers: UA })).json();
+      for (const o of Object.values(v || {})) { if (!o || o.off) continue; if (o.title) titles.add(String(o.title));
+        const ids = (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []).map((x) => /^steam:(\d+)$/.exec(String(x))).filter(Boolean).map((m) => m[1]);
+        for (const id of ids) links.push([String(o.title || ''), id]); } }
     catch (e) { console.error('관리자 제목 못 받음', path, e.message); } }
   if (!titles.size) throw new Error('일정 제목 0개 — B 데이터를 못 받음. 이전 파일을 그대로 둠');
 
   let prev = { titles: {}, misses: {} };
   if (existsSync(OUT)) { try { prev = { titles: {}, misses: {}, ...JSON.parse(readFileSync(OUT, 'utf8')) }; } catch {} }
-  const out = { titles: { ...prev.titles }, misses: { ...prev.misses } };
+  const out = { apps: { ...(prev.apps || {}) }, titles: { ...prev.titles }, misses: { ...prev.misses } };
   const now = Date.now();
   const items = new Map();
   for (const t of titles) for (const it of splitItems(t)) if (keyOf(it).length >= 2) items.set(keyOf(it), it);
@@ -110,7 +116,13 @@ async function main() {
     } catch (e) { console.error('찾기 실패', item, e.message); }
   }
   mkdirSync(OUT_DIR, { recursive: true });
-  if (JSON.stringify({ titles: prev.titles, misses: prev.misses }) === JSON.stringify(out)) { console.log('변경 없음'); return; }
+  /* 스팀 주소로 고른 게임: 헤더 그림 받기 + 그날 제목을 그 게임으로 기억 */
+  for (const [title, id] of links) {
+    if (!out.apps[id]) { try { const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana`, { headers: UA })).json())?.[id]?.data;
+      const art = (d?.header_image || d?.screenshots?.[0]?.path_full || '').split('?')[0]; if (d && art) out.apps[id] = { name: d.name, art }; } catch (e) { console.error('스팀 주소 그림 실패', id, e.message); } }
+    const a = out.apps[id]; if (!a) continue;
+    for (const it of splitItems(title)) { const key = keyOf(it); if (key.length < 2) continue; if (!out.titles[key] || out.titles[key].appid !== Number(id)) out.titles[key] = { name: a.name, appid: Number(id), art: a.art, v: ART_V, by: 'link' }; delete out.misses[key]; } }
+  if (JSON.stringify({ apps: prev.apps || {}, titles: prev.titles, misses: prev.misses }) === JSON.stringify(out)) { console.log('변경 없음'); return; }
   writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), ...out }, null, 1) + '\n');
   console.log(`scheduleArt: 찾음 ${Object.keys(out.titles).length}개, 못 찾음 ${Object.keys(out.misses).length}개`);
 }
