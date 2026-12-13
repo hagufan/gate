@@ -1263,12 +1263,12 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
       <div class="fw-tabs" role="tablist" aria-label="고른 그림"></div>
       <div class="fw-mode"><label><input type="radio" name="fwm" value="same" checked> 똑같이 맞추기</label><label><input type="radio" name="fwm" value="sep"> 따로 정하기</label><span class="fw-tgt"><button class="btn" type="button" data-t="c">일정 카드</button><button class="btn" type="button" data-t="s">위 상태 칸</button></span></div>
       <div class="fw-stage sunk"><img class="fw-img" alt="" draggable="false"><div class="fw-frame" title="끌어서 옮기기"><span></span></div></div>
-      <p class="fw-note">원본 그림에서 파란 틀(대문에 보일 곳)을 끌어서 옮기고, 밀대로 크기를 바꿔요 · 틀은 그림 안에서만 움직여요</p>
+      <p class="fw-note">원본 그림에서 파란 틀(대문에 보일 곳)을 끌어서 옮기고, 밀대로 크기를 바꿔요 · 틀이 그림보다 크면 그림 밖으로 나가도 되고, 틀 끝이 그림 끝에 걸려요</p>
       <div class="fw-pvs">
         <div><p class="fw-cap">아래 일정 카드</p><div class="fw-card sunk"><div class="fw-txt"><b></b><i></i><i></i></div><div class="fw-pv"><i></i></div></div></div>
         <div><p class="fw-cap">위 상태 칸</p><div class="fw-scard sunk"><div class="fw-stxt"><b></b><i></i></div><div class="fw-spv"><i></i></div></div></div>
       </div>
-      <div class="fw-lk"><span>움직임:</span><label><input type="checkbox" value="x"> 가로로만</label><label><input type="checkbox" value="y"> 세로로만</label><span class="fw-ax"><button class="btn" type="button" data-ax="w">가로 맞춤</button><button class="btn" type="button" data-ax="h">세로 맞춤</button></span></div>
+      <div class="fw-lk"><span>움직임:</span><label><input type="checkbox" value="x"> 가로로만</label><label><input type="checkbox" value="y"> 세로로만</label><span class="fw-ax"><label><input type="radio" name="fwax" value="d" data-ax="d"> 기본</label><label><input type="radio" name="fwax" value="w" data-ax="w"> 가로 맞춤</label><label><input type="radio" name="fwax" value="h" data-ax="h"> 세로 맞춤</label></span></div>
       <label class="fw-z"><span>크기:</span><input type="range" min="100" max="300" step="5" value="100"><output>100%</output></label>
       <p class="fw-last"></p>
       <div class="fw-b"><button class="btn" type="button" data-fc>처음 위치</button><button class="btn" type="button" data-fl>마지막 저장대로</button><button class="btn" type="button" data-fok>확인 (저장)</button><button class="btn" type="button" data-fx>취소</button></div>
@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214051133');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214051655');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6897,14 +6897,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const IM = FW.querySelector('.fw-img'), FR = FW.querySelector('.fw-frame');
   const D0 = { tx: 0, ty: 0, z: 1 }; let fv = '', ff = null, keep = null, tgt = 'c', NAT = null;
   const r1 = (v) => Math.round(Math.max(-100, Math.min(100, v)) * 10) / 10, zc = (z, m = 1) => { const v = Math.round(Math.max(m, Math.min(3, z)) * 100) / 100; return v < m ? Math.ceil(m * 100) / 100 : v; };
-  const zMin = (t) => { if (!NAT || t !== 's') return 1; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(t)); return Math.min(1, Math.max(0.6 * g.W / g.iw, g.H / g.ih)); };   /* 100% 아래면 틀이 그림보다 커져 빈 곳이 생김 (#3) */
+  const zMin = (t) => { if (!NAT) return 1; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(t)); return Math.max(0.2, Math.min(1, (t === 's' ? 0.6 : 1) * g.W / g.iw, g.H / g.ih)); };   /* 100% 아래면 틀이 그림보다 커져 빈 곳이 생김 (#3) */
   const srcOf = (v) => { const b = GR.querySelector(`[data-v="${CSS.escape(v)}"]`); const m = b && /url\(["']?(.*?)["']?\)/.exec(b.style.backgroundImage); return m ? m[1] : ''; };
   const brOf = (t) => t === 's' ? (SV.clientWidth / SV.clientHeight || 1) : (PV.clientWidth / PV.clientHeight || 16 / 9);
   const geo = (f, br) => { const ir = NAT.w / NAT.h, W = 1, H = 1 / br, iw = ir > br ? H * ir : W, ih = ir > br ? H : W / ir, x0 = W / 2 + f.tx / 100 * W - f.z * iw / 2, y0 = H / 2 + f.ty / 100 * H - f.z * ih / 2;
     return { W, H, iw, ih, u0: -x0 / (f.z * iw), u1: (W - x0) / (f.z * iw), v0: -y0 / (f.z * ih), v1: (H - y0) / (f.z * ih) }; };
   /* 틀은 그림 안에서만 (#3): 크기 z에서 움직일 수 있는 범위 = ±(z × 그림 너비 − 칸 너비) / (2 × 칸 너비) × 100. 세로도 같음 */
-  const fitIn = (f, br, sR) => { if (!NAT || !f) return f; const g = geo({ tx: 0, ty: 0, z: f.z }, br), e0 = (f.z * g.iw - g.W) / (2 * g.W) * 100, ex = Math.max(0, e0), ey = Math.max(0, (f.z * g.ih - g.H) / (2 * g.H) * 100), c = (v, e) => Math.max(-e, Math.min(e, v));
-    return { ...f, tx: sR === 's' ? Math.max(-e0, Math.min(e0 + 40, r1(f.tx))) : Math.max(-ex, Math.min(ex, r1(f.tx))), ty: c(r1(f.ty), ey) }; };
+  const fitIn = (f, br, sR) => { if (!NAT || !f) return f; const g = geo({ tx: 0, ty: 0, z: f.z }, br), e0 = (f.z * g.iw - g.W) / (2 * g.W) * 100, ex = Math.abs(e0), ey = Math.abs((f.z * g.ih - g.H) / (2 * g.H) * 100), c = (v, e) => Math.max(-e, Math.min(e, v));
+    return { ...f, tx: sR === 's' ? Math.max(Math.min(-e0, e0 + 40), Math.min(Math.max(-e0, e0 + 40), r1(f.tx))) : Math.max(-ex, Math.min(ex, r1(f.tx))), ty: c(r1(f.ty), ey) }; };
   /* 똑같이 맞추기 = 그라데이션이 시작되는 줄(일정 카드 그림칸 0%, 위 상태 칸 40%)에 원본의 같은 곳이 오고, 위아래로 보이는 범위도 같게.
      (사용자 2026-12-09 '그라데이션 시작되는 영역을 기준으로') */
   const GS = { c: 0, s: 0.4 };
@@ -6934,8 +6934,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 그림 크기·자리는 '가장 많이 줄이고 가장 밀었을 때' 틀까지 무대 안에 들어가게 미리 정해 둠 → 줄이거나 끌 때 그림·틀이 튀지 않음 (사용자 2026-12-14 '축소하니 틀이 순간이동') */
   const frameDraw = () => { const S = IM.parentElement; IM.style.maxWidth = IM.style.maxHeight = IM.style.left = IM.style.top = IM.style.width = IM.style.height = ''; if (!NAT || !S || !S.clientWidth) { fd0(); return; }
     const sw = S.clientWidth, sh = S.clientHeight, m = 24, ir = NAT.w / NAT.h, br = brOf(tgt), zm = zMin(tgt), g0 = geo({ tx: 0, ty: 0, z: zm }, br), e0 = (zm * g0.iw - g0.W) / (2 * g0.W) * 100;
-    let U0 = 0, U1 = 1, V0 = 0, V1 = 1; const txs = tgt === 's' ? [-e0, e0 + 40] : [];
-    for (const tx of txs) { const g = geo({ tx, ty: 0, z: zm }, br), w = g.u1 - g.u0; U0 = Math.min(U0, g.u0 + (tgt === 's' ? 0.4 * w : 0)); U1 = Math.max(U1, g.u1); V0 = Math.min(V0, g.v0); V1 = Math.max(V1, g.v1); }
+    let U0 = 0, U1 = 1, V0 = 0, V1 = 1; const ey0 = Math.abs((zm * g0.ih - g0.H) / (2 * g0.H) * 100), txs = tgt === 's' ? [-e0, e0 + 40] : [-e0, e0];
+    for (const tx of txs) for (const ty of [-ey0, ey0]) { const g = geo({ tx, ty, z: zm }, br), w = g.u1 - g.u0; U0 = Math.min(U0, g.u0 + (tgt === 's' ? 0.4 * w : 0)); U1 = Math.max(U1, g.u1); V0 = Math.min(V0, g.v0); V1 = Math.max(V1, g.v1); }
     const Wd = Math.floor(Math.min(0.8 * sw, 0.8 * sh * ir, (sw - 2 * m) / (U1 - U0), (sh - 2 * m) * ir / (V1 - V0))), Hd = Wd / ir;
     IM.style.maxWidth = IM.style.maxHeight = 'none'; IM.style.width = Wd + 'px'; IM.style.height = Math.round(Hd) + 'px';
     IM.style.left = Math.round(sw / 2 + (0.5 - (U0 + U1) / 2) * Wd) + 'px'; IM.style.top = Math.round(sh / 2 + (0.5 - (V0 + V1) / 2) * Hd) + 'px'; fd0(); };
@@ -6947,10 +6947,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const p = part(); FZ.min = Math.round(zMin(tgt) * 100); FZ.value = Math.round(p.z * 100); FW.querySelector('output').textContent = FZ.value + '%'; FZ.style.setProperty('--p', (FZ.value - FZ.min) / (FZ.max - FZ.min));
     const L = !FIT[fv] && lastFit(fv); FW.querySelector('.fw-last').textContent = L ? `${L.d.slice(5).replace('-', '.')}에 맞춘 모양을 그대로 쓰고 있어요` : '';
     FT.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === fv)); frameDraw(); axState(); };
-  const axZ = (a) => { if (!NAT) return 0; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)); return a === 'w' ? (tgt === 's' ? 0.6 : 1) * g.W / g.iw : g.H / g.ih; };
-  const axState = () => FW.querySelectorAll('[data-ax]').forEach((b) => { const z = axZ(b.dataset.ax); b.disabled = !z || z < zMin(tgt) - 0.005; b.title = b.disabled ? '이 칸에서는 그렇게 맞추면 빈 곳이 생겨요' : ''; b.setAttribute('aria-pressed', !b.disabled && !!z && Math.abs(part().z - zc(z, zMin(tgt))) < 0.006); });
-  FW.addEventListener('click', (e) => { const b = e.target.closest('[data-ax]'); if (!b || b.disabled || !NAT) return; const z = zc(axZ(b.dataset.ax), zMin(tgt)), g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)), p = part();
-    const wd = b.dataset.ax === 'w'; setP({ tx: z * g.iw < g.W ? 50 * (1 - z * g.iw / g.W) : wd ? 0 : p.tx, ty: wd ? p.ty : 0, z }, 1); });
+  const axZ = (a) => { if (!NAT) return 0; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)); return a === 'd' ? 1 : a === 'w' ? (tgt === 's' ? 0.6 : 1) * g.W / g.iw : g.H / g.ih; };
+  const axState = () => FW.querySelectorAll('[data-ax]').forEach((b) => { const z = axZ(b.dataset.ax); b.disabled = !z || z < zMin(tgt) - 0.005; b.checked = !b.disabled && !!z && Math.abs(part().z - zc(z, zMin(tgt))) < 0.006; });
+  FW.addEventListener('change', (e) => { const b = e.target.closest('[data-ax]'); if (!b || b.disabled || !NAT) return; const z = zc(axZ(b.dataset.ax), zMin(tgt)), g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)), p = part();
+    const wd = b.dataset.ax === 'w', dd = b.dataset.ax === 'd'; setP({ tx: z * g.iw < g.W ? 50 * (1 - z * g.iw / g.W) : wd ? 0 : p.tx, ty: wd || dd ? p.ty : 0, z }, 1); });
   /* 지금 고르는 쪽(틀)만 바꿈. 똑같이 맞추기면 상태 칸은 따라옴 */
   const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z, zMin(tgt)) }, brOf(tgt), tgt);   /* 가로만·세로만 잠금 · 그림 안에서만 */
     if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { const o_ = ff; ff = { ...(ff || {}), ...n }; if (!ff.sep) { ff.s = NAT ? follow(sOf(o_), o_ || D0, n) : derive(ff); ff.fol = 1; } }
@@ -7224,5 +7224,5 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     setTimeout(() => { B.disabled = false; }, 60000); }); })();</script><style>#schedw .sw-list div b{width:auto !important;min-width:58px;white-space:nowrap}#fitw .fw-img{outline:1px solid rgba(255,255,255,.75)}#schedw .sw-find.sw-steam button{min-width:86px !important}</style><script>(() => { const SW = document.getElementById('schedw'), R = SW && SW.querySelector('.sw-steam'); if (!R) return; const I = R.querySelector('input');
   const go = () => { const u = I.value.trim(), m = SW.querySelector('.sw-msg'); if (!/store\.steampowered\.com\/app\/\d+/.test(u)) { if (m) { m.className = 'sw-msg'; m.textContent = '스팀 상점 주소(store.steampowered.com/app/번호…)를 넣어 주세요.'; } return; }
     SW.classList.add('act'); const dt = new DataTransfer(); dt.setData('text', u); SW.querySelector('.sw-grid').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); I.value = ''; };
-  R.querySelector('button').addEventListener('click', go); I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); })();</script><style>#fitw .fw-ax{margin-left:auto;display:inline-flex;gap:4px}#fitw .fw-ax button{padding:0 10px;min-width:0}#fitw .fw-ax button[aria-pressed=true]{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff;background:#dfe3ff}</style></body>
+  R.querySelector('button').addEventListener('click', go); I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); })();</script><style>#fitw .fw-ax{margin-left:auto;display:inline-flex;gap:12px}#fitw .fw-ax label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}</style></body>
 </html>

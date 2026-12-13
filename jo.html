@@ -3938,7 +3938,7 @@ document.addEventListener('mouseout', (e) => { const p = vtOf(e); if (!p || p[0]
    누구나 읽기만 함. 바뀌면 바로 다시 그림 → 보고 있는 모든 사람 화면이 같이 바뀜 */
 window.__SOV = {};
 /* 관리자가 맞춘 보이는 모양: 초점(x,y %) + 확대(z). 초점을 기준으로 키우므로 빈 곳이 안 생김 */
-window.__fz = (L) => { const f = L && L.fit; if (!f) return ''; const c = (v, lo, hi, d) => Math.max(lo, Math.min(hi, isFinite(+v) ? +v : d)); const tx = c(f.tx, -100, 100, 0), ty = c(f.ty, -100, 100, 0), z = c(f.z, 0.5, 3, 1), ar = c(f.ar, 0.1, 10, 0);   /* 100% 아래·그림 밖은 빈 곳이 생겨서 막음 (#3) */
+window.__fz = (L) => { const f = L && L.fit; if (!f) return ''; const c = (v, lo, hi, d) => Math.max(lo, Math.min(hi, isFinite(+v) ? +v : d)); const tx = c(f.tx, -100, 100, 0), ty = c(f.ty, -100, 100, 0), z = c(f.z, 0.2, 3, 1), ar = c(f.ar, 0.1, 10, 0);   /* 100% 아래·그림 밖은 빈 곳이 생겨서 막음 (#3) */
   /* 원본 비율(ar)을 알면: 그림 통째를 칸 가득 크기로 놓고 옮김 (칸 크기로 잘린 뒤 옮겨지면 넘친 부분이 사라짐). cqw/cqh = 그림 칸(.gimg) 크기 */
   if (ar) { const W = `max(100cqw, calc(100cqh * ${ar}))`, H = `max(100cqh, calc(100cqw / ${ar}))`, bx = `calc((${z} * ${W} - 100cqw) / 2)`, by = `calc((${z} * ${H} - 100cqh) / 2)`;   /* 그림이 칸 밖으로 못 나가게: 옮기는 거리 ≤ (z × 그림 − 칸) / 2 */
     return `;background-size:100% 100% !important;background-position:center !important;inset:auto !important;left:50% !important;top:50% !important;width:${W} !important;height:${H} !important;transform:translate(calc(-50% + clamp(calc(-1 * ${bx}), ${tx}cqw, calc(${bx} + var(--fzR, 0px)))), calc(-50% + clamp(calc(-1 * ${by}), ${ty}cqh, ${by}))) scale(${z});transform-origin:center`; }
