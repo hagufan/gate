@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214050253');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214050648');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6904,7 +6904,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     return { W, H, iw, ih, u0: -x0 / (f.z * iw), u1: (W - x0) / (f.z * iw), v0: -y0 / (f.z * ih), v1: (H - y0) / (f.z * ih) }; };
   /* 틀은 그림 안에서만 (#3): 크기 z에서 움직일 수 있는 범위 = ±(z × 그림 너비 − 칸 너비) / (2 × 칸 너비) × 100. 세로도 같음 */
   const fitIn = (f, br, sR) => { if (!NAT || !f) return f; const g = geo({ tx: 0, ty: 0, z: f.z }, br), e0 = (f.z * g.iw - g.W) / (2 * g.W) * 100, ex = Math.max(0, e0), ey = Math.max(0, (f.z * g.ih - g.H) / (2 * g.H) * 100), c = (v, e) => Math.max(-e, Math.min(e, v));
-    return { ...f, tx: sR && e0 < 0 ? Math.max(-e0, Math.min(e0 + 40, r1(f.tx))) : Math.max(-ex, Math.min(ex, r1(f.tx))), ty: c(r1(f.ty), ey) }; };
+    return { ...f, tx: sR === 's' || (sR && e0 < 0) ? Math.max(-e0, Math.min(e0 + 40, r1(f.tx))) : Math.max(-ex, Math.min(ex, r1(f.tx))), ty: c(r1(f.ty), ey) }; };
   /* 똑같이 맞추기 = 그라데이션이 시작되는 줄(일정 카드 그림칸 0%, 위 상태 칸 40%)에 원본의 같은 곳이 오고, 위아래로 보이는 범위도 같게.
      (사용자 2026-12-09 '그라데이션 시작되는 영역을 기준으로') */
   const GS = { c: 0, s: 0.4 };
@@ -6928,12 +6928,15 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fadeOf = (m) => m.replace(/rgba\(0, ?0, ?0, ?([\d.]+)\)/g, (_, a) => `rgba(243,245,255,${(1 - a) * 0.85})`).replace(/#000/g, 'rgba(243,245,255,0)');
   const frameDraw0 = () => { if (!NAT || !IM.offsetWidth) return; FR.style.backgroundImage = fadeOf(tgt === 's' ? MK.s : MK.c); const g = geo(part(), brOf(tgt)), L = IM.offsetLeft - IM.offsetWidth / 2, T = IM.offsetTop - IM.offsetHeight / 2;
     Object.assign(FR.style, { left: L + g.u0 * IM.offsetWidth + 'px', top: T + g.v0 * IM.offsetHeight + 'px', width: (g.u1 - g.u0) * IM.offsetWidth + 'px', height: (g.v1 - g.v0) * IM.offsetHeight + 'px' }); };
-  const frameDraw = () => { const S = IM.parentElement; IM.style.maxWidth = IM.style.maxHeight = IM.style.left = IM.style.width = IM.style.height = ''; frameDraw0(); if (!NAT || !S) return;
+  /* 위 상태 칸 틀 = 그림이 실제로 보이는 곳(왼쪽 40% 글자 자리 빼고)만 — 일정 카드 틀처럼 틀 왼쪽 끝부터 흐림 (사용자 2026-12-14) */
+  const fd0 = () => { frameDraw0(); if (tgt !== 's' || !FR.style.width) return; const l = parseFloat(FR.style.left), w = parseFloat(FR.style.width);
+    FR.style.left = l + w * 0.4 + 'px'; FR.style.width = w * 0.6 + 'px'; FR.style.backgroundImage = fadeOf(MK.s.replace(/([\d.]+)%/g, (_, p) => Math.max(0, (p - 40) / 0.6).toFixed(1) + '%')); };
+  const frameDraw = () => { const S = IM.parentElement; IM.style.maxWidth = IM.style.maxHeight = IM.style.left = IM.style.width = IM.style.height = ''; fd0(); if (!NAT || !S) return;
     for (let i = 0; i < 4 && IM.offsetWidth; i++) { const sw = S.clientWidth, sh = S.clientHeight, il = IM.offsetLeft - IM.offsetWidth / 2, it = IM.offsetTop - IM.offsetHeight / 2, fl = FR.offsetLeft, ft = FR.offsetTop,
       L = Math.min(il, fl), R = Math.max(il + IM.offsetWidth, fl + FR.offsetWidth), T = Math.min(it, ft), B = Math.max(it + IM.offsetHeight, ft + FR.offsetHeight), m = 24;
       if (L >= m - 1 && R <= sw - m + 1 && T >= m - 1 && B <= sh - m + 1) break;
       const k = Math.min(1, (sw - 2 * m) / (R - L), (sh - 2 * m) / (B - T)), w = Math.floor(IM.offsetWidth * k), ic = il + IM.offsetWidth / 2, cx = (L + R) / 2;
-      IM.style.maxWidth = IM.style.maxHeight = 'none'; IM.style.height = 'auto'; IM.style.width = w + 'px'; IM.style.left = Math.round(sw / 2 + (ic - cx) * k) + 'px'; frameDraw0(); } };
+      IM.style.maxWidth = IM.style.maxHeight = 'none'; IM.style.height = 'auto'; IM.style.width = w + 'px'; IM.style.left = Math.round(sw / 2 + (ic - cx) * k) + 'px'; fd0(); } };
   const defPaint = (I, box) => { const w = joW(), L = w && w.__sovImg && w.__sovImg(fv), p = String((L && L.pos) || 'center'), x = /px$/.test(p) ? parseFloat(p) * box.clientWidth / 334 + 'px' : p;
     I.style.cssText = `background-image:url("${srcOf(fv)}");background-size:auto 100%;background-repeat:no-repeat;background-position:${x} center;inset:0;transform:none`; };
   const fitDraw = () => { paint(PI, ff || D0, PV); paint(SI, sOf(ff), SV); const sep = !!(ff && ff.sep); if (!sep) tgt = 'c';
@@ -6942,17 +6945,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const p = part(); FZ.min = Math.round(zMin(tgt) * 100); FZ.value = Math.round(p.z * 100); FW.querySelector('output').textContent = FZ.value + '%'; FZ.style.setProperty('--p', (FZ.value - FZ.min) / (FZ.max - FZ.min));
     const L = !FIT[fv] && lastFit(fv); FW.querySelector('.fw-last').textContent = L ? `${L.d.slice(5).replace('-', '.')}에 맞춘 모양을 그대로 쓰고 있어요` : '';
     FT.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === fv)); frameDraw(); axState(); };
-  const axZ = (a) => { if (!NAT) return 0; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)); return a === 'w' ? g.W / g.iw : g.H / g.ih; };
+  const axZ = (a) => { if (!NAT) return 0; const g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)); return a === 'w' ? (tgt === 's' ? 0.6 : 1) * g.W / g.iw : g.H / g.ih; };
   const axState = () => FW.querySelectorAll('[data-ax]').forEach((b) => { const z = axZ(b.dataset.ax); b.disabled = !z || z < zMin(tgt) - 0.005; b.title = b.disabled ? '이 칸에서는 그렇게 맞추면 빈 곳이 생겨요' : ''; b.setAttribute('aria-pressed', !b.disabled && !!z && Math.abs(part().z - zc(z, zMin(tgt))) < 0.006); });
   FW.addEventListener('click', (e) => { const b = e.target.closest('[data-ax]'); if (!b || b.disabled || !NAT) return; const z = zc(axZ(b.dataset.ax), zMin(tgt)), g = geo({ tx: 0, ty: 0, z: 1 }, brOf(tgt)), p = part();
     const wd = b.dataset.ax === 'w'; setP({ tx: z * g.iw < g.W ? 50 * (1 - z * g.iw / g.W) : wd ? 0 : p.tx, ty: wd ? p.ty : 0, z }, 1); });
   /* 지금 고르는 쪽(틀)만 바꿈. 똑같이 맞추기면 상태 칸은 따라옴 */
-  const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z, zMin(tgt)) }, brOf(tgt), true);   /* 가로만·세로만 잠금 · 그림 안에서만 */
+  const setP = (f, zm) => { const p0 = part(), n = fitIn({ tx: LK.y && !zm ? p0.tx : r1(f.tx), ty: LK.x && !zm ? p0.ty : r1(f.ty), z: zc(f.z, zMin(tgt)) }, brOf(tgt), tgt);   /* 가로만·세로만 잠금 · 그림 안에서만 */
     if (tgt === 's' && ff && ff.sep) ff = { ...ff, s: n }; else { const o_ = ff; ff = { ...(ff || {}), ...n }; if (!ff.sep) { ff.s = NAT ? follow(sOf(o_), o_ || D0, n) : derive(ff); ff.fol = 1; } }
     if (NAT) ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; FIT[fv] = ff; fitDraw(); };
   const fitPick = (v) => { fv = v; const f = fitOf(v); ff = f ? JSON.parse(JSON.stringify(f)) : null; NAT = null;
-    IM.onload = () => { NAT = { w: IM.naturalWidth, h: IM.naturalHeight }; if (ff) { ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; ff = { ...ff, ...fitIn({ tx: ff.tx || 0, ty: ff.ty || 0, z: zc(ff.z || 1, zMin('c')) }, brOf('c'), true) };   /* 예전에 밖으로 나가게 저장한 모양도 안으로 (#3) */
-      ff.s = ff.sep && ff.s ? fitIn({ ...ff.s, z: zc(ff.s.z || 1, zMin('s')) }, brOf('s'), true) : derive(ff); if (FIT[fv]) FIT[fv] = ff; } fitDraw(); }; IM.src = srcOf(v); fitDraw(); };
+    IM.onload = () => { NAT = { w: IM.naturalWidth, h: IM.naturalHeight }; if (ff) { ff.ar = Math.round(NAT.w / NAT.h * 1000) / 1000; ff = { ...ff, ...fitIn({ tx: ff.tx || 0, ty: ff.ty || 0, z: zc(ff.z || 1, zMin('c')) }, brOf('c'), 'c') };   /* 예전에 밖으로 나가게 저장한 모양도 안으로 (#3) */
+      ff.s = ff.sep && ff.s ? fitIn({ ...ff.s, z: zc(ff.s.z || 1, zMin('s')) }, brOf('s'), 's') : derive(ff); if (FIT[fv]) FIT[fv] = ff; } fitDraw(); }; IM.src = srcOf(v); fitDraw(); };
   FW.querySelectorAll('input[name=fwm]').forEach((r) => r.addEventListener('change', () => { const sep = r.value === 'sep' && r.checked, b = ff || { ...D0 }, vis = { ...sOf(ff) };
     ff = { ...b, sep, s: sep ? vis : derive(b), fol: 0 }; FIT[fv] = ff; if (!sep) tgt = 'c'; fitDraw(); }));
   const LK = { x: false, y: false };   /* x = 가로만 움직이기, y = 세로만 움직이기 */
