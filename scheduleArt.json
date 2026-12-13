@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T19:35:25.053Z",
+ "updatedAt": "2026-12-13T21:14:58.602Z",
  "apps": {},
  "titles": {
   "세피리아": {
@@ -30,6 +30,12 @@
    "name": "ForgeTax",
    "appid": 5245810,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5245810/f7f624422d8033d03706758d5f03fe197b48257c/header.jpg",
+   "v": 2
+  },
+  "gearsmith": {
+   "name": "GEARSMITH",
+   "appid": 5467120,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5467120/6a3f567bef3a68323140ec3882428492e83c03d8/header.jpg",
    "v": 2
   }
  },
