@@ -1,15 +1,23 @@
 {
- "updatedAt": "2026-12-13T10:55:54.857Z",
+ "updatedAt": "2026-12-13T19:14:32.450Z",
  "titles": {
   "세피리아": {
    "name": "세피리아",
    "appid": 2436940,
-   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2436940/ss_6dc776bb4cd7565deba0801e6c51389d008c0e74.1920x1080.jpg"
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2436940/cb7dc6f4ed2f0012eb557365966be9b69815f7ae/header.jpg",
+   "v": 2
   },
   "findtheneedle": {
    "name": "Find The Needle",
    "appid": 5160800,
-   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5160800/e8ba9e34139cefeee45cb516a99a0cd9c46e8bfe/ss_e8ba9e34139cefeee45cb516a99a0cd9c46e8bfe.1920x1080.jpg"
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5160800/9ad39ef753543a194a7546ee8a17dc4b821cd021/header.jpg",
+   "v": 2
+  },
+  "pukeygoddessshottrick": {
+   "name": "PUKEY GODDESS SHOT TRICK",
+   "appid": 4150720,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/7d4ab50bd6073a912094cb2b17d0617415e002d3/header.jpg",
+   "v": 2
   }
  },
  "misses": {
@@ -83,6 +91,7 @@
   "로딩겜": "2026-12-13",
   "퓨키가디스샷트릭": "2026-12-13",
   "x지x스": "2026-12-13",
-  "먀뮤뮤의마크서버": "2026-12-13"
+  "먀뮤뮤의마크서버": "2026-12-13",
+  "규칙바꾼뒤저장확인": "2026-12-13"
  }
 }
