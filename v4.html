@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214054316');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214054816');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6466,6 +6466,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 붙여넣기는 페이지 전체에서 받되 (창 빈 곳을 누르면 body로 감) 아래가 다 맞을 때만 씀:
      관리자 로그인 · 일정 관리 창이 열려 있고 맨 앞(act) · 날짜를 고름 · 올리는 중 아님 · 붙인 곳이 다른 창의 입력 칸이 아님 · 그림 파일이 있음 */
   let upBusy = false;
+  window.__ghKey = { get: async () => { try { if (!user) return ''; const s = await F.get(F.ref(db, 'ghrun')); return (s && s.val()) || ''; } catch (_) { return ''; } }, set: async (k) => { try { if (user) { if (k) await F.set(F.ref(db, 'ghrun'), k); else await F.remove(F.ref(db, 'ghrun')); } } catch (_) {} } };
   document.addEventListener('paste', (e) => { if (!user || !cur || upBusy) return;
     if (SW.style.display === 'none' || SW.style.visibility === 'hidden' || SW.dataset.min || !SW.classList.contains('act')) return;
     const t = e.target && e.target.closest ? e.target : null, ed = t && t.closest('input, textarea, select, [contenteditable=""], [contenteditable=true]');
@@ -6996,7 +6997,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (imgs.length) { v.img = imgs[0]; v.imgs = imgs; const fs = imgs.map((x) => fitOf(x) || 0); if (fs.some(Boolean)) v.fits = fs; } v.by = idName(user.email); v.at = F.serverTimestamp();
     smsg('저장하는 중…');
     /* 대문에 먼저 반영 (서버 왕복 기다리지 않음). 실패하면 원래대로 */ const jw = joW(), d0 = cur, prev = SOV[cur] || null, put = (o) => { try { jw && jw.__sovLocal && jw.__sovLocal(d0, o); } catch (_) {} }; put({ ...v, at: Date.now() });
-    try { await F.set(F.ref(db, 'sched/' + cur), v); smsg('저장했어요. 모든 화면에 바로 반영돼요.', true); gc(); { const w_ = joW(), st_ = (v.imgs || []).filter((x) => /^steam:\d+$/.test(x) && !(w_ && w_.__sovImg && (w_.__sovImg(x) || {}).src)); if (st_.length) { const A_ = document.querySelector('#admw [data-art]'); if (A_ && localStorage.getItem('hagu-gh-run')) A_.click(); else smsg('저장했어요. 스팀 그림은 [지금 받기]를 누르면 1~2분 안에 받아요.', true); } } }
+    try { await F.set(F.ref(db, 'sched/' + cur), v); smsg('저장했어요. 모든 화면에 바로 반영돼요.', true); gc(); { const w_ = joW(), st_ = (v.imgs || []).filter((x) => /^steam:\d+$/.test(x) && !(w_ && w_.__sovImg && (w_.__sovImg(x) || {}).src)); if (st_.length) { const A_ = document.querySelector('#admw [data-art]'); if (A_ && (localStorage.getItem('hagu-gh-run') || (window.__ghKey && await window.__ghKey.get()))) A_.click(); else smsg('저장했어요. 스팀 그림은 [지금 받기]를 누르면 1~2분 안에 받아요.', true); } } }
     catch (err) { put(prev); smsg(/permission/i.test(err.code || err.message || '') ? '저장 권한이 없어요. (관리자 계정이 아니에요)' : '저장하지 못했어요.'); } });
   SW.querySelector('[data-reset]').addEventListener('click', async () => { if (!cur || !SOV[cur]) { smsg('이 날은 고친 게 없어요.'); return; }
     const jw = joW(), d0 = cur, prev = SOV[cur] || null, put = (o) => { try { jw && jw.__sovLocal && jw.__sovLocal(d0, o); } catch (_) {} }; put(null);
@@ -7213,12 +7214,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 </script><style>.tb,.title .cb.btn:not(.gap),button,a[href],[role=button],label[for],select,summary{cursor:pointer}.tb.dis,.tb[disabled],button:disabled,[aria-disabled=true]{cursor:default}</style><style>#phw .phList a{min-width:0;position:relative}#phw .phList a span.n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;padding:0 2px;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 #phw .phList a:hover span.n,#phw .phList a:focus span.n,#phw .phList a span.n[contenteditable=true],#phw .phList a span.n.edit{-webkit-line-clamp:unset;overflow:visible;position:relative;z-index:2}</style><style>#picw .pc-list{grid-template-columns:repeat(3,minmax(0,1fr)) !important}#picw .pc-list li{min-width:0;overflow:hidden}#picw .pc-list li b{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style><script>document.querySelectorAll('[data-art]').forEach((B) => { const SW = document.getElementById('schedw'); const K = 'hagu-gh-run'; const B0 = B.textContent;
   const say = (t, ok) => { B.title = t; B.textContent = ok === 1 ? '보냈어요 ✓' : ok ? B0 : '다시 눌러 주세요'; const m = SW && SW.querySelector('.sw-msg'); if (m && SW.style.display !== 'none') { m.className = 'sw-msg' + (ok ? ' ok' : ''); m.textContent = t; } if (ok !== 1 && !ok) alert(t); };
-  B.addEventListener('click', async () => { let k = localStorage.getItem(K) || '';
-    if (!k) { k = (prompt('GitHub 열쇠(토큰)를 붙여 넣어 주세요.\n이 컴퓨터 브라우저에만 저장돼요.') || '').trim(); if (!k) return; localStorage.setItem(K, k); }
+  B.addEventListener('click', async () => { const G = window.__ghKey; let k = localStorage.getItem(K) || (G ? await G.get() : '') || '';
+    if (!k) { k = (prompt('GitHub 열쇠(토큰)를 한 번만 붙여 넣어 주세요.\n관리자만 볼 수 있는 곳에 저장돼서, 다음부터는 관리자 로그인만 하면 돼요.') || '').trim(); if (!k) return; G && G.set(k); }
+    localStorage.setItem(K, k);
     B.disabled = true; say('데이터 받기를 부탁하는 중…', true);
     try { const r = await fetch('https://api.github.com/repos/hagufan/gate/actions/workflows/hagu-data.yml/dispatches', { method: 'POST', headers: { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main' }) });
       if (r.status === 204) say('보냈어요. 1~2분 뒤 데이터가 바뀌고, 대문에는 길게 5분쯤 뒤 보여요.', 1);
-      else if (r.status === 401 || r.status === 403 || r.status === 404) { localStorage.removeItem(K); say('열쇠가 틀렸거나 기한이 지났어요(' + r.status + '). 다시 누르면 새 열쇠를 물어요.'); }
+      else if (r.status === 401 || r.status === 403 || r.status === 404) { localStorage.removeItem(K); window.__ghKey && window.__ghKey.set(null); say('열쇠가 틀렸거나 기한이 지났어요(' + r.status + '). 다시 누르면 새 열쇠를 물어요.'); }
       else say('GitHub가 거절했어요 (' + r.status + '). 잠시 뒤 다시 눌러 주세요.'); }
     catch (_) { say('GitHub에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
     setTimeout(() => { B.disabled = false; B.textContent = B0; }, 60000); }); });</script><style>#schedw .sw-list div b{width:auto !important;min-width:58px;white-space:nowrap}#fitw .fw-img{outline:1px solid rgba(255,255,255,.75)}#schedw .sw-find.sw-steam button{min-width:86px !important}</style><script>(() => { const SW = document.getElementById('schedw'), R = SW && SW.querySelector('.sw-steam'); if (!R) return; const I = R.querySelector('input');
