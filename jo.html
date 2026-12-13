@@ -2730,7 +2730,7 @@ function wWeek(g, now, k) {
   const S = g.schedule || {}, s0 = S.current || S.latest; if (!s0 || !k) return g;
   const start = wAd(s0.start, 7 * k), today = kDate(now), log = g.streamLog || {};
   const real = [S.upcoming, S.latest, S.current].find((x) => x && x.start === start);
-  const s = real || { start, end: wAd(start, 6), defaultTime: s0.defaultTime, days: [...Array(7)].map((_, i) => { const d = wAd(start, i), v = log[d];
+  const s = real || { start, end: wAd(start, 6), defaultTime: s0.defaultTime, days: [...Array(7)].map((_, i) => { const d = wAd(start, i), L0 = g.live || {}, v = log[d] || (L0.openedAt && kDate(L0.openedAt) === d ? { title: L0.title || '' } : null);   /* 자정 넘겨 아직 켜져 있는(또는 막 끝나 기록이 아직 안 생긴) 어제 방송도 방송한 날 (사용자 2026-12-14 '왜 어제 휴방으로 바뀜') */
     if (d < today) return v ? { date: d, dow: wDow(d), title: ((T) => { const w = withWho(T), s = calShort(T) || T; return w ? `${s} (w.${w})` : s; })(dayTitle(g, d) || v.title), tags: [], off: false } : { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
     const ov = (window.__SOV || {})[d];   /* 일정표 안 올라온 주라도 관리자가 고친 날은 그대로 보여 줌 (사용자 2026-12-09 '고쳤는데 왜 안 바뀜') */
     if (ov && ov.off) return { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
