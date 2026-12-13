@@ -24,7 +24,7 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 const WIKI = { 'User-Agent': 'hagu-gate-data/1.0 (https://github.com/hagufan/gate)', Accept: 'application/json' };
 const RETRY_MS = 7 * 864e5;
 const FB = 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app';
-const ART_V = 2;
+const ART_V = 3;   // 3: 성인 게임(스팀 내용 표시 3·4)은 자동으로 안 붙임 — 예전 것도 한 번 다시 확인 (사용자 2026-12-14)
 
 // ---------- 글자 정리 (대문에서도 똑같이 쓰면 됨) ----------
 export const norm = (t) => String(t || '').toLowerCase().normalize('NFKC').replace(/[®™©:'’"“”\-_.,!?()[\]{}~·\s]/g, '');
@@ -67,9 +67,11 @@ async function steamSearch(term, lang) {
   const j = await (await fetch(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(term)}&l=${lang}&cc=KR`, { headers: UA })).json();
   return j?.items || [];
 }
-async function steamArt(appid) {
+// 성인 게임 거르기: 스팀 '내용 표시' 3 = 성인 전용 성적 콘텐츠, 4 = 잦은 노출·성적 콘텐츠 (일정 제목으로 자동으로 붙을 때만, 관리자가 주소를 직접 고른 건 그대로)
+const isAdult = (d) => (d?.content_descriptors?.ids || []).some((x) => x === 3 || x === 4);
+async function steamInfo(appid) {
   const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=koreana`, { headers: UA })).json())?.[appid]?.data;
-  return (d?.header_image || d?.screenshots?.[0]?.path_full || d?.background_raw || '').split('?')[0] || null;
+  return { art: (d?.header_image || d?.screenshots?.[0]?.path_full || d?.background_raw || '').split('?')[0] || null, adult: isAdult(d) };
 }
 export async function find(item) {
   const terms = new Set([item, romanize(item)]);
@@ -78,7 +80,7 @@ export async function find(item) {
   for (const term of terms) {
     for (const lang of ['koreana', 'english']) {
       const hit = (await steamSearch(term, lang)).find((x) => want.has(norm(x.name)));
-      if (hit) return { name: hit.name, appid: hit.id, art: await steamArt(hit.id), v: ART_V };
+      if (hit) { const s = await steamInfo(hit.id); if (s.adult) { console.log('성인 게임이라 안 붙임', item, hit.name); return null; } return { name: hit.name, appid: hit.id, art: s.art, v: ART_V }; }
     }
   }
   return null;
@@ -107,7 +109,7 @@ async function main() {
   for (const [key, item] of items) {
     if (out.titles[key] && out.titles[key].v === ART_V) continue;
     if (out.titles[key]) {   /* 예전 규칙으로 받은 그림 → 헤더 그림으로 다시 받기 */
-      try { const a = await steamArt(out.titles[key].appid); if (a) out.titles[key] = { ...out.titles[key], art: a, v: ART_V }; } catch (e) { console.error('그림 다시 받기 실패', item, e.message); }
+      try { const s = await steamInfo(out.titles[key].appid); if (s.adult && out.titles[key].by !== 'link') { console.log('성인 게임이라 뺌', item); delete out.titles[key]; out.misses[key] = new Date(now).toISOString().slice(0, 10); } else if (s.art) out.titles[key] = { ...out.titles[key], art: s.art, v: ART_V }; } catch (e) { console.error('그림 다시 받기 실패', item, e.message); }
       continue; }
     if (out.misses[key] && now - Date.parse(out.misses[key]) < RETRY_MS) continue;
     try {
