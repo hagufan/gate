@@ -2168,7 +2168,7 @@ html.nodata .wkbox{display:none !important}
   </svg>
 
   <!-- 머리줄 -->
-  <a class="brand" id="brand" href="https://cafe.naver.com/johagu" target="_top" aria-label="조하구 팬카페 조어게인"><small>조하구 팬카페</small><b>조어게인</b></a>
+  <a class="brand" id="brand" aria-label="조어게인" style="cursor:default"><small>조하구 팬카페</small><b>조어게인</b></a>
   <nav class="links" id="links" aria-label="바로가기"></nav>
 
   <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
@@ -2398,7 +2398,8 @@ const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const at = (date, h, m = 0) => Date.parse(`${date}T${pad2(h)}:${pad2(m)}:00+09:00`);
 const num = (n) => Number(n || 0).toLocaleString('ko-KR');
-const set = (el, html) => { if (el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; };
+const set = (el, html) => { if (el.__h === html) return false; if (el.id === 'status' && el.__h && stOnly(el, el.__h, html)) { el.__h = html; return true; } el.__h = html; el.innerHTML = html; return true; };
+const stOnly = (el, a, b) => { try { const P = (h) => { const t = document.createElement('template'); t.innerHTML = h; return t.content; }, A = P(a), B = P(b), ba = A.querySelectorAll('.st-big'), bb = B.querySelectorAll('.st-big'), lv = el.querySelectorAll('.st-big'); if (ba.length !== 1 || bb.length !== 1 || lv.length !== 1) return false; if (ba[0].outerHTML === bb[0].outerHTML) return false; if (ba[0].className !== bb[0].className) return false; const nb = bb[0].innerHTML; ba[0].innerHTML = bb[0].innerHTML = ''; const da = document.createElement('div'), db = document.createElement('div'); da.append(A); db.append(B); if (da.innerHTML !== db.innerHTML) return false; lv[0].innerHTML = nb; return true; } catch (_) { return false; } };   /* 남은 시간(.st-big)만 바뀌었으면 그 칸 안만 — 그림·제목은 그대로 (사용자 2026-12-13) */
 const chz = (g) => g?.config?.chzzkId || CHZZK;
 const QS = new URLSearchParams(location.search);
 const HAS_API = true; const API = 'https://johagu-gate.vercel.app';
