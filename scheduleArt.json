@@ -1,9 +1,13 @@
 {
- "updatedAt": "2026-12-13T21:29:25.041Z",
+ "updatedAt": "2026-12-13T21:35:08.712Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4424120/2f72544e86573779a63a0eb0ba446bb7653fdee8/header_koreana.jpg"
+  },
+  "4656000": {
+   "name": "BOMBANANA!",
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4656000/99c086faba625a8d3bc459bab444087d257ccbe1/header.jpg"
   }
  },
  "titles": {
@@ -26,10 +30,11 @@
    "v": 3
   },
   "끝나지않는nowloading": {
-   "name": "끝나지않는NowLoading",
-   "appid": 4731230,
-   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4731230/a6cba903b25779f75ddda060d8e36ac8ee35faa7/header_koreana.jpg",
-   "v": 3
+   "name": "BOMBANANA!",
+   "appid": 4656000,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4656000/99c086faba625a8d3bc459bab444087d257ccbe1/header.jpg",
+   "v": 3,
+   "by": "link"
   },
   "forgetax": {
    "name": "ForgeTax",
