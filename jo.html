@@ -2527,7 +2527,13 @@ function lastRow(g, now) {
   if (v) return { title: v.title, when: `${md(v.publishedAt - v.duration * 1000)} · ${dur(v.duration)}`, len: dur(v.duration), href: `https://chzzk.naver.com/video/${v.no}`, thumb: v.thumb };
   return null;
 }
-function renderStatus(g, now, S) {
+const liveHint = (g) => { let h = null; try { h = parent !== window && parent.__liveHint; } catch (_) {} if (!g || !h || Date.now() - h.t > 60e3) return; const L = g.live = g.live || {}; if (!!L.on === h.on) return;
+  if (h.on) { L.on = true; if (h.open && !L.openedAt) { const t = Date.parse(String(h.open).replace(' ', 'T') + '+09:00'); if (t) L.openedAt = t; } } else { L.on = false; if (!L.closedAt || L.closedAt < (L.openedAt || 0)) L.closedAt = Date.now(); } };
+window.__gateLive = () => { if (!G) return; liveHint(G); render(); load(); };   /* v4가 방송 켜짐·꺼짐을 알아채면 바로 (사용자 2026-12-13) */
+/* 방송 중 ↔ 아닐 때 카드 틀이 통째로 바뀌는 순간 번쩍 바뀌지 않고 살짝 떠오르게 (사용자 2026-12-13 '방송 켜지면 카드가 번쩍하고 바뀜') */
+function renderStatus(g, now, S) { const bx = $('status'), m0 = bx.__mode; renderStatus0(g, now, S);
+  if (m0 && m0 !== bx.__mode && !matchMedia('(prefers-reduced-motion: reduce)').matches) [...bx.children].forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: n * 50, easing: 'ease-out', fill: 'backwards' })); }
+function renderStatus0(g, now, S) {
   const L = g.live || {}; const liveUrl = 'https://chzzk.naver.com/live/' + chz(g);
   $('onair').href = liveUrl;
   $('onair-t').textContent = S.scene === 'live' ? 'LIVE' : 'OFFLINE';
@@ -3088,7 +3094,7 @@ async function load() {
     const r = await fetch(API + '/api/gate' + (CHANNEL ? '?channel=' + CHANNEL : ''), { cache: 'no-store' });
     if (!r.ok) throw 0;
     const j = await r.json(); if (!j || j.error) throw 0;
-    G = j; SAMPLE = false;
+    G = j; SAMPLE = false; liveHint(G);
   } catch {
     if (!G) { if (location.protocol !== 'https:' && window.SAMPLE_GATE) { G = window.SAMPLE_GATE; SAMPLE = true; } else G = EMPTY(); }
   }

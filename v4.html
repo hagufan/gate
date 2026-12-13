@@ -4394,7 +4394,7 @@ function onairFlick(seq) {
 { const C = document.getElementById('trayChz'), go = () => { const a = document.querySelector('.dicon[data-id=chzzk]'); if (a) window.open(a.href, '_blank', 'noopener'); };
   C.addEventListener('dblclick', go); C.addEventListener('click', ev => { if (ev.pointerType === 'touch') go(); }); }   // 알림 영역 치지직 = 하구 채널로. 쭈랭이와 같은 95 규칙 (사용자 2026-12-07 '왜 치지직은 그냥 눌렀는데 바로 감'): 한 번 = 이름표, 두 번 = 열기, 터치는 한 번
 function setLive(v) {
-  const was = LIVE; LIVE = v; const ic = document.getElementById('onairIc');
+  const was = LIVE; LIVE = v; const ic = document.getElementById('onairIc'); window.__liveHint = { on: !!v, t: Date.now(), open: window.LIVE_OPEN || null }; if (!!v !== !!was) { try { const jw = document.getElementById('joFrame').contentWindow; jw.__gateLive && jw.__gateLive(); } catch (_) {} }
   ic.classList.toggle('live', v); document.getElementById('onair').classList.toggle('live', v);
   const b = document.getElementById('liveBtn'); b.textContent = v ? '방송 끄기' : '방송 켜기'; b.classList.toggle('on', v);
   if (!v) { clearTimeout(glowT); ic.classList.remove('glow'); }
@@ -6349,7 +6349,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213175948');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213180336');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
