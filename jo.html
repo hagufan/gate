@@ -1240,7 +1240,7 @@ html::-webkit-scrollbar{width:0;height:0;display:none}
 .memo p .sen{display:block !important;text-wrap:balance}
 .memo p .sen+.sen::before{content:none !important}
 .memo p .sen.in{display:inline !important}.memo p .sen.in:not(:first-child)::before{content:' ' !important}   /* 4줄을 넘을 때 앞 문장에 이어 붙임 (사용자 2026-12-14) */
-#memo p.clamp{display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:4 !important;overflow:hidden}
+#memo p.clamp{max-height:6em;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 4.5em,transparent 4.5em),linear-gradient(to right,#000 calc(var(--fe,100%) - 4.8em),transparent calc(var(--fe,100%) - 1em));mask-image:linear-gradient(to bottom,#000 4.5em,transparent 4.5em),linear-gradient(to right,#000 calc(var(--fe,100%) - 4.8em),transparent calc(var(--fe,100%) - 1em));-webkit-mask-size:100% 100%,100% 1.5em;mask-size:100% 100%,100% 1.5em;-webkit-mask-position:0 0,0 4.5em;mask-position:0 0,0 4.5em;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}   /* 4줄 넘는 한마디 = 4줄 + 4째 줄 끝 흐림(흐르는 제목과 같은 규칙, … 없음) (사용자 2026-12-14) */
 /* 일정 탭에 '방송 일정' 제목 + 한마디 초상화 원래 크기 → 위 카드가 눌려 제목이 잘림. 판 전체를 60px 늘려 카드는 예전 높이로 (사용자 2026-12-09) */
 #fit{height:calc(1543px * var(--s,1)) !important}
 .gate{height:1543px !important}
@@ -2697,7 +2697,7 @@ function renderToday(g, now) {
   const tn = (g.notices || []).find((n) => kDate(n.at) === today);
   set($('tnote'), tn ? `<a class="tnote" href="${art(tn.id)}" target="_top" title="${esc(tn.title)}"><b>오늘의 공지</b><span>${esc(tn.title)}</span>${I.go.replace('<svg ', '<svg width="12" height="12" ')}</a>` : '');
   // 하구의 한마디: 일정표 글에 적힌 말
-  const s = g.schedule?.current || g.schedule?.latest; const notes = ((b) => { const T = (window.MY_SCHED || {})[s && s.articleId]; if (!T || !b.length) return b.join(' '); const n = (x) => String(x).replace(/\s+/g, ''); const i = T.findIndex((l) => n(l) === n(b[0])); return i >= 0 && T.length - i >= b.length ? T.slice(i, i + 12).join(' ') : b.join(' '); })(s?.notes || []);
+  const s = g.schedule?.current || g.schedule?.latest; const notes = ((b) => { const T = (window.MY_SCHED || {})[s && s.articleId]; if (!T || !b.length) return b.join(' '); const n = (x) => String(x).replace(/\s+/g, ''); const i = T.findIndex((l) => n(l) === n(b[0])); return i >= 0 && T.length - i >= b.length ? T.slice(i, i + 12).join(' ') : b.join(' '); })(s?.notes || []) + ((() => { try { return /[?&]memotest=1/.test(location.search + (parent !== window ? parent.location.search : '')); } catch (_) { return false; } })() ? ' 추가 문장 하나 더 써 봅니다! 그리고 또 하나 더 긴 문장을 써서 넉 줄을 확실히 넘겨 보겠습니다 이건 시험용 문장이에요~ 마지막!' : '');   /* ?memotest=1: 한마디 펼침 시험용 긴 글 (사용자 2026-12-14) */
   if (!window.__mySchedReq) { window.__mySchedReq = 1; fetch('https://raw.githubusercontent.com/hagufan/gate/data/hagu.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (d && d.schedText) { window.MY_SCHED = d.schedText; renderToday(g, now); } }).catch(() => {}); }
   $('memo').hidden = !!g.empty;
   set($('memo'), `<div class="av">${g.channel?.image ? img(g.channel.image, '조하구') : ''}</div><div><h3>하구의 한마디</h3><p>${notes ? esc(notes) : '일정표에 적힌 한마디가 여기에 나와요.'}</p></div>`);
@@ -3678,11 +3678,50 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   /* 초상화 = 글 덩어리 높이(최소 84) → 왼쪽·위·아래 여백이 언제나 16px로 같음 */
   const size = () => { const tx = m.querySelector(':scope > div:not(.av)'); if (!tx) return; const h = Math.max(64, Math.round(tx.offsetHeight)); if (m.__av !== h) { m.__av = h; m.style.setProperty('--av', h + 'px'); } };
   /* 최대 4줄 (사용자 2026-12-14 '너무 두꺼워짐, 아까만큼을 최대로, 줄바꿈 알아서'): 문장마다 줄을 바꾸다가 4줄을 넘으면 뒤 문장부터 앞 문장에 이어 붙이고, 그래도 넘으면 4줄에서 … */
-  const MAXL = 4;
+  const MAXL = 4, FW = 4.8, FE = 1;   /* 4째 줄 끝 흐림: 4.8em에 걸쳐 흐려지고 끝 1em 투명 (흐르는 제목 규칙의 두 배 — '글이 더 있다' 표시라 잘 보이게, 사용자 2026-12-14 '끝 흐림이 적어서 티가 안 남') */
+  /* 4째 줄 글이 실제로 끝나는 x (단어 단위로 줄이 바뀌어 오른쪽 끝까지 안 가므로, 끝 흐림을 거기에 맞춤) (사용자 2026-12-14 '4째 줄 끝 흐림이 안 보여 5째 줄이 있는지 모름') */
+  const lineEnd = (p) => { const pr = p.getBoundingClientRect(), lh = parseFloat(getComputedStyle(p).lineHeight) || 18, y0 = pr.top + lh * (MAXL - 1), y1 = y0 + lh; let end = 0;
+    const wk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n; const r = document.createRange();
+    while ((n = wk.nextNode())) for (let i = 0; i < n.length; i++) { if (/\s/.test(n.data[i])) continue; r.setStart(n, i); r.setEnd(n, i + 1); const c = r.getClientRects()[0]; if (!c) continue; if (c.top >= y1) { i = n.length; break; } if (c.top + c.height / 2 >= y0) end = Math.max(end, c.right - pr.left); }
+    end = Math.round(end || pr.width); m.__fe = end; p.style.setProperty('--fe', end + 'px'); };
   const fit = () => { const p = m.querySelector('p'); if (!p) return; const ss = [...p.querySelectorAll('.sen')]; ss.forEach((x) => x.classList.remove('in')); p.classList.remove('clamp');
     const lh = parseFloat(getComputedStyle(p).lineHeight) || 18, over = () => p.scrollHeight > lh * MAXL + 2;
     for (let k = ss.length - 1; k > 0 && over(); k--) { ss[k].classList.add('in'); if (k === 1) ss[0].classList.add('in'); }   /* 첫 문장도 줄 덩어리(block)면 둘째가 새 줄에서 시작하므로 같이 이어 씀 */
-    if (over()) p.classList.add('clamp'); };
+    if (over()) { p.classList.add('clamp'); lineEnd(p); if (m.__open && m.__x >= 1) p.classList.remove('clamp'); } m.classList.toggle('cut', p.classList.contains('clamp') || !!m.__open && over()); if (m.__x > 0 && m.__x < 1 && !m.__raf) { m.__x = m.__open ? 1 : 0; } };
+  /* 잘렸을 때 커서를 올리면(휴대폰은 톡) 위로 부드럽게 펼침 (사용자 2026-12-14 '… 하다가 커서 올리면 자연스럽게 늘어나게, 아까처럼 오늘 칸을 줄이고 위로'):
+     대문 판 높이는 고정이라 한마디가 길어지면 위 오늘 카드가 줄고 아래 일정 목록은 그대로 */
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  /* 펼침·접힘 (사용자 2026-12-14 '초상화도 여백 맞춰', '…·흐림이 뿅 생기고 사라짐 → 페더만 넣고 알아서 자연스럽게'):
+     평소 = 4줄 + 4째 줄 끝 흐림(흐르는 제목과 같은 규칙: 2.4em에 걸쳐 흐려지고 끝 0.5em 투명, … 없음).
+     x(0=접힘 → 1=펼침)를 시간에 따라 움직이고 매 프레임 x 하나로 높이·드러난 줄·끝 흐림·초상화를 다 정함 → 시작·끝에 뿅 바뀌는 것 없음, 도중에 방향 바꿔도 그 자리에서 이어짐.
+     높이 = easeInOutCubic(대문 움직임 규칙, 0.56초, 정수 px). 드러나는 경계는 4째 줄 위에서 끝까지 내려가며 움직이는 동안에만 흐림(sin), 4째 줄 끝 흐림은 펼칠수록 풀림 */
+  const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const T = 560;
+  const paint = (p, x) => { const cs = getComputedStyle(p), em = parseFloat(cs.fontSize) || 12, lh = parseFloat(cs.lineHeight) || 18, H0 = lh * MAXL, H1 = m.__H1 || H0, e = eio(x);
+    if (x <= 0) { p.style.height = p.style.maskImage = p.style.webkitMaskImage = p.style.maskSize = p.style.webkitMaskSize = p.style.maskPosition = p.style.webkitMaskPosition = p.style.maskRepeat = p.style.webkitMaskRepeat = ''; p.classList.add('clamp'); size(); return; }
+    p.classList.remove('clamp'); p.style.overflow = 'hidden';
+    if (x >= 1) { p.style.height = p.style.maskImage = p.style.webkitMaskImage = p.style.maskSize = p.style.webkitMaskSize = p.style.maskPosition = p.style.webkitMaskPosition = p.style.maskRepeat = p.style.webkitMaskRepeat = ''; p.style.overflow = ''; size(); return; }
+    p.style.height = Math.round(H0 + (H1 - H0) * e) + 'px';   /* 정수 px (소수점은 우글거림, 사용자 2026-12-14) */
+    /* 4째 줄 끝 흐림이 풀리는 것과 아래 줄이 드러나 자리 잡는 것을 같은 진행값 e 하나로 → 같은 속도로 같이 끝남 (사용자 2026-12-14 '속도가 같아야 통일') */
+    const top3 = lh * (MAXL - 1), WV = 2.4 * em, WH = FW * em, s = 1 - e;
+    /* 1~3째 줄은 늘 또렷, 4째 줄은 끝 흐림 띠, 그 아래 줄들은 통째로 투명도 e (밑에서 밀려 올라오지 않고 그 자리에서 서서히 나타남) (사용자 2026-12-14) */
+    const a = 'linear-gradient(to bottom, #000 ' + top3 + 'px, rgba(0,0,0,' + e.toFixed(3) + ') ' + top3 + 'px)';
+    const fe = (m.__fe || p.clientWidth) + (p.clientWidth - (m.__fe || p.clientWidth)) * e;
+    const b = 'linear-gradient(to right, #000 ' + (fe - WH * s) + 'px, transparent ' + (fe - FE * em * s) + 'px)';
+    p.style.maskImage = p.style.webkitMaskImage = a + ',' + b; p.style.maskSize = p.style.webkitMaskSize = '100% 100%, 100% ' + lh + 'px';
+    p.style.maskPosition = p.style.webkitMaskPosition = '0 0, 0 ' + top3 + 'px'; p.style.maskRepeat = p.style.webkitMaskRepeat = 'no-repeat'; size(); };
+  const go = (to) => { const p = m.querySelector('p'); if (!p) return; m.__to = to; if (m.__x == null) m.__x = to ? 0 : 1;
+    if (to && m.__x <= 0) { p.classList.remove('clamp'); p.style.height = ''; p.style.maskImage = p.style.webkitMaskImage = ''; m.__H1 = p.scrollHeight; }
+    if (RM.matches) { m.__x = to; paint(p, to); return; }
+    if (m.__raf) return; let last = null;
+    const step = (ts) => { const q = m.querySelector('p'); if (!q) { m.__raf = 0; return; } if (last == null) last = ts; const dt = (ts - last) / T; last = ts;
+      m.__x = m.__to ? Math.min(1, m.__x + dt) : Math.max(0, m.__x - dt); paint(q, m.__x);
+      if ((m.__to && m.__x < 1) || (!m.__to && m.__x > 0)) m.__raf = requestAnimationFrame(step); else m.__raf = 0; };
+    m.__raf = requestAnimationFrame(step); };
+  const open = () => { if (!m.classList.contains('cut')) return; m.__open = true; go(1); };
+  const shut = () => { if (!m.__open) return; m.__open = false; go(0); };
+  m.addEventListener('mouseenter', open); m.addEventListener('mouseleave', shut);
+  m.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && m.classList.contains('cut')) (m.__open ? shut : open)(); });
   const all = () => { fix(); fit(); requestAnimationFrame(size); };
   new MutationObserver(all).observe(m, { childList: true, subtree: true, characterData: true }); all();
   addEventListener('resize', all); document.fonts && document.fonts.ready.then(all);
