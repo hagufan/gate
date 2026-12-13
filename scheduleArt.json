@@ -1,5 +1,6 @@
 {
- "updatedAt": "2026-12-13T19:14:32.450Z",
+ "updatedAt": "2026-12-13T19:35:25.053Z",
+ "apps": {},
  "titles": {
   "세피리아": {
    "name": "세피리아",
@@ -17,6 +18,18 @@
    "name": "PUKEY GODDESS SHOT TRICK",
    "appid": 4150720,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/7d4ab50bd6073a912094cb2b17d0617415e002d3/header.jpg",
+   "v": 2
+  },
+  "끝나지않는nowloading": {
+   "name": "끝나지않는NowLoading",
+   "appid": 4731230,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4731230/a6cba903b25779f75ddda060d8e36ac8ee35faa7/header_koreana.jpg",
+   "v": 2
+  },
+  "forgetax": {
+   "name": "ForgeTax",
+   "appid": 5245810,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5245810/f7f624422d8033d03706758d5f03fe197b48257c/header.jpg",
    "v": 2
   }
  },
@@ -92,6 +105,8 @@
   "퓨키가디스샷트릭": "2026-12-13",
   "x지x스": "2026-12-13",
   "먀뮤뮤의마크서버": "2026-12-13",
-  "규칙바꾼뒤저장확인": "2026-12-13"
+  "규칙바꾼뒤저장확인": "2026-12-13",
+  "뮤크타": "2026-12-13",
+  "쿰쿰서버": "2026-12-13"
  }
 }
