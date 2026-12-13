@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214080243');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214080626');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6881,7 +6881,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     SW.querySelector('.sw-day').textContent = cur ? lab(cur) + (SOV[cur] ? ' · 고친 날' : '') : '';
     SF.off.checked = o.off != null ? !!o.off : !!d.off; SF.title.value = o.title || (d.off ? '' : d.title || ''); SF.time.value = o.off ? '' : o.time || d.time || ''; SF.tags.value = (o.tags || d.tags || []).join(', ');
     SEL = (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []).slice(0, MAX); URLS = SEL.filter((x) => /^https?:|^steam:/.test(x)); upNeed();
-    FIT = {}; SEL.forEach((v, k) => { const f = (o.fits || [])[k]; if (f && typeof f === 'object') FIT[v] = f; });
+    FIT = {}; SEL.forEach((v, k) => { const jw_ = joW(), f = (jw_ && jw_.__fitBest && jw_.__fitBest(v)) || (o.fits || [])[k]; if (f && typeof f === 'object') FIT[v] = JSON.parse(JSON.stringify(f)); });
     drawGrid(); lock(); SW.querySelector('.sw-msg').textContent = ''; };
   SW.querySelector('.sw-list').addEventListener('click', (e) => { const el = e.target.closest('[data-d]'); if (!el) return; cur = el.dataset.d; fill(); });
   SF.off.addEventListener('change', () => { lock(); stat(); });
@@ -7012,7 +7012,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   FW.querySelector('[data-fl]').addEventListener('click', () => { const o = SOV[cur] || {}, i = (o.imgs || []).indexOf(fv), f = i >= 0 && (o.fits || [])[i];
     const sv = f && typeof f === 'object' && 'tx' in f ? f : (lastFit(fv) || {}).f || null;
     if (sv) { FIT[fv] = JSON.parse(JSON.stringify(sv)); ff = FIT[fv]; } else { delete FIT[fv]; ff = null; } fitDraw(); });
-  const fitClose = (ok) => { if (!ok && keep) FIT = keep; keep = null; hide(FW); if (ok) SF.requestSubmit(); };
+  const fitClose = (ok) => { if (ok && keep) { const z_ = (x) => JSON.stringify({ ...(x || {}), fa: 0 }); Object.keys(FIT).forEach((v) => { if (FIT[v] && z_(FIT[v]) !== z_(keep[v])) FIT[v] = { ...FIT[v], fa: Date.now() }; }); } if (!ok && keep) FIT = keep; keep = null; hide(FW); if (ok) SF.requestSubmit(); };
   FW.querySelector('[data-fok]').addEventListener('click', () => fitClose(true));
   FW.querySelector('[data-fx]').addEventListener('click', () => fitClose(false));
   FW.querySelector('.cb[data-s=close]').addEventListener('click', () => fitClose(false));
