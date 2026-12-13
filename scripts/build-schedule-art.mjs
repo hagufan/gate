@@ -92,11 +92,12 @@ async function main() {
   const titles = new Set(Object.values(g.dayPlan || {}));
   for (const w of [g.schedule?.current, g.schedule?.upcoming, g.schedule?.latest]) for (const d of w?.days || []) if (!d.off && d.title) titles.add(d.title);
   const links = [];   /* [제목, appid] — 관리자가 스팀 주소를 붙인 날 */
+  const testApps = new Set();
   for (const path of ['sched', 'test/sched']) {   /* 관리자가 고친 제목 (휴방 표시는 뺌) */
     try { const v = await (await fetch(`${FB}/${path}.json`, { headers: UA })).json();
       for (const o of Object.values(v || {})) { if (!o || o.off) continue; if (o.title) titles.add(String(o.title));
         const ids = (Array.isArray(o.imgs) ? o.imgs : o.img ? [o.img] : []).map((x) => /^steam:(\d+)$/.exec(String(x))).filter(Boolean).map((m) => m[1]);
-        if (path === 'sched') for (const id of ids) links.push([String(o.title || ''), id]); } }   /* 테스트 칸(test/sched)의 스팀 주소는 실제 대문에 기억시키지 않음 (사용자 2026-12-14) */
+        if (path === 'sched') for (const id of ids) links.push([String(o.title || ''), id]); else for (const id of ids) testApps.add(id); } }   /* 테스트 칸 스팀 주소: 그림(apps)만 받고 제목은 기억 안 함 (사용자 2026-12-14 '새 그림 받았다는데 왜 안 돼') */   /* 테스트 칸(test/sched)의 스팀 주소는 실제 대문에 기억시키지 않음 (사용자 2026-12-14) */
     catch (e) { console.error('관리자 제목 못 받음', path, e.message); } }
   if (!titles.size) throw new Error('일정 제목 0개 — B 데이터를 못 받음. 이전 파일을 그대로 둠');
 
@@ -127,6 +128,8 @@ async function main() {
       const art = (d?.header_image || d?.screenshots?.[0]?.path_full || '').split('?')[0]; if (d && art) out.apps[id] = { name: d.name, art }; } catch (e) { console.error('스팀 주소 그림 실패', id, e.message); } }
     const a = out.apps[id]; if (!a) continue;
     for (const it of splitItems(title)) { const key = keyOf(it); if (key.length < 2) continue; if (!out.titles[key] || out.titles[key].appid !== Number(id)) out.titles[key] = { name: a.name, appid: Number(id), art: a.art, v: ART_V, by: 'link' }; delete out.misses[key]; } }
+  for (const id of testApps) if (!out.apps[id]) { try { const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana`, { headers: UA })).json())?.[id]?.data;
+      const art = (d?.header_image || d?.screenshots?.[0]?.path_full || '').split('?')[0]; if (d && art) out.apps[id] = { name: d.name, art }; } catch (e) { console.error('스팀 주소 그림 실패(테스트)', id, e.message); } }
   if (JSON.stringify({ apps: prev.apps || {}, titles: prev.titles, misses: prev.misses }) === JSON.stringify(out)) { console.log('변경 없음'); return; }
   writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), ...out }, null, 1) + '\n');
   console.log(`scheduleArt: 찾음 ${Object.keys(out.titles).length}개, 못 찾음 ${Object.keys(out.misses).length}개`);
