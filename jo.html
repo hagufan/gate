@@ -2121,6 +2121,9 @@ html.nodata .wkbox{display:none !important}
 #bubble p:last-of-type{flex:1 0 auto}
 #bubble p:last-of-type{white-space:pre-line}   /* 문장 끝 줄바꿈(build.py noteType brk)을 보이게 */
 
+/* 손가락 커서 통일 (사용자 2026-12-14): 누를 수 있는 건 전부 손가락, 꺼진 건 화살표 */
+button,a[href],[role=button],label[for],select,summary{cursor:pointer}button:disabled,[aria-disabled=true]{cursor:default}
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
@@ -3968,7 +3971,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   B.onValue(B.ref(db, (window.__ADMT ? 'test/' : '') + 'sched'), (s) => { RAW = s.val() || {}; ingest(cp(RAW)); keep(); }); } catch (_) {} })();
 })();
 </script>
-<style>.jotip{position:fixed;z-index:2147483000;padding:3px 6px;background:#f6ecff;border:1px solid #2b3a8f;font:12px/1.35 'Galmuri11','Malgun Gothic',sans-serif;color:#1b2148;white-space:nowrap;pointer-events:none;max-width:420px;overflow:hidden;text-overflow:ellipsis}</style>
+<style>.jotip{position:fixed;z-index:2147483000;padding:3px 6px;background:#f6ecff;border:1px solid #2b3a8f;font:12px/1.35 'Galmuri11','Malgun Gothic',sans-serif;color:#1b2148;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none;max-width:340px;width:max-content}   /* 긴 글은 잘리지 않고 여러 줄로 (사용자 2026-12-14) */</style>
 <script>
 (() => { let tip = null, tm = 0, cur = null;
   const hide = () => { clearTimeout(tm); if (cur && cur.dataset.ttl != null) { cur.setAttribute('title', cur.dataset.ttl); delete cur.dataset.ttl; } cur = null; if (tip) { tip.remove(); tip = null; } };
