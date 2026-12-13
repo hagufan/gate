@@ -2741,7 +2741,7 @@ function wWeek(g, now, k) {
   const start = wAd(s0.start, 7 * k), today = kDate(now), log = g.streamLog || {};
   const real = [S.upcoming, S.latest, S.current].find((x) => x && x.start === start);
   const s = real || { start, end: wAd(start, 6), defaultTime: s0.defaultTime, days: [...Array(7)].map((_, i) => { const d = wAd(start, i), L0 = g.live || {}, v = log[d] || (L0.openedAt && kDate(L0.openedAt) === d ? { title: L0.title || '' } : null);   /* 자정 넘겨 아직 켜져 있는(또는 막 끝나 기록이 아직 안 생긴) 어제 방송도 방송한 날 (사용자 2026-12-14 '왜 어제 휴방으로 바뀜') */
-    if (d < today) return v ? { date: d, dow: wDow(d), title: ((T) => { const w = withWho(T), s = calShort(T) || T; return w ? `${s} (w.${w})` : s; })(dayTitle(g, d) || v.title), tags: [], off: false } : { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
+    if (d < today) return v ? { date: d, dow: wDow(d), title: dayTitle(g, d) || v.title   /* 일정표 원문 그대로, 괄호까지 (사용자 2026-12-14 '이번 주 목록도') */, tags: [], off: false } : { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
     const ov = (window.__SOV || {})[d];   /* 일정표 안 올라온 주라도 관리자가 고친 날은 그대로 보여 줌 (사용자 2026-12-09 '고쳤는데 왜 안 바뀜') */
     if (ov && ov.off) return { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
     if (ov && ov.title) return { date: d, dow: wDow(d), title: ov.title, time: ov.time || null, tags: Array.isArray(ov.tags) ? ov.tags : [], off: false };
@@ -2799,7 +2799,7 @@ function renderWeek0(g, now) {
     else if (d.off) r += '<span class="zz2">zZ</span>';
     return `<li data-date="${d.date}" data-und="${d.und ? 1 : ''}" class="${d.off ? 'off' : ''} ${past ? 'past' : ''} ${isT ? 'today' : ''} ${d.date === liveDay ? 'live' : ''}">
       <div class="dd"><b>${d.dow}</b><span>${pd(d.date)}</span></div>
-      <div><p class="ti" title="${esc(d.title)}">${esc(d.title)}</p>${!d.off && d.time ? `<p class="tm">${esc(d.time)}</p>` : ''}</div>
+      <div><p class="ti" title="${esc(d.off ? d.title : (dayTitle(g, d.date) || d.title))}">${esc(d.off ? d.title : (dayTitle(g, d.date) || d.title))}</p>${!d.off && d.time ? `<p class="tm">${esc(d.time)}</p>` : ''}</div>
       <div class="dr">${r}</div></li>`;
   }).join(''));
   $('week-foot').textContent = `방송시간 ${s.defaultTime || '오후 5시 언저리'} · 방송 일정표를 기반으로 작성됩니다`;
@@ -3573,6 +3573,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
       } else if (past && v) { const m = Math.round(v.hours * 60); big = ti; const vv = (window.__wkVods || []).find((x) => x.no === v.no && x.publishedAt && x.duration), st = vv ? new Date(vv.publishedAt - vv.duration * 1000 + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0; sub = (st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '') + `${Math.floor(m / 60)}시간` + (m % 60 ? ` ${m % 60}분` : '') + ' 방송했어요';   /* 달력과 같이 시작 시각도 (사용자 2026-12-09) */ img = pic(ti, false); }   /* 큰 글씨 = 무엇(제목), 작은 줄 = 시간 (사용자 2026-12-09 '위계') */
       else { big = ti || '방송 있어요'; sub = (((li.querySelector('.tm') || {}).textContent || '') || time || '미정'); img = pic(ti, false); }
     }
+    /* 큰 제목 = 일정표 원문 그대로, 괄호까지 — 달력 정보 창과 같게 (사용자 2026-12-14). 휴방·미정·데이터 없음은 그대로 */
+    if (li && li.dataset.date && !li.classList.contains('off') && !li.dataset.und && !errA) { const full = String((((window.__CAL && window.__CAL.data && window.__CAL.data.g) || {}).dayPlan || {})[li.dataset.date] || '').trim(); if (full) big = full; }
     const vno = li && li.dataset.date && li.dataset.date < (window.__wkToday || '') && ((window.__wkLog || {})[li.dataset.date] || {}).no;
     /* 그림 목록에 없는 날: 지난 방송이면 다시보기 썸네일, 아니면 기본 그림 (사용자 2026-12-09) */
     if (!img && li && li.dataset.date && !(window.__gNoImg && window.__gNoImg())) {
@@ -3648,7 +3650,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     else { const w0 = document.querySelector('.calpop'); if (w0) { w0.classList.remove('open'); (document.querySelector('.cp-dim') || w0).classList.remove('open'); } return;   /* 휴방날은 볼 게 없음 → 창 안 띄움, 칸 선택만 (사용자 2026-12-09) */
       cl = '휴방'; cc = 'rest'; big = '휴방'; sub = [d < td ? '이 날은 쉬었어요' : d === td ? '오늘은 쉬어요' : '쉬는 날이에요']; img = pic('', true); }
     /* 요약본 (사용자 2026-12-09 '다닥다닥'): 큰 글씨 = 달력 칸과 같은 짧은 제목(괄호·시간 뺌), 합방 상대는 아래 줄 끝에 */
-    if (big !== '휴방' && window.__calShort) { const who = window.__withWho && window.__withWho(big); const s = window.__calShort(big); if (s) big = s + (who ? ` (w.${who})` : ''); }   /* 합방 상대는 일정 카드처럼 제목 뒤 괄호 (사용자 2026-12-09) */
+    /* 큰 제목 = 일정표 원문 그대로, 괄호까지 (사용자 2026-12-14 '긴 제목 보는 게 재미있을 수도, 제목이 다 전해짐'): 괄호 부분은 bigH가 둘째 줄로 나누고 넘치면 그 줄만 흐름 */   /* 합방 상대는 일정 카드처럼 제목 뒤 괄호 (사용자 2026-12-09) */
     { const o = (window.__SOV || {})[d], Ls = o && o.imgs && window.__sovImg ? o.imgs.map((v, k) => { const L = window.__sovImg(v); return L && { ...L, fit: (o.fits || [])[k] || null }; }).filter(Boolean) : []; if (Ls.length) list = Ls; } if (list && list.length) img = list[0]; if (!img) img = (window.__GDEF || {}).default || null; if (!list || !list.length) list = img ? [img] : [];
     const tvo = vno && (window.__wkVods || []).find((x) => x.no === vno && x.thumb), th = tvo && !(img && img.src === tvo.thumb) ? `<i class="th" style="background-image:url(${tvo.thumb})"></i>` : '';
     const html = (img ? `<div class="gimg${img.id === 'rest' || img.id === 'default' ? ' cut' : ''}${img.etc ? ' etc' : ''}">${list.map((x, k) => `<i class="${k ? '' : 'on'}" style="background-image:url(${x.src});background-position:${/^(nosched|err404)$/.test(x.id) ? '50%' : x.pos} center${window.__fz ? window.__fz(x) : ''}"></i>`).join('')}${th}${list.length > 1 ? `<b>${list.map((x, k) => `<u class="${k ? '' : 'on'}"></u>`).join('')}</b>` : ''}</div>` : '') +
