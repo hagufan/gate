@@ -6349,7 +6349,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213112317');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213112926');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7056,7 +7056,15 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 작업 표시줄에서 눌린 단추는 하나만 (사용자 2026-12-13 'JO AGAIN과 하구.txt 둘 다 선택돼 보임'): 하구.txt 단추는 하구.txt가 열려 있고 마지막으로 누른 창일 때만 눌림.
      하구.txt는 JO AGAIN 창 안에 있어서, 하구.txt가 앞 창이면 JO AGAIN 단추는 뗌. 다른 창을 누르거나 JO AGAIN 안 다른 곳을 누르면 하구.txt 단추가 떨어짐 */
   let noteAct = false, wasOpen = false, noteAt = 0;
-  const vOff = () => { const vt = document.querySelector('#taskbar .task[data-w=video]'); if (vt) { vt.classList.remove('on'); vt.classList.add('btn'); } };
+  /* 제목줄 활성 표시도 하나만 (사용자 2026-12-13 '제목줄 활성화 같은것도 신경써'): 하구.txt가 앞 창이면 하구.txt 제목줄만 파랗고 다른 창(JO AGAIN 등)은 흐린 색, 아니면 하구.txt 제목줄이 흐린 색.
+     흐린/진한 색은 바탕화면 하구.txt 창(#note)의 .win / .win.act 제목줄 모양을 그대로 읽어 씀 */
+  const TS = {};
+  const tStyle = (on) => { if (!N) return null; if (!TS[on]) { const was = [N.className, N.style.display, N.style.visibility]; N.style.display = 'block'; N.style.visibility = 'hidden'; N.classList.toggle('act', on);
+      const t = N.querySelector('.title'), tt = t && t.querySelector('.tt'); if (!t) return null; const c = getComputedStyle(t), ct = tt && getComputedStyle(tt);
+      TS[on] = { bg: c.backgroundImage, bc: c.backgroundColor, col: ct && ct.color, sh: ct && ct.textShadow }; N.className = was[0]; N.style.display = was[1]; N.style.visibility = was[2]; } return TS[on]; };
+  const paint = (b, on) => { const t = b && b.__title; if (!t) return; const st = tStyle(!!on); if (!st) return; t.style.backgroundImage = st.bg; t.style.backgroundColor = st.bc;
+    const tt = t.querySelector('.tt'); if (tt && st.col) { tt.style.color = st.col; tt.style.textShadow = st.sh; } };
+  const vOff = () => { document.querySelectorAll('.win.act').forEach((w) => w.classList.remove('act')); document.querySelectorAll('#taskbar .task').forEach((t) => { if (t !== T) { t.classList.remove('on'); t.classList.add('btn'); } }); };   /* 하구.txt가 앞이면 다른 단추(도네이트 등)도 모두 뗌 */
   if (typeof window.activate === 'function') { const A0 = window.activate; window.activate = function (w) { const r = A0.apply(this, arguments); if (performance.now() - noteAt > 120) noteAct = false; sync(); return r; }; }
   const frameDown = (e) => { const b = B(); if (!b) return; if (b.contains(e.target)) { noteAt = performance.now(); noteAct = true; setTimeout(sync, 0); }
     else if (noteAct) { noteAct = false; const v = document.getElementById('video'); if (v && window.activate) activate(v); else sync(); } };
@@ -7068,11 +7076,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     e.preventDefault(); e.stopImmediatePropagation(); noteAct = false; const v = document.getElementById('video'); if (window.activate) activate(v); else sync(); }, true);
   { const v = document.getElementById('video'); if (v) new MutationObserver(() => sync()).observe(v, { attributes: true, attributeFilter: ['class', 'data-min', 'data-closed', 'style'] }); }
   let closing = 0;   /* X로 날아가는 동안은 작업 표시줄 단추를 남겨 둠 → 다 날아간 뒤 사라짐 (사용자 2026-12-13 '날아가는데 작업 표시줄에서 먼저 사라짐') */
-  const sync = () => { const b = B(); let bz = false; try { bz = busy; } catch (_) {} if (!T || closing) return; if (bz) { noteAct = true; T.style.display = ''; T.classList.add('on'); T.classList.remove('btn'); vOff(); return; }   /* 열리며 날아오는 중: 다른 창 단추처럼 누르자마자 눌린 모양 (사용자 2026-12-13) */
+  const sync = () => { const b = B(); let bz = false; try { bz = busy; } catch (_) {} if (!T || closing) return; if (bz) { noteAct = true; T.style.display = ''; T.classList.add('on'); T.classList.remove('btn'); vOff(); paint(b, true); return; }   /* 열리며 날아오는 중: 다른 창 단추처럼 누르자마자 눌린 모양 (사용자 2026-12-13) */
     const open = !!b && !b.classList.contains('closed'), min = !!b && b.classList.contains('min');
     if (open && !wasOpen) noteAct = true; wasOpen = open;
     if (!open && noteAct) { noteAct = false; const v = document.getElementById('video'); if (v && vShown() && window.activate) { activate(v); return; } }   /* 하구.txt를 닫거나 내리면 95처럼 뒤에 있던 JO AGAIN이 앞 창 */   /* 새로 열리면 앞 창, 닫히거나 최소화되면 아님 */
-    if (!vShown()) noteAct = false; const on = open && noteAct; T.style.display = open || min ? '' : 'none'; T.classList.toggle('on', on); T.classList.toggle('btn', !on); if (on) vOff(); };
+    if (!vShown()) noteAct = false; const on = open && noteAct; paint(b, on); T.style.display = open || min ? '' : 'none'; T.classList.toggle('on', on); T.classList.toggle('btn', !on); if (on) vOff(); };
   /* 나타나기·최소화 = 바탕화면 창들과 같은 95 날아가기 (제목줄이 뚝뚝 커지며 날아감, 사용자 2026-12-09 '딱 하고 나타나지 말고 자연스럽게') */
   const inFrame = (r) => { const f0 = f.getBoundingClientRect(); return { left: f0.left + r.left, top: f0.top + r.top, width: r.width, height: r.height }; };
   const target = (b) => { if (!b.__title) deco(); b.__deco && b.__deco();   /* 제목줄 모양이 준비되기 전에 열면 창 전체 크기로 날아왔음 → 먼저 만들어 둠 */ b.style.visibility = 'hidden'; b.classList.remove('closed', 'min'); const r = inFrame((b.querySelector('.ntitle') || b).getBoundingClientRect()); b.classList.add('closed');   /* 바탕화면 창처럼 제목줄 크기로 날아감 (창 전체로 하면 제목줄이 두꺼워짐) */ b.style.visibility = ''; return r; };
@@ -7099,7 +7107,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (can) { const cx = hr.left + hr.width / 2, cy = hr.top + hr.height * .3; fly(N, from, inFrame({ left: cx - 40, top: cy - 13, width: 80, height: 26 }), () => { closing = 0; sync(); }); setTimeout(() => { if (closing) { closing = 0; sync(); } }, 2000); } else sync(); };   /* 조어게인 창 안(하구 누르기·_ 단추)에서 부름 */
   if (I) I.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); show(I.getBoundingClientRect()); }, true);
   if (T) T.addEventListener('click', (e) => { e.stopImmediatePropagation(); const b = B(); if (!b) return; if (b.classList.contains('closed')) show(T.getBoundingClientRect());
-    else if (!T.classList.contains('on')) { const v = document.getElementById('video'); if (v && window.activate) activate(v); try { b.dispatchEvent(new (b.ownerDocument.defaultView.PointerEvent)('pointerdown', { bubbles: true })); } catch (_) {} sync(); }   /* 떠 있지만 앞 창이 아니면 95처럼 앞으로만 (사용자 2026-12-13 '작업 표시줄에서 누르면 잠깐 사라짐') */
+    else if (!T.classList.contains('on')) { const v = document.getElementById('video'); if (v && v.dataset.min && window.restore) { restore(v); const up = () => { noteAt = performance.now(); noteAct = true; sync(); }; setTimeout(up, 60); setTimeout(up, 500); return; }   /* JO AGAIN이 내려가 있으면 같이 올리고 하구.txt를 앞 창으로 */ if (v && window.activate) activate(v); try { b.dispatchEvent(new (b.ownerDocument.defaultView.PointerEvent)('pointerdown', { bubbles: true })); } catch (_) {} sync(); }   /* 떠 있지만 앞 창이 아니면 95처럼 앞으로만 (사용자 2026-12-13 '작업 표시줄에서 누르면 잠깐 사라짐') */
     else hide(); }, true);
   let mo = null; const hook = () => { const b = B(); if (!b) return; if (mo) mo.disconnect(); mo = new MutationObserver(sync); mo.observe(b, { attributes: true, attributeFilter: ['class'] }); sync(); };
   /* 창 모양 똑같이 (사용자 2026-12-09 '창들은 똑같이'): 바탕화면 하구.txt 창(#note)의 제목줄·메뉴줄을 계산된 모양 그대로 복사해서 넣음 */
