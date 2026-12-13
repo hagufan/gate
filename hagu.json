@@ -1,13 +1,21 @@
 {
- "updatedAt": "2026-12-13T07:33:18.142Z",
+ "updatedAt": "2026-12-13T09:25:31.706Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12482,
+   "title": "오늘두 여서띠 입니닷",
+   "menu": "공지사항",
+   "at": 1797148272997,
+   "comments": 12,
+   "img": null
+  },
   {
    "id": 12469,
    "title": "너네가 넘무 주아",
    "menu": "일기장",
    "at": 1797118154547,
-   "comments": 25,
+   "comments": 26,
    "img": null
   },
   {
@@ -145,14 +153,6 @@
    "at": 1796769080233,
    "comments": 34,
    "img": null
-  },
-  {
-   "id": 12373,
-   "title": "오빱",
-   "menu": "일기장",
-   "at": 1796743367087,
-   "comments": 6,
-   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDlfNjYg/MDAxNzk2NzQzMzY1MzU3.j2j_9D8oVbAz_NpGwsDq499Lhia1DNoS5UMvue3ZYCQg.nWjX4iuLUlkaMBO4BiR5yxk6odoMay-Kcw5K4gv5Iysg.JPEG/IMG%25EF%25BC%25BF0123.jpg"
   },
   {
    "id": 12324,
