@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-13T12:05:00.678Z",
+ "updatedAt": "2026-12-13T13:31:38.728Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12496,
+   "title": "오밥",
+   "menu": "일기장",
+   "at": 1797164492960,
+   "comments": 5,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTNfMjI5/MDAxNzk3MTY0NDkxMjE3.adWLpQwccGrVOqx8xZZmXzzivv5ZtD9DKVawrmo3er4g.o-x-NAFN-2kEbooyZ6IZu40y8Jq83fFLQwKeL4-tXYgg.JPEG/IMG%25EF%25BC%25BF0141.jpg"
+  },
   {
    "id": 12494,
    "title": "오늘의입ㅁ줄",
@@ -152,14 +160,6 @@
    "menu": "일기장",
    "at": 1796818676190,
    "comments": 18,
-   "img": null
-  },
-  {
-   "id": 12379,
-   "title": "비상 ㄱ-",
-   "menu": "일기장",
-   "at": 1796782858780,
-   "comments": 36,
    "img": null
   }
  ]
