@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214061732');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214061941');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6635,6 +6635,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       evSync(); evDraw(); emsg(on ? '꼬리표에 이 이벤트를 띄웠어요.' : '꼬리표를 다시 자동으로 골라요.', true); } catch (_) { emsg('바꾸지 못했어요.'); } });
   SW.querySelector('[data-ev]').addEventListener('click', () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); }); evFill(''); emsg(''); show(EW); });   /* 서버 목록을 늘 받아 둠 (안 받은 채로 고치면 빈 목록이 대문에 들어감) */
   EW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(EW));
+  window.__adminEv = (id) => { if (!user) return false; SW.querySelector('[data-ev]').click(); if (id) evFill(id); return true; };
   /* 아래 [닫기] 뺌 — 다른 창처럼 제목줄 X로 닫음 (사용자 2026-12-11) */
   /* 날짜 칸 = 우리 95 달력 (사용자 2026-12-11 '달력도 우리 버전으로'): 일정 관리 창 달력과 같은 모양(월요일 시작, ◀ ▶, 오늘 테두리, 고른 날 파랑).
      기간이면 시작~끝 사이를 옅게. 아래 [오늘] [지우기] */
