@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213180900');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1213182142');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7168,5 +7168,21 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   ['pointerdown', 'keydown', 'input', 'wheel'].forEach((ev) => document.addEventListener(ev, hide, true)); addEventListener('scroll', hide);
 })();
 </script>
-</body>
+<script>
+(function popsOnTop() {
+  const isPop = (w) => !!(w && w.classList && w.classList.contains('win') && (w.classList.contains('photo') || w.classList.contains('adw')));
+  const pops = () => [...document.querySelectorAll('.win.photo, .win.adw')].sort((p, q) => (+p.style.zIndex || 0) - (+q.style.zIndex || 0));
+  if (typeof window.activate === 'function') { const A0 = window.activate; window.activate = function (w) { const r = A0.apply(this, arguments); if (!isPop(w)) pops().forEach((p) => { p.style.zIndex = ++z; }); return r; }; }
+  const box = document.querySelector('.task') && document.querySelector('.task').parentElement, tray = document.getElementById('tray'), host = document.getElementById('don') && document.getElementById('don').parentElement;
+  if (!box || !host) return;
+  const mk = (w) => { if (!w.id || box.querySelector('.task[data-w="' + w.id + '"]')) return; const t = document.createElement('div'); t.className = 'task btn'; t.dataset.w = w.id;
+    const ic = w.querySelector('.title .ic'); t.innerHTML = '<img width="18" height="18" alt="" style="flex:none;image-rendering:pixelated"><span></span>'; if (ic) t.querySelector('img').src = ic.getAttribute('src'); t.querySelector('span').textContent = (w.querySelector('.title .tt') || {}).textContent || '';
+    if (w.classList.contains('act')) { t.classList.add('on'); t.classList.remove('btn'); }
+    t.addEventListener('click', () => { if (flying || !w.isConnected) return; if (w.dataset.min) restore(w); else if (w.classList.contains('act')) minimize(w); else activate(w); });
+    box.insertBefore(t, tray && tray.parentElement === box ? tray : null); };
+  const rm = (w) => { const t = w.id && box.querySelector('.task[data-w="' + w.id + '"]'); if (t) t.remove(); if (w.classList.contains('act') && window.__winHeal) setTimeout(window.__winHeal, 0); };   /* 앞 창이던 걸 닫으면 남은 맨 위 창이 앞 창 */
+  new MutationObserver((ms) => ms.forEach((m) => { m.addedNodes.forEach((n) => { if (isPop(n)) mk(n); }); m.removedNodes.forEach((n) => { if (isPop(n)) rm(n); }); })).observe(host, { childList: true });
+  pops().forEach(mk);
+})();
+</script></body>
 </html>
