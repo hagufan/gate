@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-13T10:55:47.295Z",
+ "updatedAt": "2026-12-13T12:05:00.678Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12494,
+   "title": "오늘의입ㅁ줄",
+   "menu": "일기장",
+   "at": 1797161884073,
+   "comments": 11,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTNfMjE3/MDAxNzk3MTYxODgzNDEw.UQSFOMHTS3gQ9VcbssGThJP6ULWGlez6mnMUNDHbTnIg.gixiptMlcfUv3FsQUIaEl98Av0834J1nfwVhO-P8_scg.JPEG/IMG%25EF%25BC%25BF0140.jpg"
+  },
   {
    "id": 12491,
    "title": "26년 12월 14일 ~ 12월 20일 일정표",
@@ -152,14 +160,6 @@
    "menu": "일기장",
    "at": 1796782858780,
    "comments": 36,
-   "img": null
-  },
-  {
-   "id": 12376,
-   "title": "샤워하고 기절잠잣다가 깨버렷어유!",
-   "menu": "일기장",
-   "at": 1796769080233,
-   "comments": 34,
    "img": null
   }
  ]
