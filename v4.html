@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214100012');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214100401');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6843,6 +6843,19 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (lib) HIDE[ok] = 'del'; else { const oid = v.slice(3); UPS = UPS.filter((x) => x.id !== oid); delete UPX[oid]; delete SNAME[oid]; delete HIDE[oid]; }
     SEL = SEL.map((x) => (x === v ? nv : x)); const jw = joW(); try { jw && jw.__gnickSet && jw.__gnickSet(GNICK); } catch (_) {} gdelPush();
     PUNDO = null; PID = nv; drawGrid(); pcDraw(); pmsg(`그림을 바꿨어요.${days.length ? ` 직접 고른 ${days.length}일도 새 그림으로.` : ''} 원래 그림은 지웠어요.`, true); });
+  let MVD = false;
+  const libMove = async () => { if (MVD || !user || !db) return; const w = joW(); if (!w || !w.__GLIB) return; MVD = true;
+    let H, N, S; try { [H, N, S] = await Promise.all(['shide', 'gnick', 'sched'].map((k) => F.get(F.ref(db, k)).then((x) => x.val() || {}))); } catch (_) { MVD = false; return; }
+    const L = w.__GLIB.filter((g) => /^data:image/.test(String(g.src || '')) && g.id !== 'talkt' && H[nkEnc('lib:' + g.id)] !== 'del'); let n = 0;
+    for (const g of L) { const v = 'lib:' + g.id, ok = nkEnc(v), t = String(SNAME[ok] || LN[g.id] || (g.keys || [])[0] || g.id).trim().slice(0, 60);
+      const nid = 'u' + Date.now().toString(36) + 'm' + n, nv = 'up:' + nid, nk = nkEnc(nv), keys = String(N[ok] || (w.__libNick && w.__libNick(v)) || '').slice(0, 300);
+      const days = Object.keys(S).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ((S[d] && S[d].imgs) || []).includes(v));
+      try { await F.set(F.ref(db, 'simg/' + nid), g.src); await F.set(F.ref(db, 'sname/' + nid), t); if (keys) await F.set(F.ref(db, 'gnick/' + nk), keys);
+        for (const dd of days) await F.set(F.ref(db, 'sched/' + dd + '/imgs'), S[dd].imgs.map((x) => (x === v ? nv : x)));
+        await F.set(F.ref(db, 'shide/' + ok), 'del'); if (N[ok]) await F.remove(F.ref(db, 'gnick/' + ok)); } catch (_) { continue; }
+      UPS.unshift({ id: nid, src: g.src }); SNAME[nid] = t; if (keys) GNICK[nk] = keys; delete GNICK[ok]; HIDE[ok] = 'del'; SEL = SEL.map((x) => (x === v ? nv : x)); n++; }
+    if (n) { try { const jw = joW(); jw.__gnickSet && jw.__gnickSet(GNICK); jw.__gsnameSet && jw.__gsnameSet(SNAME); } catch (_) {} gdelPush(); try { drawGrid(); pcDraw(); } catch (_) {} } };
+  setInterval(() => { if (user && !MVD) libMove(); }, 5000);
   /* 관리 창 (#admw): 로그인하면 여기서 고를 것 고름. 일정 관리 창의 위 단추 줄(그림·이벤트·암호·로그오프)은 숨기고 그 단추를 대신 눌러 줌.
      암호 바꾸기 칸(.sw-pw)은 이 창으로 옮김. 날짜를 눌러 들어오면(__adminSched) 일정 관리로 바로 */
   const ADM = $('admw'), PWF = SW.querySelector('.sw-pw');

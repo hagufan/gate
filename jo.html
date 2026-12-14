@@ -33,7 +33,7 @@
   const allS = () => { const E = {}; for (const k of Object.keys(SN)) { if (!snOk(SN[k])) continue; const d = dec(k); E[/^(lib|steam):/.test(d) ? d : 'up:' + d] = String(SN[k]); } return E; };
   fetch(DB + 'sname.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { m = m && typeof m === 'object' ? m : {}; if (JSON.stringify(m) !== JSON.stringify(SN)) { SN = m; LS('hagu-gsname', SN); redraw(); } }).catch(() => {});
   window.__gsnameSet = (m) => { SN = { ...(m || {}) }; LS('hagu-gsname', SN); redraw(); };
-  const allN = () => { const E = {}; const L = window.__LIB || []; for (const g of L || []) { const d = libNick(g.id); if (d) E['lib:' + g.id] = d; } return Object.assign(E, N); };
+  const allN = () => { const E = {}; const L = window.__LIB || []; for (const g of L || []) { if (DEL.has('lib:' + g.id)) continue; const d = libNick(g.id); if (d) E['lib:' + g.id] = d; } return Object.assign(E, N); };
   const nick = (title) => { const t = norm(title), out = []; if (!t) return out; let W_ = null; const W = () => W_ || (W_ = String(title).toLowerCase().normalize('NFKC').split(/[\s\/+&()[\]{},.·!?~:'"“”’_-]+/).map(norm).filter(Boolean));
     const NN = allN(), SS = allS(); const soft = (x) => { const n = norm(x); return !!n && (W().includes(n) || (n.length >= 4 && t.includes(n))); }, hard = (x) => { const n = norm(x); return n.length >= 2 ? t.includes(n) : n.length === 1 && W().includes(n); };   /* 관리자가 단 별명: 들어 있으면(한 글자는 낱말로) · B님 찾기 이름·그림 이름: 낱말로 있을 때만, 4글자 이상은 붙여 써도 (스토크≠토크) */
     for (const k of new Set([...Object.keys(NN), ...Object.keys(SS)])) { const own = k in N; const hit = String(NN[k] || '').split(',').some(own ? hard : soft) || String(SS[k] || '').split(',').some(soft); if (!hit) continue;
