@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T17:16:58.049Z",
+ "updatedAt": "2026-12-14T17:32:56.051Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
@@ -71,6 +71,12 @@
    "name": "Vampire Survivors",
    "appid": 1794680,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/2ca07b690dde645771125ed9d9206c4c5fde4dd4/header.jpg",
+   "v": 3
+  },
+  "이터널리턴": {
+   "name": "이터널 리턴",
+   "appid": 1049590,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1049590/cc407c5386e0374e0dca503419847562a53bfbf0/header.jpg",
    "v": 3
   }
  },
