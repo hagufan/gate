@@ -39,7 +39,8 @@
     for (const k of new Set([...Object.keys(NN), ...Object.keys(SS)])) { const own = k in N; const hit = String(NN[k] || '').split(',').some(own ? hard : soft) || String(SS[k] || '').split(',').some(soft); if (!hit) continue;
       const p = pic(dec(k)); if (p && !out.some((x) => x.id === p.id)) out.push(p); }
     return out; };
-  const wrap = (title) => { const a = nick(title), b = (orig ? orig(title) : []).filter((x) => !DEL.has('lib:' + x.id)); return a.concat(b.filter((x) => !a.some((y) => y.id === x.id))); };
+  const gone = (x) => DEL.has('lib:' + x.id) || (/^sa\d+$/.test(x.id) && DEL.has('steam:' + x.id.slice(2)));   /* 지운 스팀 그림도 (사용자 2026-12-14) */
+  const wrap = (title) => { const a = nick(title).filter((x) => !gone(x)), b = (orig ? orig(title) : []).filter((x) => !gone(x)); return a.concat(b.filter((x) => !a.some((y) => y.id === x.id))); };
   Object.defineProperty(window, '__gMatch', { configurable: true, get: () => (orig ? wrap : undefined), set: (f) => { orig = f; } });
   window.__gnickSet = (m) => { N = { ...(m || {}) }; LS('hagu-gnick', N); redraw(); };
   window.__gdelSet = (a) => { DEL = new Set((a || []).map(dec)); LS('hagu-gdel', [...DEL]); redraw(); };

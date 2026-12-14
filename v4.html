@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214100820');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214101036');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6771,7 +6771,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const R = rows.filter((r) => pcKind(r.p) === k).map((r) => ({ ...r, ak: ak(r.p) })).sort((a, b) => (a.hid - b.hid) || (b.ak > a.ak ? 1 : b.ak < a.ak ? -1 : a.i - b.i));
       if (!R.length && !(k === 'up' && upMore && !q && (PT === 'all' || PT === 'up'))) return; h += (PT === 'all' || PT === 'hid' || q ? `<li class="hd">${name}</li>` : '') + R.map(li).join('');
       if (k === 'up' && upMore && !q && (PT === 'all' || PT === 'up')) h += '<li class="more" data-more>추가 그림 더 불러오기</li>';
-      const nd = Object.keys(HIDE).filter((x) => HIDE[x] === 'del' && (((joW() || {}).__GLIB || []).find((g) => nkEnc('lib:' + g.id) === x) || {}).src && /^https?:/.test(((joW() || {}).__GLIB || []).find((g) => nkEnc('lib:' + g.id) === x).src)).length; if (k === 'game' && nd && !q && (PT === 'all' || PT === 'game')) h += `<li class="more" data-delv>${PDELV ? '지운 게임 그림 닫기' : `지운 게임 그림 ${nd}개 보기`}</li>`; });
+      const nd = Object.keys(HIDE).filter((x) => HIDE[x] === 'del' && (/^steam:/.test(x) || (((joW() || {}).__GLIB || []).find((g) => nkEnc('lib:' + g.id) === x) || {}).src && /^https?:/.test(((joW() || {}).__GLIB || []).find((g) => nkEnc('lib:' + g.id) === x).src))).length; if (k === 'game' && nd && !q && (PT === 'all' || PT === 'game')) h += `<li class="more" data-delv>${PDELV ? '지운 게임 그림 닫기' : `지운 게임 그림 ${nd}개 보기`}</li>`; });
     PL.innerHTML = h || (PT === 'hid' ? '<li class="none">숨긴 그림이 없어요</li>' : '<li class="none">찾는 그림이 없어요</li>'); PCW.querySelectorAll('[data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === PT));
     const L = PCW.querySelector('#pcL'); if (L) L.innerHTML = [...new Set(P.flatMap((p) => [p.t, ...String(GNICK[nkEnc(p.v)] || '').split(',').map((s) => s.trim())]).filter(Boolean))].map((s) => `<option value="${pcEsc(s)}">`).join('');
     pcFill(); };
@@ -6784,7 +6784,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const hid = !!HIDE[hkey(PID)], gone = isDel(PID), kd = pcKind(p), H = PCW.querySelector('[data-pchide]'), X = PCW.querySelector('[data-pcdel]'), R = PCW.querySelector('[data-pcrep]');
     H.textContent = hid ? '다시 보이기' : '숨기기'; H.hidden = gone;
     PCW.querySelector('.pc-kind').textContent = { up: '추가 그림', game: '스팀 게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
-    X.hidden = kd === 'base' || /^steam:/.test(PID); X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || gone || /^steam:/.test(PID);
+    X.hidden = kd === 'base'; X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || kd === 'game' || gone;
     const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
   PL.addEventListener('click', (e) => { if (e.target.closest('[data-delv]')) { PDELV = !PDELV; pcDraw(); return; } if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
   PQ.addEventListener('input', () => pcDraw());
@@ -6804,10 +6804,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   let PUNDO = null;
   /* 지우기: 올린 그림 = 서버에서 지움. 게임 그림 = 목록·바둑판에서 빠지고 자동으로도 안 붙음 (shide/<키> = 'del', 대문 gnick-jo.js가 읽음) → [지운 게임 그림 보기]에서 되살림.
      직접 고른 날이 있으면 막음 (그날 카드가 빈칸 되니까). 기본·토크 그림은 지우기 없음 (그림 없는 날 대신 나와야 해서) */
-  PCW.querySelector('[data-pcdel]').addEventListener('click', async () => { const v = PID; if (!/^(up|lib):/.test(v)) return; const k = hkey(v);
+  PCW.querySelector('[data-pcdel]').addEventListener('click', async () => { const v = PID; if (!/^(up|lib|steam):/.test(v)) return; const k = hkey(v);
     if (isDel(v)) { try { await F.remove(F.ref(db, 'shide/' + k)); delete HIDE[k]; gdelPush(); drawGrid(); pcDraw(); pmsg('되살렸어요. 다시 자동으로도 붙어요.', true); } catch (_) { pmsg('되살리지 못했어요.'); } return; }
     const u = pcExp(v); if (u.length) { pmsg(`${u.slice(-3).map((d) => d.slice(5).replace('-', '.')).join(', ')}${u.length > 3 ? ' 등' : ''}에 직접 고른 그림이라 못 지워요. [그림 바꾸기]로 바꾸거나 그날 그림을 먼저 바꿔 주세요.`); return; }
-    if (/^lib:/.test(v)) { const prev = HIDE[k]; try { await F.set(F.ref(db, 'shide/' + k), 'del'); } catch (_) { pmsg('지우지 못했어요.'); return; }
+    if (/^(lib|steam):/.test(v)) { const prev = HIDE[k]; try { await F.set(F.ref(db, 'shide/' + k), 'del'); } catch (_) { pmsg('지우지 못했어요.'); return; }
       HIDE[k] = 'del'; gdelPush(); PUNDO = { lib: 1, v, k, prev }; PID = ''; drawGrid(); pcDraw();
       PM.classList.add('ok'); PM.innerHTML = '지웠어요. 자동으로도 안 붙어요. <button class="btn pc-undo" type="button">되돌리기</button>'; return; }
     const id = v.slice(3), p = pcAll().find((x) => x.v === v), kn = nkEnc(v); const bak = { v, id, src: p ? p.src : '', name: SNAME[id], nick: GNICK[kn], hid: HIDE[id] };
