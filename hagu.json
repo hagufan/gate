@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-14T07:34:07.839Z",
+ "updatedAt": "2026-12-14T10:04:45.600Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12519,
+   "title": "오늘ㄷㅎ 요소띠",
+   "menu": "공지사항",
+   "at": 1797234657657,
+   "comments": 17,
+   "img": null
+  },
   {
    "id": 12513,
    "title": "우와 오늘 시킨 스팸김찌 데워 먹능딩",
@@ -153,14 +161,6 @@
    "at": 1796824336770,
    "comments": 25,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDlfNTkg/MDAxNzk2ODI0MzM0OTA1.-yhD9E0PmCeBrgINHZXAp8ThplYHyapkPYCF0vWS8XIg.akEK3NuJOcL_NYOegbNCgS7hJ1NznmFCWbaQfSjgrh8g.JPEG/IMG%25EF%25BC%25BF0126.jpg"
-  },
-  {
-   "id": 12399,
-   "title": "바지하나삿어유",
-   "menu": "일기장",
-   "at": 1796823194653,
-   "comments": 26,
-   "img": null
   }
  ],
  "schedText": {
