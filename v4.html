@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214085924');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214095048');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6443,7 +6443,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SW.querySelectorAll('[data-wk]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.wk; wk = n ? addD(wk, 7 * n) : monOf(kst()); cur = null; CAL.hidden = true; fill(); }));
   /* 그림 고르기: 바둑판 칸 (자동 · 우리가 넣어 둔 게임 그림 · 기본/휴방/토크 · 올린 그림 · 인터넷 주소).
      여러 장 고를 수 있음 (사용자 2026-12-09 '그날 여러 컨텐츠·여러 게임') — 누른 순서대로 1, 2, 3… 첫 번째가 일정 카드 대표 그림, 날짜 창은 전부 */
-  const NAME = { default: '기본 하구', rest: '휴방 하구', talk: '토크 그림', nosched: '일정 없음 쭈랭이', noschedh: '일정 없음 하구', err404: '받기 실패', heart: '기본 쭈랭이', restz: '휴방 쭈랭이' }, LN = { talkt: '토크 그림', needle: '파인드 더 니들', mcsv: '쿰쿰 다이아 서버' }, MAX = 8;
+  const NAME = { default: '기본 하구', rest: '휴방 하구', talk: '토크 그림', nosched: '일정 없음 쭈랭이', noschedh: '일정 없음 하구', err404: '받기 실패', heart: '기본 쭈랭이', restz: '휴방 쭈랭이' }, LN = { talkt: '토크 그림', mcsv: '쿰쿰 다이아 서버', mc: '마인크래프트', forgetax: 'ForgeTax', needle: 'Find The Needle', nomad: 'Nomad Drive', cp2077: 'Cyberpunk 2077', civ5: "Sid Meier's Civilization® V", potato: 'Potato Please', cod: 'Call of Duty®: Modern Warfare® 4' }, MAX = 8;
   let SEL = [], URLS = [];
   const picks0 = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
     return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), (((O) => O.filter((k) => k in def).concat(Object.keys(def).filter((k) => !O.includes(k))))(['talk', 'default', 'rest', 'noschedh', 'heart', 'restz', 'nosched', 'err404'])).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k), gs: k === 'default' || k === 'heart', del: 'def' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)),
@@ -6733,7 +6733,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
   let PID = '';
   const pmsg = (t, ok) => { PM.textContent = t || ''; PM.classList.toggle('ok', !!ok); };
-  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v) && (PDELV || HIDE[hkey(p.v)] !== 'del')); };
+  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v) && (PDELV || HIDE[hkey(p.v)] !== 'del')).concat(pcSteam().filter((p) => PDELV || HIDE[hkey(p.v)] !== 'del')); };
+  const pcSteam = () => { const w = joW() || {}, T = (w.__sartAll && w.__sartAll()) || {}, A = w.__SAPPS || {}, M = {};
+    const have = new Set((w.__GLIB || []).map((g) => (/\/apps\/(\d+)\//.exec(String(g.src || '')) || [])[1]).filter(Boolean));
+    for (const k of Object.keys(T)) { const x = T[k]; if (x && x.appid && x.art && !M[x.appid]) M[x.appid] = { art: x.art, name: x.name }; }
+    for (const id of Object.keys(A)) { const x = A[id]; if (x && x.art) M[id] = { art: x.art, name: x.name || (M[id] && M[id].name) }; }
+    return Object.keys(M).filter((id) => !have.has(String(id))).map((id) => ({ v: 'steam:' + id, t: SNAME[nkEnc('steam:' + id)] || M[id].name || '스팀 ' + id, src: M[id].art, del: 'steam' })); };
   let PDELV = false; const isDel = (v) => HIDE[hkey(v)] === 'del';
   const pcExp = (v) => Object.keys(SOV || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ((SOV[d] && SOV[d].imgs) || []).includes(v)).sort();   /* 직접 고른 날만 */
   /* 쓰인 날 = 직접 고른 날 + 제목으로 자동으로 붙은 날 (사용자 2026-12-11 '토크는 13일에 자동으로 붙었는데 안 썼다고 나옴').
@@ -6744,14 +6749,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     ds.forEach((d) => { const o = SOV[d] || {}, im = (o.imgs || []).filter(Boolean); let vs = im;
       if (!im.length) { let x = {}; try { x = info(d) || {}; } catch (_) {} if (o.off || (o.off == null && x.off)) return; const t = o.title || x.title || ''; if (!t) return;
         let m = []; try { m = w && w.__gMatch ? w.__gMatch(t) : ((w && w.__GLIB) || []).filter((g) => g.keys.some((k) => t.toLowerCase().includes(k))); } catch (_) {}
-        vs = m.map((g) => /^nk/.test(g.id) ? 'up:' + g.id.slice(2) : 'lib:' + g.id); }
+        vs = m.map((g) => /^nk/.test(g.id) ? 'up:' + g.id.slice(2) : /^sa\d+$/.test(g.id) ? 'steam:' + g.id.slice(2) : 'lib:' + g.id); }
       vs.forEach((v) => { (M[v] = M[v] || []).push(d); }); });
     Object.values(M).forEach((a) => a.sort()); PCM = M; PCMt = Date.now(); return M; };
   const pcUsed = (v) => (pcMap()[v] || []).slice();
   window.__pcLast = (v) => { const a = pcMap()[v]; return a && a.length ? a[a.length - 1] : ''; };
   const pcEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const pcLast = (v) => { const u = pcUsed(v); return u.length ? u[u.length - 1] : ''; };
-  const pcKind = (p) => /^up:/.test(p.v) ? 'up' : p.del === 'lib' && p.v !== 'lib:talkt' ? 'game' : 'base';   /* 토크 그림은 게임이 아니라 기본 쪽 (사용자 2026-12-11) */
+  const pcKind = (p) => /^up:/.test(p.v) ? 'up' : /^steam:/.test(p.v) || (p.del === 'lib' && /^https?:/.test(String(p.src || ''))) ? 'game' : p.del === 'lib' && p.v !== 'lib:talkt' ? 'up' : 'base';   /* 토크 그림은 게임이 아니라 기본 쪽 (사용자 2026-12-11) */
   /* 초성 찾기: 'ㅁㅋ' → 마크 */
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const choOf = (s) => [...String(s || '')].map((c) => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('').replace(/\s/g, '');
@@ -6761,7 +6766,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const pcDraw = () => { const P = pcAll(), q = nkNorm(PQ.value);
     const rows = P.map((p, i) => ({ p, i, last: pcLast(p.v), hid: !!HIDE[hkey(p.v)] })).filter(({ p }) => !q || nkNorm(p.t).includes(q) || nkNorm(GNICK[nkEnc(p.v)] || '').includes(q) || choHit(p.t, PQ.value) || String(GNICK[nkEnc(p.v)] || '').split(',').some((s) => choHit(s, PQ.value))).filter(({ p }) => PT === 'hid' ? HIDE[hkey(p.v)] === true : HIDE[hkey(p.v)] !== true && (q || PT === 'all' || pcKind(p) === PT));
     const li = ({ p, hid }) => `<li data-v="${pcEsc(p.v)}" class="${p.v === PID ? 'on' : ''}${hid ? ' hid' : ''}${isDel(p.v) ? ' gone' : ''}"><i style="background-image:url('${pcEsc(String(p.src || '').replace(/'/g, '%27'))}')"></i><b>${pcEsc(p.t)}</b></li>`;
-    let h = ''; [['up', '추가 그림'], ['game', '게임 그림'], ['base', '기본 그림']].forEach(([k, name]) => {
+    let h = ''; [['up', '추가 그림'], ['game', '스팀 게임 그림'], ['base', '기본 그림']].forEach(([k, name]) => {
       const R = rows.filter((r) => pcKind(r.p) === k).sort((a, b) => (a.hid - b.hid) || (b.last > a.last ? 1 : b.last < a.last ? -1 : a.i - b.i));
       if (!R.length && !(k === 'up' && upMore && !q && (PT === 'all' || PT === 'up'))) return; h += (PT === 'all' || PT === 'hid' || q ? `<li class="hd">${name}</li>` : '') + R.map(li).join('');
       if (k === 'up' && upMore && !q && (PT === 'all' || PT === 'up')) h += '<li class="more" data-more>추가 그림 더 불러오기</li>';
@@ -6777,8 +6782,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (K.dataset.v !== PID || document.activeElement !== K) { K.value = GNICK[nkEnc(PID)] || ((joW() && joW().__libNick && joW().__libNick(PID)) || ''); K.dataset.v = PID; }
     const hid = !!HIDE[hkey(PID)], gone = isDel(PID), kd = pcKind(p), H = PCW.querySelector('[data-pchide]'), X = PCW.querySelector('[data-pcdel]'), R = PCW.querySelector('[data-pcrep]');
     H.textContent = hid ? '다시 보이기' : '숨기기'; H.hidden = gone;
-    PCW.querySelector('.pc-kind').textContent = { up: '추가 그림', game: '게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
-    X.hidden = kd === 'base'; X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || gone;
+    PCW.querySelector('.pc-kind').textContent = { up: '추가 그림', game: '스팀 게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
+    X.hidden = kd === 'base' || /^steam:/.test(PID); X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || gone || /^steam:/.test(PID);
     const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
   PL.addEventListener('click', (e) => { if (e.target.closest('[data-delv]')) { PDELV = !PDELV; pcDraw(); return; } if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
   PQ.addEventListener('input', () => pcDraw());
