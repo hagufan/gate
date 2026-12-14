@@ -3184,9 +3184,10 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
 (function pixelSnow() {
   const PX = 2;
   const pix = (svg) => {
-    if (svg.dataset.pix) return; svg.dataset.pix = '1';
+    if (svg.dataset.pix) return;
     const W = svg.clientWidth || parseFloat(svg.style.width), H = svg.clientHeight || parseFloat(svg.style.height);
-    if (!W || !H) return;
+    if (!W || !H) return;   /* 아직 화면에 안 그려져 크기 0 → '했음' 표시 없이 넘기고 크기가 잡히면 다시 (사용자 2026-12-14 '눈 부분 자연스럽게 한 거 왜 또 이상해짐') */
+    svg.dataset.pix = '1';
     const cw = Math.ceil(W / PX), ch = Math.ceil(H / PX), c = svg.cloneNode(true);
     c.querySelectorAll('path,ellipse,circle,rect').forEach((el, i) => { const o = svg.querySelectorAll('path,ellipse,circle,rect')[i]; el.setAttribute('fill', getComputedStyle(o).fill); });
     c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', cw); c.setAttribute('height', ch); c.removeAttribute('style'); c.removeAttribute('class');
@@ -3231,6 +3232,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
         Object.assign(F.style, { position: 'absolute', left: '0', top: '600px', width: '100%', height: '52px', zIndex: 3, pointerEvents: 'none', imageRendering: 'pixelated' });
         cv.before(F); }
     };
+    im.onerror = () => { delete svg.dataset.pix; };   /* 그림 만들기에 실패해도 '했음'으로 남지 않게 → 다음 번에 다시 */
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
   };
   const sq = () => {
@@ -3246,6 +3248,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const go = () => { document.querySelectorAll('svg.hill, svg.cap').forEach(pix); sq(); };
   new MutationObserver(() => go()).observe(document.getElementById('gate'), { childList: true, subtree: true });
   go(); setTimeout(go, 300); addEventListener('load', go);
+  if (window.ResizeObserver) new ResizeObserver(() => go()).observe(document.documentElement); addEventListener('resize', go); document.addEventListener('visibilitychange', go);
 })();
 </script>
 <script>
