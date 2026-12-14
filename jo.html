@@ -2579,7 +2579,7 @@ function renderStatus0(g, now, S) {
     const st = liveStart(g);
     $('pv').href = $('lv-title').href = liveUrl;
     $('lv-len').textContent = st ? `${dur((now - st) / 1000)}째` : '방송 중'; $('onair').dataset.st = st ? +st - (now - Date.now()) : '';
-    $('lv-title').innerHTML = ttl(L.title || '방송 중'); $('lv-title').dataset.cat = L.category || ''; $('lv-title').title = L.title || '';
+    { const lt_ = $('lv-title'), lh_ = ttl(L.title || '방송 중'); if (lt_.__h !== lh_) { const was_ = lt_.__h; lt_.__h = lh_; if (!was_ || matchMedia('(prefers-reduced-motion: reduce)').matches) lt_.innerHTML = lh_; else lt_.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => 0).then(() => { if (lt_.__h !== lh_) return; lt_.innerHTML = lh_; lt_.getAnimations().forEach((x) => x.cancel()); lt_.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' }); }); } if (lt_.dataset.cat !== (L.category || '')) lt_.dataset.cat = L.category || ''; } $('lv-title').title = L.title || '';
     return;
   }
   box.__mode = 'idle';
@@ -2642,7 +2642,7 @@ function pvTick() {
   const u = PV.tpl.includes('{type}') ? PV.tpl.replace('{type}', '480') + (PV.tpl.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 1e4) : PV.tpl;
   if (u === PV.shown) return;
   const probe = new Image(); probe.referrerPolicy = 'no-referrer'; const seq = ++PV.seq;
-  probe.onload = () => { if (seq !== PV.seq) return; PV.fails = 0; PV.shown = u; const el = $('pv-img'); if (!el) return; el.src = u; el.hidden = false; pvWait(''); };
+  probe.onload = () => { if (seq !== PV.seq) return; PV.fails = 0; PV.shown = u; const el = $('pv-img'); if (!el) return; if (el.hidden || !el.getAttribute('src') || matchMedia('(prefers-reduced-motion: reduce)').matches || !el.parentNode) { el.src = u; el.hidden = false; pvWait(''); return; } const cs_ = getComputedStyle(el), ov = el.cloneNode(); ov.removeAttribute('id'); ov.src = u; Object.assign(ov.style, { position: 'absolute', left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: el.offsetWidth + 'px', height: el.offsetHeight + 'px', objectFit: cs_.objectFit, objectPosition: cs_.objectPosition, pointerEvents: 'none', margin: '0' }); if (getComputedStyle(el.parentNode).position === 'static') el.parentNode.style.position = 'relative'; el.after(ov); ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease' }).finished.catch(() => 0).then(() => { el.src = u; requestAnimationFrame(() => ov.remove()); }); };
   probe.onerror = () => { if (seq !== PV.seq) return; if (++PV.fails >= 3) { PV.shown = null; pvWait('방송 화면을 불러오지 못했어요'); } };
   probe.src = u;
 }
@@ -3361,7 +3361,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (ev) { ev.style.transition = last ? `top ${EASE}` : 'none'; ev.style.top = card.offsetTop + h + 12 + 'px'; }
     last = h; busy = false;
     // 상태가 바뀌었을 때만(1분마다 바뀌는 남은 시간 글자는 빼고) 새 내용이 살짝 떠오르며 나타나게
-    const k = card.classList.contains('live') + '|' + (box.querySelector('.st-k')?.textContent || '');
+    const k = card.classList.contains('live') ? 'live' : 'off|' + (box.querySelector('.st-k')?.textContent || '');   /* 방송 중 윗줄은 '53분째'처럼 1분마다 바뀌는 시간이라 빼야 함 → 안 빼서 1분마다 카드 전체가 떠올랐음 (사용자 2026-12-14 '전체가 번쩍') */
     if (key !== null && k !== key) { card.classList.remove('st-in'); void card.offsetWidth; card.classList.add('st-in'); clearTimeout(fadeT); fadeT = setTimeout(() => card.classList.remove('st-in'), 700); }
     key = k;
   };
@@ -3440,18 +3440,19 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const s = list.map((x) => x.id + (x.fit ? JSON.stringify(x.fit) : '')).join(',') + '|' + icon + '|' + (g ? 'g' : '') + (noimg ? '|n' : '');
     if (g && t && over != null && t.textContent !== over) { if (t.dataset.orig == null) t.dataset.orig = t.textContent; t.textContent = over; }
     if (g && t && over == null && t.dataset.orig != null) { t.textContent = t.dataset.orig; delete t.dataset.orig; }
+    if (s === sig && g && !g.querySelector('.gimg') && window.__stLastW) { g.classList.toggle('has-img', !!(list.length || icon)); g.prepend(window.__stLastW); return; }   /* 글씨(남은 시간 등)만 바뀌어 칸이 새로 그려진 것 → 그림은 그대로 (사용자 2026-12-14 '카드 전체 새로고침 거슬림') */
     if (s === sig && (!g || g.querySelector('.gimg'))) return; sig = s;
     clearInterval(timer);
     if (!g) return;
     if (window.__stDrawn && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(() => [...g.children].forEach((c, n) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: c.classList.contains('gimg') ? 320 : 280, delay: c.classList.contains('gimg') ? 0 : n * 30, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' })));   /* 상태가 바뀌면 위 칸도 새 내용이 부드럽게 떠오름 (사용자 2026-12-12) */
-    window.__stDrawn = 1;
+    window.__stDrawn = 1; window.__stLastW = null;
     g.querySelector('.gimg')?.remove(); g.classList.toggle('has-img', !!(list.length || icon));
-    if (icon) { const w = document.createElement('div'); w.className = 'gimg gicon'; w.innerHTML = icon === 'moon' ? '<i class="moon"><b class="zs"><b class="zb"></b><b class="zz"></b><b class="zz"></b><b class="zz"></b></b></i>' : `<i class="${icon}"></i>`; g.prepend(w); return; }   /* 휴방 = 숨 쉬는 쭈랭이 + Z (사용자 2026-12-12) */
+    if (icon) { const w = document.createElement('div'); w.className = 'gimg gicon'; w.innerHTML = icon === 'moon' ? '<i class="moon"><b class="zs"><b class="zb"></b><b class="zz"></b><b class="zz"></b><b class="zz"></b></b></i>' : `<i class="${icon}"></i>`; g.prepend(w); window.__stLastW = w; return; }   /* 휴방 = 숨 쉬는 쭈랭이 + Z (사용자 2026-12-12) */
     if (!list.length) return;
     const w = document.createElement('div'); w.className = 'gimg';
     /* 쭈랭이 도트 그림(1도트=2px, 334x188)은 카드가 높아도 늘리지 않고 원래 크기로: 늘리면 1.06배처럼 정수배가 아니라 도트 줄이 2px·3px로 섞이고, 움직일 때마다 바뀌어 눈썹 같은 얇은 선이 떨림 (사용자 2026-12-12). 위아래 남는 칸은 그림 바탕색으로 */
     w.innerHTML = list.map((x, i) => `<i class="${i ? '' : 'on'}" style="${/^(nosched|err404|heart|restz|rest-sleep|no-sched|err-404)$/.test(x.id) ? `background-image:url(${x.src}),linear-gradient(#d5ddf7,#d5ddf7);background-size:334px 188px,334px 100%;background-position:${x.pos} center,${x.pos} center` : `background-image:url(${x.src});background-position:${x.pos} center`}${window.__fz ? window.__fz(x) : ''}"></i>`).join('') + (list.length > 1 ? `<b>${list.map((x, i) => `<u class="${i ? '' : 'on'}"></u>`).join('')}</b>` : '');
-    g.prepend(w);
+    g.prepend(w); window.__stLastW = w;
     if (list.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       let n = 0; const sl = [...w.querySelectorAll('i')], dt = [...w.querySelectorAll('u')];
       timer = setInterval(() => { if (w.matches(':hover')) return; { const g_ = sl[0] && sl[0].parentNode; if (g_ && Date.now() - (g_.__mt || 0) < 14000) return; } n = Math.max(0, sl.findIndex((x) => x.classList.contains('on'))); sl[n].classList.remove('on'); dt[n] && dt[n].classList.remove('on'); n = (n + 1) % sl.length; sl[n].classList.add('on'); dt[n].classList.add('on'); }, 15000);
@@ -3562,8 +3563,9 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (!pv || !t) return;
     if (pv.nextElementSibling !== info) pv.after(info);
     if (info.firstChild !== t) info.prepend(t);
-    info.querySelectorAll('.st-t').forEach((x) => { if (x !== t) x.remove(); });   // 상태를 바꾸면 겨울판이 새 제목을 만듦 → 예전 제목이 이 칸에 남아 쌓이지 않게
-    const c = t.dataset.cat || ''; if (cat.textContent !== c) cat.textContent = c;
+    info.querySelectorAll('.st-t').forEach((x) => { if (x !== t && !x.dataset.xo) x.remove(); });   // 상태를 바꾸면 겨울판이 새 제목을 만듦 → 예전 제목이 이 칸에 남아 쌓이지 않게
+    const c = t.dataset.cat || ''; if (cat.textContent !== c && cat.__to !== c) { const was = cat.textContent; const put = () => { const x0 = time.getBoundingClientRect().left; cat.textContent = c; const dx = x0 - time.getBoundingClientRect().left; if (dx && !matchMedia('(prefers-reduced-motion: reduce)').matches) time.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' }); };   /* 카테고리 길이가 바뀌면 옆 시간·스트리밍 중이 툭 튀지 않고 미끄러지듯 (사용자 2026-12-14) */
+    if (!was || matchMedia('(prefers-reduced-motion: reduce)').matches) { cat.__to = c; cat.textContent = c; } else { cat.__to = c; cat.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => 0).then(() => { if (cat.__to !== c) return; put(); cat.getAnimations().forEach((x) => x.cancel()); cat.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' }); }); } }   /* 바뀐 카테고리만 살짝 떠오름 (사용자 2026-12-14) */
   };
   new MutationObserver(fit).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cat'] }); fit();
 })();
@@ -3624,7 +3626,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     const html = (img && img.poster ? `<div class="gimg poster"><i class="on" style="background-image:url(${img.poster})"></i><b style="background-image:url(${img.poster})"></b>${th}</div>` : img && img.icon ? `<div class="gimg gicon"><i class="on ${img.icon}"></i></div>` : img ? `<div class="gimg${img.id === 'rest' || img.id === 'default' ? ' cut' : ''}${img.etc ? ' etc' : ''}"><i class="on" style="background-image:url(${img.src});background-position:${/^(nosched|err404)$/.test(img.id) ? '50%' : img.pos} center${window.__fz ? window.__fz(img) : ''}"></i>${XL.map((x) => `<i style="background-image:url(${x.src});background-position:${/^(nosched|err404)$/.test(x.id) ? '50%' : x.pos} center${window.__fz ? window.__fz(x) : ''}"></i>`).join('')}${th}${XL.length ? `<b>${[img, ...XL].map((_, k) => `<u class="${k ? '' : 'on'}"></u>`).join('')}</b>` : ''}</div>` : '') +
       `<p class="td-k">${cl ? `<b class="td-c ${cc}">${cl}</b>` : ''}${esc(k)}</p><p class="td-big">${bigH(big)}</p><p class="td-t">${Array.isArray(sub) ? sub.map((x) => '<span>' + esc(x) + '</span>').join('') : esc(sub)}</p>` + (errA ? '<p class="td-a"><a class="btn" href="https://cafe.naver.com/f-e/cafes/31662361/menus/16" target="_top">일정표 게시판 가기</a></p>' : '') + (vno ? `<p class="td-a"><a class="btn" href="https://chzzk.naver.com/video/${vno}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8a1 1 0 0 0-1.5.9z"></path></svg>다시보기</a>${((T) => T ? `<span class="td-vt"><i>“${esc(T)}”</i></span>` : '')(((window.__wkLog || {})[li.dataset.date] || {}).title)}</p>` : '');   /* 다시보기 옆 = 치지직 다시보기 제목 (정보 창과 같게, 사용자 2026-12-09) */
     if (box.__h === html) return;
-    const first = !box.__h; box.__h = html;
+    const first = !box.__h, old_ = box.__h; box.__h = html;
     const swap = () => { document.documentElement.classList.toggle('nodata', errA);   /* 카드가 크게 늘어나는 건 새 그림으로 바뀔 때 같이 (먼저 늘어나면 옛 그림이 잠깐 크게 보임, 사용자 2026-12-12) */   /* 데이터 못 받음: 이번 주 칸(겨울판 빈 칸·주 넘기기 단추) 숨김 (사용자 2026-12-09) */
       box.innerHTML = html; box.classList.remove('hv'); clearInterval(box.__t);
       if (XL.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let n = 0; const sl = [...box.querySelectorAll('.gimg > i:not(.th)')], dt = [...box.querySelectorAll('.gimg u')];
@@ -3640,7 +3642,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (!window.__wkClk) { window.__wkClk = 1; document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.wkbox')) window.__wkClickAt = performance.now(); }, true); }
     const byClick = window.__wkClickAt && performance.now() - window.__wkClickAt < 600;   /* 사라졌다 떠오르기는 이번 주 칸에서 날을 눌렀을 때만. 상태가 바뀔 땐(시안 버튼·데이터 갱신) 옛 그림이 남아 보이지 않게 바로 바꿈 (사용자 2026-12-12) */
     if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
-    if (!byClick) { ++tok; swap(); [...box.children].forEach((c, n) => { const g = c.classList.contains('gimg'); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: g ? 320 : 280, delay: g ? 0 : n * 30, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); }); return; }   /* 상태가 바뀔 땐 옛 내용 없이 새 내용만 부드럽게 떠오름 (사용자 2026-12-12 '자연스럽게') */
+    if (!byClick) { ++tok; const T_ = (h) => { const t = document.createElement('template'); t.innerHTML = h || ''; return [...t.content.children].map((c) => c.outerHTML); }, o_ = T_(old_), n_ = T_(html); swap(); [...box.children].forEach((c, n) => { if (o_[n] === n_[n]) return;   /* 그대로인 부분은 안 움직임 (사용자 2026-12-14 '바뀔 것만 자연스럽게') */ const g = c.classList.contains('gimg'); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: g ? 320 : 280, delay: g ? 0 : n * 30, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); }); return; }   /* 상태가 바뀔 땐 옛 내용 없이 새 내용만 부드럽게 떠오름 (사용자 2026-12-12 '자연스럽게') */
     const my = ++tok;
     const outs = [...box.children].map((c) => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' }));
     Promise.all(outs.map((a) => a.finished.catch(() => 0))).then(() => { if (my !== tok) return; swap();
