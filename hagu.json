@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-14T10:04:45.600Z",
+ "updatedAt": "2026-12-14T12:00:18.519Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12522,
+   "title": "📢 쭈한남(쭈랭이들의 한 해를 남겨줘) 컨텐츠 개시&안내",
+   "menu": "공지사항",
+   "at": 1797245866657,
+   "comments": 8,
+   "img": null
+  },
   {
    "id": 12519,
    "title": "오늘ㄷㅎ 요소띠",
@@ -153,14 +161,6 @@
    "at": 1796833204483,
    "comments": 12,
    "img": null
-  },
-  {
-   "id": 12400,
-   "title": "오늘으ㅏ 저녁은 바로바로",
-   "menu": "일기장",
-   "at": 1796824336770,
-   "comments": 25,
-   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDlfNTkg/MDAxNzk2ODI0MzM0OTA1.-yhD9E0PmCeBrgINHZXAp8ThplYHyapkPYCF0vWS8XIg.akEK3NuJOcL_NYOegbNCgS7hJ1NznmFCWbaQfSjgrh8g.JPEG/IMG%25EF%25BC%25BF0126.jpg"
   }
  ],
  "schedText": {
