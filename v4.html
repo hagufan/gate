@@ -6351,7 +6351,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214100401');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1214100820');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6733,7 +6733,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
   let PID = '';
   const pmsg = (t, ok) => { PM.textContent = t || ''; PM.classList.toggle('ok', !!ok); };
-  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v) && (PDELV || HIDE[hkey(p.v)] !== 'del')).concat(pcSteam().filter((p) => (PDELV || HIDE[hkey(p.v)] !== 'del') && !['steam:4424120', 'steam:5467120', 'steam:5053820'].includes(p.v))); };   /* 뺀 스팀 그림: 어쩌다 갸루…·GEARSMITH·Mimic Party (사용자 2026-12-14 '이것들은 아예 빼버려' — 이 둘만, 봄바나나·세피리아 등은 둠) */
+  const pcAll = () => { const s0 = SHOWH; SHOWH = true; let P = []; try { P = picks(); } finally { SHOWH = s0; } return P.filter((p) => /^(lib|up):/.test(p.v) && (HIDE[hkey(p.v)] !== 'del' || (PDELV && /^https?:/.test(String(p.src || ''))))).concat(pcSteam().filter((p) => (PDELV || HIDE[hkey(p.v)] !== 'del') && !['steam:4424120', 'steam:5467120', 'steam:5053820'].includes(p.v))); };   /* 뺀 스팀 그림: 어쩌다 갸루…·GEARSMITH·Mimic Party (사용자 2026-12-14 '이것들은 아예 빼버려' — 이 둘만, 봄바나나·세피리아 등은 둠) */
   const pcSteam = () => { const w = joW() || {}, T = (w.__sartAll && w.__sartAll()) || {}, A = w.__SAPPS || {}, M = {};
     const have = new Set((w.__GLIB || []).map((g) => (/\/apps\/(\d+)\//.exec(String(g.src || '')) || [])[1]).filter(Boolean));
     for (const k of Object.keys(T)) { const x = T[k]; if (x && x.appid && x.art && !M[x.appid]) M[x.appid] = { art: x.art, name: x.name }; }
@@ -6767,10 +6767,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const rows = P.map((p, i) => ({ p, i, last: pcLast(p.v), hid: !!HIDE[hkey(p.v)] })).filter(({ p }) => !q || nkNorm(p.t).includes(q) || nkNorm(GNICK[nkEnc(p.v)] || '').includes(q) || choHit(p.t, PQ.value) || String(GNICK[nkEnc(p.v)] || '').split(',').some((s) => choHit(s, PQ.value))).filter(({ p }) => PT === 'hid' ? HIDE[hkey(p.v)] === true : HIDE[hkey(p.v)] !== true && (q || PT === 'all' || pcKind(p) === PT));
     const li = ({ p, hid }) => `<li data-v="${pcEsc(p.v)}" class="${p.v === PID ? 'on' : ''}${hid ? ' hid' : ''}${isDel(p.v) ? ' gone' : ''}"><i style="background-image:url('${pcEsc(String(p.src || '').replace(/'/g, '%27'))}')"></i><b>${pcEsc(p.t)}</b></li>`;
     let h = ''; [['up', '추가 그림'], ['game', '스팀 게임 그림'], ['base', '기본 그림']].forEach(([k, name]) => {
-      const R = rows.filter((r) => pcKind(r.p) === k).sort((a, b) => (a.hid - b.hid) || (b.last > a.last ? 1 : b.last < a.last ? -1 : a.i - b.i));
+      const ak = (p) => /^up:/.test(p.v) ? '~' + p.v.slice(3) : (pcUsed(p.v)[0] || '');
+      const R = rows.filter((r) => pcKind(r.p) === k).map((r) => ({ ...r, ak: ak(r.p) })).sort((a, b) => (a.hid - b.hid) || (b.ak > a.ak ? 1 : b.ak < a.ak ? -1 : a.i - b.i));
       if (!R.length && !(k === 'up' && upMore && !q && (PT === 'all' || PT === 'up'))) return; h += (PT === 'all' || PT === 'hid' || q ? `<li class="hd">${name}</li>` : '') + R.map(li).join('');
       if (k === 'up' && upMore && !q && (PT === 'all' || PT === 'up')) h += '<li class="more" data-more>추가 그림 더 불러오기</li>';
-      const nd = Object.keys(HIDE).filter((x) => HIDE[x] === 'del').length; if (k === 'game' && nd && !q && (PT === 'all' || PT === 'game')) h += `<li class="more" data-delv>${PDELV ? '지운 게임 그림 닫기' : `지운 게임 그림 ${nd}개 보기`}</li>`; });
+      const nd = Object.keys(HIDE).filter((x) => HIDE[x] === 'del' && (((joW() || {}).__GLIB || []).find((g) => nkEnc('lib:' + g.id) === x) || {}).src && /^https?:/.test(((joW() || {}).__GLIB || []).find((g) => nkEnc('lib:' + g.id) === x).src)).length; if (k === 'game' && nd && !q && (PT === 'all' || PT === 'game')) h += `<li class="more" data-delv>${PDELV ? '지운 게임 그림 닫기' : `지운 게임 그림 ${nd}개 보기`}</li>`; });
     PL.innerHTML = h || (PT === 'hid' ? '<li class="none">숨긴 그림이 없어요</li>' : '<li class="none">찾는 그림이 없어요</li>'); PCW.querySelectorAll('[data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === PT));
     const L = PCW.querySelector('#pcL'); if (L) L.innerHTML = [...new Set(P.flatMap((p) => [p.t, ...String(GNICK[nkEnc(p.v)] || '').split(',').map((s) => s.trim())]).filter(Boolean))].map((s) => `<option value="${pcEsc(s)}">`).join('');
     pcFill(); };
