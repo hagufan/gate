@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T17:34:52.439Z",
+ "updatedAt": "2026-12-14T17:39:23.871Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
@@ -83,6 +83,12 @@
    "name": "Angvik",
    "appid": 278890,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/278890/33aa6115d335e8d56f04559205d033d2542b8cf0/header.jpg",
+   "v": 3
+  },
+  "darkestdungeon": {
+   "name": "Darkest Dungeon®",
+   "appid": 262060,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/262060/58cc9af814f8767242167a3f8ad013c1ac471074/header.jpg",
    "v": 3
   }
  },
