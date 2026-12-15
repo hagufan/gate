@@ -6354,7 +6354,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1216014818');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1216015559');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7062,7 +7062,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!usub) upSub();
     if (!snsub) snsub = F.onValue(F.ref(db, 'sname'), (s) => { SNAME = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); }); if (!nsub) nsub = F.onValue(F.ref(db, 'gnick'), (s) => { GNICK = s.val() || {}; nkShow(); nkFind(); }); if (!hsub) hsub = F.onValue(F.ref(db, 'shide'), (s) => { HIDE = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
-    if (from !== 'subs') { fill(); show(SW, from); } }
+    if (from !== 'subs') { const go_ = () => { fill(); show(SW, from); }; if (window.__swLoaded) return go_(); window.__swLoaded = 1;   /* 처음 열 때는 저장된 일정·올린 그림을 다 받은 뒤 띄움: 먼저 띄우면 빈/옛 바둑판이 보였다가 바뀌었음 (사용자 2026-12-16) */
+      Promise.race([Promise.all([F.get(F.ref(db, 'sched')).then((s) => { SOV = s.val() || {}; }), F.get(F.ref(db, 'simg')).then((s) => { const v = s.val() || {}; UPS = Object.keys(v).sort().map((id) => ({ id, src: v[id] })); }), F.get(F.ref(db, 'shide')).then((s) => { HIDE = s.val() || {}; })]).catch(() => 0), new Promise((r) => setTimeout(r, 2500))]).then(go_); } }
 })();
 /* 암호 보이기 (사용자 2026-12-09): 체크하면 같은 폼의 암호 칸을 글자로 보여 줌. 폼을 내거나 창을 닫으면 다시 가림 */
 ;(function pwShow() {
