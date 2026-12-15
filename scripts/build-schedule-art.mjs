@@ -76,6 +76,8 @@ async function steamInfo(appid) {
 export async function find(item) {
   const terms = new Set([item, romanize(item)]);
   try { for (const en of await wikiEnglish(item)) { terms.add(en); terms.add(romanize(en)); } } catch (e) { console.error('위키데이터 실패', item, e.message); }
+  // 스팀 검색은 ':' 같은 기호가 있으면 아무것도 못 찾음 ('BIOHAZARD RE:4' → 없음, 'BIOHAZARD RE 4' → 찾음) → 기호를 띄어쓰기로 바꾼 이름도 (사용자 2026-12-16)
+  for (const t of [...terms]) { const p = t.replace(/[:：'’"“”®™©!?.,·]/g, ' ').replace(/\s+/g, ' ').trim(); if (p && p !== t) terms.add(p); }
   const want = new Set([...terms].map(norm));
   for (const term of terms) {
     for (const lang of ['koreana', 'english']) {
