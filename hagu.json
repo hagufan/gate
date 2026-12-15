@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-15T20:51:55.034Z",
+ "updatedAt": "2026-12-15T22:12:41.141Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12544,
+   "title": "청소하구 샤와하구 밥한그릇 뚝딱하고",
+   "menu": "일기장",
+   "at": 1797370549637,
+   "comments": 7,
+   "img": null
+  },
   {
    "id": 12542,
    "title": "옵바",
@@ -153,14 +161,6 @@
    "at": 1797009276770,
    "comments": 14,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTJfMjcw/MDAxNzk3MDA5Mjc1NDIy.j1J0yuwB5Sk0OBvI7VEWiVhdPu8BsrACOjvAMol2z54g.KndI8QglPfjXJkHpvVj1GydiCorIHJx7UPGwFZaGQVYg.JPEG/IMG%25EF%25BC%25BF0136.jpg"
-  },
-  {
-   "id": 12441,
-   "title": "오늘운 여섯시 ~~~~!",
-   "menu": "공지사항",
-   "at": 1796975516767,
-   "comments": 14,
-   "img": null
   }
  ],
  "schedText": {
