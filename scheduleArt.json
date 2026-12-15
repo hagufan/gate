@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T17:17:06.304Z",
+ "updatedAt": "2026-12-15T17:18:46.994Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
@@ -101,6 +101,12 @@
    "name": "Big Walk",
    "appid": 1478500,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1478500/62eeee1507dbac905e128a62f2ce690550238db0/header.jpg",
+   "v": 3
+  },
+  "biohazardre4": {
+   "name": "BIOHAZARD RE:4",
+   "appid": 2050650,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/header_koreana.jpg",
    "v": 3
   }
  },
