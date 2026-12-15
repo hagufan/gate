@@ -3427,7 +3427,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     /* 관리자가 그 날 고른 그림이 있으면 그걸 씀 (사용자 2026-12-09 '오늘 위에는 왜 포지텍스 안 나와'). 날짜 = '오늘' 또는 칸에 적힌 'MM.DD' */
     if (g && !noimg && window.__SOV && window.__sovImg) { const tx = g.textContent, td = window.__wkToday || '', m = tx.match(/(\d{1,2})\.(\d{1,2})/);
       const day = /오늘/.test(g.querySelector(':scope > .st-k')?.textContent || '') && !/다음 방송/.test(tx) ? td : m && td ? `${td.slice(0, 4)}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : !/다음 방송/.test(tx) ? td : '';   /* 날짜가 안 적힌 상태(늦어짐·방송 중·방금 꺼짐)도 오늘 그림 (사용자 2026-12-14 '위 방송 칸이랑 아래 그림이 다름') */
-      const o = day && window.__SOV[day], Ls = o && Array.isArray(o.imgs) ? o.imgs.map((v, k) => { const L = window.__sovImg(v); return L && { ...L, id: L.id || v.slice(0, 40), fit: ((F) => F && F.sep && F.s ? { ...F.s, ar: F.ar } : null)(window.__fitLast((o.fits || [])[k], v)) }; }).filter(Boolean) : [];   /* 위 상태 칸은 상태 칸용 모양(s) */
+      const o = day && window.__SOV[day], Ls = o && Array.isArray(o.imgs) ? o.imgs.map((v, k) => { const Z_ = { noschedh: 'nosched', default: 'heart', rest: 'restz' }, L0_ = window.__sovImg(v), L = L0_ && Z_[L0_.id] && (window.__GDEF || {})[Z_[L0_.id]] ? (window.__GDEF || {})[Z_[L0_.id]] : L0_; if (L !== L0_) return { ...L, fit: null };   /* 하구 기본 그림을 고른 날도 위 칸은 짝 쭈랭이 도트 그림, 원래 크기 (위는 쭈랭이·아래는 하구, 사용자 2026-12-16) */ return L && { ...L, id: L.id || v.slice(0, 40), fit: ((F) => F && F.sep && F.s ? { ...F.s, ar: F.ar } : null)(window.__fitLast((o.fits || [])[k], v)) }; }).filter(Boolean) : [];   /* 위 상태 칸은 상태 칸용 모양(s) */
       if (Ls.length) list = Ls; }
     // 못 찾으면 기본 그림: 휴방·쉬는 중·일정 없음이면 밤하늘(휴방), 그 밖은 낮 하늘 모니터(방송 예정)
     // 못 찾으면 그림 대신 아이콘만: 휴방일 때만 달(윗줄 '오늘은 휴방이에요'), 그 밖은 게임패드 (사용자 2026-12-09)
@@ -3514,6 +3514,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     for (const x of box.querySelectorAll(':scope > div:not(.grp):not(.st-grow):not(.last)')) if (x.querySelector('.btn')) { x.classList.add('st-btns'); g.append(x); } };
   const run = () => { btnIn(); apply(); fitTitle(); fitBig(); fitCall(); fitWhen(); fitBox(); };
   new MutationObserver(run).observe(box, { childList: true, subtree: true, characterData: true }); run();
+  window.__stRedraw = run;   /* 관리 창에서 그림만 바꿔도 바로 (글씨가 그대로면 칸이 안 바뀌어 새로고침해야 보였음, 사용자 2026-12-16) */
   // 방송 중 제목: 두 줄을 넘으면 .clip → 둘째 줄 끝이 흐려짐 (사용자 2026-12-09)
   const lv = () => { const a = document.querySelector('.card.live .pl-info .st-t'); if (a) marq(a); };   /* 방송 중 제목: 한 줄 + 넘치면 끝 페더, 마우스 올리면 흐름 (사용자 2026-12-09 '흐르기면 한 줄') */
   /* 대문 전체의 '…'로 잘리는 한 줄 글(탭 안 목록 제목, 달력 정보, 영상·글 제목 등)도 똑같이: 끝 페더 + 마우스 올리면 흐름 (사용자 2026-12-09 '제목 다') */
@@ -3709,6 +3710,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   window.__tdayDraw = draw;
   new MutationObserver(draw).observe(wk, { childList: true, subtree: true, characterData: true });
   const tdd = document.getElementById('today-date'); if (tdd) new MutationObserver(draw).observe(tdd, { childList: true, characterData: true, subtree: true });
+  window.__tdRedraw = draw;   /* 같은 이유: 이번 주 목록 글씨가 그대로여도 관리자 그림이 바뀌면 다시 그림 */
   draw(); setTimeout(draw, 0);
 })();
 </script>
@@ -3992,7 +3994,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   return g; };
 (() => { const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   /* img === 'up:<id>' = 관리자가 컴퓨터에서 올린 그림 → simg/<id> 에 따로 있음, 쓰는 것만 한 번 받아 옴 (사용자 2026-12-09) */
-  const UP = {}, draw = () => { window.__gateRender && window.__gateRender(); };
+  const UP = {}, draw = () => { window.__gateRender && window.__gateRender(); requestAnimationFrame(() => { window.__stRedraw && window.__stRedraw(); window.__tdRedraw && window.__tdRedraw(); }); };
   let B = null, db = null;
   /* 받은 원본(RAW)은 그대로 두고 복사본을 풀어 씀 → 관리자 창이 저장 버튼을 누르는 순간 미리 넣는 것(__sovLocal)과 서버에서 오는 것이 같은 길로 감.
      서버를 한 바퀴 돌아오는 시간 없이 관리자 화면의 대문(위 상태 칸·일정 탭)에 바로 반영. 저장이 실패하면 관리자 창이 원래 값으로 되돌림 */
@@ -4519,12 +4521,12 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const sync1 = (g) => { if (g.classList.contains('gicon')) { g.style.removeProperty('--gar'); return; } const i = g.querySelector(':scope > i:not(.th)') || g.querySelector(':scope > i'); /* 여러 장이면 첫 그림 비율로 고정: 넘길 때마다 칸 크기가 바뀌었음 (사용자 2026-12-16) */ const m = i && /url\(["']?(.*?)["']?\)/.exec(i.style.backgroundImage || getComputedStyle(i).backgroundImage); if (!m) return;
     gar(m[1]).then((r) => { if (!g.isConnected) return; const v = r ? Math.max(16 / 9, Math.min(2.15, r)) : 16 / 9; if (g.style.getPropertyValue('--gar') !== String(v)) g.style.setProperty('--gar', String(v)); }); };
   const mo = new MutationObserver(() => sync()); const go = () => { const t = document.getElementById('tday'); if (!t) return setTimeout(go, 500); mo.observe(t, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] }); new MutationObserver(sync).observe(document.body, { subtree: true, childList: true }); sync(); }; go(); })();</script><script>(() => { const RC = {}, arOf = (u) => new Promise((ok) => { if (u in RC) return ok(RC[u]); const im = new Image(); im.onload = () => ok(RC[u] = im.naturalWidth / im.naturalHeight || 0); im.onerror = () => ok(RC[u] = 0); im.src = u; });
-  const fix = (i) => { if (!i || i.style.transform || i.dataset.dl === '1') return; const m = /url\(["']?(.*?)["']?\)/.exec(i.style.backgroundImage || ''); if (!m || !window.__fz) return; i.dataset.dl = '1';
+  const fix = (i) => { if (!i || i.style.transform || i.dataset.dl === '1' || /gradient/.test(i.style.backgroundImage || '') || Object.values(window.__GDEF || {}).some((D_) => D_ && D_.src && (i.style.backgroundImage || '').includes(D_.src.slice(-200)))) return;   /* 쭈랭이·하구 기본 도트 그림(원래 크기 + 바탕색)은 건드리지 않음 (사용자 2026-12-16 '기본 사진 위치 이상') */ const m = /url\(["']?(.*?)["']?\)/.exec(i.style.backgroundImage || ''); if (!m || !window.__fz) return; i.dataset.dl = '1';
     arOf(m[1]).then((ar) => { if (!ar || !i.isConnected || i.style.transform) { i.dataset.dl = ''; return; } i.dataset.dl = ''; const g = i.parentElement, W = g.clientWidth || 1, H = g.clientHeight || 1, iw = Math.max(W, H * ar), ih = Math.max(H, W / ar), z = Math.max(0.6 * W / iw, H / ih);   /* 기본 = 보이는 곳(오른쪽 60%)을 채우는 가장 작은 크기 (관리 창 '기본'과 같음) */
       i.style.cssText += window.__fz({ fit: { tx: 100, ty: 0, z, ar } }) + ';--fzR:40cqw'; }); };
   const sync = () => document.querySelectorAll('#status .grp > .gimg:not(.gicon) > i').forEach(fix);
   const mo = new MutationObserver(sync); const go = () => { const s = document.getElementById('status'); if (!s) return setTimeout(go, 500); mo.observe(s, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); sync(); }; go(); })();</script><script>(() => { const RC = {}, arOf = (u) => new Promise((ok) => { if (u in RC) return ok(RC[u]); const im = new Image(); im.onload = () => ok(RC[u] = im.naturalWidth / im.naturalHeight || 0); im.onerror = () => ok(RC[u] = 0); im.src = u; });
-  const fix = (i) => { if (!i || i.style.transform || i.dataset.dl === '1') return; const m = /url\(["']?(.*?)["']?\)/.exec(i.style.backgroundImage || ''); if (!m || !window.__fz) return; i.dataset.dl = '1';
+  const fix = (i) => { if (!i || i.style.transform || i.dataset.dl === '1' || /gradient/.test(i.style.backgroundImage || '') || Object.values(window.__GDEF || {}).some((D_) => D_ && D_.src && (i.style.backgroundImage || '').includes(D_.src.slice(-200)))) return;   /* 쭈랭이·하구 기본 도트 그림(원래 크기 + 바탕색)은 건드리지 않음 (사용자 2026-12-16 '기본 사진 위치 이상') */ const m = /url\(["']?(.*?)["']?\)/.exec(i.style.backgroundImage || ''); if (!m || !window.__fz) return; i.dataset.dl = '1';
     arOf(m[1]).then((ar) => { i.dataset.dl = ''; if (!ar || !i.isConnected || i.style.transform) return; i.style.cssText += window.__fz({ fit: { tx: 100, ty: 0, z: 1, ar } }); }); };
   const sync = () => document.querySelectorAll('#tday .gimg:not(.gicon) > i, .calpop .cp-card .gimg:not(.gicon) > i').forEach(fix);
   const mo = new MutationObserver(sync); const go = () => { const s = document.getElementById('tday'); if (!s) return setTimeout(go, 500); mo.observe(s, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); new MutationObserver(sync).observe(document.body, { subtree: true, childList: true }); sync(); }; go(); })();</script><script>/* 브라우저 오른쪽 클릭 메뉴 막기 (사용자 2026-12-14 '우리 모양 아니고 쓸데없음'): 입력 칸·글자를 고른 때만 그대로 */document.addEventListener('contextmenu', (e) => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable=true]')) return; if (String(getSelection()).trim()) return; e.preventDefault(); });</script></body>
