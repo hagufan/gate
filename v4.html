@@ -6354,7 +6354,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1216013721');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1216014818');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7273,7 +7273,6 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     try { const r = await fetch('https://api.github.com/repos/hagufan/gate/actions/workflows/hagu-data.yml/dispatches', { method: 'POST', headers: { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main' }) }); if (r.status === 204) { watch(k, Date.now()); setTimeout(() => { B.disabled = false; }, 60000); return true; } } catch (_) {} B.disabled = false; return false; };
   const say = (t, ok) => { B.title = t; B.textContent = ok === 1 ? '보냈어요 ✓' : ok ? B0 : '다시 눌러 주세요'; if (ok === 2) ok = true; const m = SW && SW.querySelector('.sw-msg'); if (m && SW.style.display !== 'none') { m.className = 'sw-msg' + (ok ? ' ok' : ''); m.textContent = t; } if (ok !== 1 && !ok) alert(t); };
   B.addEventListener('click', async () => { const G = window.__ghKey; let k = localStorage.getItem(K) || (G ? await G.get() : '') || '';
-    if (!k && /[?&]admtest=1/.test(location.search)) { say('테스트 모드에서는 GitHub 열쇠를 쓰지 않아요. 새 제목 그림은 서버가 찾는 대로(보통 10~20분) 대문에 저절로 들어와요.', 2); return; }   /* 테스트 계정은 열쇠(ghrun)를 못 읽음 → 열쇠 묻는 창 안 띄움 (사용자 2026-12-16 '왜 입력하라는 거임') */
     if (!k) { k = (prompt('GitHub 열쇠(토큰)를 한 번만 붙여 넣어 주세요.\n관리자만 볼 수 있는 곳에 저장돼서, 다음부터는 관리자 로그인만 하면 돼요.') || '').trim(); if (!k) return; G && G.set(k); }
     localStorage.setItem(K, k);
     B.disabled = true; say('데이터 받기를 부탁하는 중…', true);
