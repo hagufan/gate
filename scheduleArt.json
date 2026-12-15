@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T09:38:12.221Z",
+ "updatedAt": "2026-12-15T16:36:43.480Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
@@ -89,6 +89,12 @@
    "name": "Darkest Dungeon®",
    "appid": 262060,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/262060/58cc9af814f8767242167a3f8ad013c1ac471074/header.jpg",
+   "v": 3
+  },
+  "feign": {
+   "name": "Feign",
+   "appid": 1436990,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1436990/ea1f16a2328bd5dbcac07ea50003ef1e7b8853d5/header.jpg",
    "v": 3
   }
  },
