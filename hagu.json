@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-15T09:38:02.995Z",
+ "updatedAt": "2026-12-15T11:19:15.048Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12542,
+   "title": "옵바",
+   "menu": "일기장",
+   "at": 1797331545357,
+   "comments": 3,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTVfMjky/MDAxNzk3MzMxNTQzNjgy.gao3gHGIHTdR7xUZz4PYQOGyyroVMN4B3kdzNmHpGUkg.NRlYAlpm_tUWyxTrEE-bEZRp8-xn5I4BGOG52vjECOkg.JPEG/IMG%25EF%25BC%25BF0157.jpg"
+  },
   {
    "id": 12540,
    "title": "요소띠!!!!!유늘뱅솤 요솤디!!‘ㅜㅜ6시!!!",
@@ -152,14 +160,6 @@
    "menu": "공지사항",
    "at": 1796975516767,
    "comments": 14,
-   "img": null
-  },
-  {
-   "id": 12434,
-   "title": "족발 남은거 먹구",
-   "menu": "일기장",
-   "at": 1796944807860,
-   "comments": 17,
    "img": null
   }
  ],
