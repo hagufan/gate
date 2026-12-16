@@ -4277,8 +4277,10 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       }   /* (다가가기 없앰 — 나머지는 그냥 평소대로) */ /* 나머지는 붙잡지 않음: 평소 걷기 그대로(쉬기·눈깜빡 포함), 가는 방향만 눈덩이 가지러 간 쪽으로 (사용자 2026-12-12 '평소처럼 움직이되 그 방향으로') */
     /* started: 위로 옮김 */
     function chaseIn() {   /* 셋이 먼저 쫓겨서 뛰어 들어와 반대쪽으로 → 조금 뒤 눈덩이 */
-      fleers.forEach((m, i) => setTimeout(() => { m.fy = 0; const [t, b] = J.edge(dir > 0 ? 40 : 790); m.y = Math.min(b, Math.max(...J.P.map((p) => p.y)) + 4 + Math.random() * 8); J.place(m); m.fyL = m.y; hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, 1, 0, 1); }, i * 350 + Math.random() * 200));
-      setTimeout(roll, fleers.length * 350 + 2000); }   /* 공은 쭈랭이보다 빠름 → 처음 거리를 넉넉히 */   /* 마지막 애도 안 따라잡히게 */
+      /* 기다리는 시간을 '화면이 그려진 시간'으로 셈: 다른 창이 크롬을 덮으면 쭈랭이 점프는 멈추는데 타이머는 흘러, 돌아오면 공이 바로 뒤에서 나와 겹쳤음 (사용자 2026-12-16 '알트탭 뒤 눈덩이랑 겹침') */
+      const fWait = (ms, fn) => { let acc = 0, l = performance.now(); const f = (n) => { acc += Math.max(0, Math.min(50, n - l)); l = n; if (acc >= ms) fn(); else requestAnimationFrame(f); }; requestAnimationFrame(f); };
+      fleers.forEach((m, i) => fWait(i * 350 + Math.random() * 200, () => { m.fy = 0; const [t, b] = J.edge(dir > 0 ? 40 : 790); m.y = Math.min(b, Math.max(...J.P.map((p) => p.y)) + 4 + Math.random() * 8); J.place(m); m.fyL = m.y; hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, 1, 0, 1); }));
+      fWait(fleers.length * 350 + 2000, roll); }   /* 공은 쭈랭이보다 빠름 → 처음 거리를 넉넉히 */   /* 마지막 애도 안 따라잡히게 */
     function flee(m) { if (fled.has(m)) return; fled.add(m); m.fyL = null; hopTo(m, dir > 0 ? 960 : -130, 100, () => {}, .9 + Math.random() * .2, -2, 1);   /* 마리마다 점프 속도 ±10% → 같은 박자였다가 점점 엇갈리기도 (사용자 '정박·엇박 랜덤') */   /* calm -2 = 처음부터 반쯤 빨라진 걸음 */   /* 점프 속도·거리는 평소 그대로 (사용자 2026-12-12) */ }
     function roll() {
       const [t0, b0] = J.edge(417), gy = t0 + (b0 - t0) * .35, bxS = dir > 0 ? -130 : 964, cv = document.createElement('canvas'); cv.width = BW; cv.height = N + 4;
