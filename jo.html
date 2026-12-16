@@ -3437,7 +3437,8 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     let list = g && t && !noimg && !rest ? find(over ?? t.dataset.orig ?? t.textContent) : [];
     /* 관리자가 그 날 고른 그림이 있으면 그걸 씀 (사용자 2026-12-09 '오늘 위에는 왜 포지텍스 안 나와'). 날짜 = '오늘' 또는 칸에 적힌 'MM.DD' */
     if (g && !noimg && window.__SOV && window.__sovImg) { const tx = g.textContent, td = window.__wkToday || '', m = tx.match(/(\d{1,2})\.(\d{1,2})/);
-      const day = /오늘/.test(g.querySelector(':scope > .st-k')?.textContent || '') && !/다음 방송/.test(tx) ? td : m && td ? `${td.slice(0, 4)}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : !/다음 방송/.test(tx) ? td : '';   /* 날짜가 안 적힌 상태(늦어짐·방송 중·방금 꺼짐)도 오늘 그림 (사용자 2026-12-14 '위 방송 칸이랑 아래 그림이 다름') */
+      /* 오늘 휴방이면 다음 방송 날 그림이 아니라 오늘(휴방) 그림 (사용자 2026-12-16 '전에도 말한건데') */
+      const day = rest ? td : /오늘/.test(g.querySelector(':scope > .st-k')?.textContent || '') && !/다음 방송/.test(tx) ? td : m && td ? `${td.slice(0, 4)}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : !/다음 방송/.test(tx) ? td : '';   /* 날짜가 안 적힌 상태(늦어짐·방송 중·방금 꺼짐)도 오늘 그림 (사용자 2026-12-14 '위 방송 칸이랑 아래 그림이 다름') */
       const o = day && window.__SOV[day], Ls = o && Array.isArray(o.imgs) ? o.imgs.map((v, k) => { const Z_ = { noschedh: 'nosched', default: 'heart', rest: 'restz' }, L0_ = window.__sovImg(v), L = L0_ && Z_[L0_.id] && (window.__GDEF || {})[Z_[L0_.id]] ? (window.__GDEF || {})[Z_[L0_.id]] : L0_; if (L !== L0_) return { ...L, fit: null };   /* 하구 기본 그림을 고른 날도 위 칸은 짝 쭈랭이 도트 그림, 원래 크기 (위는 쭈랭이·아래는 하구, 사용자 2026-12-16) */ return L && { ...L, id: L.id || v.slice(0, 40), fit: ((F) => F && F.sep && F.s ? { ...F.s, ar: F.ar } : null)(window.__fitLast((o.fits || [])[k], v)) }; }).filter(Boolean) : [];   /* 위 상태 칸은 상태 칸용 모양(s) */
       if (Ls.length) list = Ls; }
     // 못 찾으면 기본 그림: 휴방·쉬는 중·일정 없음이면 밤하늘(휴방), 그 밖은 낮 하늘 모니터(방송 예정)
