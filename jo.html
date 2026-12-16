@@ -3676,12 +3676,12 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const picAll = (t) => { if (window.__gNoImg && window.__gNoImg()) return [];
     const m = window.__gMatch ? window.__gMatch(t) : [];   /* 이름이 통째로 같을 때만, 스팀 그림 포함 (#13, #14) */
     return m;   /* 찾은 순서 = 제목에 적힌 순서 그대로 (토크를 늘 뒤로 보내던 것 뺌, 사용자 2026-12-16) */ };   /* 제목에 걸린 그림 전부 (게임 먼저, 토크는 뒤) */
-  /* 바탕화면(v4) fly와 같은 방식: 제목줄 복사본이 9칸 x 26ms로 뚝뚝 끊기며 움직임 */
+  /* 바탕화면(v4) fly와 같은 방식: 제목줄 복사본이 9칸 x 26ms로 뚝뚝 끊기며 움직임 — 칸은 흐른 시간으로 정함: 대문이 바쁘면 타이머가 늦어 0.5초까지 늘어졌음 → 칸은 흐른 시간으로 정하되, 바탕화면 창들과 같은 9칸 x 40ms = 0.36초 고정 (사용자 2026-12-17 '느림' → 0.23초는 '훨 빠름' → 둘 다 같은 방식) */
   window.__cpFly = (w, from, to, done) => { window.__cpFlying = (window.__cpFlying || 0) + 1;
     const g = document.createElement('div'); g.className = 'calpop open cp-fly'; const t = w.querySelector('.cp-tb').cloneNode(true); t.style.height = '100%'; t.style.boxSizing = 'border-box'; g.append(t); document.body.append(g);
-    const N = 9; let i = 0; const step = () => { const k = i / N, L = (a, b) => Math.round(a + (b - a) * k);
+    const N = 9, t0 = performance.now(); let i = 0; const step = () => { i = Math.min(N, Math.floor((performance.now() - t0) / 40)); const k = i / N, L = (a, b) => Math.round(a + (b - a) * k);
       for (const [p, v] of [['left', L(from.left, to.left) + scrollX], ['top', L(from.top, to.top) + scrollY], ['width', L(from.width, to.width)], ['height', L(from.height, to.height)]]) g.style.setProperty(p, v + 'px', 'important');
-      if (i++ < N) setTimeout(step, 26); else { g.remove(); window.__cpFlying--; done && done(); } }; step(); };
+      if (i < N) setTimeout(step, 40 - (performance.now() - t0) % 40); else { g.remove(); window.__cpFlying--; done && done(); } }; step(); };
   window.__calOpen = (d) => {
     const C = window.__CAL && window.__CAL.data; const cal = document.getElementById('cal'); if (!C || !cal) return;
     const g = C.g || {}, what = Object.fromEntries(Object.keys({ ...(g.dayPlan || {}), ...(C.log || {}) }).map((x) => [x, window.__dayTitle ? window.__dayTitle(g, x) : (g.dayPlan || {})[x]]).filter((x) => x[1])), v = C.log[d], pl = C.plan[d], td = C.today, tm = new Date(Date.parse(td + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
@@ -3694,7 +3694,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
       const st = vv ? new Date(vv.publishedAt - vv.duration * 1000 + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0;
       const stx = st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '';   /* 시작 시각 = 다시보기 올라온 시각 − 길이 (사용자 2026-12-09) */
       sub = [stx + hm(v.hours) + ' 방송했어요'];
-      { const m = picAll(big); list = m.some((g) => g.id !== 'talkt') ? m : [vodImg(v.no, big) || m[0]].filter(Boolean); } }   /* 게임 그림 + 토크 그림 둘 다 번갈아 (포테이토·포지텍스처럼, 사용자 2026-12-09); 토크뿐이면 다시보기 화면 */   /* 지난 방송: 괄호 속 덧붙임(+카페읽기 등)으로 그림 고르지 않음, 토크 그림보다 다시보기 화면 먼저 (사용자 2026-12-09) */
+      { const m = picAll(big); list = m.length ? m : [vodImg(v.no, big)].filter(Boolean); } }   /* 토크 그림도 게임 그림처럼 그대로 (주간 일정과 같게, 사용자 2026-12-17) — 걸린 그림이 없을 때만 다시보기 화면 */   /* 게임 그림 + 토크 그림 둘 다 번갈아 (포테이토·포지텍스처럼, 사용자 2026-12-09); 토크뿐이면 다시보기 화면 */   /* 지난 방송: 괄호 속 덧붙임(+카페읽기 등)으로 그림 고르지 않음, 토크 그림보다 다시보기 화면 먼저 (사용자 2026-12-09) */
     else if (pl) { cl = d === td ? '오늘' : d === tm ? '내일' : '예정'; cc = d === td ? 'now today' : d === tm ? 'now' : 'next'; big = pl.title; sub = [(pl.time || ((((document.getElementById('week-foot') || {}).textContent || '').match(/방송시간\s*(.+?)\s*·/) || [])[1]) || '미정')];   /* 시간 없으면 일정 카드처럼 일정표 기본 방송시간 */ list = picAll(big); }
     else { const w0 = document.querySelector('.calpop'); if (w0) { w0.classList.remove('open'); (document.querySelector('.cp-dim') || w0).classList.remove('open'); } return;   /* 휴방날은 볼 게 없음 → 창 안 띄움, 칸 선택만 (사용자 2026-12-09) */
       cl = '휴방'; cc = 'rest'; big = '휴방'; sub = [d < td ? '이 날은 쉬었어요' : d === td ? '오늘은 쉬어요' : '쉬는 날이에요']; img = pic('', true); }
