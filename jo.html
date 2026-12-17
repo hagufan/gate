@@ -1219,6 +1219,9 @@ a.event[href]:hover{transform:none}
 /* 조어게인 창 안쪽 판(1483px)이 최대화 창(1332px)보다 길어도 스크롤바는 안 보이게 — 휠·끌기로는 내려감 (사용자 '스크롤바 없다고') */
 html{scrollbar-width:none}
 html::-webkit-scrollbar{width:0;height:0;display:none}
+/* 최대화를 풀어 창이 짧아지면(v4가 html.jo-sb를 붙임) 95 스크롤바를 다시 보임 — 카드는 801px에서 끝나 16px 막대에 안 가려짐 (사용자 2026-12-17 '최대화 푸는데 스크롤바가 안 생김') */
+html.jo-sb{scrollbar-width:auto}
+html.jo-sb::-webkit-scrollbar{width:16px;height:0;display:block}
 /* ‹ › 글자는 글꼴 안에서 아래로 치우쳐 세로 가운데가 안 맞음 → 글자 숨기고 도트 화살표(5x7, 2px 굵기)를 정가운데에 (사용자 2026-12-09) */
 .wknav button[data-w="-1"],.wknav button[data-w="1"]{color:transparent !important;background-repeat:no-repeat !important;background-position:center !important;background-size:5px 7px !important}
 .wknav button[data-w="-1"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%275%27%20height%3D%277%27%20shape-rendering%3D%27crispEdges%27%20fill%3D%27rgb%2843%2C58%2C143%29%27%3E%3Crect%20x%3D%273%27%20y%3D%270%27%20width%3D%272%27%20height%3D%271%27/%3E%3Crect%20x%3D%272%27%20y%3D%271%27%20width%3D%272%27%20height%3D%271%27/%3E%3Crect%20x%3D%271%27%20y%3D%272%27%20width%3D%272%27%20height%3D%271%27/%3E%3Crect%20x%3D%270%27%20y%3D%273%27%20width%3D%272%27%20height%3D%271%27/%3E%3Crect%20x%3D%271%27%20y%3D%274%27%20width%3D%272%27%20height%3D%271%27/%3E%3Crect%20x%3D%272%27%20y%3D%275%27%20width%3D%272%27%20height%3D%271%27/%3E%3Crect%20x%3D%273%27%20y%3D%276%27%20width%3D%272%27%20height%3D%271%27/%3E%3C/svg%3E") !important}
