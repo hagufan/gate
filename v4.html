@@ -6361,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218181931');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218183514');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6757,6 +6757,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   let PCM = null, PCMt = 0;
   const pcMap = () => { if (PCM && Date.now() - PCMt < 1500) return PCM; const M = {}, w = joW(), td = kst(), ds = new Set(Object.keys(SOV || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
     for (let i = -60; i <= 30; i++) ds.add(addD(td, i));
+    try { const C_ = w && w.__CAL && w.__CAL.data; if (C_) [C_.log, C_.plan].forEach((L_) => Object.keys(L_ || {}).forEach((d) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) ds.add(d); })); } catch (_) {}   /* 60일보다 오래된 방송 날도 (달력에 있는 모든 날, 사용자 2026-12-18 '9.11도 썼는데 2일만 나옴') */
     ds.forEach((d) => { const o = SOV[d] || {}, im = (o.imgs || []).filter(Boolean); let vs = im;
       if (!im.length) { let x = {}; try { x = info(d) || {}; } catch (_) {} if (o.off || (o.off == null && x.off)) return; const t = o.title || x.title || ''; if (!t) return;
         let m = []; try { m = w && w.__gMatch ? w.__gMatch(t) : ((w && w.__GLIB) || []).filter((g) => g.keys.some((k) => t.toLowerCase().includes(k))); } catch (_) {}
