@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-18T16:56:33.685Z",
+ "updatedAt": "2026-12-18T19:12:59.659Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12694,
+   "title": "새폰언박신",
+   "menu": "일기장",
+   "at": 1797618383877,
+   "comments": 8,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfMjE5/MDAxNzk3NjE4MzgxODg1.9Vy8cbH3g6NG0KFqQcJSiTSKljn8qCVVTeNvQw8MRJog.Tqrl7162aaCjhXxxIAi4tiGxqAvEcT9vssgwlVVnJ8Ig.JPEG/IMG%25EF%25BC%25BF0187.jpg"
+  },
   {
    "id": 12691,
    "title": "크리스마스에는 조하구와 함께~🎄✨",
@@ -144,14 +152,6 @@
    "menu": "일기장",
    "at": 1797510150930,
    "comments": 20,
-   "img": null
-  },
-  {
-   "id": 12585,
-   "title": "여리니 업어저두 놀라지마",
-   "menu": "일기장",
-   "at": 1797501118060,
-   "comments": 15,
    "img": null
   },
   {
