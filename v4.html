@@ -2,10 +2,25 @@
 <html lang="ko">
 <head><style>/* 테스트 칸: 그림 칸 비율 = 스팀 헤더(460x215) 기준, 16:9라 스팀 그림 좌우가 잘리고 큰 그림은 위아래가 비었음 (사용자 2026-12-18) */
 html.admt #schedw .sw-grid button { height: auto; aspect-ratio: 460 / 215; }
-html.admt #schedw .sw-grid { max-height: 190px; }   /* 처음 보이는 그림 5줄 → 3줄 남짓 (사용자 2026-12-18 '2줄정도 줄이셈') */
+html.admt #schedw .sw-grid:not(.allv) { max-height: none; }   /* 처음엔 그림 3줄 + [내 컴퓨터에서 추가][전체 보기] (사용자 2026-12-18) */
 html.admt #picw .pc-list li i { aspect-ratio: 460 / 215; }
 html.admt #picw .pc-big { aspect-ratio: 460 / 215; }
-</style><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
+</style><script>/* 테스트 칸: 일정 그림 바둑판 처음엔 3줄(12장)만, 밑에 [내 컴퓨터에서 추가][전체 보기] (사용자 2026-12-18 '기존처럼 3줄로 하고 밑에 2칸에') */
+(function () { if (!/[?&]admtest=1/.test(location.search)) return; let ALL = false, busy = false;
+  const fold = (G) => { if (busy) return; busy = true; try { G.classList.toggle('allv', ALL); const B = [...G.children].filter((b) => b.tagName === 'BUTTON' && !b.hasAttribute('data-all'));
+      const old = G.querySelector('[data-all]'); if (old) old.remove(); const file = B.find((b) => b.dataset.v === 'file');
+      const pics = B.filter((b) => b.dataset.v !== 'file' && b.dataset.v !== 'more'); const more = B.find((b) => b.dataset.v === 'more');
+      if (ALL) { B.forEach((b) => { b.style.display = ''; }); return; }
+      pics.forEach((b, k) => { b.style.display = k < 12 ? '' : 'none'; }); if (more) more.style.display = 'none';
+      if (file) { file.style.display = ''; G.appendChild(file); }
+      if (pics.length > 12) { const a = document.createElement('button'); a.type = 'button'; a.className = 'tx'; a.setAttribute('data-all', ''); a.innerHTML = '<span>전체 보기</span>'; G.appendChild(a); }
+    } finally { busy = false; } };
+  const hook = () => { const G = document.querySelector('#schedw .sw-grid'); if (!G) return setTimeout(hook, 500);
+    const mo = new MutationObserver(() => { fold(G); mo.takeRecords(); }); mo.observe(G, { childList: true }); fold(G); mo.takeRecords(); window.__gfold = () => { fold(G); mo.takeRecords(); };
+    G.addEventListener('click', (e) => { if (!e.target.closest('[data-all]')) return; e.stopPropagation(); e.preventDefault(); ALL = true; window.__gfold(); }, true);
+    const W = document.getElementById('schedw'); if (W) new MutationObserver(() => { if (W.style.display === 'none' && ALL) { ALL = false; window.__gfold(); } }).observe(W, { attributes: true, attributeFilter: ['style', 'hidden'] }); };
+  addEventListener('DOMContentLoaded', hook); })();
+</script><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
    → 같은 대문 파일 그대로(늘 최신) + Firebase는 test/ 아래만 읽고 씀 + 이 브라우저 저장값(hagu…)도 따로 → 실제 일정·이벤트·그림 별명에 영향 없음 */
 (function () { if (!/[?&]admtest=1/.test(location.search)) return; window.__ADMT = 1; document.documentElement.classList.add('admt');
   const P = Storage.prototype, k = (x) => (/^hagu/.test(String(x)) ? 'T_' + x : x);
@@ -6359,7 +6374,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218163034');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218163408');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
