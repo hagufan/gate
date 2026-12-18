@@ -4,7 +4,7 @@
 html.admt #schedw .sw-grid button { height: auto; aspect-ratio: 460 / 215; }
 html.admt #picw .pc-list li i { aspect-ratio: 460 / 215; }
 html.admt #picw .pc-big { aspect-ratio: 460 / 215; }
-html.admt #fitw .fw-pvs.eqh { grid-template-columns: var(--eqc) !important; }
+html.admt #fitw .fw-pvs { grid-template-columns: 4.096fr 1.768fr !important; }   /* 두 미리보기 높이 같게: 카드 729x178, 위 칸 336x190 비율대로 너비를 나눔 — 처음부터 고정이라 열 때 틀이 바뀌지 않음 */
 html.admt #fitw.capauto .fw-lk label, html.admt #fitw.capauto .fw-ax label, html.admt #fitw.capauto .fw-z { color: #9aa0c0; cursor: default; }
 html.admt #fitw.capauto .fw-z input, html.admt #fitw.capauto .fw-z output { opacity: .45; pointer-events: none; }
 </style><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
@@ -6361,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218170028');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218170317');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7055,12 +7055,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     fwEq(); };
   const fwAfter = () => { const m = fwPend; if (!m || !NAT) return; fwPend = null; if (m === 'auto') { fitDraw(); return; } const t0 = tgt; tgt = 's'; setP(leftS()); tgt = t0; };
   /* 아래 미리보기 두 칸 = 같은 높이, 같은 비율로 줄인 진짜 카드 (사용자 2026-12-18 '위상태칸 아래일정카드 높이가 안같은데') */
-  const fwEq = () => { const P = FW.querySelector('.fw-pvs'); if (!P || !P.offsetWidth || !FC.offsetWidth || !SC.offsetWidth) return;
-    /* 두 칸은 fitShape가 진짜 카드 비율로 높이를 정함 → 칸 너비만 그 비율대로 나눠서 높이가 같게 (높이를 억지로 바꾸면 그림 맞추는 틀 비율까지 틀어졌음) */
-    const rC = FC.offsetHeight / FC.offsetWidth, rS = SC.offsetHeight / SC.offsetWidth; if (!rC || !rS) return; const col = `${(1 / rC).toFixed(3)}fr ${(1 / rS).toFixed(3)}fr`;
-    P.classList.add('eqh'); if (P.style.getPropertyValue('--eqc') !== col && Math.abs(FC.offsetHeight - SC.offsetHeight) > 1) { P.style.setProperty('--eqc', col); fitShape(); fitDraw(); }
-    [['c', FC], ['s', SC]].forEach(([k, box]) => { const f = MIR[k], w = parseFloat(f && f.style.width), hh = parseFloat(f && f.style.height); if (w && hh && box.clientWidth) { const t = `scale(${box.clientWidth / w}, ${box.clientHeight / hh})`; if (f.style.transform !== t) f.style.transform = t; } }); };
-  if (window.__ADMT) { setInterval(() => { if (FW.offsetWidth) fwSync(); }, 300); FW.addEventListener('click', () => { fwSync(); setTimeout(fwSync, 0); }); IM.addEventListener('load', () => setTimeout(fwSync, 0)); }
+  const fwEq = () => { [['c', FC], ['s', SC]].forEach(([k, box]) => { const f = MIR[k], w = parseFloat(f && f.style.width), hh = parseFloat(f && f.style.height); if (w && hh && box.clientWidth) { const t = `scale(${box.clientWidth / w}, ${box.clientHeight / hh})`; if (f.style.transform !== t) f.style.transform = t; } }); };
+  if (window.__ADMT) { setInterval(() => { if (FW.offsetWidth) fwSync(); }, 300); new MutationObserver(() => { if (FW.offsetWidth) fwSync(); }).observe(FW, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });   /* 창이 뜨는 그 순간 맞춤 (처음 열 때 다른 모양이 잠깐 보였음, 사용자 2026-12-18) */ FW.addEventListener('click', () => { fwSync(); setTimeout(fwSync, 0); }); IM.addEventListener('load', () => setTimeout(fwSync, 0)); }
   const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; const W = joW();
     if (k !== 's') { if (IM.dataset.capsrc && ff && W && W.__fz) st = 'background-image:url("' + srcOf(fv) + '")' + W.__fz({ fit: { tx: ff.tx || 0, ty: ff.ty || 0, z: ff.z || 1, ar: ff.ar } }); i.setAttribute('style', st); return; }   /* 큰 그림이 캡슐일 땐 아래 일정 카드는 헤더 비율로 따로 */
     const g = i.closest('.grp'), md = fwMode(), u = md === 'hdr' ? '' : fwCap(st), off = () => { delete i.dataset.cap; if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } };
@@ -7078,7 +7074,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fwGar = () => { if (FC.clientWidth && FC.clientHeight) PV.style.width = Math.min(1, FC.clientHeight * garNow() / FC.clientWidth) * 100 + '%'; const f = MIR.c, g = MOK.c && f.contentDocument && f.contentDocument.querySelector('#mroot .gimg'); if (g) g.style.setProperty('--gar', String(garNow())); };
   const fwFill = (k, real, wrap) => { const box = k === 'c' ? FC : SC, f = MIR[k], doc = f && f.contentDocument, root = doc && doc.getElementById('mroot'); if (!root) return;
     if (!real || !real.offsetWidth) { f.style.visibility = 'hidden'; box.classList.remove('mirr'); return; }
-    const n = real.cloneNode(true), w = real.offsetWidth, h = real.offsetHeight; n.classList.add('has-img'); n.style.cssText += `;margin:0!important;width:${w}px!important;height:${h}px!important;box-sizing:border-box`;
+    const n = real.cloneNode(true), w = real.offsetWidth, h = window.__ADMT && k === 'c' ? Math.round(w * 178 / 729) : real.offsetHeight; n.classList.add('has-img'); n.style.cssText += `;margin:0!important;width:${w}px!important;height:${h}px!important;box-sizing:border-box`;
     let g = n.querySelector('.gimg'); if (!g) { g = document.createElement('div'); g.className = 'gimg'; n.prepend(g); } g.innerHTML = '<i class="on mir"></i>'; if (k === 'c') g.style.setProperty('--gar', String(garNow()));
     if (k === 's') { const t = n.querySelector('.st-t'), v = (SF.title.value || '').trim(); if (t && v) { t.textContent = v; t.title = v; } }
     root.innerHTML = wrap(n.outerHTML); fwMI(k, MST[k]);
@@ -7090,7 +7086,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 대문이 뜨면 미리 틀을 만들어 둠 → 처음 열 때도 바로 */
   { const warm = () => { const W = joW(), d = W && W.document; if (d && d.querySelector('#tday')) { fwShell('c'); fwShell('s'); } else setTimeout(warm, 1500); }; setTimeout(warm, 2500); }
   const fitShape = () => { const W = joW(), d = W && W.document, rd = (box, gi) => { let r = 0, gw = 1, mk = ''; if (box && gi) { const a = box.getBoundingClientRect(), b = gi.getBoundingClientRect(); if (a.width && b.width) { r = a.height / a.width; gw = b.width / a.width; } const cs = W.getComputedStyle(gi); mk = cs.maskImage || cs.webkitMaskImage || ''; } return { r, gw, mk: mk && mk !== 'none' ? mk : '' }; };
-    const c = d && d.querySelector('.tday'), cg = c && c.querySelector('.gimg'), C = rd(c, cg); { const a = c && c.getBoundingClientRect(); if (a && a.width) { C.r = a.height / a.width; C.gw = Math.min(1, a.height * 16 / 9 / a.width); } }   /* 그림 칸 = 카드 높이의 16:9, 오른쪽 붙음. 그 날 카드가 휴방 아이콘이면 칸 크기가 달라서 재지 않고 계산 */
+    const c = d && d.querySelector('.tday'), cg = c && c.querySelector('.gimg'), C = rd(c, cg); { const a = c && c.getBoundingClientRect(); if (a && a.width) { C.r = a.height / a.width; C.gw = Math.min(1, a.height * 16 / 9 / a.width); } if (window.__ADMT) { C.r = 178 / 729; C.gw = Math.min(1, C.r * 16 / 9); } }   /* 그림 칸 = 카드 높이의 16:9, 오른쪽 붙음. 그 날 카드가 휴방 아이콘이면 칸 크기가 달라서 재지 않고 계산 */
     const _u = 0, s = d && d.querySelector('.grp'), S = rd(s, s && s.querySelector(':scope > .gimg'));
     FC.style.height = Math.round(FC.clientWidth * (C.r || 0.38)) + 'px'; PV.style.width = (C.r ? C.gw : 0.62) * 100 + '%'; PV.style.maskImage = PV.style.webkitMaskImage = MK.c = 'linear-gradient(90deg,rgba(0,0,0,0.000) 0%,rgba(0,0,0,0.028) 7%,rgba(0,0,0,0.104) 14%,rgba(0,0,0,0.216) 21%,rgba(0,0,0,0.352) 28%,rgba(0,0,0,0.500) 35%,rgba(0,0,0,0.648) 42%,rgba(0,0,0,0.784) 49%,rgba(0,0,0,0.896) 56%,rgba(0,0,0,0.972) 63%,rgba(0,0,0,1.000) 70%,#000 70%)';
     SC.style.height = Math.round(SC.clientWidth * (S.r || 194 / 334)) + 'px'; SV.style.maskImage = SV.style.webkitMaskImage = MK.s = 'linear-gradient(90deg,rgba(0,0,0,0.000) 40.0%,rgba(0,0,0,0.003) 44.3%,rgba(0,0,0,0.023) 48.6%,rgba(0,0,0,0.069) 52.9%,rgba(0,0,0,0.145) 57.1%,rgba(0,0,0,0.246) 61.4%,rgba(0,0,0,0.368) 65.7%,rgba(0,0,0,0.500) 70.0%,rgba(0,0,0,0.632) 74.3%,rgba(0,0,0,0.754) 78.6%,rgba(0,0,0,0.855) 82.9%,rgba(0,0,0,0.931) 87.1%,rgba(0,0,0,0.977) 91.4%,rgba(0,0,0,0.997) 95.7%,rgba(0,0,0,1.000) 100.0%)';   /* 흐림 = 칸에 고정된 층, 원본 그림은 그 밑에서 움직임 (대문 skin95.css와 같은 값) */
