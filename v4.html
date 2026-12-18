@@ -6354,7 +6354,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218155415');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218155800');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6998,7 +6998,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 그림 보이는 모양 미리보기 = 대문의 진짜 카드를 그대로 복사해서 보여 줌 (글자·글꼴·흐림 전부). 그림만 지금 맞추는 값으로 (사용자 2026-12-14 '글도 똑같이')
      깜빡임 없게: 미리보기 틀(iframe)은 미리 한 번 만들어 두고, 열 때는 내용만 바꿔 끼움 (사용자 2026-12-14 '한번 깜빡') */
   const MIR = { c: null, s: null }, MST = { c: '', s: '' }, MOK = { c: 0, s: 0 };
-  const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (i) i.setAttribute('style', st); };
+  /* 테스트 칸(capB): 위 상태 칸은 스팀 그림이면 hero 캡슐로 자동 → 미리보기도 대문과 똑같이 캡슐로. 복사한 카드에 오늘 그림의 이어붙인 띠(--capu)가 남아 다른 게임 색 띠가 보였음 (사용자 2026-12-18 '스팀 에서 가져온거라 다 자동일텐데 왜 이렇게 보임') */
+  const fwCap = (st) => { const W = joW(), d = W && W.document; if (!d || !d.documentElement.classList.contains('capB')) return ''; const m = /store_item_assets\/steam\/apps\/(\d+)\/[0-9a-f]+\/header/.exec(st || ''); if (!m) return ''; let C = {}; try { C = JSON.parse(W.localStorage.getItem('hagu-scaps') || '{}') || {}; } catch (_) {} return C[m[1]] ? C[m[1]].replace('hero_capsule_2x', 'hero_capsule') : ''; };
+  const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; if (k !== 's') { i.setAttribute('style', st); return; }
+    const g = i.closest('.grp'), u = fwCap(st); if (u) { i.setAttribute('style', 'background-image:url("' + u + '")'); i.dataset.cap = '1'; if (g) { g.classList.add('capOn'); g.style.setProperty('--capu', 'url("' + u + '")'); } } else { delete i.dataset.cap; i.setAttribute('style', st); if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } } };
   const fwShell = (k, then) => { const W = joW(), d = W && W.document; if (!d || !d.body) return; if (MIR[k]) { if (MOK[k]) then && then(); else MIR[k].__then = then; return; }
     const box = k === 'c' ? FC : SC, css = [...d.querySelectorAll('style,link[rel=stylesheet]')].map((e) => e.outerHTML).join('');
     const f = document.createElement('iframe'); f.className = 'fw-mir'; f.setAttribute('scrolling', 'no'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.__then = then;
