@@ -532,7 +532,8 @@ html.admt #fitw.capauto .fw-z input, html.admt #fitw.capauto .fw-z output { opac
   #schedw .sw-grid button.tx span { top: 0; display: grid; place-items: center; background: none; color: #2b3a8f; white-space: normal; text-align: center; line-height: 1.2; }
   #schedw .sw-grid button.on { box-shadow: inset 0 0 0 3px #5C7CFF, inset 0 0 0 4px #fff; }
   #schedw .sw-grid button:active { box-shadow: inset 0 0 0 3px #2b3a8f; }
-#fitw button.btn:active, #picw button.btn:active, #admw button.btn:active, #schedw button.btn:active { filter: brightness(.92); }   /* 누를 때 크기·테두리·글씨 위치 그대로, 살짝 어두워지기만 (여백이 12px→1px로 바뀌어 버튼이 줄고 테두리가 사라졌음, 사용자 2026-12-18) */
+#fitw button.btn:active, #picw button.btn:active, #admw button.btn:active, #schedw button.btn:active { }
+:is(#fitw, #picw, #admw, #schedw, #evw, #logon) button:not(.sw-grid *):not(.fw-tabs *):not(.fw-pick *):active, .cb:active, .pbtn:active { box-shadow: inset 1px 1px #3a2f6b, inset -1px -1px #fff, inset 2px 2px #a98bd6, inset -2px -2px #f4eaff !important; filter: none !important; }   /* 버튼 눌림 기준 하나: 평소 보라 테두리를 뒤집어 움푹 (색은 평소 버튼과 같은 보라), 크기·여백은 그대로. 예전엔 창마다 남색 변수(--dk 등)로 눌려 테두리가 사라져 보이고 왼쪽 여백이 1px로 줄었음 (사용자 2026-12-18 '기준 세워서 버튼들 다 통일') */
 #schedw .sw-grid button:active, #fitw .fw-tabs button:active { box-shadow: inset 0 0 0 3px #2b3a8f !important; filter: brightness(.85); }
 #picw .pc-list li[data-v]:active { background: #c9d3ff; } #picw .pc-list li[data-v]:active i { filter: brightness(.85); }
   #schedw .sw-wkl { min-width: 0; height: 30px; color: #2b3a8f; }
@@ -6360,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218171955');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218172507');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7033,14 +7034,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (IM.dataset.capsrc && !/hero_capsule/.test(IM.src)) delete IM.dataset.capsrc;
     const want = on && md === 'man' ? u : '';
     /* 바꿔 끼우는 동안엔 그림·틀을 숨김 (아주 잠깐 다른 모양이 보였음), 헤더 비율(ff.ar = 아래 일정 카드가 씀)은 그대로 지킴 (캡슐 비율로 덮여 일정 카드가 틀어졌음, 사용자 2026-12-18) */
-    const hide_ = (h) => { IM.style.visibility = FR.style.visibility = h ? 'hidden' : ''; };
+    const hide_ = (h) => { IM.__ld = !!h; IM.style.visibility = FR.style.visibility = h ? 'hidden' : ''; };
     if (want && IM.dataset.capsrc !== want) { if (!IM.dataset.capsrc) { if (IM.onload && !IM.onload.__fw) IM.__orig = IM.onload; IM.__hAr = NAT ? Math.round(NAT.w / NAT.h * 1000) / 1000 : (ff && ff.ar) || 2.14; } IM.dataset.capsrc = want; NAT = null; hide_(1);
-      IM.onload = Object.assign(() => { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; if (ff) { ff.car = Math.round(NAT.w / NAT.h * 1000) / 1000; ff.ar = IM.__hAr; FIT[fv] = ff; } fitDraw(); fwAfter(); hide_(0); }, { __fw: 1 }); IM.src = want; }
-    else if (!want && IM.dataset.capsrc) { delete IM.dataset.capsrc; NAT = null; hide_(1); IM.onload = () => { const o_ = IM.__orig; IM.onload = o_ || null; if (o_) o_.call(IM); else { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; fitDraw(); } fwAfter(); hide_(0); }; IM.src = srcOf(fv); }
+      IM.onload = Object.assign(() => { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; if (ff) { ff.car = Math.round(NAT.w / NAT.h * 1000) / 1000; ff.ar = IM.__hAr; FIT[fv] = ff; } fitDraw(); fwAfter(); hide_(0); fwSync(); }, { __fw: 1 }); IM.src = want; }
+    else if (!want && IM.dataset.capsrc) { delete IM.dataset.capsrc; NAT = null; hide_(1); IM.onload = () => { const o_ = IM.__orig; IM.onload = o_ || null; if (o_) o_.call(IM); else { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; fitDraw(); } fwAfter(); hide_(0); fwSync(); }; IM.src = srcOf(fv); }   /* 다 그린 뒤 같은 순간에 틀 자리까지 맞추고 보여 줌 (자동 맞추기 연타 때 헤더 자리 틀이 번쩍였음, 사용자 2026-12-18) */
     else if (fwPend && NAT) fwAfter();
     /* 캡슐 + 자동: 큰 화면엔 캡슐만, 손 못 댐 */
     let ov = stg.querySelector('.fw-capov'); const auto = on && md === 'auto';
-    if (!auto) { if (ov) { ov.remove(); FR.style.zIndex = ''; FR.style.pointerEvents = ''; fitDraw(); } FR.style.visibility = ''; }
+    if (!auto) { if (ov) { ov.remove(); FR.style.zIndex = ''; FR.style.pointerEvents = ''; fitDraw(); } if (!IM.__ld) FR.style.visibility = ''; }
     else { if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#1d2350;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
       /* 큰 화면 = 다른 탭처럼 원본 그림(캡슐)만 + 그 위 파란 틀. 자동이라 캡슐 통째가 보이는 곳, 틀 안 옅은 흐림 = 대문 그라데이션이 캡슐에 걸리는 만큼 (사용자 2026-12-18 '창 전체 말고 사진만, 다른것처럼') */
       let im2 = ov.querySelector('img'); if (!im2 || ov.dataset.u !== u) { ov.dataset.u = u; ov.innerHTML = '<img alt="" draggable="false" style="max-width:80%;max-height:80%;user-select:none;pointer-events:none" src="' + u.replace(/"/g, '&quot;') + '">'; im2 = ov.querySelector('img'); }
