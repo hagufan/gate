@@ -6354,7 +6354,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218155800');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218160145');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7000,6 +7000,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const MIR = { c: null, s: null }, MST = { c: '', s: '' }, MOK = { c: 0, s: 0 };
   /* 테스트 칸(capB): 위 상태 칸은 스팀 그림이면 hero 캡슐로 자동 → 미리보기도 대문과 똑같이 캡슐로. 복사한 카드에 오늘 그림의 이어붙인 띠(--capu)가 남아 다른 게임 색 띠가 보였음 (사용자 2026-12-18 '스팀 에서 가져온거라 다 자동일텐데 왜 이렇게 보임') */
   const fwCap = (st) => { const W = joW(), d = W && W.document; if (!d || !d.documentElement.classList.contains('capB')) return ''; const m = /store_item_assets\/steam\/apps\/(\d+)\/[0-9a-f]+\/header/.exec(st || ''); if (!m) return ''; let C = {}; try { C = JSON.parse(W.localStorage.getItem('hagu-scaps') || '{}') || {}; } catch (_) {} return C[m[1]] ? C[m[1]].replace('hero_capsule_2x', 'hero_capsule') : ''; };
+  /* 테스트 칸(capB): '위 상태 칸' 탭인데 스팀 자동 hero 캡슐이 있으면, 큰 편집 화면에도 그 캡슐을 보여 주고 맞출 필요 없다고 알림 (가로 헤더 그림이 떠서 위 상태 칸 미리보기와 다른 그림처럼 보였음, 사용자 2026-12-18 '위 상태칸 저거 다른 사진이잖아') */
+  { const capOv = () => { const stg = FW.querySelector('.fw-stage'); if (!stg) return; let ov = stg.querySelector('.fw-capov'); const u = tgt === 's' && !TG.hidden && IM.src && fwCap(IM.src);
+      if (!u) { if (ov) ov.remove(); FR.style.visibility = ''; return; }
+      if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;background:#1d2350;color:#eef2ff;font-size:13px;line-height:1.6;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
+      if (ov.dataset.u !== u) { ov.dataset.u = u; ov.innerHTML = '<img alt="" style="height:100%;max-height:100%;width:auto" src="' + u.replace(/"/g, '&quot;') + '"><div>스팀 자동 그림이에요.<br>위 상태 칸에는 이 그림(hero 캡슐)이<br>잘리지 않고 통째로 들어가서<br>따로 맞출 필요가 없어요.</div>'; }
+      FR.style.visibility = 'hidden'; };
+    setInterval(() => { if (FW.offsetWidth) capOv(); }, 300); }
   const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; if (k !== 's') { i.setAttribute('style', st); return; }
     const g = i.closest('.grp'), u = fwCap(st); if (u) { i.setAttribute('style', 'background-image:url("' + u + '")'); i.dataset.cap = '1'; if (g) { g.classList.add('capOn'); g.style.setProperty('--capu', 'url("' + u + '")'); } } else { delete i.dataset.cap; i.setAttribute('style', st); if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } } };
   const fwShell = (k, then) => { const W = joW(), d = W && W.document; if (!d || !d.body) return; if (MIR[k]) { if (MOK[k]) then && then(); else MIR[k].__then = then; return; }
