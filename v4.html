@@ -4,6 +4,8 @@
 html.admt #schedw .sw-grid button { height: auto; aspect-ratio: 460 / 215; }
 html.admt #picw .pc-list li i { aspect-ratio: 460 / 215; }
 html.admt #picw .pc-big { aspect-ratio: 460 / 215; }
+html.admt #fitw .fw-pvs.eqh { grid-template-columns: var(--eqc) !important; }
+html.admt #fitw .fw-pvs.eqh .fw-card, html.admt #fitw .fw-pvs.eqh .fw-scard { height: var(--eqh) !important; }
 </style><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
    → 같은 대문 파일 그대로(늘 최신) + Firebase는 test/ 아래만 읽고 씀 + 이 브라우저 저장값(hagu…)도 따로 → 실제 일정·이벤트·그림 별명에 영향 없음 */
 (function () { if (!/[?&]admtest=1/.test(location.search)) return; window.__ADMT = 1; document.documentElement.classList.add('admt');
@@ -6358,7 +6360,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218163902');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218164834');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7006,17 +7008,50 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const MIR = { c: null, s: null }, MST = { c: '', s: '' }, MOK = { c: 0, s: 0 };
   /* 테스트 칸(capB): 위 상태 칸은 스팀 그림이면 hero 캡슐로 자동 → 미리보기도 대문과 똑같이 캡슐로. 복사한 카드에 오늘 그림의 이어붙인 띠(--capu)가 남아 다른 게임 색 띠가 보였음 (사용자 2026-12-18 '스팀 에서 가져온거라 다 자동일텐데 왜 이렇게 보임') */
   const fwCap = (st) => { const W = joW(), d = W && W.document; if (!d || !d.documentElement.classList.contains('capB')) return ''; const m = /store_item_assets\/steam\/apps\/(\d+)\/[0-9a-f]+\/header/.exec(st || ''); if (!m) return ''; let C = {}; try { C = JSON.parse(W.localStorage.getItem('hagu-scaps') || '{}') || {}; } catch (_) {} return C[m[1]] ? C[m[1]].replace('hero_capsule_2x', 'hero_capsule') : ''; };
-  /* 테스트 칸(capB): '위 상태 칸' 탭인데 스팀 자동 hero 캡슐이 있으면, 큰 편집 화면에도 그 캡슐을 보여 주고 맞출 필요 없다고 알림 (가로 헤더 그림이 떠서 위 상태 칸 미리보기와 다른 그림처럼 보였음, 사용자 2026-12-18 '위 상태칸 저거 다른 사진이잖아') */
-  { const capOv = () => { const stg = FW.querySelector('.fw-stage'); if (!stg) return; let ov = stg.querySelector('.fw-capov'); const u = tgt === 's' && !TG.hidden && IM.src && fwCap(IM.src);
-      if (!u) { if (ov) ov.remove(); FR.style.visibility = ''; return; }
-      if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;background:#1d2350;color:#eef2ff;font-size:13px;line-height:1.6;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
-      if (ov.dataset.u !== u) { ov.dataset.u = u; ov.innerHTML = '<img alt="" style="height:100%;max-height:100%;width:auto" src="' + u.replace(/"/g, '&quot;') + '"><div>스팀 자동 그림이에요.<br>위 상태 칸에는 이 그림(hero 캡슐)이<br>잘리지 않고 통째로 들어가서<br>따로 맞출 필요가 없어요.</div>'; }
-      FR.style.visibility = 'hidden'; };
-    setInterval(() => { if (FW.offsetWidth) capOv(); }, 300);
-    FW.addEventListener('click', () => { capOv(); setTimeout(capOv, 0); });   /* [위 상태 칸]을 누르는 그 순간 바꿈: 0.3초 동안 헤더 그림이 잠깐 보였음 (사용자 2026-12-18) */
-    IM.addEventListener('load', capOv); }
-  const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; if (k !== 's') { i.setAttribute('style', st); return; }
-    const g = i.closest('.grp'), u = fwCap(st); if (u) { i.setAttribute('style', 'background-image:url("' + u + '")'); i.dataset.cap = '1'; if (g) { g.classList.add('capOn'); g.style.setProperty('--capu', 'url("' + u + '")'); } } else { delete i.dataset.cap; i.setAttribute('style', st); if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } } };
+  /* 테스트 칸(capB) 위 상태 칸 그림 고르기 (사용자 2026-12-18 '캡슐, 헤더 버튼', '자동 맞추기 버튼 끄면 가로맞춤 세로맞춤 기존 규칙대로', '설명도 빼고'):
+     [캡슐][헤더] + [자동 맞추기]. 캡슐+자동 = 대문 자동 모양(통째 + 왼쪽 이어 붙여 흐리게), 손 못 댐. 자동 끄면 캡슐을 보통 그림처럼 틀·크기·가로/세로 맞춤. 헤더 = 예전처럼.
+     ff.sp = 'h'(헤더) / ff.sm = 1(캡슐 손으로) / ff.car = 캡슐 비율. 대문 위 칸이 이 값을 읽음 */
+  const fwMode = () => (!ff ? 'auto' : ff.sp === 'h' ? 'hdr' : ff.sm ? 'man' : 'auto');
+  const fwCapU = () => (fv ? fwCap(srcOf(fv)) : '');
+  let fwPend = null;
+  const fwBar = (() => { const b = document.createElement('span'); b.className = 'fw-capbar'; b.style.cssText = 'display:none;align-items:center;gap:4px;margin-left:10px';
+    b.innerHTML = '<button class="btn" type="button" data-cm="cap">캡슐</button><button class="btn" type="button" data-cm="hdr">헤더</button><label style="display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:13px var(--ui-title)"><input type="checkbox" data-cauto> 자동 맞추기</label>';
+    b.querySelectorAll('button').forEach((x) => { x.style.cssText = 'min-width:0;padding:0 10px;height:26px'; }); TG.after(b); return b; })();
+  const fwSetMode = (m) => { const b = ff ? { ...ff } : { ...D0 }; delete b.sp; delete b.sm; if (m === 'hdr') b.sp = 'h'; if (m === 'man') { b.sm = 1; b.car = b.car || 748 / 896; } ff = b; FIT[fv] = ff; fwPend = m; fwSync(); };
+  fwBar.addEventListener('click', (e) => { const x = e.target.closest('[data-cm]'); if (!x) return; e.stopPropagation(); const m = x.dataset.cm; if (m === 'hdr') { if (fwMode() !== 'hdr') fwSetMode('hdr'); } else if (fwMode() === 'hdr') fwSetMode('auto'); });
+  fwBar.querySelector('[data-cauto]').addEventListener('change', (e) => { fwSetMode(e.target.checked ? 'auto' : 'man'); });
+  const fwCtl = () => [FZ, ...FW.querySelectorAll('input[type=radio]:not([name=fwm]), input[type=checkbox]:not([data-cauto])'), ...[...FW.querySelectorAll('button')].filter((b) => /처음 위치/.test(b.textContent))];
+  const fwSync = () => { const stg = FW.querySelector('.fw-stage'); if (!stg) return; const u = fwCapU(), on = tgt === 's' && !TG.hidden && !!u, md = fwMode();
+    fwBar.style.display = on ? 'inline-flex' : 'none';
+    if (on) { fwBar.querySelector('[data-cm=cap]').setAttribute('aria-pressed', md !== 'hdr'); fwBar.querySelector('[data-cm=hdr]').setAttribute('aria-pressed', md === 'hdr');
+      const cb = fwBar.querySelector('[data-cauto]'); cb.checked = md === 'auto'; cb.parentElement.style.visibility = md === 'hdr' ? 'hidden' : '';
+      fwBar.querySelectorAll('button').forEach((x) => { const p_ = x.getAttribute('aria-pressed') === 'true'; x.style.background = p_ ? '#5C7CFF' : ''; x.style.color = p_ ? '#fff' : ''; }); }
+    /* 큰 그림: 캡슐을 손으로 맞출 땐 캡슐 원본으로 바꿔 끼움 (원래 onload는 헤더 비율을 ff.ar에 적어서 따로 둠) */
+    if (IM.dataset.capsrc && !/hero_capsule/.test(IM.src)) delete IM.dataset.capsrc;
+    const want = on && md === 'man' ? u : '';
+    if (want && IM.dataset.capsrc !== want) { if (!IM.dataset.capsrc) IM.__orig = IM.onload; IM.dataset.capsrc = want; NAT = null;
+      IM.onload = () => { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; if (ff) { ff.car = Math.round(NAT.w / NAT.h * 1000) / 1000; FIT[fv] = ff; } fwAfter(); }; IM.src = want; }
+    else if (!want && IM.dataset.capsrc) { delete IM.dataset.capsrc; NAT = null; IM.onload = () => { const o_ = IM.__orig; if (o_) o_.call(IM); else { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; fitDraw(); } fwAfter(); }; IM.src = srcOf(fv); }
+    else if (fwPend && NAT) fwAfter();
+    /* 캡슐 + 자동: 큰 화면엔 캡슐만, 손 못 댐 */
+    let ov = stg.querySelector('.fw-capov'); const auto = on && md === 'auto';
+    if (!auto) { if (ov) ov.remove(); FR.style.visibility = ''; }
+    else { if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#1d2350;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
+      if (ov.dataset.u !== u) { ov.dataset.u = u; ov.innerHTML = '<img alt="" style="height:100%;max-height:100%;width:auto" src="' + u.replace(/"/g, '&quot;') + '">'; } FR.style.visibility = 'hidden'; }
+    fwCtl().forEach((c) => { if (!c) return; if (auto) { if (!c.disabled) { c.disabled = true; c.dataset.capdis = '1'; } } else if (c.dataset.capdis) { c.disabled = false; delete c.dataset.capdis; } });
+    fwEq(); };
+  const fwAfter = () => { const m = fwPend; if (!m || !NAT) return; fwPend = null; if (m === 'auto') { fitDraw(); return; } const t0 = tgt; tgt = 's'; setP(leftS()); tgt = t0; };
+  /* 아래 미리보기 두 칸 = 같은 높이, 같은 비율로 줄인 진짜 카드 (사용자 2026-12-18 '위상태칸 아래일정카드 높이가 안같은데') */
+  const fwEq = () => { const W = joW(), d = W && W.document, P = FW.querySelector('.fw-pvs'); if (!d || !P || !P.offsetWidth) return; const rc = d.querySelector('#tday'), rs = d.querySelector('#status .grp'); if (!rc || !rs || !rc.offsetWidth || !rs.offsetWidth) return;
+    const a = rc.offsetWidth / rc.offsetHeight, b = rs.offsetWidth / rs.offsetHeight, col = `${a.toFixed(3)}fr ${b.toFixed(3)}fr`; P.classList.add('eqh'); if (P.style.getPropertyValue('--eqc') !== col) P.style.setProperty('--eqc', col);
+    const h = Math.round(FC.clientWidth / a) + 'px'; if (P.style.getPropertyValue('--eqh') !== h) P.style.setProperty('--eqh', h);
+    [['c', FC], ['s', SC]].forEach(([k, box]) => { const f = MIR[k], w = parseFloat(f && f.style.width), hh = parseFloat(f && f.style.height); if (w && hh && box.clientWidth) { const t = `scale(${box.clientWidth / w}, ${box.clientHeight / hh})`; if (f.style.transform !== t) f.style.transform = t; } }); };
+  if (window.__ADMT) { setInterval(() => { if (FW.offsetWidth) fwSync(); }, 300); FW.addEventListener('click', () => { fwSync(); setTimeout(fwSync, 0); }); IM.addEventListener('load', () => setTimeout(fwSync, 0)); }
+  const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; const W = joW();
+    if (k !== 's') { if (IM.dataset.capsrc && ff && W && W.__fz) st = 'background-image:url("' + srcOf(fv) + '")' + W.__fz({ fit: { tx: ff.tx || 0, ty: ff.ty || 0, z: ff.z || 1, ar: ff.ar } }); i.setAttribute('style', st); return; }   /* 큰 그림이 캡슐일 땐 아래 일정 카드는 헤더 비율로 따로 */
+    const g = i.closest('.grp'), md = fwMode(), u = md === 'hdr' ? '' : fwCap(st), off = () => { delete i.dataset.cap; if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } };
+    if (u && md === 'man' && W && W.__fz) { off(); i.setAttribute('style', 'background-image:url("' + u + '")' + W.__fz({ fit: { ...sOf(ff), ar: (ff && ff.car) || 748 / 896 } })); }
+    else if (u) { i.setAttribute('style', 'background-image:url("' + u + '")'); i.dataset.cap = '1'; if (g) { g.classList.add('capOn'); g.style.setProperty('--capu', 'url("' + u + '")'); } } else { off(); i.setAttribute('style', st); } };
   const fwShell = (k, then) => { const W = joW(), d = W && W.document; if (!d || !d.body) return; if (MIR[k]) { if (MOK[k]) then && then(); else MIR[k].__then = then; return; }
     const box = k === 'c' ? FC : SC, css = [...d.querySelectorAll('style,link[rel=stylesheet]')].map((e) => e.outerHTML).join('');
     const f = document.createElement('iframe'); f.className = 'fw-mir'; f.setAttribute('scrolling', 'no'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.__then = then;
