@@ -1,6 +1,6 @@
 // 치지직 다시보기 목록 수집기 (GitHub Actions에서 hagu.json과 같이 10분마다 실행, Node 20, 설치할 것 없음)
 // B(johagu-gate) /api/gate 의 vods 는 최신 3개뿐이라, 달력의 지난 방송 날(streamLog)마다 썸네일을 붙일 수 있게 다시보기 전부를 준다.
-// 결과: vods.json → { updatedAt, count, vods: [ {no,title,publishedAt,duration,thumb,adult,cat?,catId?,catType?,poster?,art?}, ... ] } (최신 먼저)
+// 결과: vods.json → { updatedAt, count, vods: [ {no,title,publishedAt,duration,start?,thumb,adult,cat?,catId?,catType?,poster?,art?}, ... ] } (최신 먼저)
 // cat/catId/catType: 치지직 카테고리(목록 API에 들어 있음, 예: 마인크래프트/Minecraft/GAME, 잡담은 talk/talk/ETC). 카테고리가 없는 영상은 셋 다 뺌.
 // poster: 카테고리 정보 API의 포스터(게임은 300x400, 잡담·쿡방 등 ETC는 치지직 기본 그림). 종류 상관없이 그림이 있으면 넣음.
 //   카테고리마다 한 번만 묻고, 실패하거나 그림이 없으면 poster만 뺌 (2026-12-09, 사용자: 잡담·쿡방도 포스터)
@@ -155,11 +155,25 @@ for (const v of list) {
 }
 const artFor = (v) => (v.categoryType !== 'GAME' ? null : v.videoCategory === 'League_of_Legends' ? lolByNo.get(v.videoNo) : artOf.get(v.videoCategory)) || null;
 
+// 실제 방송 시작 시각 (목록엔 없어서 다시보기마다 상세를 한 번 받음, 한 번 받은 건 그대로 씀)
+const prevStart = new Map(prev.filter((x) => x.start).map((x) => [x.no, x.start]));
+const startOf = new Map();
+for (const v of list) {
+  if (v.videoType !== 'REPLAY') continue;
+  if (prevStart.has(v.videoNo)) { startOf.set(v.videoNo, prevStart.get(v.videoNo)); continue; }
+  try {
+    const r = await fetch(`https://api.chzzk.naver.com/service/v3/videos/${v.videoNo}`, { headers: HEADERS });
+    const s = r.ok ? (await r.json())?.content?.liveOpenDate : null;
+    if (s) startOf.set(v.videoNo, chzzkMs(s));
+  } catch (e) { console.error('시작 시각 실패', v.videoNo, e.message); }
+}
+
 const vods = list.filter((v) => v.videoType === 'REPLAY').map((v) => ({
   no: v.videoNo,
   title: v.videoTitle,
   publishedAt: chzzkMs(v.publishDate),
   duration: v.duration,
+  ...(startOf.get(v.videoNo) ? { start: startOf.get(v.videoNo) } : {}),
   thumb: v.thumbnailImageUrl || prevThumb.get(v.videoNo) || null,
   adult: !!v.adult,
   ...(v.videoCategory ? { cat: v.videoCategoryValue || v.videoCategory, catId: v.videoCategory, catType: v.categoryType } : {}),
