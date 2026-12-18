@@ -2411,13 +2411,13 @@ function nextStream(g, now) {
     if (d.date === today && tc) {
       if (tc.kind === 'off' || d.off) continue;
       if (tc.kind === 'shaky') return { ...d, at: tc.prevAt || sched(), shaky: true, timeText: '시간 미정', src: tc };
-      if (tc.at > now - 3 * 3600e3) return { ...d, at: tc.at, timeText: tc.kind === 'soon' ? '곧 켜요' : hm(tc.at), src: tc };
+      if (tc.at > now - 3 * 3600e3 || kDate(tc.at) === today) return { ...d, at: tc.at, timeText: tc.kind === 'soon' ? '곧 켜요' : hm(tc.at), src: tc };
       continue;
     }
     if (d.off) continue;
     const useNotice = d.date === today && tn; const nt = useNotice && parseHour(tn.title);
     const at = nt ? Date.parse(`${d.date}T00:00:00+09:00`) + (nt.h * 60 + nt.m) * 6e4 : sched();
-    if (at > now - 3 * 3600e3) return { ...d, at, timeText: useNotice ? `${hm(at)} (오늘 공지)` : d.time || s.defaultTime || '오후 5시 언저리' };
+    if (at > now - 3 * 3600e3 || d.date === today) return { ...d, at, timeText: useNotice ? `${hm(at)} (오늘 공지)` : d.time || s.defaultTime || '오후 5시 언저리' };
   }
   return null;
 }
@@ -2646,7 +2646,7 @@ function renderStatus0(g, now, S) {
       big = S.dd > 0 ? `<div class="st-big">${S.dd === 1 ? '내일' : S.dd === 2 ? '모레' : `${S.dd}일 뒤`}<small>${kp(n.at).mo}.${kp(n.at).d} ${DOWF[n.dow]}</small></div>` : '<div class="st-big mid">곧 시작!</div>';
       when = esc(n.timeText);
     }
-    h = `<div class="st-k">${BIG[S.key]}${S.isToday ? '' : ', <span class="st-nx">다음 방송은</span>'}</div>${big}
+    h = `<div class="st-k">${S.key === 'late' && S.diff <= -120 ? '방송이 늦어지고 있어요' : BIG[S.key]}${S.isToday ? '' : ', <span class="st-nx">다음 방송은</span>'}</div>${big}
       ${S.key === 'shaky' ? when : `<div class="st-when">${when}</div>`}
       <div class="st-t${S.key === 'shaky' ? ' two' : ''}" title="${esc(n.title)}">${ttl(n.title)}</div><div class="st-tags">${tags}</div>
       <div class="st-grow"></div>${lastHtml}`;
