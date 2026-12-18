@@ -6361,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218173830');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218175150');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7048,16 +7048,22 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     else if (fwPend && NAT) fwAfter();
     /* 캡슐 + 자동: 큰 화면엔 캡슐만, 손 못 댐 */
     let ov = stg.querySelector('.fw-capov'); const auto = on && md === 'auto';
-    if (!auto) { if (ov) { ov.remove(); FR.style.zIndex = ''; FR.style.pointerEvents = ''; fitDraw(); } if (!IM.__ld) FR.style.visibility = ''; }
-    else { if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#1d2350;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
+    if (!auto) { if (ov && ov.style.display !== 'none') { ov.style.display = 'none'; FR.style.zIndex = ''; FR.style.pointerEvents = ''; FR.style.backgroundImage = ''; fitDraw(); } if (!IM.__ld) FR.style.visibility = ''; }
+    else { if (ov) ov.style.display = 'flex'; if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#1d2350;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
       /* 큰 화면 = 다른 탭처럼 원본 그림(캡슐)만 + 그 위 파란 틀. 자동이라 캡슐 통째가 보이는 곳, 틀 안 옅은 흐림 = 대문 그라데이션이 캡슐에 걸리는 만큼 (사용자 2026-12-18 '창 전체 말고 사진만, 다른것처럼') */
-      let im2 = ov.querySelector('img'); if (!im2 || ov.dataset.u !== u) { ov.dataset.u = u; ov.innerHTML = '<img alt="" draggable="false" style="max-width:80%;max-height:80%;user-select:none;pointer-events:none" src="' + u.replace(/"/g, '&quot;') + '">'; im2 = ov.querySelector('img'); }
-      if (im2.complete && im2.naturalWidth) { const sl = stg.getBoundingClientRect(), r = im2.getBoundingClientRect(), gs = getComputedStyle(SV), bw = 336, cw = bw * 0.47;
-        const A = [1, 0.996, 0.976, 0.93, 0.855, 0.753, 0.63, 0.5, 0.37, 0.247, 0.145, 0.07, 0.024, 0.004, 0], cov = (pb) => { if (pb <= 0.4) return 1; const q = (pb - 0.4) / 0.6 * 14, k = Math.min(13, Math.floor(q)); return A[k] + (A[k + 1] - A[k]) * (q - k); };
-        const L0 = (bw - cw) / bw, stops = []; for (let x = 0; x <= 10; x++) { const pb = L0 + (1 - L0) * x / 10; stops.push(`rgba(243,245,255,${(cov(pb) * 0.85).toFixed(3)}) ${x * 10}%`); }
-        FR.style.backgroundImage = `linear-gradient(90deg,${stops.join(',')})`;
-        Object.assign(FR.style, { left: r.left - sl.left + 'px', top: r.top - sl.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: '7', pointerEvents: 'none', visibility: '' }); }
-      else im2.onload = () => fwSync();
+      /* 자동: 큰 화면 = 위 상태 칸의 그림 부분 그대로 (캡슐 + 왼쪽으로 늘려 흐린 띠 + 그라데이션), 글씨만 뺌 (사용자 2026-12-18 '자동 맞추기 해도 옆에 늘리고 흐리게 한 것도') */
+      const ms_ = MIR.s, mr_ = MOK.s && ms_ && ms_.contentDocument && ms_.contentDocument.getElementById('mroot'); let fi = ov.querySelector('iframe.fw-capif');
+      if (!fi && ms_ && ms_.srcdoc) { ov.innerHTML = ''; fi = document.createElement('iframe'); fi.className = 'fw-capif'; fi.setAttribute('scrolling', 'no'); fi.setAttribute('aria-hidden', 'true'); fi.tabIndex = -1;
+        fi.style.cssText = 'position:absolute;left:0;top:0;border:0;pointer-events:none;transform-origin:0 0;background:transparent;visibility:hidden';
+        fi.srcdoc = ms_.srcdoc.replace('</style>', '#status .grp>:not(.gimg){visibility:hidden!important}#status .grp{border-color:transparent!important;box-shadow:none!important;background:rgb(238,242,255)!important}</style>'); fi.onload = () => { fi.__ok = 1; fwSync(); }; const c0_ = document.createElement('div'); c0_.className = 'fw-capclip'; c0_.style.cssText = 'position:absolute;overflow:hidden;pointer-events:none'; ov.appendChild(c0_); c0_.appendChild(fi); }
+      if (!(fi && fi.__ok && mr_)) FR.style.visibility = 'hidden';   /* 준비 전엔 틀도 숨김 */
+      if (fi && fi.__ok && mr_) { const r_ = fi.contentDocument.getElementById('mroot'); if (r_ && r_.innerHTML !== mr_.innerHTML) r_.innerHTML = mr_.innerHTML;
+        /* 그림 영역만: 글씨 쪽(그라데이션이 꽉 찬 왼쪽 40%)은 잘라 냄 → 늘린 띠 + 그라데이션 + 캡슐 (사용자 2026-12-18 '창 전체 말고 그림 영역만, 다른 것들처럼') */
+        const w = parseFloat(ms_.style.width) || 336, h = parseFloat(ms_.style.height) || 190, x0 = w * 0.4, pw = w - x0, sw = stg.clientWidth, sh = stg.clientHeight, k = Math.min(sw * 0.9 / pw, sh * 0.85 / h), L = (sw - pw * k) / 2, T = (sh - h * k) / 2;
+        let cl_ = fi.parentElement; if (!cl_.classList.contains('fw-capclip')) { cl_ = document.createElement('div'); cl_.className = 'fw-capclip'; cl_.style.cssText = 'position:absolute;overflow:hidden;pointer-events:none'; ov.appendChild(cl_); cl_.appendChild(fi); }
+        Object.assign(cl_.style, { left: L + 'px', top: T + 'px', width: pw * k + 'px', height: h * k + 'px' });
+        Object.assign(fi.style, { width: w + 'px', height: h + 'px', transform: `translate(${-x0 * k}px,0) scale(${k})`, visibility: 'visible' });
+        Object.assign(FR.style, { left: L + 'px', top: T + 'px', width: pw * k + 'px', height: h * k + 'px', zIndex: '7', pointerEvents: 'none', visibility: '', backgroundImage: 'none' }); }
       ov.style.overflow = 'hidden'; }
     FW.classList.toggle('capauto', auto); fwCtl().forEach((c) => { if (!c) return; if (auto) { if (!c.disabled) { c.disabled = true; c.dataset.capdis = '1'; } } else if (c.dataset.capdis) { c.disabled = false; delete c.dataset.capdis; } });
     fwEq(); };
