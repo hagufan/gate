@@ -1,13 +1,29 @@
 {
- "updatedAt": "2026-12-18T14:43:59.406Z",
+ "updatedAt": "2026-12-18T15:26:14.031Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12687,
+   "title": "걸음수",
+   "menu": "일기장",
+   "at": 1797605661040,
+   "comments": 4,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMTcy/MDAxNzk3NjA1ODIzOTY1.oItKxsJb8gHoLseszrRtbsiZX7eX-ekSq2eHhGjLWI4g.8kimjuHcl3_wIjK9nDsr0fNFy6jEmopaUcMRQtmcgzUg.JPEG/IMG%25EF%25BC%25BF0181.jpg"
+  },
+  {
+   "id": 12686,
+   "title": "지금이라도 방송 키겟숨니다 ㅠㅠ",
+   "menu": "공지사항",
+   "at": 1797605063473,
+   "comments": 16,
+   "img": null
+  },
   {
    "id": 12685,
    "title": "죄송합니다..ㅠㅠ",
    "menu": "공지사항",
    "at": 1797604965653,
-   "comments": 19,
+   "comments": 28,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMjk0/MDAxNzk3NjA0OTY0NzY3.Wd3sKqGlvhPuzsKmGySKHU1xL3e1ZTbT_VrjSJ8tVjMg.r1H-wtbVn0S8u2O8DQdLQ-C3ShjaFb8Iav1BThvtmlAg.JPEG/IMG%25EF%25BC%25BF0178.jpg"
   },
   {
@@ -136,22 +152,6 @@
    "menu": "일기장",
    "at": 1797490657683,
    "comments": 15,
-   "img": null
-  },
-  {
-   "id": 12572,
-   "title": "폰도사고 케이스도 삿떠 ㅇㅅㅇ",
-   "menu": "일기장",
-   "at": 1797462259323,
-   "comments": 21,
-   "img": null
-  },
-  {
-   "id": 12569,
-   "title": "결심햇서",
-   "menu": "일기장",
-   "at": 1797455441437,
-   "comments": 16,
    "img": null
   },
   {
