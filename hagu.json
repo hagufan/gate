@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-18T13:50:35.515Z",
+ "updatedAt": "2026-12-18T14:43:59.406Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12685,
+   "title": "죄송합니다..ㅠㅠ",
+   "menu": "공지사항",
+   "at": 1797604965653,
+   "comments": 19,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMjk0/MDAxNzk3NjA0OTY0NzY3.Wd3sKqGlvhPuzsKmGySKHU1xL3e1ZTbT_VrjSJ8tVjMg.r1H-wtbVn0S8u2O8DQdLQ-C3ShjaFb8Iav1BThvtmlAg.JPEG/IMG%25EF%25BC%25BF0178.jpg"
+  },
   {
    "id": 12614,
    "title": "노낭두 녀서따 뎌써띠 6사!!ㅈㅅㄴ",
@@ -144,14 +152,6 @@
    "menu": "일기장",
    "at": 1797455441437,
    "comments": 16,
-   "img": null
-  },
-  {
-   "id": 12567,
-   "title": "하구 일어나떠우",
-   "menu": "일기장",
-   "at": 1797444197477,
-   "comments": 13,
    "img": null
   },
   {
