@@ -6354,7 +6354,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218160145');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218161920');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6449,7 +6449,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const NAME = { default: '기본 하구', rest: '휴방 하구', talk: '토크 그림', nosched: '일정 없음 쭈랭이', noschedh: '일정 없음 하구', err404: '받기 실패', heart: '기본 쭈랭이', restz: '휴방 쭈랭이' }, LN = { talkt: '토크 그림', mcsv: '쿰쿰 다이아 서버', mc: '마인크래프트', forgetax: 'ForgeTax', needle: 'Find The Needle', nomad: 'Nomad Drive', cp2077: 'Cyberpunk 2077', civ5: "Sid Meier's Civilization® V", potato: 'Potato Please', cod: 'Call of Duty®: Modern Warfare® 4' }, MAX = 8;
   let SEL = [], URLS = [];
   const picks0 = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
-    return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), (((O) => O.filter((k) => k in def).concat(Object.keys(def).filter((k) => !O.includes(k))))(['talk', 'default', 'rest', 'noschedh', 'heart', 'restz', 'nosched', 'err404'])).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k), gs: k === 'default' || k === 'heart', del: 'def' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)),
+    return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), (window.__ADMT && typeof pcSteam === 'function' ? pcSteam().filter((p) => !['steam:4424120', 'steam:5467120', 'steam:5053820'].includes(p.v) && !URLS.includes(p.v) && HIDE[nkEnc(p.v)] !== 'del' && (SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v))) : []), (((O) => O.filter((k) => k in def).concat(Object.keys(def).filter((k) => !O.includes(k))))(['talk', 'default', 'rest', 'noschedh', 'heart', 'restz', 'nosched', 'err404'])).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k), gs: k === 'default' || k === 'heart', del: 'def' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)),
       [{ v: 'file', t: '내 컴퓨터에서 추가' }],
       upAll().map((u, i) => ({ v: 'up:' + u.id, t: SNAME[u.id] || '추가 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => { const st = /^steam:/.test(u), L = st && joW() && joW().__sovImg ? joW().__sovImg(u) : null; return { v: u, t: st ? (L && L.name ? L.name : '스팀 ' + u.slice(6) + ' · 그림 받는 중') : '주소 그림 ' + (i + 1), src: st ? ((L && L.src) || '') : u, del: 'url' }; }),
       upMore ? [{ v: 'more', t: '더 보기' }] : []); };   /* 올린 그림 = 최근 것 먼저, 처음엔 8장만 받고 [더 보기] (#17). 주소 넣기는 뺌, 예전 주소 그림은 그 날에만 보임 (#15) */
@@ -6750,9 +6750,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const pcMap = () => { if (PCM && Date.now() - PCMt < 1500) return PCM; const M = {}, w = joW(), td = kst(), ds = new Set(Object.keys(SOV || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
     for (let i = -60; i <= 30; i++) ds.add(addD(td, i));
     ds.forEach((d) => { const o = SOV[d] || {}, im = (o.imgs || []).filter(Boolean); let vs = im;
-      if (!im.length) { let x = {}; try { x = info(d) || {}; } catch (_) {} if (o.off || (o.off == null && x.off)) return; const t = o.title || x.title || ''; if (!t) return;
+      if (!im.length) { let x = {}; try { x = info(d) || {}; } catch (_) {} if (o.off || (o.off == null && x.off)) { if (window.__ADMT) ['lib:rest', 'lib:restz'].forEach((v) => { (M[v] = M[v] || []).push(d); }); return; } const t = o.title || x.title || ''; if (!t) return;
         let m = []; try { m = w && w.__gMatch ? w.__gMatch(t) : ((w && w.__GLIB) || []).filter((g) => g.keys.some((k) => t.toLowerCase().includes(k))); } catch (_) {}
-        vs = m.map((g) => /^nk/.test(g.id) ? 'up:' + g.id.slice(2) : /^sa\d+$/.test(g.id) ? 'steam:' + g.id.slice(2) : 'lib:' + g.id); }
+        vs = m.map((g) => /^nk/.test(g.id) ? 'up:' + g.id.slice(2) : /^sa\d+$/.test(g.id) ? 'steam:' + g.id.slice(2) : 'lib:' + g.id);
+        /* 테스트 칸: 제목에 맞는 그림이 없는 방송 날 = 기본 하구(아래)·기본 쭈랭이(위). 지난 방송은 다시보기 화면이 나와서 뺌 (사용자 2026-12-18 '기본 그림이라 그런거랑 상관없는데') */
+        if (window.__ADMT && !vs.length && !(d < td && ((w && w.__wkLog) || {})[d])) vs = ['lib:default', 'lib:heart']; }
+      /* 테스트 칸: 기본 하구·휴방 하구·일정 없음 하구를 고른 날은 위 칸에 짝 쭈랭이가 나옴 */
+      if (window.__ADMT) { const Z = { 'lib:default': 'lib:heart', 'lib:rest': 'lib:restz', 'lib:noschedh': 'lib:nosched' }; vs = vs.concat(vs.map((v) => Z[v]).filter((v) => v && !vs.includes(v))); }
       vs.forEach((v) => { (M[v] = M[v] || []).push(d); }); });
     Object.values(M).forEach((a) => a.sort()); PCM = M; PCMt = Date.now(); return M; };
   const pcUsed = (v) => (pcMap()[v] || []).slice();
@@ -6788,7 +6792,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     H.textContent = hid ? '다시 보이기' : '숨기기'; H.hidden = gone;
     PCW.querySelector('.pc-kind').textContent = { up: '추가 그림', game: '스팀 게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
     X.hidden = kd === 'base'; X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || kd === 'game' || gone;
-    const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
+    const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : window.__ADMT && { 'lib:noschedh': 1, 'lib:nosched': 1 }[PID] ? '날짜와 상관없이, 다음 일정이 아직 없을 때 자동으로 나와요' : window.__ADMT && PID === 'lib:err404' ? '날짜와 상관없이, 일정을 받아 오지 못했을 때 자동으로 나와요' : '아직 어느 날에도 안 썼어요'; };
   PL.addEventListener('click', (e) => { if (e.target.closest('[data-delv]')) { PDELV = !PDELV; pcDraw(); return; } if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
   PQ.addEventListener('input', () => pcDraw());
   PCW.querySelector('[data-pcname]').addEventListener('click', async () => { if (!PID) return; const N = PCW.querySelector('[name=pcname]'), k = /^up:/.test(PID) ? PID.slice(3) : nkEnc(PID), s = N.value.trim().slice(0, 60);
