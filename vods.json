@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-18T20:38:06.484Z",
+ "updatedAt": "2026-12-18T23:10:33.958Z",
  "count": 53,
  "vods": [
   {
    "no": 16740618,
    "title": "6시간 지각한 사람..",
    "publishedAt": 1797625014000,
-   "duration": 19394,
+   "duration": 19393,
    "start": 1797605242000,
    "thumb": "https://video-phinf.pstatic.net/20261219_149/1797624970803aW3R7_JPEG/MUPIvNdaIC_02.jpg?type=o500x280_blur",
    "adult": false,
