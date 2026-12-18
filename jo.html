@@ -2718,7 +2718,7 @@ function renderWeek(g, now, dir) {
   const h = document.querySelector('.wkbox .wh h3'); if (h) h.textContent = WK === 0 ? '이번 주' : WK === -1 ? '지난주' : WK === 1 ? '다음 주' : `${-WK}주 전`;   
   const wk = $('week'), lis = [...wk.children];
   if (!lis.some((l) => l.dataset.date === WSEL)) WSEL = null;
-  lis.forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.classList.contains('today'))));
+  lis.forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today'))));
   let nav = document.querySelector('.wknav');
   if (!nav && $('week-range')) { nav = document.createElement('span'); nav.className = 'wknav';
     nav.innerHTML = '<button type="button" data-w="-1" title="지난주">‹</button><button type="button" data-w="1" title="다음 주">›</button><button type="button" data-w="td">오늘</button>';
@@ -2727,10 +2727,10 @@ function renderWeek(g, now, dir) {
       if (w === 'wk') WK = 0; else if (w === 'td') { WK = 0; WSEL = null; } else WK += +w;
       if (w !== 'td' && WK !== old) WSEL = null;
       if (WK !== old || w === 'td') { const [G0, N0] = WLAST; renderWeek(G0, N0, Math.sign(WK - old));
-        if (WK !== 0) { const f = $('week').querySelector('li[data-date]'); WSEL = f ? f.dataset.date : null; [...$('week').children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = false; } window.__tdayDraw && window.__tdayDraw(); } });
+        if (WK !== 0) { const f = $('week').querySelector('li[data-date]'); WSEL = f ? f.dataset.date : null; [...$('week').children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = false; } window.__tdayDraw && window.__tdayDraw(); } });
     wk.addEventListener('click', (e) => { const li = e.target.closest('li[data-date]'); if (!li || e.target.closest('a')) return;
       WSEL = li.dataset.date === window.__wkToday ? null : li.dataset.date;
-      [...wk.children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; window.__tdayDraw && window.__tdayDraw(); }); }
+      [...wk.children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; window.__tdayDraw && window.__tdayDraw(); }); }
   if (nav) { const [lo2, hi2] = wRange(g); nav.querySelector('[data-w="-1"]').disabled = WK <= lo2; nav.querySelector('[data-w="1"]').disabled = WK >= hi2;
      nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; }
   window.__wkSel = () => WSEL;
@@ -3527,7 +3527,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (!window.__sovSeen && !window.__tdGo) { if (!window.__tdWait) window.__tdWait = setTimeout(() => { window.__tdGo = 1; draw(); }, 2500); return; }   
     if (window.__gateRaw && !window.__gateRaw() && !(wk.querySelector('li.empty') && /불러오지 못/.test(wk.querySelector('li.empty').textContent))) return;   
     const lis = [...wk.children], sel = window.__wkSel && window.__wkSel();
-    let i = sel ? lis.findIndex((l) => l.dataset.date === sel) : -1; if (i < 0) i = lis.findIndex((l) => l.classList.contains('today'));
+    let i = sel ? lis.findIndex((l) => l.dataset.date === sel) : -1; if (i < 0) i = lis.findIndex((l) => l.classList.contains('live')); if (i < 0) i = lis.findIndex((l) => l.classList.contains('today'));   
     const li = lis[i];
     const date = li && li.dataset.date ? lab(li.dataset.date) : (document.getElementById('today-date') || {}).textContent || '';
     const foot = (document.getElementById('week-foot') || {}).textContent || '';
@@ -3563,7 +3563,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     let cl = '', cc = '';
     if (li && li.dataset.date) { const d = li.dataset.date, td = window.__wkToday || '', tm = new Date(Date.parse(td + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
       if (li.classList.contains('off')) { cl = '휴방'; cc = 'rest'; }    else if (li.dataset.und) { cl = '미정'; cc = 'rest'; }
-      else if (d === td) { cl = '오늘'; cc = 'now today'; } else if (d < td) { cl = '지난 방송'; cc = 'past'; } else if (d === tm) { cl = '내일'; cc = 'now'; } else { cl = '예정'; cc = 'next'; } }
+      else if (li.classList.contains('live')) { cl = '방송 중'; cc = 'now today'; } else if (d === td) { cl = '오늘'; cc = 'now today'; } else if (d < td) { cl = '지난 방송'; cc = 'past'; } else if (d === tm) { cl = '내일'; cc = 'now'; } else { cl = '예정'; cc = 'next'; } }
     
     const tvo = vno && (window.__wkVods || []).find((x) => x.no === vno && x.thumb), th = tvo && !(img && img.src === tvo.thumb) ? `<i class="th" style="background-image:url(${tvo.thumb})"></i>` : '';
     const html = (img && img.poster ? `<div class="gimg poster"><i class="on" style="background-image:url(${img.poster})"></i><b style="background-image:url(${img.poster})"></b>${th}</div>` : img && img.icon ? `<div class="gimg gicon"><i class="on ${img.icon}"></i></div>` : img ? `<div class="gimg${img.id === 'rest' || img.id === 'default' ? ' cut' : ''}${img.etc ? ' etc' : ''}"><i class="on" data-w="1" style="background-image:url(${img.src});background-position:${/^(nosched|err404)$/.test(img.id) ? '50%' : img.pos} center${window.__fz ? window.__fz(img) : ''}"></i>${XL.map((x) => `<i data-w="1" style="background-image:url(${x.src});background-position:${/^(nosched|err404)$/.test(x.id) ? '50%' : x.pos} center${window.__fz ? window.__fz(x) : ''}"></i>`).join('')}${th}${XL.length ? `<b>${[img, ...XL].map((_, k) => `<u class="${k ? '' : 'on'}"></u>`).join('')}</b>` : ''}</div>` : '') +
