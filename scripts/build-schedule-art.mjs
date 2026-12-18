@@ -10,7 +10,7 @@
 //     예전 규칙(스크린샷 먼저)으로 찾아 둔 것도 한 번씩 다시 받아 바꿈 (v:2 표시).
 // + 관리자가 그날 그림으로 스팀 상점 주소를 붙이면 'steam:<appid>' 로 저장됨 → 그 게임의 헤더 그림을 apps[appid]에 받아 두고(대문은 주소만 씀, 용량 0),
 //   그날 제목(예: '퓨키 가디스 샷 트릭')을 그 게임으로 기억해 titles에도 넣음 → 다음부터 그 한글 제목은 자동으로 붙음 (사용자 2026-12-14)
-// 결과: scheduleArt.json → { updatedAt, apps: { "<appid>": {name, art} }, titles: { "<정리한 이름>": {name, appid, art} }, misses: { "<정리한 이름>": "마지막으로 찾아본 날" } }
+// 결과: scheduleArt.json → { updatedAt, apps: { "<appid>": {name, art} }, caps: { "<appid>": 거의 정사각형 그림 주소 }, titles: { "<정리한 이름>": {name, appid, art} }, misses: { "<정리한 이름>": "마지막으로 찾아본 날" } }
 //   대문에서 찾는 법: 일정 글자를 같은 방식으로 나누고 정리한 뒤(아래 cleanItem, keyOf) titles[key]를 본다.
 //   못 찾은 이름은 일주일에 한 번만 다시 찾아본다.
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -132,7 +132,16 @@ async function main() {
     for (const it of splitItems(title)) { const key = keyOf(it); if (key.length < 2) continue; if (!out.titles[key] || out.titles[key].appid !== Number(id)) out.titles[key] = { name: a.name, appid: Number(id), art: a.art, v: ART_V, by: 'link' }; delete out.misses[key]; } }
   for (const id of testApps) if (!out.apps[id]) { try { const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana`, { headers: UA })).json())?.[id]?.data;
       const art = (d?.header_image || d?.screenshots?.[0]?.path_full || '').split('?')[0]; if (d && art) out.apps[id] = { name: d.name, art }; } catch (e) { console.error('스팀 주소 그림 실패(테스트)', id, e.message); } }
-  if (JSON.stringify({ apps: prev.apps || {}, titles: prev.titles, misses: prev.misses }) === JSON.stringify(out)) { console.log('변경 없음'); return; }
+  /* 위 상태 칸용 거의 정사각형 그림(스팀 hero_capsule 748x896, 상점 첫 화면 큰 추천 칸 그림) — 게임 번호마다 주소 (사용자 2026-12-18 '스팀 기준으로 테스트방에').
+     주소 중간에 바뀌는 문자열이 있어 appdetails로는 못 얻음 → IStoreBrowseService 한 번에 묶어서. 대문 기본 그림 목록(_STU)의 게임도 같이 */
+  { const ids = new Set(['4435490', '5245810', '5266240', '5160800', '2223980', '1091500', '8930']);
+    for (const v of Object.values(out.titles)) if (v && v.appid) ids.add(String(v.appid)); for (const id of Object.keys(out.apps)) ids.add(String(id));
+    out.caps = { ...(prev.caps || {}) };
+    try { const q = encodeURIComponent(JSON.stringify({ ids: [...ids].map((x) => ({ appid: Number(x) })), context: { language: 'korean', country_code: 'KR' }, data_request: { include_assets: true } }));
+      const r = await (await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${q}`, { headers: UA })).json();
+      for (const it of r?.response?.store_items || []) { const a = it?.assets; const f = a && (a.hero_capsule_2x || a.hero_capsule); if (it.appid && f && a.asset_url_format) out.caps[String(it.appid)] = 'https://shared.akamai.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', f).split('?')[0]; }
+    } catch (e) { console.error('정사각형 그림 못 받음', e.message); } }
+  if (JSON.stringify({ apps: prev.apps || {}, titles: prev.titles, misses: prev.misses, caps: prev.caps || {} }) === JSON.stringify(out)) { console.log('변경 없음'); return; }
   writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), ...out }, null, 1) + '\n');
   console.log(`scheduleArt: 찾음 ${Object.keys(out.titles).length}개, 못 찾음 ${Object.keys(out.misses).length}개`);
 }
