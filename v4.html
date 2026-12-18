@@ -6361,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218172507');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218172703');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7026,7 +7026,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   fwBar.querySelector('[data-cauto]').addEventListener('click', (e) => { e.stopPropagation(); fwSetMode(fwMode() === 'auto' ? 'man' : 'auto'); });
   const fwCtl = () => [FZ, ...FW.querySelectorAll('input[type=radio]:not([name=fwm]), input[type=checkbox]'), ...[...FW.querySelectorAll('button')].filter((b) => /처음 위치/.test(b.textContent))];
   const fwSync = () => { const stg = FW.querySelector('.fw-stage'); if (!stg) return; const u = fwCapU(), on = tgt === 's' && !TG.hidden && !!u, md = fwMode();
-    fwBar.style.display = on ? 'inline-flex' : 'none'; if (u && !fwPre[u]) { fwPre[u] = new Image(); fwPre[u].src = u; }   /* 캡슐 미리 받아 둠 → 바꿀 때 바로 */
+    fwBar.style.display = on ? 'inline-flex' : 'none'; for (const x_ of [u, fv && srcOf(fv)]) if (x_ && !fwPre[x_]) { fwPre[x_] = new Image(); fwPre[x_].src = x_; }   /* 캡슐 미리 받아 둠 → 바꿀 때 바로 */
     if (on) { fwBar.querySelector('[data-cm=cap]').setAttribute('aria-pressed', md !== 'hdr'); fwBar.querySelector('[data-cm=hdr]').setAttribute('aria-pressed', md === 'hdr');
       const cb = fwBar.querySelector('[data-cauto]'); cb.setAttribute('aria-pressed', md === 'auto'); cb.style.visibility = md === 'hdr' ? 'hidden' : '';
     }
@@ -7035,9 +7035,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const want = on && md === 'man' ? u : '';
     /* 바꿔 끼우는 동안엔 그림·틀을 숨김 (아주 잠깐 다른 모양이 보였음), 헤더 비율(ff.ar = 아래 일정 카드가 씀)은 그대로 지킴 (캡슐 비율로 덮여 일정 카드가 틀어졌음, 사용자 2026-12-18) */
     const hide_ = (h) => { IM.__ld = !!h; IM.style.visibility = FR.style.visibility = h ? 'hidden' : ''; };
-    if (want && IM.dataset.capsrc !== want) { if (!IM.dataset.capsrc) { if (IM.onload && !IM.onload.__fw) IM.__orig = IM.onload; IM.__hAr = NAT ? Math.round(NAT.w / NAT.h * 1000) / 1000 : (ff && ff.ar) || 2.14; } IM.dataset.capsrc = want; NAT = null; hide_(1);
-      IM.onload = Object.assign(() => { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; if (ff) { ff.car = Math.round(NAT.w / NAT.h * 1000) / 1000; ff.ar = IM.__hAr; FIT[fv] = ff; } fitDraw(); fwAfter(); hide_(0); fwSync(); }, { __fw: 1 }); IM.src = want; }
-    else if (!want && IM.dataset.capsrc) { delete IM.dataset.capsrc; NAT = null; hide_(1); IM.onload = () => { const o_ = IM.__orig; IM.onload = o_ || null; if (o_) o_.call(IM); else { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; fitDraw(); } fwAfter(); hide_(0); fwSync(); }; IM.src = srcOf(fv); }   /* 다 그린 뒤 같은 순간에 틀 자리까지 맞추고 보여 줌 (자동 맞추기 연타 때 헤더 자리 틀이 번쩍였음, 사용자 2026-12-18) */
+    /* 미리 받아 둔 그림이면 같은 순간에 바꾸고 다 그림 (숨겼다 보이면 잠깐 빈 화면이 번쩍였음, 사용자 2026-12-18 '버튼 누를 때마다 번쩍') */
+    const pre_ = (x) => { const p = fwPre[x]; return p && p.complete && p.naturalWidth ? p : null; };
+    if (want && IM.dataset.capsrc !== want) { if (!IM.dataset.capsrc) { if (IM.onload && !IM.onload.__fw) IM.__orig = IM.onload; IM.__hAr = NAT ? Math.round(NAT.w / NAT.h * 1000) / 1000 : (ff && ff.ar) || 2.14; } IM.dataset.capsrc = want;
+      const done_ = (w, h) => { NAT = { h, w }; if (ff) { ff.car = Math.round(w / h * 1000) / 1000; ff.ar = IM.__hAr; FIT[fv] = ff; } fitDraw(); fwAfter(); hide_(0); fwSync(); };
+      const p_ = pre_(want); if (p_) { IM.onload = null; IM.src = want; done_(p_.naturalWidth, p_.naturalHeight); }
+      else { NAT = null; hide_(1); IM.onload = Object.assign(() => done_(IM.naturalWidth, IM.naturalHeight), { __fw: 1 }); IM.src = want; } }
+    else if (!want && IM.dataset.capsrc) { delete IM.dataset.capsrc; const o_ = IM.__orig, hs_ = srcOf(fv);
+      const back_ = () => { if (o_) o_.call(IM); else { NAT = { h: IM.naturalHeight, w: IM.naturalWidth }; fitDraw(); } fwAfter(); hide_(0); fwSync(); };
+      if (pre_(hs_)) { IM.onload = null; IM.src = hs_; back_(); IM.addEventListener('load', () => { IM.onload = o_ || null; }, { once: true }); }
+      else { NAT = null; hide_(1); IM.onload = () => { IM.onload = o_ || null; back_(); }; IM.src = hs_; } }   /* 다 그린 뒤 같은 순간에 틀 자리까지 맞추고 보여 줌 (자동 맞추기 연타 때 헤더 자리 틀이 번쩍였음, 사용자 2026-12-18) */
     else if (fwPend && NAT) fwAfter();
     /* 캡슐 + 자동: 큰 화면엔 캡슐만, 손 못 댐 */
     let ov = stg.querySelector('.fw-capov'); const auto = on && md === 'auto';
