@@ -85,16 +85,16 @@ export async function find(item) {
       if (hit) { const s = await steamInfo(hit.id); if (s.adult) { console.log('성인 게임이라 안 붙임', item, hit.name); return null; } return { name: hit.name, appid: hit.id, art: s.art, v: ART_V }; }
     }
   }
-  // 붙여 쓴 한글 이름은 스팀이 못 찾음 ('노움강도단' → 없음, '노움' → '노움 강도단') → 앞 2·3글자로 찾아 띄어쓰기 뺀 이름이 같은 것 (사용자 2026-12-18)
-  const k0 = norm(item);
-  if (/^[가-힣]{3,}$/.test(k0)) for (const pre of [k0.slice(0, 3), k0.slice(0, 2)]) {
-    const hit = (await steamSearch(pre, 'koreana')).find((x) => norm(x.name) === k0);
-    if (hit) { const s = await steamInfo(hit.id); if (s.adult) return null; return { name: hit.name, appid: hit.id, art: s.art, v: ART_V }; }
+  // 스팀 상점 검색 화면과 같은 검색으로 한 번 더 ('노움강도단'처럼 붙여 써도 '노움 강도단'이 나옴 — 위 storesearch API는 못 찾음, 사용자 2026-12-18)
+  for (const term of terms) {
+    let items = []; try { items = (await (await fetch(`https://store.steampowered.com/search/results/?term=${encodeURIComponent(term)}&json=1&l=koreana&cc=KR`, { headers: UA })).json())?.items || []; } catch (_) {}
+    const hit = items.find((x) => want.has(norm(x.name))), id = hit && (/\/apps\/(\d+)\//.exec(String(hit.logo || '')) || [])[1];
+    if (id) { const s = await steamInfo(id); if (s.adult) return null; return { name: hit.name, appid: Number(id), art: s.art, v: ART_V }; }
   }
   return null;
 }
 /* 이름으로는 못 찾는 줄임말 → 정해 둔 스팀 게임 (사용자 2026-12-18 '싸펑 DLC는 팬텀 리버티 사진으로') */
-const FIXED = { '싸펑dlc': 2138330 };
+const FIXED = { '싸펑 DLC': 2138330 };
 
 // ---------- 실행 ----------
 async function main() {
@@ -138,7 +138,7 @@ async function main() {
     if (!out.apps[id]) { try { const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana`, { headers: UA })).json())?.[id]?.data;
       const art = (d?.header_image || d?.screenshots?.[0]?.path_full || '').split('?')[0]; if (d && art) out.apps[id] = { name: d.name, art }; } catch (e) { console.error('스팀 주소 그림 실패', id, e.message); } }
     const a = out.apps[id]; if (!a) continue;
-    for (const it of splitItems(title)) { const key = keyOf(it); if (key.length < 2) continue; if (!out.titles[key] || out.titles[key].appid !== Number(id)) out.titles[key] = { name: a.name, appid: Number(id), art: a.art, v: ART_V, by: 'link' }; delete out.misses[key]; } }
+    for (const it of splitItems(title)) { const key = keyOf(it); if (key.length < 2) continue; if (!out.titles[key] || out.titles[key].appid !== Number(id) || out.titles[key].label !== it) out.titles[key] = { name: a.name, appid: Number(id), art: a.art, v: ART_V, by: 'link', label: it };   /* label: 그림 별명 칸에 보일 원래 글자 ('싸펑 DLC', 사용자 2026-12-18) */ delete out.misses[key]; } }
   for (const id of testApps) if (!out.apps[id]) { try { const d = (await (await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana`, { headers: UA })).json())?.[id]?.data;
       const art = (d?.header_image || d?.screenshots?.[0]?.path_full || '').split('?')[0]; if (d && art) out.apps[id] = { name: d.name, art }; } catch (e) { console.error('스팀 주소 그림 실패(테스트)', id, e.message); } }
   /* 위 상태 칸용 거의 정사각형 그림(스팀 hero_capsule 748x896, 상점 첫 화면 큰 추천 칸 그림) — 게임 번호마다 주소 (사용자 2026-12-18 '스팀 기준으로 테스트방에').
