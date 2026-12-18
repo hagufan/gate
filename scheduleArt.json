@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-18T09:47:22.606Z",
+ "updatedAt": "2026-12-18T09:54:31.423Z",
  "apps": {
   "2138330": {
    "name": "사이버펑크 2077: 팬텀 리버티",
@@ -140,7 +140,8 @@
    "appid": 2138330,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/1c4bb324f2f9fb9719da6fa3c393cc413e8db95f/header_koreana.jpg",
    "v": 3,
-   "by": "link"
+   "by": "link",
+   "label": "싸펑 DLC"
   }
  },
  "misses": {
