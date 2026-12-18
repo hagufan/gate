@@ -85,8 +85,16 @@ export async function find(item) {
       if (hit) { const s = await steamInfo(hit.id); if (s.adult) { console.log('성인 게임이라 안 붙임', item, hit.name); return null; } return { name: hit.name, appid: hit.id, art: s.art, v: ART_V }; }
     }
   }
+  // 붙여 쓴 한글 이름은 스팀이 못 찾음 ('노움강도단' → 없음, '노움' → '노움 강도단') → 앞 2·3글자로 찾아 띄어쓰기 뺀 이름이 같은 것 (사용자 2026-12-18)
+  const k0 = norm(item);
+  if (/^[가-힣]{3,}$/.test(k0)) for (const pre of [k0.slice(0, 3), k0.slice(0, 2)]) {
+    const hit = (await steamSearch(pre, 'koreana')).find((x) => norm(x.name) === k0);
+    if (hit) { const s = await steamInfo(hit.id); if (s.adult) return null; return { name: hit.name, appid: hit.id, art: s.art, v: ART_V }; }
+  }
   return null;
 }
+/* 이름으로는 못 찾는 줄임말 → 정해 둔 스팀 게임 (사용자 2026-12-18 '싸펑 DLC는 팬텀 리버티 사진으로') */
+const FIXED = { '싸펑dlc': 2138330 };
 
 // ---------- 실행 ----------
 async function main() {
@@ -114,7 +122,7 @@ async function main() {
     if (out.titles[key]) {   /* 예전 규칙으로 받은 그림 → 헤더 그림으로 다시 받기 */
       try { const s = await steamInfo(out.titles[key].appid); if (s.adult && out.titles[key].by !== 'link') { console.log('성인 게임이라 뺌', item); delete out.titles[key]; out.misses[key] = new Date(now).toISOString().slice(0, 10); } else if (s.art) out.titles[key] = { ...out.titles[key], art: s.art, v: ART_V }; } catch (e) { console.error('그림 다시 받기 실패', item, e.message); }
       continue; }
-    if (out.misses[key] && now - Date.parse(out.misses[key]) < RETRY_MS) continue;
+    if (out.misses[key] && now - Date.parse(out.misses[key]) < RETRY_MS && out.misses[key] >= '2026-12-18') continue;   /* 붙여 쓴 한글 찾기를 넣은 날 전에 못 찾은 이름은 한 번 다시 (2026-12-18) */
     try {
       const r = await find(item);
       if (r?.art) { out.titles[key] = r; delete out.misses[key]; } else out.misses[key] = new Date(now).toISOString().slice(0, 10);
@@ -122,6 +130,7 @@ async function main() {
   }
   mkdirSync(OUT_DIR, { recursive: true });
   /* 스팀 주소로 기억한 제목: 그 주소를 쓴 날이 더는 없으면(그림을 빼거나 바꿈) 잊음 → 다음번에 이름으로 다시 찾음 (사용자 2026-12-14 '테스트로 넣은 게 자동으로 붙음') */
+  for (const [k, id] of Object.entries(FIXED)) links.push([k, String(id)]);
   { const live = new Set(); for (const [title, id] of links) for (const it of splitItems(title)) live.add(keyOf(it) + '|' + id);
     for (const [k, v] of Object.entries(out.titles)) if (v && v.by === 'link' && !live.has(k + '|' + v.appid)) { delete out.titles[k]; delete out.misses[k]; } }
   /* 스팀 주소로 고른 게임: 헤더 그림 받기 + 그날 제목을 그 게임으로 기억 */

@@ -41,7 +41,11 @@
     return out; };
   const gone = (x) => DEL.has('lib:' + x.id) || (/^sa\d+$/.test(x.id) && DEL.has('steam:' + x.id.slice(2)));   /* 지운 스팀 그림도 (사용자 2026-12-14) */
   const vOf = (x) => /^sa\d+$/.test(x.id) ? 'steam:' + x.id.slice(2) : /^nk/.test(x.id) ? 'up:' + x.id.slice(2) : 'lib:' + x.id;
-  const wrap = (title) => { const a = nick(title).filter((x) => !gone(x)), b = (orig ? orig(title) : []).filter((x) => !gone(x)); const all = a.concat(b.filter((x) => !a.some((y) => y.id === x.id)));
+  /* 제목 한 덩어리가 스팀 이름과 통째로 같으면, 그 덩어리 안의 짧은 별명으로 붙은 그림은 뺌 ('싸펑 DLC' = 팬텀 리버티 → 별명 '싸펑'의 사이버펑크는 안 붙음, 사용자 2026-12-18) */
+  const drop_ = (title, x, a, b) => { if (!a.some((y) => y.id === x.id) || b.some((y) => y.id === x.id) || !orig) return false; const ks = window.__gKeys ? window.__gKeys(title) : []; const ex = ks.filter((k) => orig(k).some((y) => /^sa\d+$/.test(y.id) && y.id !== x.id)); if (!ex.length) return false;
+    const v = vOf(x), N0 = allN(), S0 = allS(), ali = [...String(N0[v] || N0[Object.keys(N0).find((k) => dec(k) === v)] || '').split(','), ...String(S0[v] || '').split(',')].map(norm).filter((n) => n && norm(title).includes(n));
+    return !!ali.length && ali.every((n) => ex.some((k) => k.includes(n) && k.length > n.length)); };
+  const wrap = (title) => { const a = nick(title).filter((x) => !gone(x)), b = (orig ? orig(title) : []).filter((x) => !gone(x)); const all = a.concat(b.filter((x) => !a.some((y) => y.id === x.id))).filter((x) => !drop_(title, x, a, b));
     /* 제목에 적힌 순서대로: 별명으로 찾은 그림을 늘 맨 앞에 두던 것 (Talk/ForgeTax인데 ForgeTax가 먼저, 사용자 2026-12-16) */
     const t = norm(title); if (!t || all.length < 2) return all; const NN = {}, SS = allS(); { const N0 = allN(); for (const k of Object.keys(N0)) NN[dec(k)] = N0[k]; }
     const pos = (x) => { const v = vOf(x), c = [x.name, ...(x.keys || []), ...String(NN[v] || '').split(','), ...String(SS[v] || '').split(',')]; let m = 1e9; for (const s_ of c) { const n = norm(s_ || ''); if (n.length < 2) continue; const i = t.indexOf(n); if (i >= 0 && i < m) m = i; } return m; };
