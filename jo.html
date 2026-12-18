@@ -2284,7 +2284,7 @@ button,a[href],[role=button],label[for],select,summary{cursor:pointer}button:dis
 // 데이터 구조와 상태 판단(시간 계산, 방송 중·방금 꺼짐·휴방 판정)은 지금 대문의 것을 그대로 옮겼다. 바뀐 것은 그리는 쪽이다.
 (() => {
 'use strict';
-function dayTitle(g, d) { const ov = (window.__SOV || {})[d]; if (ov && ov.title && !ov.off) return ov.title;   /* 관리자가 고친 이름이 늘 우선 */
+function dayTitle(g, d) { const ov = (window.__SOV || {})[d]; if (ov && ov.title && !ov.off) return (window.__demoLong || ov.title);   /* 관리자가 고친 이름이 늘 우선 */
   const p = (g.dayPlan || {})[d], v = (g.streamLog || {})[d]; if (!v) return p || null; if (!p) return v.title;
   const vv = [...(g.vods || []), ...(window.__allVods || [])].find((x) => x.no === v.no && x.catType && x.catType !== 'ETC' && (x.cat || x.catId));
   if (vv) { const c = String(vv.cat || vv.catId).toLowerCase().replace(/[_\s]+/g, ' ').trim(), pp = p.toLowerCase();
@@ -2736,7 +2736,7 @@ function renderToday(g, now) {
   const p = kp(now); const today = kDate(now);
   $('today-date').textContent = `${p.mo}월 ${p.d}일 ${p.w}요일`;
   const tn = (g.notices || []).find((n) => kDate(n.at) === today);
-  set($('tnote'), tn ? `<a class="tnote" href="${art(tn.id)}" target="_top" title="${esc(tn.title)}"><b>오늘의 공지</b><span>${esc(tn.title)}</span>${I.go.replace('<svg ', '<svg width="12" height="12" ')}</a>` : '');
+  set($('tnote'), tn && !window.__noNote ? `<a class="tnote" href="${art(tn.id)}" target="_top" title="${esc(tn.title)}"><b>오늘의 공지</b><span>${esc(tn.title)}</span>${I.go.replace('<svg ', '<svg width="12" height="12" ')}</a>` : '');
   // 하구의 한마디: 일정표 글에 적힌 말
   const s = g.schedule?.current || g.schedule?.latest; const notes = ((b) => { const T = (window.MY_SCHED || {})[s && s.articleId]; if (!T || !b.length) return b.join(' '); const n = (x) => String(x).replace(/\s+/g, ''); const i = T.findIndex((l) => n(l) === n(b[0])); return i >= 0 && T.length - i >= b.length ? T.slice(i, i + 12).join(' ') : b.join(' '); })(s?.notes || []) + ((() => { try { return /[?&]memotest=1/.test(location.search + (parent !== window ? parent.location.search : '')); } catch (_) { return false; } })() ? ' 추가 문장 하나 더 써 봅니다! 그리고 또 하나 더 긴 문장을 써서 넉 줄을 확실히 넘겨 보겠습니다 이건 시험용 문장이에요~ 마지막!' : '');   /* ?memotest=1: 한마디 펼침 시험용 긴 글 (사용자 2026-12-14) */
   if (!window.__mySchedReq) { window.__mySchedReq = 1; fetch('https://raw.githubusercontent.com/hagufan/gate/data/hagu.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (d && d.schedText) { window.MY_SCHED = d.schedText; renderToday(g, now); } }).catch(() => {}); }
@@ -2778,7 +2778,7 @@ function wWeek(g, now, k) {
     if (d < today) return v ? { date: d, dow: wDow(d), title: dayTitle(g, d) || v.title   /* 일정표 원문 그대로, 괄호까지 (사용자 2026-12-14 '이번 주 목록도') */, tags: [], off: false } : { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
     const ov = (window.__SOV || {})[d];   /* 일정표 안 올라온 주라도 관리자가 고친 날은 그대로 보여 줌 (사용자 2026-12-09 '고쳤는데 왜 안 바뀜') */
     if (ov && ov.off) return { date: d, dow: wDow(d), title: '휴방', tags: [], off: true };
-    if (ov && ov.title) return { date: d, dow: wDow(d), title: ov.title, time: ov.time || null, tags: Array.isArray(ov.tags) ? ov.tags : [], off: false };
+    if (ov && ov.title) return { date: d, dow: wDow(d), title: (window.__demoLong || ov.title), time: ov.time || null, tags: Array.isArray(ov.tags) ? ov.tags : [], off: false };
     return { date: d, dow: wDow(d), title: '일정 미정', tags: [], off: false, und: true }; }) };
   return { ...g, schedule: { ...S, current: s, latest: s } };
 }
@@ -2855,7 +2855,7 @@ function renderCal(g, now) {
   for (const s of [g.schedule?.current, g.schedule?.upcoming].filter(Boolean)) for (const d of s.days) if (!d.off && d.date >= today && !log[d.date] && d.date !== liveDay) plan[d.date] = d;
   if (doneToday(g, now)) delete plan[today];
   const offs = {}; for (const s of [g.schedule?.current, g.schedule?.upcoming].filter(Boolean)) for (const d of s.days) if (d.off && !log[d.date]) offs[d.date] = d;
-  for (const [d, o] of Object.entries(window.__SOV || {})) if (o && !o.off && o.title && d >= today && !log[d] && d !== liveDay && !plan[d]) plan[d] = { date: d, title: o.title, time: o.time || null, tags: Array.isArray(o.tags) ? o.tags : [], off: false };
+  for (const [d, o] of Object.entries(window.__SOV || {})) if (o && !o.off && o.title && d >= today && !log[d] && d !== liveDay && !plan[d]) plan[d] = { date: d, title: (window.__demoLong || o.title), time: o.time || null, tags: Array.isArray(o.tags) ? o.tags : [], off: false };
   const months = [...new Set([...Object.keys(log), ...Object.keys(plan), today].map((d) => d.slice(0, 7)))].sort();
   if (!CAL.month || CAL.month < months[0] || CAL.month > months[months.length - 1]) CAL.month = today.slice(0, 7);
   CAL.data = { log, plan, today, liveDay, months, g, now };
@@ -3102,7 +3102,7 @@ function demoPanel() {
       catch { $('demo-note').textContent = '방송 중인 채널 목록을 받지 못했어요.'; }
       return;
     }
-    if (k === 'long') DEMO.long = !DEMO.long; else if (k === 'pretty') DEMO.pretty = !DEMO.pretty; else DEMO[k] = b.dataset.v;
+    if (k === 'long') { DEMO.long = !DEMO.long; window.__demoLong = DEMO.long ? LONG_TITLE : ''; } else if (k === 'pretty') DEMO.pretty = !DEMO.pretty; else DEMO[k] = b.dataset.v;
     CAL.touched = false; CAL.month = null; mark(); render();
   };
 }
@@ -3634,7 +3634,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
         if (img && !(window.__gNoImg && window.__gNoImg())) { const s_ = ti.toLowerCase(); let m_ = (window.__GLIB || []).filter((g) => g.keys.some((k_) => s_.includes(k_))); if (m_.some((g) => g.id === 'mcsv')) m_ = m_.filter((g) => g.id !== 'mc'); { const S_ = s_; const P_ = (g) => Math.min(...g.keys.map((k_) => { const i_ = S_.indexOf(k_); return i_ < 0 ? 1e9 : i_; })); m_ = m_.map((g, i) => [g, P_(g), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]); }   /* 제목에 적힌 순서대로 (Talk/ForgeTax → 토크 먼저, 사용자 2026-12-16) */ if (m_.length > 1) { img = m_[0]; XA_ = m_.slice(1); } } }   /* 자동 그림이 여러 장(게임 + 토크)이면 위 상태 칸·달력 창처럼 전부 번갈아 (사용자 2026-12-16 '사진 2개인데 왜 2개 안 됨') */
     }
     /* 큰 제목 = 일정표 원문 그대로, 괄호까지 — 달력 정보 창과 같게 (사용자 2026-12-14). 휴방·미정·데이터 없음은 그대로 */
-    if (li && li.dataset.date && !li.classList.contains('off') && !li.dataset.und && !errA) { const full = String((((window.__CAL && window.__CAL.data && window.__CAL.data.g) || {}).dayPlan || {})[li.dataset.date] || '').trim(); if (full) big = full; }
+    if (li && li.dataset.date && !li.classList.contains('off') && !li.dataset.und && !errA) { const full = String((((window.__CAL && window.__CAL.data && window.__CAL.data.g) || {}).dayPlan || {})[li.dataset.date] || '').trim(); if (full) big = window.__demoLong || full; }
     const vno = li && li.dataset.date && li.dataset.date < (window.__wkToday || '') && ((window.__wkLog || {})[li.dataset.date] || {}).no;
     /* 그림 목록에 없는 날: 지난 방송이면 다시보기 썸네일, 아니면 기본 그림 (사용자 2026-12-09) */
     if (!img && li && li.dataset.date && !(window.__gNoImg && window.__gNoImg())) {
@@ -4014,8 +4014,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
     for (const sc of scs) { if (!sc.days) continue; let x = sc.days.find((y) => y.date === d);
       if (!x && sc.start && sc.end && d >= sc.start && d <= sc.end) { x = { date: d, dow: DW[new Date(d + 'T00:00:00Z').getUTCDay()], title: '', off: false, time: null, tags: [] }; sc.days.push(x); sc.days.sort((a, b) => (a.date < b.date ? -1 : 1)); }
       if (!x) continue;
-      if (o.off) { x.off = true; x.title = '휴방'; x.time = null; x.tags = []; } else { x.off = false; if (o.title) x.title = o.title; if (o.time) x.time = o.time; if (Array.isArray(o.tags)) x.tags = o.tags; } }
-    if (o.off) delete g.dayPlan[d]; else if (o.title) g.dayPlan[d] = o.title; }
+      if (o.off) { x.off = true; x.title = '휴방'; x.time = null; x.tags = []; } else { x.off = false; if (o.title) x.title = (window.__demoLong || o.title); if (o.time) x.time = o.time; if (Array.isArray(o.tags)) x.tags = o.tags; } }
+    if (o.off) delete g.dayPlan[d]; else if (o.title) g.dayPlan[d] = (window.__demoLong || o.title); }   /* 시안 [긴 제목]이면 관리자가 저장한 제목도 긴 제목으로 (저장한 제목이 덮어써서 긴 제목이 안 보였음, 사용자 2026-12-18) */
   return g; };
 (() => { const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   /* img === 'up:<id>' = 관리자가 컴퓨터에서 올린 그림 → simg/<id> 에 따로 있음, 쓰는 것만 한 번 받아 옴 (사용자 2026-12-09) */
@@ -4580,8 +4580,7 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
   const fix = (i) => { if (!i) return; if (i.style.transform || /gradient/.test(i.style.backgroundImage || '') || Object.values(window.__GDEF || {}).some((D_) => D_ && D_.src && (i.style.backgroundImage || '').includes(D_.src.slice(-200)))) return i.__fx ? undefined : rv(i, 0); if (i.dataset.dl === '1') return;   /* 쭈랭이·하구 기본 도트 그림(원래 크기 + 바탕색)은 건드리지 않음 (사용자 2026-12-16 '기본 사진 위치 이상') */ const m = /url\(["']?(.*?)["']?\)/.exec(i.style.backgroundImage || ''); if (!m || !window.__fz) return; i.dataset.dl = '1'; i.__fx = 1; const hid_ = !(m[1] in RC); if (hid_) setTimeout(() => rv(i, 1), 3000);   /* __fx: 이 그림은 여기서 자리 잡고 보여 줌(자리 잡으며 바뀐 style에 다시 불려도 미리 안 보임) */   /* 처음 보는 그림은 비율을 잴 때까지 숨김: 기본 위치에 먼저 보였다가 옮겨졌음 (사용자 2026-12-16) */
     arOf(m[1]).then((ar) => { i.dataset.dl = ''; if (ar && i.isConnected && !i.style.transform) i.style.cssText += window.__fz({ fit: { tx: 100, ty: 0, z: 1, ar } }); requestAnimationFrame(() => requestAnimationFrame(() => rv(i, hid_))); }); };
   const sync = () => document.querySelectorAll('#tday .gimg:not(.gicon) > i, .calpop .cp-card .gimg:not(.gicon) > i').forEach(fix);
-  const mo = new MutationObserver(sync); const go = () => { const s = document.getElementById('tday'); if (!s) return setTimeout(go, 500); mo.observe(s, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); new MutationObserver(sync).observe(document.body, { subtree: true, childList: true }); sync(); }; go(); })();</script><script>/* 브라우저 오른쪽 클릭 메뉴 막기 (사용자 2026-12-14 '우리 모양 아니고 쓸데없음'): 입력 칸·글자를 고른 때만 그대로 */document.addEventListener('contextmenu', (e) => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable=true]')) return; if (String(getSelection()).trim()) return; e.preventDefault(); });</script><script>(() => { const K = 'hagu-nonote', on = () => sessionStorage.getItem(K) === '1', ap = () => document.documentElement.classList.toggle('nonote', on());
-  const st = document.createElement('style'); st.textContent = 'html.nonote #tnote{display:none !important}'; document.head.appendChild(st); ap();
+  const mo = new MutationObserver(sync); const go = () => { const s = document.getElementById('tday'); if (!s) return setTimeout(go, 500); mo.observe(s, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); new MutationObserver(sync).observe(document.body, { subtree: true, childList: true }); sync(); }; go(); })();</script><script>/* 브라우저 오른쪽 클릭 메뉴 막기 (사용자 2026-12-14 '우리 모양 아니고 쓸데없음'): 입력 칸·글자를 고른 때만 그대로 */document.addEventListener('contextmenu', (e) => { if (e.defaultPrevented) return; const t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable=true]')) return; if (String(getSelection()).trim()) return; e.preventDefault(); });</script><script>(() => { const K = 'hagu-nonote', on = () => sessionStorage.getItem(K) === '1', ap = () => { window.__noNote = on(); if (window.__gateRender) try { window.__gateRender(); } catch (_) {} }; window.__noNote = on();
   const add = () => { const el = document.getElementById('demo'); if (!el || el.hidden) return setTimeout(add, 800); const h = [...el.querySelectorAll('h4')].find((x) => x.textContent.trim() === '그 밖에'), g = h && h.nextElementSibling; if (!g) return setTimeout(add, 800); if (g.querySelector('[data-nonote]')) return;
     const b = document.createElement('button'); b.type = 'button'; b.dataset.nonote = '1'; b.textContent = '공지 없음'; b.classList.toggle('on', on()); b.addEventListener('click', (e) => { e.stopPropagation(); sessionStorage.setItem(K, on() ? '0' : '1'); ap(); b.classList.toggle('on', on()); }); g.appendChild(b); };
   add(); new MutationObserver(() => { const el = document.getElementById('demo'); if (el && !el.querySelector('[data-nonote]')) add(); }).observe(document.body, { childList: true }); })();</script><script>(() => { let last = '', fastUntil = 0, T = 0;
