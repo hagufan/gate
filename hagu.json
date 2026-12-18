@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-17T22:36:27.463Z",
+ "updatedAt": "2026-12-18T01:39:32.365Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12605,
+   "title": "기상!!!!",
+   "menu": "일기장",
+   "at": 1797554156387,
+   "comments": 17,
+   "img": null
+  },
   {
    "id": 12601,
    "title": "조하구밴 머야 이거",
@@ -15,7 +23,7 @@
    "title": "구",
    "menu": "일기장",
    "at": 1797530996197,
-   "comments": 6,
+   "comments": 7,
    "img": null
   },
   {
@@ -145,14 +153,6 @@
    "at": 1797407642847,
    "comments": 16,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTZfOTIg/MDAxNzk3NDA3NjQwMzcw.W_s6t4W8vaF3nZEZN6LIXJ9eansLnZBuTcwBKCfyfxog.dacFYmZO3-neHxvn2WxIEkR8v_sPKy5jW-B36VGo7bIg.JPEG/IMG%25EF%25BC%25BF0161.jpg"
-  },
-  {
-   "id": 12551,
-   "title": "오 카페왓는딩",
-   "menu": "일기장",
-   "at": 1797398531637,
-   "comments": 14,
-   "img": null
   },
   {
    "id": 12491,
