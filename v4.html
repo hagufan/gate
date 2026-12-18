@@ -532,7 +532,7 @@ html.admt #fitw.capauto .fw-z input, html.admt #fitw.capauto .fw-z output { opac
   #schedw .sw-grid button.tx span { top: 0; display: grid; place-items: center; background: none; color: #2b3a8f; white-space: normal; text-align: center; line-height: 1.2; }
   #schedw .sw-grid button.on { box-shadow: inset 0 0 0 3px #5C7CFF, inset 0 0 0 4px #fff; }
   #schedw .sw-grid button:active { box-shadow: inset 0 0 0 3px #2b3a8f; }
-#fitw button.btn:active, #picw button.btn:active, #admw button.btn:active, #schedw button.btn:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh) !important; padding-top: 1px !important; padding-left: 1px !important; }
+#fitw button.btn:active, #picw button.btn:active, #admw button.btn:active, #schedw button.btn:active { filter: brightness(.92); }   /* 누를 때 크기·테두리·글씨 위치 그대로, 살짝 어두워지기만 (여백이 12px→1px로 바뀌어 버튼이 줄고 테두리가 사라졌음, 사용자 2026-12-18) */
 #schedw .sw-grid button:active, #fitw .fw-tabs button:active { box-shadow: inset 0 0 0 3px #2b3a8f !important; filter: brightness(.85); }
 #picw .pc-list li[data-v]:active { background: #c9d3ff; } #picw .pc-list li[data-v]:active i { filter: brightness(.85); }
   #schedw .sw-wkl { min-width: 0; height: 30px; color: #2b3a8f; }
@@ -6360,7 +6360,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218171415');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218171955');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7016,7 +7016,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   if (window.__ADMT && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__fwDbg = (v, src, d) => { cur = d; SEL = [v]; let b = GR.querySelector(`[data-v="${v}"]`); if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.style.backgroundImage = `url("${src}")`; b.hidden = true; GR.appendChild(b); } SW.querySelector('[data-fit]').click(); }; if (window.__fwDbg) window.__fwSt = () => JSON.stringify({ NAT, ff, tgt, fv, im: IM.src.slice(-30), cs: IM.dataset.capsrc || '' });   /* 로컬 확인용(로그인 없이 그림 창 열기) */
   const fwMode = () => (!ff ? 'auto' : ff.sp === 'h' ? 'hdr' : ff.sm ? 'man' : 'auto');
   const fwCapU = () => (fv ? fwCap(srcOf(fv)) : '');
-  let fwPend = null; const fwPre = {};
+  let fwPend = null; const fwPre = {}, FWG = {};
   const fwBar = (() => { const b = document.createElement('span'); b.className = 'fw-capbar fw-tgt'; b.style.cssText = 'display:none;margin-left:10px';   /* 일정 카드·위 상태 칸 단추와 같은 모양 (눌렀을 때 단추가 줄어 보였음, 사용자 2026-12-18) */
     b.innerHTML = '<button class="btn" type="button" data-cm="cap">캡슐</button><button class="btn" type="button" data-cm="hdr">헤더</button><button class="btn" type="button" data-cauto>자동 맞추기</button>';   /* 칸(체크박스)은 .fw-mode label 숨김 규칙에 걸려 안 보였음 → 누름 단추 */
     TG.after(b); return b; })();
@@ -7074,7 +7074,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fwGar = () => { if (FC.clientWidth && FC.clientHeight) PV.style.width = Math.min(1, FC.clientHeight * garNow() / FC.clientWidth) * 100 + '%'; const f = MIR.c, g = MOK.c && f.contentDocument && f.contentDocument.querySelector('#mroot .gimg'); if (g) g.style.setProperty('--gar', String(garNow())); };
   const fwFill = (k, real, wrap) => { const box = k === 'c' ? FC : SC, f = MIR[k], doc = f && f.contentDocument, root = doc && doc.getElementById('mroot'); if (!root) return;
     if (!real || !real.offsetWidth) { f.style.visibility = 'hidden'; box.classList.remove('mirr'); return; }
-    const n = real.cloneNode(true), w = real.offsetWidth, h = window.__ADMT && k === 'c' ? Math.round(w * 232 / 729) : real.offsetHeight; n.classList.add('has-img'); n.style.cssText += `;margin:0!important;width:${w}px!important;height:${h}px!important;box-sizing:border-box`;
+    /* 대문이 '데이터 못 받음'(404 등)일 땐 그 화면이 아니라 마지막 정상 카드로 미리보기 (사용자 2026-12-18 '밑에 병신같이 뜨고') */
+    const td_ = real.ownerDocument.getElementById('tday'), bad_ = !!(td_ && td_.classList.contains('has-ico')), ky_ = k + cur; if (window.__ADMT && !bad_) FWG[ky_] = { r: real.cloneNode(true), w: real.offsetWidth, h: real.offsetHeight }; const G_ = window.__ADMT && bad_ ? FWG[ky_] : null;
+    const n = (G_ ? G_.r : real).cloneNode(true), w = G_ ? G_.w : real.offsetWidth, h = window.__ADMT && k === 'c' ? Math.round(w * 232 / 729) : G_ ? G_.h : real.offsetHeight; n.classList.add('has-img'); n.style.cssText += `;margin:0!important;width:${w}px!important;height:${h}px!important;box-sizing:border-box`;
     let g = n.querySelector('.gimg'); if (!g) { g = document.createElement('div'); g.className = 'gimg'; n.prepend(g); } g.innerHTML = '<i class="on mir"></i>'; if (k === 'c') g.style.setProperty('--gar', String(garNow()));
     if (k === 's') { const t = n.querySelector('.st-t'), v = (SF.title.value || '').trim(); if (t && v) { t.textContent = v; t.title = v; } }
     root.innerHTML = wrap(n.outerHTML); fwMI(k, MST[k]);
