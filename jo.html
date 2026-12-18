@@ -3780,7 +3780,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
   const grip = document.createElement('i'); grip.className = 'rsz'; b.appendChild(grip);
   
   b.__deco = () => { const t = b.__title, m = b.__menu; if (t && t.parentNode !== b) b.prepend(t); if (m && m.parentNode !== b) (t ? t.after(m) : b.prepend(m)); if (grip.parentNode !== b) b.appendChild(grip); };
-  new MutationObserver(() => b.__deco()).observe(b, { childList: true });
+  new MutationObserver(() => b.__deco()).observe(b, { childList: true }); b.__deco();   
   const W0 = 200, H0 = 91; let rs = null;
   const edge = (e) => { if (e.target === grip) return 'se'; if (e.target !== b) return ''; const r = e.offsetX >= b.offsetWidth - 5, d = e.offsetY >= b.offsetHeight - 5; return r && d ? 'se' : r ? 'e' : d ? 's' : ''; };
   b.addEventListener('pointermove', (e) => { if (on || rs) return; const g = edge(e); b.style.cursor = g === 'se' ? 'nwse-resize' : g === 'e' ? 'ew-resize' : g === 's' ? 'ns-resize' : ''; });
