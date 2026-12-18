@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head><style>/* 테스트 칸: 그림 칸 비율 = 스팀 헤더(460x215) 기준, 16:9라 스팀 그림 좌우가 잘리고 큰 그림은 위아래가 비었음 (사용자 2026-12-18) */
-html.admt #schedw .sw-grid button { height: auto; aspect-ratio: 460 / 215; }
-html.admt #picw .pc-list li i { aspect-ratio: 460 / 215; }
-html.admt #picw .pc-big { aspect-ratio: 460 / 215; }
-html.admt #fitw.capauto .fw-lk label, html.admt #fitw.capauto .fw-ax label, html.admt #fitw.capauto .fw-z { color: #9aa0c0; cursor: default; }
-html.admt #fitw.capauto .fw-z input, html.admt #fitw.capauto .fw-z output { opacity: .45; pointer-events: none; }
+html #schedw .sw-grid button { height: auto; aspect-ratio: 460 / 215; }
+html #picw .pc-list li i { aspect-ratio: 460 / 215; }
+html #picw .pc-big { aspect-ratio: 460 / 215; }
+html #fitw.capauto .fw-lk label, html #fitw.capauto .fw-ax label, html #fitw.capauto .fw-z { color: #9aa0c0; cursor: default; }
+html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; pointer-events: none; }
 </style><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
    → 같은 대문 파일 그대로(늘 최신) + Firebase는 test/ 아래만 읽고 씀 + 이 브라우저 저장값(hagu…)도 따로 → 실제 일정·이벤트·그림 별명에 영향 없음 */
 (function () { if (!/[?&]admtest=1/.test(location.search)) return; window.__ADMT = 1; document.documentElement.classList.add('admt');
@@ -6361,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218185327');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218190200');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6456,7 +6456,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const NAME = { default: '기본 하구', rest: '휴방 하구', talk: '토크 그림', nosched: '일정 없음 쭈랭이', noschedh: '일정 없음 하구', err404: '받기 실패', heart: '기본 쭈랭이', restz: '휴방 쭈랭이' }, LN = { talkt: '토크 그림', mcsv: '쿰쿰 다이아 서버', mc: '마인크래프트', forgetax: 'ForgeTax', needle: 'Find The Needle', nomad: 'Nomad Drive', cp2077: 'Cyberpunk 2077', civ5: "Sid Meier's Civilization® V", potato: 'Potato Please', cod: 'Call of Duty®: Modern Warfare® 4' }, MAX = 8;
   let SEL = [], URLS = [];
   const picks0 = () => { const w = joW(); const lib = (w && w.__GLIB) || [], def = (w && w.__GDEF) || {}, im = (v) => { const L = w && w.__sovImg && w.__sovImg(v); return (L && L.src) || ''; };
-    return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), (window.__ADMT && typeof pcSteam === 'function' ? pcSteam().filter((p) => !['steam:4424120', 'steam:5467120', 'steam:5053820'].includes(p.v) && (SEL.includes(p.v) || (window.__pcLast && window.__pcLast(p.v))) && !URLS.includes(p.v) && HIDE[nkEnc(p.v)] !== 'del' && (SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v))) : []), (((O) => O.filter((k) => k in def).concat(Object.keys(def).filter((k) => !O.includes(k))))(['talk', 'default', 'rest', 'noschedh', 'heart', 'restz', 'nosched', 'err404'])).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k), gs: k === 'default' || k === 'heart', del: 'def' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)),
+    return [].concat(lib.map((g) => ({ v: 'lib:' + g.id, t: SNAME[nkEnc('lib:' + g.id)] || LN[g.id] || String(g.keys[0] || g.id).trim(), src: g.src, del: 'lib' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)), (typeof pcSteam === 'function' ? pcSteam().filter((p) => !['steam:4424120', 'steam:5467120', 'steam:5053820'].includes(p.v) && (SEL.includes(p.v) || (window.__pcLast && window.__pcLast(p.v))) && !URLS.includes(p.v) && HIDE[nkEnc(p.v)] !== 'del' && (SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v))) : []), (((O) => O.filter((k) => k in def).concat(Object.keys(def).filter((k) => !O.includes(k))))(['talk', 'default', 'rest', 'noschedh', 'heart', 'restz', 'nosched', 'err404'])).filter((k) => (k !== 'talk' || !lib.some((g) => g.id === 'talkt')))   /* 휴방은 휴방 체크로만 (#16). 예전에 고른 날만 보임 */.map((k) => ({ v: 'lib:' + k, t: SNAME[nkEnc('lib:' + k)] || NAME[k] || k, src: im('lib:' + k), gs: k === 'default' || k === 'heart', del: 'def' })).filter((p) => SHOWH || !HIDE[nkEnc(p.v)] || SEL.includes(p.v)),
       [{ v: 'file', t: '내 컴퓨터에서 추가' }],
       upAll().map((u, i) => ({ v: 'up:' + u.id, t: SNAME[u.id] || '추가 그림 ' + (i + 1), src: u.src, del: 'up', id: u.id })).filter((p) => SHOWH || !HIDE[p.id] || SEL.includes(p.v)), URLS.map((u, i) => { const st = /^steam:/.test(u), L = st && joW() && joW().__sovImg ? joW().__sovImg(u) : null; return { v: u, t: st ? (L && L.name ? L.name : '스팀 ' + u.slice(6) + ' · 그림 받는 중') : '주소 그림 ' + (i + 1), src: st ? ((L && L.src) || '') : u, del: 'url' }; }),
       upMore ? [{ v: 'more', t: '더 보기' }] : []); };   /* 올린 그림 = 최근 것 먼저, 처음엔 8장만 받고 [더 보기] (#17). 주소 넣기는 뺌, 예전 주소 그림은 그 날에만 보임 (#15) */
@@ -6549,16 +6549,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const hkey = (v) => v.startsWith('up:') ? v.slice(3) : nkEnc(v);
   const nkFind = () => { const I = SW.querySelector('.sw-find input'), q = nkNorm(I && I.value); let names = [];
     const lastOf = (v) => window.__pcLast ? window.__pcLast(v) : '';
-    const all = [...GR.querySelectorAll('button')].map((b) => b.dataset.v || '').filter((v) => (window.__ADMT ? /^(lib|up|steam):/ : /^(lib|up):/).test(v) && !HIDE[hkey(v)]);
-    const KEEP_ = new Set(window.__ADMT ? SEL.filter(Boolean).concat(AUTOV || []) : []), FIX_ = new Set([...GR.querySelectorAll('button')].map((b) => b.dataset.v).filter((v) => v != null && !/^(all|more|file)$/.test(v) && (v === '' || !/^(lib|up|steam):|^https?:/.test(v) || KEEP_.has(v)))), NK_ = window.__ADMT ? Math.max(0, 12 - FIX_.size) : 8;   /* 12칸 = 늘 보이는 칸(자동·기본 그림·고른 그림) + 최근 그림, 그 밑 줄에 [내 컴퓨터에서 추가][N장 더 보기] (자동 칸이 안 세져서 한 줄 넘쳤음, 사용자 2026-12-18 / 자동 칸은 data-v=라 빠졌었음 → 셈) */
+    const all = [...GR.querySelectorAll('button')].map((b) => b.dataset.v || '').filter((v) => /^(lib|up|steam):/.test(v) && !HIDE[hkey(v)]);
+    const KEEP_ = new Set(SEL.filter(Boolean).concat(AUTOV || [])), FIX_ = new Set([...GR.querySelectorAll('button')].map((b) => b.dataset.v).filter((v) => v != null && !/^(all|more|file)$/.test(v) && (v === '' || !/^(lib|up|steam):|^https?:/.test(v) || KEEP_.has(v)))), NK_ = Math.max(0, 12 - FIX_.size);   /* 12칸 = 늘 보이는 칸(자동·기본 그림·고른 그림) + 최근 그림, 그 밑 줄에 [내 컴퓨터에서 추가][N장 더 보기] (자동 칸이 안 세져서 한 줄 넘쳤음, 사용자 2026-12-18 / 자동 칸은 data-v=라 빠졌었음 → 셈) */
     const RCT = new Set(all.filter((v) => !KEEP_.has(v)).map((v, i) => ({ v, i, l: lastOf(v) })).sort((a, b) => (b.l > a.l ? 1 : b.l < a.l ? -1 : a.i - b.i)).slice(0, NK_).map((x) => x.v));
     GR.querySelectorAll('[data-v=all]').forEach((x) => x.remove()); const rest = all.filter((v) => !SEL.includes(v) && !RCT.has(v) && !KEEP_.has(v)).length;
-    if (!q && (rest || ALLG)) { const A = document.createElement('button'); A.type = 'button'; A.dataset.v = 'all'; A.className = 'tx'; A.innerHTML = `<span>${ALLG ? '최근 것만<br>보기' : (window.__ADMT ? `${rest}장 더<br>보기` : `전체 보기<br>${rest}장 더`)}</span><em class="no"></em>`; GR.appendChild(A); }
+    if (!q && (rest || ALLG)) { const A = document.createElement('button'); A.type = 'button'; A.dataset.v = 'all'; A.className = 'tx'; A.innerHTML = `<span>${ALLG ? '최근 것만<br>보기' : `${rest}장 더<br>보기`}</span><em class="no"></em>`; GR.appendChild(A); }
     GR.querySelectorAll('[data-v=more]').forEach((x) => { x.hidden = !ALLG && !q; });
     { const A = GR.querySelector('[data-v=all]'), M = GR.querySelector('[data-v=more]'), FT = GR.querySelector('[data-v=file]'); if (M) GR.insertBefore(M, A); if (FT) GR.insertBefore(FT, A); }   /* 끝 순서: … 올린 그림 → [더 보기] → [내 컴퓨터에서 올리기] → [전체 보기] (사용자 2026-12-11) */
     GR.querySelectorAll('button').forEach((b) => { const v = b.dataset.v || '', nk = GNICK[nkEnc(v)] || '', hid = !!(v && /^(lib|up):/.test(v) && HIDE[hkey(v)]);
       b.classList.toggle('hid', hid); const x = b.querySelector('.x'); if (x) { x.textContent = hid ? '↺' : '✕'; x.title = hid ? '다시 보이기' : v.startsWith('lib:') ? '숨기기' : x.title; }
-      if (!(window.__ADMT ? /^(lib|up|steam):|^https?:/ : /^(lib|up):|^https?:/).test(v)) { b.style.display = ''; return; }
+      if (!/^(lib|up|steam):|^https?:/.test(v)) { b.style.display = ''; return; }
       names.push(b.title); if (nk) names = names.concat(nk.split(',').map((s) => s.trim()));
       b.style.display = (!q && (ALLG || SEL.includes(v) || RCT.has(v) || AUTOV.includes(v))) || (q && (nkNorm(b.title).includes(q) || nkNorm(nk).includes(q) || (window.__choHit && (window.__choHit(b.title, I.value) || nk.split(',').some((s) => window.__choHit(s, I.value)))))) ? '' : 'none'; });
     const L = SW.querySelector('#swFindL'); if (L) L.innerHTML = [...new Set(names.filter(Boolean))].map((s) => `<option value="${s.replace(/[&"<]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}">`).join('');
@@ -6797,8 +6797,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     H.textContent = hid ? '다시 보이기' : '숨기기'; H.hidden = gone;
     PCW.querySelector('.pc-kind').textContent = { up: '추가 그림', game: '스팀 게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
     X.hidden = kd === 'base'; X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || kd === 'game' || gone;
-    { const hp = PCW.querySelector('.pc-help'); if (hp) hp.style.display = window.__ADMT && kd === 'base' ? 'none' : ''; }   /* 기본 그림은 별명 설명도 뺌 (사용자 2026-12-18) */
-    const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = window.__ADMT && kd === 'base' ? '' : u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
+    { const hp = PCW.querySelector('.pc-help'); if (hp) hp.style.display = kd === 'base' ? 'none' : ''; }   /* 기본 그림은 별명 설명도 뺌 (사용자 2026-12-18) */
+    const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = kd === 'base' ? '' : u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
   PL.addEventListener('click', (e) => { if (e.target.closest('[data-delv]')) { PDELV = !PDELV; pcDraw(); return; } if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
   PQ.addEventListener('input', () => pcDraw());
   PCW.querySelector('[data-pcname]').addEventListener('click', async () => { if (!PID) return; const N = PCW.querySelector('[name=pcname]'), k = /^up:/.test(PID) ? PID.slice(3) : nkEnc(PID), s = N.value.trim().slice(0, 60);
@@ -7073,16 +7073,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fwEq = () => { [['c', FC], ['s', SC]].forEach(([k, box]) => { const f = MIR[k], w = parseFloat(f && f.style.width), hh = parseFloat(f && f.style.height); if (w && hh && box.clientWidth) { const t = `scale(${box.clientWidth / w}, ${box.clientHeight / hh})`; if (f.style.transform !== t) f.style.transform = t; } }); };
   /* 일정 관리 창을 열 때 바둑판: 숨긴 그림·올린 그림·이름 등이 서버에서 늦게 와서 다시 그려지며 잠깐 다른 칸들이 보였음 (사용자 2026-12-18 '우클릭으로 일정 관리 켤 때 바둑판이 잠깐 다른 화면')
      → 창이 열리면 바둑판을 숨겨 두고, 다시 그리기가 0.3초 멈추면(최대 1.5초) 보여 줌 */
-  if (window.__ADMT) { let swOn_ = false, swQ_ = 0, swT_ = 0; const swShow_ = () => { if (!GR.classList.contains('swLoad')) return; GR.classList.remove('swLoad'); GR.classList.add('swIn'); setTimeout(() => GR.classList.remove('swIn'), 400); };
+  { let swOn_ = false, swQ_ = 0, swT_ = 0; const swShow_ = () => { if (!GR.classList.contains('swLoad')) return; GR.classList.remove('swLoad'); GR.classList.add('swIn'); setTimeout(() => GR.classList.remove('swIn'), 400); };
     { const st_ = document.createElement('style'); st_.textContent = '#schedw .sw-grid.swLoad > *{visibility:hidden}@keyframes swIn{from{opacity:0}}#schedw .sw-grid.swIn > *{animation:swIn .3s ease backwards}#fitw .fw-card.sunk,#fitw .fw-scard.sunk{box-shadow:none!important}'; document.head.appendChild(st_); }   /* 틀은 그대로, 안의 칸만 숨겼다가 서서히 (사용자 2026-12-18 '틀은 뜨고 서서히 나타나게') */
     new MutationObserver(() => { const on_ = SW.style.display !== 'none' && !SW.hidden; if (on_ && !swOn_) { GR.classList.remove('swIn'); GR.classList.add('swLoad'); swT_ = Date.now(); clearTimeout(swQ_); swQ_ = setTimeout(swShow_, 300); } swOn_ = on_; }).observe(SW, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
     new MutationObserver(() => { if (!GR.classList.contains('swLoad')) return; clearTimeout(swQ_); swQ_ = setTimeout(swShow_, Date.now() - swT_ > 1500 ? 0 : 300); }).observe(GR, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] }); }
   /* 그림 창을 열 때: 새 그림이 오기 전까지 옛 그림·옛 틀·옛 미리보기가 잠깐 보였음 (사용자 2026-12-18 '다른 그림들 그림 보이는 모양 누르면 처음에 잠깐 번쩍') → 받을 때까지 숨기고, 다 그린 다음 프레임에 보여 줌 */
-  if (window.__ADMT) { const pvs_ = () => FW.querySelector('.fw-pvs');
+  { const pvs_ = () => FW.querySelector('.fw-pvs');
     new MutationObserver(() => { if (IM.complete && IM.naturalWidth) return; IM.__ld2 = 1; IM.style.visibility = FR.style.visibility = 'hidden'; const p_ = pvs_(); if (p_) p_.style.visibility = 'hidden'; }).observe(IM, { attributes: true, attributeFilter: ['src'] });
     const un_ = () => { if (!IM.__ld2) return; requestAnimationFrame(() => { IM.__ld2 = 0; if (!IM.__ld) { IM.style.visibility = ''; if (!FW.classList.contains('capauto')) FR.style.visibility = ''; } const p_ = pvs_(); if (p_) p_.style.visibility = ''; fwSync(); }); };
     IM.addEventListener('load', un_); IM.addEventListener('error', un_); }
-  if (window.__ADMT) { setInterval(() => { if (FW.offsetWidth) fwSync(); }, 300); new MutationObserver(() => { if (FW.offsetWidth) fwSync(); }).observe(FW, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });   /* 창이 뜨는 그 순간 맞춤 (처음 열 때 다른 모양이 잠깐 보였음, 사용자 2026-12-18) */ FW.addEventListener('click', () => { fwSync(); setTimeout(fwSync, 0); }); IM.addEventListener('load', () => setTimeout(fwSync, 0)); }
+  { setInterval(() => { if (FW.offsetWidth) fwSync(); }, 300); new MutationObserver(() => { if (FW.offsetWidth) fwSync(); }).observe(FW, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });   /* 창이 뜨는 그 순간 맞춤 (처음 열 때 다른 모양이 잠깐 보였음, 사용자 2026-12-18) */ FW.addEventListener('click', () => { fwSync(); setTimeout(fwSync, 0); }); IM.addEventListener('load', () => setTimeout(fwSync, 0)); }
   const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; const W = joW();
     if (k !== 's') { if (IM.dataset.capsrc && ff && W && W.__fz) st = 'background-image:url("' + srcOf(fv) + '")' + W.__fz({ fit: { tx: ff.tx || 0, ty: ff.ty || 0, z: ff.z || 1, ar: ff.ar } }); i.setAttribute('style', st); return; }   /* 큰 그림이 캡슐일 땐 아래 일정 카드는 헤더 비율로 따로 */
     const g = i.closest('.grp'), md = fwMode(), u = md === 'hdr' ? '' : fwCap(st), off = () => { delete i.dataset.cap; if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } };
@@ -7101,8 +7101,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fwFill = (k, real, wrap) => { const box = k === 'c' ? FC : SC, f = MIR[k], doc = f && f.contentDocument, root = doc && doc.getElementById('mroot'); if (!root) return;
     if (!real || !real.offsetWidth) { f.style.visibility = 'hidden'; box.classList.remove('mirr'); return; }
     /* 대문이 '데이터 못 받음'(404 등)일 땐 그 화면이 아니라 마지막 정상 카드로 미리보기 (사용자 2026-12-18 '밑에 병신같이 뜨고') */
-    const td_ = real.ownerDocument.getElementById('tday'), bad_ = !!(td_ && td_.classList.contains('has-ico')), ky_ = k + cur; if (window.__ADMT && !bad_) FWG[ky_] = { r: real.cloneNode(true), w: real.offsetWidth, h: real.offsetHeight }; const G_ = window.__ADMT && bad_ ? FWG[ky_] : null;
-    const n = (G_ ? G_.r : real).cloneNode(true), w = G_ ? G_.w : real.offsetWidth, h = window.__ADMT && k === 'c' ? Math.round(w * 232 / 729) : G_ ? G_.h : real.offsetHeight; n.classList.add('has-img'); n.style.cssText += `;margin:0!important;width:${w}px!important;height:${h}px!important;box-sizing:border-box`;
+    const td_ = real.ownerDocument.getElementById('tday'), bad_ = !!(td_ && td_.classList.contains('has-ico')), ky_ = k + cur; if (!bad_) FWG[ky_] = { r: real.cloneNode(true), w: real.offsetWidth, h: real.offsetHeight }; const G_ = window.__ADMT && bad_ ? FWG[ky_] : null;
+    const n = (G_ ? G_.r : real).cloneNode(true), w = G_ ? G_.w : real.offsetWidth, h = k === 'c' ? Math.round(w * 232 / 729) : G_ ? G_.h : real.offsetHeight; n.classList.add('has-img'); n.style.cssText += `;margin:0!important;width:${w}px!important;height:${h}px!important;box-sizing:border-box`;
     let g = n.querySelector('.gimg'); if (!g) { g = document.createElement('div'); g.className = 'gimg'; n.prepend(g); } g.innerHTML = '<i class="on mir"></i>'; if (k === 'c') g.style.setProperty('--gar', String(garNow()));
     if (k === 's') { const t = n.querySelector('.st-t'), v = (SF.title.value || '').trim(); if (t && v) { t.textContent = v; t.title = v; } }
     root.innerHTML = wrap(n.outerHTML); fwMI(k, MST[k]);
@@ -7114,9 +7114,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   /* 대문이 뜨면 미리 틀을 만들어 둠 → 처음 열 때도 바로 */
   { const warm = () => { const W = joW(), d = W && W.document; if (d && d.querySelector('#tday')) { fwShell('c'); fwShell('s'); } else setTimeout(warm, 1500); }; setTimeout(warm, 2500); }
   const fitShape = () => { const W = joW(), d = W && W.document, rd = (box, gi) => { let r = 0, gw = 1, mk = ''; if (box && gi) { const a = box.getBoundingClientRect(), b = gi.getBoundingClientRect(); if (a.width && b.width) { r = a.height / a.width; gw = b.width / a.width; } const cs = W.getComputedStyle(gi); mk = cs.maskImage || cs.webkitMaskImage || ''; } return { r, gw, mk: mk && mk !== 'none' ? mk : '' }; };
-    const c = d && d.querySelector('.tday'), cg = c && c.querySelector('.gimg'), C = rd(c, cg); { const a = c && c.getBoundingClientRect(); if (a && a.width) { const ah_ = window.__ADMT ? a.width * 232 / 729 : a.height; C.r = ah_ / a.width; C.gw = Math.min(1, ah_ * 16 / 9 / a.width); } }   /* 그림 칸 = 카드 높이의 16:9, 오른쪽 붙음. 그 날 카드가 휴방 아이콘이면 칸 크기가 달라서 재지 않고 계산 */
+    const c = d && d.querySelector('.tday'), cg = c && c.querySelector('.gimg'), C = rd(c, cg); { const a = c && c.getBoundingClientRect(); if (a && a.width) { const ah_ = a.width * 232 / 729; C.r = ah_ / a.width; C.gw = Math.min(1, ah_ * 16 / 9 / a.width); } }   /* 그림 칸 = 카드 높이의 16:9, 오른쪽 붙음. 그 날 카드가 휴방 아이콘이면 칸 크기가 달라서 재지 않고 계산 */
     const _u = 0, s = d && d.querySelector('.grp'), S = rd(s, s && s.querySelector(':scope > .gimg'));
-    if (window.__ADMT) { const P_ = FW.querySelector('.fw-pvs'); if (P_) P_.style.gridTemplateColumns = `${(1 / (C.r || 0.38)).toFixed(3)}fr ${(1 / (S.r || 194 / 334)).toFixed(3)}fr`; }   /* 두 미리보기 높이 같게: 진짜 카드 비율대로 너비를 나눔, 창 열 때 한 번에 */
+    { const P_ = FW.querySelector('.fw-pvs'); if (P_) P_.style.gridTemplateColumns = `${(1 / (C.r || 0.38)).toFixed(3)}fr ${(1 / (S.r || 194 / 334)).toFixed(3)}fr`; }   /* 두 미리보기 높이 같게: 진짜 카드 비율대로 너비를 나눔, 창 열 때 한 번에 */
     FC.style.height = Math.round(FC.clientWidth * (C.r || 0.38)) + 'px'; PV.style.width = (C.r ? C.gw : 0.62) * 100 + '%'; PV.style.maskImage = PV.style.webkitMaskImage = MK.c = 'linear-gradient(90deg,rgba(0,0,0,0.000) 0%,rgba(0,0,0,0.028) 7%,rgba(0,0,0,0.104) 14%,rgba(0,0,0,0.216) 21%,rgba(0,0,0,0.352) 28%,rgba(0,0,0,0.500) 35%,rgba(0,0,0,0.648) 42%,rgba(0,0,0,0.784) 49%,rgba(0,0,0,0.896) 56%,rgba(0,0,0,0.972) 63%,rgba(0,0,0,1.000) 70%,#000 70%)';
     SC.style.height = Math.round(SC.clientWidth * (S.r || 194 / 334)) + 'px'; SV.style.maskImage = SV.style.webkitMaskImage = MK.s = 'linear-gradient(90deg,rgba(0,0,0,0.000) 40.0%,rgba(0,0,0,0.003) 44.3%,rgba(0,0,0,0.023) 48.6%,rgba(0,0,0,0.069) 52.9%,rgba(0,0,0,0.145) 57.1%,rgba(0,0,0,0.246) 61.4%,rgba(0,0,0,0.368) 65.7%,rgba(0,0,0,0.500) 70.0%,rgba(0,0,0,0.632) 74.3%,rgba(0,0,0,0.754) 78.6%,rgba(0,0,0,0.855) 82.9%,rgba(0,0,0,0.931) 87.1%,rgba(0,0,0,0.977) 91.4%,rgba(0,0,0,0.997) 95.7%,rgba(0,0,0,1.000) 100.0%)';   /* 흐림 = 칸에 고정된 층, 원본 그림은 그 밑에서 움직임 (대문 skin95.css와 같은 값) */
     FW.querySelector('.fw-txt b').textContent = FW.querySelector('.fw-stxt b').textContent = SF.title.value || '제목'; fwMirror(); };
