@@ -1,9 +1,13 @@
 {
- "updatedAt": "2026-12-18T09:57:59.741Z",
+ "updatedAt": "2026-12-18T21:55:07.750Z",
  "apps": {
   "2138330": {
    "name": "사이버펑크 2077: 팬텀 리버티",
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138330/1c4bb324f2f9fb9719da6fa3c393cc413e8db95f/header_koreana.jpg"
+  },
+  "4150720": {
+   "name": "PUKEY GODDESS SHOT TRICK",
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/7d4ab50bd6073a912094cb2b17d0617415e002d3/header.jpg"
   },
   "4171850": {
    "name": "Trees Hate You",
