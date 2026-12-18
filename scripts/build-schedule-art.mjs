@@ -146,7 +146,7 @@ async function main() {
   { const ids = new Set(['4435490', '5245810', '5266240', '5160800', '2223980', '1091500', '8930']);
     for (const v of Object.values(out.titles)) if (v && v.appid) ids.add(String(v.appid)); for (const id of Object.keys(out.apps)) ids.add(String(id));
     out.caps = { ...(prev.caps || {}) };
-    try { const q = encodeURIComponent(JSON.stringify({ ids: [...ids].map((x) => ({ appid: Number(x) })), context: { language: 'korean', country_code: 'KR' }, data_request: { include_assets: true } }));
+    try { const q = encodeURIComponent(JSON.stringify({ ids: [...ids].map((x) => ({ appid: Number(x) })), context: { language: 'koreana', country_code: 'KR' }, data_request: { include_assets: true } }));
       const r = await (await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${q}`, { headers: UA })).json();
       for (const it of r?.response?.store_items || []) { const a = it?.assets; const f = a && (a.hero_capsule_2x || a.hero_capsule); if (it.appid && f && a.asset_url_format) out.caps[String(it.appid)] = 'https://shared.akamai.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', f).split('?')[0]; }
     } catch (e) { console.error('정사각형 그림 못 받음', e.message); } }
