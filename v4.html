@@ -1225,7 +1225,7 @@ html, body { margin: 0 !important; padding: 0 !important; }   /* 스크롤은 �
           <p class="pc-kind"></p>
           <label class="pc-row"><span>이름:</span><input class="sunk" name="pcname" maxlength="60" autocomplete="off" placeholder="비우고 저장하면 원래 이름으로"><button class="btn" type="button" data-pcname>이름 저장</button></label>
           <label class="pc-row"><span>별명:</span><input class="sunk" name="pcnick" maxlength="300" autocomplete="off" placeholder="예) 쿰쿰, 다이아서버"><button class="btn" type="button" data-pcnick>별명 저장</button></label>
-          <p class="pc-help">일정 제목에 별명이 있으면 자동으로 이 그림<br>쉼표로 여러 개 쓸 수 있어요</p>
+          <p class="pc-help">일정 제목에 별명이 들어 있으면 이 그림이 자동으로 붙어요.<br>별명은 쉼표로 나눠 여러 개 적을 수 있어요.</p>
           <p class="pc-used"></p>
           <div class="pc-b"><p class="pc-msg" aria-live="polite"></p><button class="btn" type="button" data-pcrep hidden>그림 바꾸기</button><button class="btn" type="button" data-pchide>숨기기</button><button class="btn" type="button" data-pcdel hidden>지우기</button></div>
         </div>
@@ -6358,7 +6358,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218162554');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218162639');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6792,6 +6792,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     H.textContent = hid ? '다시 보이기' : '숨기기'; H.hidden = gone;
     PCW.querySelector('.pc-kind').textContent = { up: '추가 그림', game: '스팀 게임 그림', base: '기본 그림' }[kd] + (gone ? ' · 지움' : hid ? ' · 숨김' : '');
     X.hidden = kd === 'base'; X.textContent = gone ? '되살리기' : '지우기'; R.hidden = kd === 'base' || kd === 'game' || gone;
+    { const hp = PCW.querySelector('.pc-help'); if (hp) hp.style.display = window.__ADMT && kd === 'base' ? 'none' : ''; }   /* 기본 그림은 별명 설명도 뺌 (사용자 2026-12-18) */
     const u = pcUsed(PID); PCW.querySelector('.pc-used').textContent = window.__ADMT && kd === 'base' ? '' : u.length ? `쓰인 날 ${u.length}일: ` + u.slice(-6).map((d) => d.slice(5).replace('-', '.')).join(', ') + (u.length > 6 ? ' …' : '') : '아직 어느 날에도 안 썼어요'; };
   PL.addEventListener('click', (e) => { if (e.target.closest('[data-delv]')) { PDELV = !PDELV; pcDraw(); return; } if (e.target.closest('[data-more]')) { UPN += 8; upSub(); setTimeout(pcDraw, 900); return; } const li = e.target.closest('li[data-v]'); if (!li) return; PID = li.dataset.v; pmsg(''); PL.querySelectorAll('li').forEach((x) => x.classList.toggle('on', x === li)); pcFill(); });
   PQ.addEventListener('input', () => pcDraw());
