@@ -2729,7 +2729,7 @@ function renderWeek(g, now, dir) {
       if (WK !== old || w === 'td') { const [G0, N0] = WLAST; renderWeek(G0, N0, Math.sign(WK - old));
         if (WK !== 0) { const f = $('week').querySelector('li[data-date]'); WSEL = f ? f.dataset.date : null; [...$('week').children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = false; } window.__tdayDraw && window.__tdayDraw(); } });
     wk.addEventListener('click', (e) => { const li = e.target.closest('li[data-date]'); if (!li || e.target.closest('a')) return;
-      WSEL = li.dataset.date === window.__wkToday ? null : li.dataset.date;
+      WSEL = li === (li.parentNode.querySelector('li.live') || li.parentNode.querySelector('li.today')) ? null : li.dataset.date;   
       [...wk.children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; window.__tdayDraw && window.__tdayDraw(); }); }
   if (nav) { const [lo2, hi2] = wRange(g); nav.querySelector('[data-w="-1"]').disabled = WK <= lo2; nav.querySelector('[data-w="1"]').disabled = WK >= hi2;
      nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; }
