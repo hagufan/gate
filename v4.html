@@ -6361,7 +6361,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218190200');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218191411');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7060,7 +7060,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (!(fi && fi.__ok && mr_)) FR.style.visibility = 'hidden';   /* 준비 전엔 틀도 숨김 */
       if (fi && fi.__ok && mr_) { const r_ = fi.contentDocument.getElementById('mroot'); if (r_ && r_.innerHTML !== mr_.innerHTML) r_.innerHTML = mr_.innerHTML;
         /* 그림 영역만: 글씨 쪽(그라데이션이 꽉 찬 왼쪽 40%)은 잘라 냄 → 늘린 띠 + 그라데이션 + 캡슐 (사용자 2026-12-18 '창 전체 말고 그림 영역만, 다른 것들처럼') */
-        const w = parseFloat(ms_.style.width) || 336, h = parseFloat(ms_.style.height) || 190, x0 = w * 0.4, pw = w - x0, sw = stg.clientWidth, sh = stg.clientHeight, k = Math.min(sw * 0.9 / pw, sh * 0.85 / h), L = (sw - pw * k) / 2, T = (sh - h * k) / 2;
+        const w = parseFloat(ms_.style.width) || 336, h = parseFloat(ms_.style.height) || 190, x0 = w * 0.4, pw = w - x0, sw = stg.clientWidth, sh = stg.clientHeight, k = Math.min(sw * 0.9 / pw, (sh - 34) / h), L = (sw - pw * k) / 2, T = 26 + (sh - 30 - h * k) / 2;   /* 위에 '위 상태 칸에 보일 곳' 딱지 자리를 남김 (딱지 윗부분이 잘렸음, 사용자 2026-12-18) */
         let cl_ = fi.parentElement; if (!cl_.classList.contains('fw-capclip')) { cl_ = document.createElement('div'); cl_.className = 'fw-capclip'; cl_.style.cssText = 'position:absolute;overflow:hidden;pointer-events:none'; ov.appendChild(cl_); cl_.appendChild(fi); }
         Object.assign(cl_.style, { left: L + 'px', top: T + 'px', width: pw * k + 'px', height: h * k + 'px' });
         Object.assign(fi.style, { width: w + 'px', height: h + 'px', transform: `translate(${-x0 * k}px,0) scale(${k})`, visibility: 'visible' });
