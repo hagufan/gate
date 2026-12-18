@@ -2,25 +2,9 @@
 <html lang="ko">
 <head><style>/* 테스트 칸: 그림 칸 비율 = 스팀 헤더(460x215) 기준, 16:9라 스팀 그림 좌우가 잘리고 큰 그림은 위아래가 비었음 (사용자 2026-12-18) */
 html.admt #schedw .sw-grid button { height: auto; aspect-ratio: 460 / 215; }
-html.admt #schedw .sw-grid:not(.allv) { max-height: none; }   /* 처음엔 그림 3줄 + [내 컴퓨터에서 추가][전체 보기] (사용자 2026-12-18) */
 html.admt #picw .pc-list li i { aspect-ratio: 460 / 215; }
 html.admt #picw .pc-big { aspect-ratio: 460 / 215; }
-</style><script>/* 테스트 칸: 일정 그림 바둑판 처음엔 3줄(12장)만, 밑에 [내 컴퓨터에서 추가][전체 보기] (사용자 2026-12-18 '기존처럼 3줄로 하고 밑에 2칸에') */
-(function () { if (!/[?&]admtest=1/.test(location.search)) return; let ALL = false, busy = false;
-  const fold = (G) => { if (busy) return; busy = true; try { G.classList.toggle('allv', ALL); const B = [...G.children].filter((b) => b.tagName === 'BUTTON' && !b.hasAttribute('data-all'));
-      const old = G.querySelector('[data-all]'); if (old) old.remove(); const file = B.find((b) => b.dataset.v === 'file');
-      const pics = B.filter((b) => b.dataset.v !== 'file' && b.dataset.v !== 'more'); const more = B.find((b) => b.dataset.v === 'more');
-      if (ALL) { B.forEach((b) => { b.style.display = ''; }); return; }
-      pics.forEach((b, k) => { b.style.display = k < 12 ? '' : 'none'; }); if (more) more.style.display = 'none';
-      if (file) { file.style.display = ''; G.appendChild(file); }
-      if (pics.length > 12) { const a = document.createElement('button'); a.type = 'button'; a.className = 'tx'; a.setAttribute('data-all', ''); a.innerHTML = '<span>전체 보기</span>'; G.appendChild(a); }
-    } finally { busy = false; } };
-  const hook = () => { const G = document.querySelector('#schedw .sw-grid'); if (!G) return setTimeout(hook, 500);
-    const mo = new MutationObserver(() => { fold(G); mo.takeRecords(); }); mo.observe(G, { childList: true }); fold(G); mo.takeRecords(); window.__gfold = () => { fold(G); mo.takeRecords(); };
-    G.addEventListener('click', (e) => { if (!e.target.closest('[data-all]')) return; e.stopPropagation(); e.preventDefault(); ALL = true; window.__gfold(); }, true);
-    const W = document.getElementById('schedw'); if (W) new MutationObserver(() => { if (W.style.display === 'none' && ALL) { ALL = false; window.__gfold(); } }).observe(W, { attributes: true, attributeFilter: ['style', 'hidden'] }); };
-  addEventListener('DOMContentLoaded', hook); })();
-</script><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
+</style><script>/* 관리자 테스트 모드 (사용자 2026-12-13 '항상 최신 패치 버전을 유지하는 관리자 기능 테스트용'): 주소에 ?admtest=1
    → 같은 대문 파일 그대로(늘 최신) + Firebase는 test/ 아래만 읽고 씀 + 이 브라우저 저장값(hagu…)도 따로 → 실제 일정·이벤트·그림 별명에 영향 없음 */
 (function () { if (!/[?&]admtest=1/.test(location.search)) return; window.__ADMT = 1; document.documentElement.classList.add('admt');
   const P = Storage.prototype, k = (x) => (/^hagu/.test(String(x)) ? 'T_' + x : x);
@@ -6374,7 +6358,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 /* ===== v4: 조어게인 프로그램 창 ===== */
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218163408');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218163902');   /* 올릴 때마다 jo.html 새로 받게 (브라우저가 예전 jo.html을 10분 동안 기억해서 고친 게 안 보였음, 2026-12-09) */   /* 카페 밖(테스트 사이트)에서 열면 깃허브(https)에서도 시안 미리보기 단추가 만들어지게 (2026-12-09: 없으면 기능 테스트 판이 비었음). 카페 안에서는 그대로 */
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6562,15 +6546,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const hkey = (v) => v.startsWith('up:') ? v.slice(3) : nkEnc(v);
   const nkFind = () => { const I = SW.querySelector('.sw-find input'), q = nkNorm(I && I.value); let names = [];
     const lastOf = (v) => window.__pcLast ? window.__pcLast(v) : '';
-    const all = [...GR.querySelectorAll('button')].map((b) => b.dataset.v || '').filter((v) => /^(lib|up):/.test(v) && !HIDE[hkey(v)]);
-    const RCT = new Set(all.map((v, i) => ({ v, i, l: lastOf(v) })).sort((a, b) => (b.l > a.l ? 1 : b.l < a.l ? -1 : a.i - b.i)).slice(0, 8).map((x) => x.v));
-    GR.querySelectorAll('[data-v=all]').forEach((x) => x.remove()); const rest = all.filter((v) => !SEL.includes(v) && !RCT.has(v)).length;
-    if (!q && (rest || ALLG)) { const A = document.createElement('button'); A.type = 'button'; A.dataset.v = 'all'; A.className = 'tx'; A.innerHTML = `<span>${ALLG ? '최근 것만<br>보기' : `전체 보기<br>${rest}장 더`}</span><em class="no"></em>`; GR.appendChild(A); }
+    const all = [...GR.querySelectorAll('button')].map((b) => b.dataset.v || '').filter((v) => (window.__ADMT ? /^(lib|up|steam):/ : /^(lib|up):/).test(v) && !HIDE[hkey(v)]);
+    const KEEP_ = new Set(window.__ADMT ? SEL.filter(Boolean).concat(AUTOV || []) : []), NK_ = window.__ADMT ? Math.max(0, 12 - all.filter((v) => KEEP_.has(v)).length) : 8;
+    const RCT = new Set(all.filter((v) => !KEEP_.has(v)).map((v, i) => ({ v, i, l: lastOf(v) })).sort((a, b) => (b.l > a.l ? 1 : b.l < a.l ? -1 : a.i - b.i)).slice(0, NK_).map((x) => x.v));
+    GR.querySelectorAll('[data-v=all]').forEach((x) => x.remove()); const rest = all.filter((v) => !SEL.includes(v) && !RCT.has(v) && !KEEP_.has(v)).length;
+    if (!q && (rest || ALLG)) { const A = document.createElement('button'); A.type = 'button'; A.dataset.v = 'all'; A.className = 'tx'; A.innerHTML = `<span>${ALLG ? '최근 것만<br>보기' : (window.__ADMT ? `${rest}장 더<br>보기` : `전체 보기<br>${rest}장 더`)}</span><em class="no"></em>`; GR.appendChild(A); }
     GR.querySelectorAll('[data-v=more]').forEach((x) => { x.hidden = !ALLG && !q; });
     { const A = GR.querySelector('[data-v=all]'), M = GR.querySelector('[data-v=more]'), FT = GR.querySelector('[data-v=file]'); if (M) GR.insertBefore(M, A); if (FT) GR.insertBefore(FT, A); }   /* 끝 순서: … 올린 그림 → [더 보기] → [내 컴퓨터에서 올리기] → [전체 보기] (사용자 2026-12-11) */
     GR.querySelectorAll('button').forEach((b) => { const v = b.dataset.v || '', nk = GNICK[nkEnc(v)] || '', hid = !!(v && /^(lib|up):/.test(v) && HIDE[hkey(v)]);
       b.classList.toggle('hid', hid); const x = b.querySelector('.x'); if (x) { x.textContent = hid ? '↺' : '✕'; x.title = hid ? '다시 보이기' : v.startsWith('lib:') ? '숨기기' : x.title; }
-      if (!/^(lib|up):|^https?:/.test(v)) { b.style.display = ''; return; }
+      if (!(window.__ADMT ? /^(lib|up|steam):|^https?:/ : /^(lib|up):|^https?:/).test(v)) { b.style.display = ''; return; }
       names.push(b.title); if (nk) names = names.concat(nk.split(',').map((s) => s.trim()));
       b.style.display = (!q && (ALLG || SEL.includes(v) || RCT.has(v) || AUTOV.includes(v))) || (q && (nkNorm(b.title).includes(q) || nkNorm(nk).includes(q) || (window.__choHit && (window.__choHit(b.title, I.value) || nk.split(',').some((s) => window.__choHit(s, I.value)))))) ? '' : 'none'; });
     const L = SW.querySelector('#swFindL'); if (L) L.innerHTML = [...new Set(names.filter(Boolean))].map((s) => `<option value="${s.replace(/[&"<]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}">`).join('');
@@ -7027,7 +7012,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (!ov) { ov = document.createElement('div'); ov.className = 'fw-capov'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;background:#1d2350;color:#eef2ff;font-size:13px;line-height:1.6;padding:10px'; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(ov); }
       if (ov.dataset.u !== u) { ov.dataset.u = u; ov.innerHTML = '<img alt="" style="height:100%;max-height:100%;width:auto" src="' + u.replace(/"/g, '&quot;') + '"><div>스팀 자동 그림이에요.<br>위 상태 칸에는 이 그림(hero 캡슐)이<br>잘리지 않고 통째로 들어가서<br>따로 맞출 필요가 없어요.</div>'; }
       FR.style.visibility = 'hidden'; };
-    setInterval(() => { if (FW.offsetWidth) capOv(); }, 300); }
+    setInterval(() => { if (FW.offsetWidth) capOv(); }, 300);
+    FW.addEventListener('click', () => { capOv(); setTimeout(capOv, 0); });   /* [위 상태 칸]을 누르는 그 순간 바꿈: 0.3초 동안 헤더 그림이 잠깐 보였음 (사용자 2026-12-18) */
+    IM.addEventListener('load', capOv); }
   const fwMI = (k, st) => { MST[k] = st; const f = MIR[k], i = MOK[k] && f.contentDocument && f.contentDocument.querySelector('.gimg i.mir'); if (!i) return; if (k !== 's') { i.setAttribute('style', st); return; }
     const g = i.closest('.grp'), u = fwCap(st); if (u) { i.setAttribute('style', 'background-image:url("' + u + '")'); i.dataset.cap = '1'; if (g) { g.classList.add('capOn'); g.style.setProperty('--capu', 'url("' + u + '")'); } } else { delete i.dataset.cap; i.setAttribute('style', st); if (g) { g.classList.remove('capOn'); g.style.removeProperty('--capu'); } } };
   const fwShell = (k, then) => { const W = joW(), d = W && W.document; if (!d || !d.body) return; if (MIR[k]) { if (MOK[k]) then && then(); else MIR[k].__then = then; return; }
