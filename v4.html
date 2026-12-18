@@ -3687,7 +3687,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (!s) { pet.x = R(60, W - 60); pet.y = -PH(); fall(); return; }
     const tx = s.l + 20 + (s.r - s.l - 40) * Math.random();
     
-    const fly = (x0, y0, vy0) => { const fr = (-vy0 + Math.sqrt(vy0 * vy0 + 4 * .275 * (s.y - y0))) / (2 * .275), vx = (tx - x0) / fr;
+    const fly = (x0, y0, vy0) => { let fr = (-vy0 + Math.sqrt(vy0 * vy0 + 4 * .275 * (s.y - y0))) / (2 * .275); { const fm = Math.abs(tx - x0) / 14.2; if (fr < fm) { fr = fm; vy0 = (s.y - y0 - .275 * fr * fr) / fr; } } const vx = (tx - x0) / fr;   
       pet.x = x0; pet.y = y0; pet.surf = null; pet.dir = vx >= 0 ? 1 : -1; pet.cancelLift = true;
       pet.act = { type: 'fn', vy: vy0, lt: now(), fn(t, b) { const dt = Math.min(50, t - b.lt) / 16.7; b.lt = t;
         b.vy += .55 * dt; pet.x += vx * dt; pet.y += b.vy * dt; pet.f = b.vy < 0 ? HOP() + 15 : b.vy > 4 ? FALLF(b.vy) : HOP() + 20; pet.sx = 1; pet.sy = 1;
@@ -3696,7 +3696,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     
     const dash = Math.random() < .4;
     fly(side < 0 ? -PW() : W + PW(), Math.max(-PH() * 2, s.y - (dash ? R(20, 90) : R(80, 300))), -(dash ? R(1.5, 4.5) : R(6, 14))); })(0);
-  window.__joraeng = () => ({ pet, surfaces, decide, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape, sideTarget, sideGo, flyTarget, flyGo, fetchPhoto });   // 개발 확인용
+  if (window.__ADMT) { const E_ = document.createElement('button'); E_.type = 'button'; E_.textContent = '큰 쭈랭이 등장'; E_.style.cssText = 'position:fixed;left:150px;bottom:8px;z-index:2147483000;font:12px Galmuri11,sans-serif;padding:5px 10px;background:#c0c0c0;border:2px outset #fff;cursor:pointer'; E_.onclick = () => { if (pet) { cancelAnimationFrame(raf); pet.el.remove(); pet = null; J.classList.remove('out', 'binned'); } window.scrollTo(0, 0); setTimeout(() => window.__petEnter && window.__petEnter(), 300); }; document.body.appendChild(E_); } if (window.__ADMT) { let dir_ = 1; const B_ = document.createElement('button'); B_.type = 'button'; B_.textContent = '큰 쭈랭이 멀리 뛰기'; B_.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;font:12px Galmuri11,sans-serif;padding:5px 10px;background:#c0c0c0;border:2px outset #fff;cursor:pointer'; B_.onclick = () => { if (!pet) { if (window.__petEnter) window.__petEnter(); B_.textContent = '나오는 중… 다시 눌러'; setTimeout(() => { B_.textContent = '큰 쭈랭이 멀리 뛰기'; }, 4000); return; } const tb = surfaces().find((q) => q.id === 'tb'); if (!tb) return; window.scrollTo(0, document.documentElement.scrollHeight); const L = 70, R = Math.min(tb.x1 != null ? tb.x1 : 820, document.documentElement.clientWidth) - 90, from = dir_ > 0 ? L : R, to = dir_ > 0 ? R : L; dir_ = -dir_; pet.surf = 'tb'; pet.behind = false; pet.x = from; pet.y = tb.y; pet.dir = Math.sign(to - from); pet.act = { type: 'wait', until: now() + 1e9, next: () => {} }; setTimeout(() => hop(to, tb.y, 20, 0, 'tb', () => land(decide)), 700); }; document.body.appendChild(B_); }    window.__joraeng = () => ({ pet, surfaces, decide, hop, land, slamTarget, bonkTarget, slam, bonk, binGeo, binTarget, dive, binEscape, sideTarget, sideGo, flyTarget, flyGo, fetchPhoto });   // 개발 확인용
   window.joraengTest = kind => {
     if (!pet) { if (locked) return; spawn(); if (!pet) return; }
     pet.homing = false; pet.mode = 'roam'; pet.want = { kind, until: now() + 30000 };
@@ -6179,7 +6179,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218211157');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1218222213');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
