@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-16T00:47:01.691Z",
+ "updatedAt": "2026-12-18T03:20:08.538Z",
  "apps": {
   "4424120": {
    "name": "어쩌다 갸루 요호에게 길러지게 된 이야기",
@@ -113,6 +113,12 @@
    "name": "PRAGMATA",
    "appid": 3357650,
    "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3357650/e32e168b25ed68a0cf6264c220c07e96c2abfb56/header.jpg",
+   "v": 3
+  },
+  "treeshateyou": {
+   "name": "Trees Hate You",
+   "appid": 4171850,
+   "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4171850/4550c09c2fa41435b7b695f31460bea297d4ce15/header.jpg",
    "v": 3
   }
  },
