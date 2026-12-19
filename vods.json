@@ -1,7 +1,20 @@
 {
- "updatedAt": "2026-12-18T23:10:33.958Z",
- "count": 53,
+ "updatedAt": "2026-12-19T16:33:29.360Z",
+ "count": 54,
  "vods": [
+  {
+   "no": 16753690,
+   "title": "구쭈 파라요... 구쮸...파라요...~",
+   "publishedAt": 1797697313000,
+   "duration": 29039,
+   "start": 1797667828000,
+   "thumb": "https://video-phinf.pstatic.net/20261220_105/17976973978840EX3M_JPEG/B2vb8n4y6C_07.jpg",
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
+  },
   {
    "no": 16740618,
    "title": "6시간 지각한 사람..",
