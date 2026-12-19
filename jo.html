@@ -3915,7 +3915,19 @@ window.__fz = (L) => { const f = L && L.fit; if (!f) return ''; const c = (v, lo
 window.__SAPPS = (() => { try { return JSON.parse(localStorage.getItem('hagu-sapps') || '{}') || {}; } catch (_) { return {}; } })();
 window.__artB = (j, f) => { if (!f && j && j.updatedAt && j.updatedAt < (localStorage.getItem('hagu-sart-at') || '')) return; window.__SAPPS = (j && j.apps) || {}; try { localStorage.setItem('hagu-sapps', JSON.stringify(window.__SAPPS)); } catch (_) {} window.__gateRender && window.__gateRender(); }; window.__artLoad = (j) => { try { localStorage.setItem('hagu-sart-at', (j && j.updatedAt) || ''); } catch (_) {} window.__artA && window.__artA(j, 1); window.__artB(j, 1); }; fetch('https://raw.githubusercontent.com/hagufan/gate/data/scheduleArt.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => window.__artB(j)).catch(() => {});
 window.__sovImg = (v) => { v = String(v || ''); if (v.startsWith('steam:')) { const id_ = v.slice(6), a = (window.__SAPPS || {})[id_] || (() => { const T = (window.__sartAll && window.__sartAll()) || {}; for (const k in T) { const x = T[k]; if (x && String(x.appid) === id_ && x.art) return x; } return null; })(); return a && a.art ? { src: a.art, pos: 'center', name: a.name } : null; } if (v.startsWith('lib:')) { const id = v.slice(4); return (window.__GLIB || []).find((G) => G.id === id) || (window.__GDEF || {})[id] || null; } return /^https?:|^data:image/.test(v) ? { src: v, pos: 'center' } : null; };
-window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.keys(O).filter((k) => O[k]); if (!ks.length) return g0;
+
+window.__noticeTimes = (g) => { const R = {}, kd = (t) => new Date(t + 9 * 36e5).toISOString().slice(0, 10), add = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10), td = kd(Date.now());
+  for (const n of (g && g.notices) || []) { const t = String(n.title || ''), at = +n.at || 0; if (!at) continue; const base = kd(at);
+    const tm = t.match(/(오전|오후|저녁|낮|밤|새벽)?\s*(\d{1,2})\s*시(?!간)(?:\s*(\d{1,2})\s*분|\s*(반))?/); if (!tm) continue;
+    const t0 = t.slice(0, tm.index) + ' ' + t.slice(tm.index + tm[0].length); let d = null, m;
+    if ((m = t0.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { let y = +base.slice(0, 4); if (+m[1] < +base.slice(5, 7) - 6) y++; d = `${y}-${String(+m[1]).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`; }
+    else if ((m = t0.match(/(\d{1,2})\s*일/))) { for (let k = 0; k < 40; k++) { const x = add(base, k); if (+x.slice(8) === +m[1]) { d = x; break; } } }
+    else if (/모레/.test(t0)) d = add(base, 2); else if (/내일/.test(t0)) d = add(base, 1);
+    if (!d || d < td || isNaN(Date.parse(d))) continue;
+    let h = +tm[2]; const ap = tm[1] || (h >= 1 && h <= 11 ? '오후' : ''); const mn = tm[4] ? 30 : tm[3] ? +tm[3] : 0; if (h > 23 || mn > 59) continue;
+    const time = `${ap ? ap + ' ' : ''}${h}시${mn ? ' ' + mn + '분' : ''}`; if (!R[d] || R[d].at < at) R[d] = { time, at, id: n.id, title: t }; }
+  return R; };
+window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.keys(O).filter((k) => O[k]); const NT = window.__noticeTimes(g0); if (!ks.length && !Object.keys(NT).length) return g0;
   const g = JSON.parse(JSON.stringify(g0)); g.dayPlan = g.dayPlan || {}; const S = g.schedule || {}; const scs = [S.current, S.upcoming, S.latest].filter(Boolean); const DW = '일월화수목금토';
   for (const d of ks) { const o = O[d];
     for (const sc of scs) { if (!sc.days) continue; let x = sc.days.find((y) => y.date === d);
@@ -3923,6 +3935,8 @@ window.__schedApply = (g0) => { const O = window.__SOV || {}; const ks = Object.
       if (!x) continue;
       if (o.off) { x.off = true; x.title = '휴방'; x.time = null; x.tags = []; } else { x.off = false; if (o.title) x.title = (window.__demoLong || o.title); if (o.time) x.time = o.time; if (Array.isArray(o.tags)) x.tags = o.tags; } }
     if (o.off) delete g.dayPlan[d]; else if (o.title) g.dayPlan[d] = (window.__demoLong || o.title); }   
+  for (const d of Object.keys(NT)) { const o = O[d], nt = NT[d]; if (o && (o.off || (o.time && (+o.at || 0) > nt.at))) continue;   
+    for (const sc of scs) { const x = (sc.days || []).find((y) => y.date === d); if (!x) continue; if (x.off) { x.off = false; if (!x.title || x.title === '휴방') x.title = '방송'; x.tags = []; } x.time = nt.time; x.noticeAt = nt.at; } }
   return g; };
 (() => { const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   
