@@ -3512,6 +3512,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
 </script>
 <script>
 
+window.__vst = window.__vst || ((no) => { const V = window.__wkVods || [], s0 = V.find((x) => x.no === no && x.start); if (s0) return s0.start; const vv = V.find((x) => x.no === no && x.publishedAt && x.duration); if (!vv) return null; const L = ((window.__gateRaw && window.__gateRaw()) || {}).live || {}; if (L.openedAt && L.closedAt && !L.on && Math.abs(vv.publishedAt - L.closedAt) < 3 * 36e5 && Math.abs((L.closedAt - L.openedAt) / 1000 - vv.duration) < 1800) return L.openedAt; return vv.publishedAt - vv.duration * 1000; });    window.__vlen = window.__vlen || ((no, h) => { const vv = (window.__wkVods || []).find((x) => x.no === no && x.duration); return vv ? vv.duration / 3600 : h; });   
 (function todayBox() {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const box = document.getElementById('tday'), wk = document.getElementById('week'); if (!box || !wk) return;
@@ -3545,7 +3546,7 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
         const nx = lis.slice(i + 1).find((l) => !l.classList.contains('off') && !l.dataset.und);
         const nd = nx ? nx.querySelector('.dd').textContent.replace(/\s+/g, ' ').trim().replace(/^(\S)\s*/, '$1 ') : '';
         big = '휴방'; sub = past ? '이 날은 쉬었어요' : nx ? ['다음 방송 · ' + nd, nx.querySelector('.ti').textContent] : '이번 주 남은 방송이 없어요'; img = pic('', true);      
-      } else if (past && v) { const m = Math.round(v.hours * 60); big = ti; const vv = (window.__wkVods || []).find((x) => x.no === v.no && x.publishedAt && x.duration), vs_ = (window.__wkVods || []).find((x) => x.no === v.no && x.start), st = vs_ ? new Date(vs_.start + 9 * 36e5) : vv ? new Date(vv.publishedAt - vv.duration * 1000 + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0; sub = (st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '') + `${Math.floor(m / 60)}시간` + (m % 60 ? ` ${m % 60}분` : '') + ' 방송했어요';    img = pic(ti, false); }   
+      } else if (past && v) { const m = Math.round(window.__vlen(v.no, v.hours) * 60); big = ti; const st0_ = window.__vst(v.no), st = st0_ ? new Date(st0_ + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0; sub = (st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '') + `${Math.floor(m / 60)}시간` + (m % 60 ? ` ${m % 60}분` : '') + ' 방송했어요';    img = pic(ti, false); }   
       else { big = ti || '방송 있어요'; sub = (((li.querySelector('.tm') || {}).textContent || '') || time || '미정'); img = pic(ti, false);
         if (img && !(window.__gNoImg && window.__gNoImg())) { const s_ = ti.toLowerCase(); let m_ = (window.__GLIB || []).filter((g) => g.keys.some((k_) => s_.includes(k_))); if (m_.some((g) => g.id === 'mcsv')) m_ = m_.filter((g) => g.id !== 'mc'); { const S_ = s_; const P_ = (g) => Math.min(...g.keys.map((k_) => { const i_ = S_.indexOf(k_); return i_ < 0 ? 1e9 : i_; })); m_ = m_.map((g, i) => [g, P_(g), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]); }    if (m_.length > 1) { img = m_[0]; XA_ = m_.slice(1); } } }   
     }
@@ -3618,9 +3619,9 @@ addEventListener('load', () => setTimeout(() => document.querySelectorAll('img[l
     if (live) { cl = '오늘'; cc = 'now today'; big = what[d] || (g.live && g.live.title) || '방송 중'; sub = ['지금 방송 중이에요']; list = picAll(big); }
     else if (v) { cl = d === td ? '오늘' : '지난 방송'; cc = d === td ? 'now today' : 'past'; big = what[d] || v.title; vno = v.no;
       const vv = (window.__wkVods || []).find((x) => x.no === v.no && x.publishedAt && x.duration);
-      const st = vv ? new Date(vv.publishedAt - vv.duration * 1000 + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0;
+      const st0_ = window.__vst(v.no), st = st0_ ? new Date(st0_ + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0;
       const stx = st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '';   
-      sub = [stx + hm(v.hours) + ' 방송했어요'];
+      sub = [stx + hm(window.__vlen(v.no, v.hours)) + ' 방송했어요'];
       { const m = picAll(big); list = m.length ? m : [vodImg(v.no, big)].filter(Boolean); } }         
     else if (pl) { cl = d === td ? '오늘' : d === tm ? '내일' : '예정'; cc = d === td ? 'now today' : d === tm ? 'now' : 'next'; big = pl.title; sub = [(pl.time || ((((document.getElementById('week-foot') || {}).textContent || '').match(/방송시간\s*(.+?)\s*·/) || [])[1]) || '미정')];    list = picAll(big); }
     else { const w0 = document.querySelector('.calpop'); if (w0) { w0.classList.remove('open'); (document.querySelector('.cp-dim') || w0).classList.remove('open'); } return;   
