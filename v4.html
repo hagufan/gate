@@ -1494,7 +1494,7 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <div class="sp-cs sp-fit"><span>보일 곳:</span><span class="sp-fitb"><button class="btn sp-up" type="button" data-spfit>그림 보이는 모양</button><button class="btn sp-up" type="button" data-pfit0>원래대로</button></span></div>
         <input type="hidden" name="pz" value="100"><input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0"><input type="hidden" name="gz" value="100"><input type="hidden" name="gx" value="0"><input type="hidden" name="gy" value="0"><input type="hidden" name="gh" value="0">
         <div class="sp-row"><span>그림:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
-        <div class="sp-cs"><span></span><button class="btn sp-c" type="button" data-picnone>그림 없애기</button><em class="sp-hint">그림 칸 없이 글자만 든 칸이 돼요</em></div>
+        <div class="sp-cs"><span></span><button class="btn sp-c" type="button" data-picnone title="그림 칸 없이 글자만 든 칸이 돼요">그림 없애기</button></div>
         </fieldset>
         <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend><div class="sp-two"><div class="sp-f">
         <label><span>위 글:</span><input class="sunk" name="hd" maxlength="16" placeholder="비우면 자동"></label>
@@ -1516,7 +1516,7 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <fieldset data-pv="about"><legend>그림 아래 소개 (넘겨 보는 쪽)</legend>
         <div class="sp-tabs"></div>
         <div class="sp-tp sp-tp-text">
-        <div class="sp-cs sp-tool"><span>꾸미기:</span><input type="color" value="#d63a45" title="색 고르기"><button class="btn sp-c" type="button" data-rt="color">색 입히기</button><button class="btn sp-c" type="button" data-rt="bold"><b>굵게</b></button><button class="btn sp-c" type="button" data-rt="plain">꾸밈 빼기</button><button class="btn sp-c" type="button" data-dash title="본문에서 빈 줄로 문단을 나누면 그 사이에 점선이 생겨요">점선 넣기</button><em>글자를 고르고 누르세요</em></div>
+        <div class="sp-cs sp-tool"><span>꾸미기:</span><input type="color" value="#d63a45" title="색 고르기"><button class="btn sp-c" type="button" data-rt="color">색 입히기</button><button class="btn sp-c" type="button" data-rt="bold"><b>굵게</b></button><button class="btn sp-c" type="button" data-rt="plain">꾸밈 빼기</button><button class="btn sp-c" type="button" data-dash title="본문에서 빈 줄로 문단을 나누면 그 사이에 점선이 생겨요">점선 넣기</button></div>
         <label class="sp-ta" hidden><span>소개 제목:</span><div class="sunk sp-rt sp-rt1" contenteditable="true" data-f="at" spellcheck="false"></div></label><input type="hidden" name="at">
         <label class="sp-ta sp-ta2" hidden><span>본문:</span><div class="sunk sp-rt sp-rt2" contenteditable="true" data-f="text" spellcheck="false"></div></label><input type="hidden" name="text">
         </div>
@@ -6488,7 +6488,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032215');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032350');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
