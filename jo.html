@@ -2502,7 +2502,7 @@ function lastRow(g, now) {
   return null;
 }
 const liveHint = (g) => { let h = null; try { h = parent !== window && parent.__liveHint; } catch (_) {} if (!g || !h || Date.now() - h.t > 60e3) return; const L = g.live = g.live || {}; if (!!L.on === h.on) return;
-  if (h.on) { L.on = true; if (h.open && !L.openedAt) { const t = Date.parse(String(h.open).replace(' ', 'T') + '+09:00'); if (t) L.openedAt = t; } } else { L.on = false; if (!L.closedAt || L.closedAt < (L.openedAt || 0)) L.closedAt = Date.now(); } };
+  if (h.on) { L.on = true; if (!L.openedAt || (L.closedAt && L.closedAt >= L.openedAt)) { const t = h.open ? Date.parse(String(h.open).replace(' ', 'T') + '+09:00') : 0; L.openedAt = t || Date.now(); } }    else { L.on = false; if (!L.closedAt || L.closedAt < (L.openedAt || 0)) L.closedAt = Date.now(); } };
 window.__gateLive = () => { if (!G) return; liveHint(G); render(); load(); };   
 
 function renderStatus(g, now, S) { const bx = $('status'), m0 = bx.__mode; renderStatus0(g, now, S);
