@@ -1110,6 +1110,10 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
 .sp-debar{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:99990;display:flex;gap:6px;align-items:center;padding:5px 6px 5px 10px;background:var(--face,#e2c8ff);font:12px Galmuri11,sans-serif;color:#1d2350;white-space:nowrap}.sp-debar i{font-style:normal;color:#c8323e}.sp-debar i:empty{display:none}
 
 
+.sp-ctx .sp-ctx-b{font-weight:400;text-shadow:1px 0 0 currentColor}
+.sp-ask{min-width:0;padding:8px 10px;z-index:99999}.sp-ask p{margin:0;white-space:nowrap}.sp-ask label{display:flex;flex-direction:column;gap:4px}.sp-ask input{width:280px;font:12px Galmuri11,sans-serif;padding:3px 4px}.sp-ask span{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+
+
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
 </style>
 <style>#jor .pic img{width:128px!important;height:94px!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;image-rendering:pixelated}</style><style>#onairIc{display:none!important}</style></head>
@@ -6477,7 +6481,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221025945');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221030651');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6934,7 +6938,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const fOpen = () => { if (!SPF.poster.value.trim()) { spMsg('먼저 앞 그림을 넣어 주세요.'); return; } fKeep = ['px', 'py', 'pz', 'gx', 'gy', 'gz'].map((k) => SPF[k].value); ft = 'poster';
     const t = SFW.querySelector('.title .cb'); if (t && !t.innerHTML) { const c = SPW.querySelector(':scope > .title .cb[data-s=close]'); if (c) t.innerHTML = c.innerHTML; }
     show(SFW); SFW.style.zIndex = 31; { const r = SFW.getBoundingClientRect(); if (r.top < 8 || r.bottom > innerHeight) SFW.style.top = Math.max(8, (innerHeight - r.height) / 2) + 'px'; } spPv(true); setTimeout(fDraw, 60); setTimeout(fDraw, 400); };
-  const fClose = (ok) => { if (spFitQ) { spFitQ = 0; if (ok) setTimeout(() => [...SPW.querySelectorAll('button')].find((b) => b.textContent.trim() === '저장').click(), 0); } if (!ok && fKeep) { ['px', 'py', 'pz', 'gx', 'gy', 'gz'].forEach((k, n) => { SPF[k].value = fKeep[n]; }); spPv(true); } fKeep = null; SFW.style.display = 'none'; };
+  const fClose = (ok) => { if (spFitQ) { const q = spFitQ; spFitQ = 0; if (q === 2) setTimeout(() => deRe(), 0); else if (ok) setTimeout(() => [...SPW.querySelectorAll('button')].find((b) => b.textContent.trim() === '저장').click(), 0); } if (!ok && fKeep) { ['px', 'py', 'pz', 'gx', 'gy', 'gz'].forEach((k, n) => { SPF[k].value = fKeep[n]; }); spPv(true); } fKeep = null; SFW.style.display = 'none'; };
   SPW.querySelector('[data-spfit]').addEventListener('click', fOpen);
   SFW.querySelector('.title .cb').addEventListener('click', (e) => { e.stopPropagation(); fClose(false); });
   SFW.querySelector('[data-fx]').addEventListener('click', () => fClose(false)); SFW.querySelector('[data-fok]').addEventListener('click', () => { fClose(true); spMsg('그림 모양을 바꿨어요. 저장을 눌러야 대문에 나와요.', true); });
@@ -7244,7 +7248,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   document.addEventListener('click', (e) => { const i = e.target.closest && e.target.closest('input[type=color]'); if (!i || i.id === 'dColor' || !window.__colorPick) return; e.preventDefault(); window.__colorPick(i, i); }, true);
   
   const SPCM = document.createElement('div'); SPCM.className = 'sw-ctx raise sp-ctx'; SPCM.hidden = true; document.body.appendChild(SPCM);
-  const spmOff = () => { SPCM.hidden = true; }; addEventListener('pointerdown', (e) => { if (!SPCM.contains(e.target)) spmOff(); }, true); addEventListener('keydown', (e) => { if (e.key === 'Escape') spmOff(); });
+  const spmOff = () => { SPCM.hidden = true; }; addEventListener('blur', () => spmOff()); { let jd = null; setInterval(() => { try { const d = joW().document; if (d && d !== jd) { jd = d; d.addEventListener('pointerdown', () => { spmOff(); if (!SPAK.hidden && SPAK.querySelector('input')) SPAK.hidden = true; }, true); d.addEventListener('scroll', spmOff, true); } } catch (_) {} }, 1000); }    addEventListener('pointerdown', (e) => { if (!SPCM.contains(e.target)) spmOff(); }, true); addEventListener('keydown', (e) => { if (e.key === 'Escape') spmOff(); });
   const spBtn = (t) => [...SPW.querySelectorAll('button')].find((b) => b.textContent.trim() === t);
   const spOk = (id) => (id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : '');
   const spGid = (id) => { if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) return c.id; } return id; };
@@ -7275,48 +7279,91 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const deAttach = () => { if (!DE) return; const E = deEls(DE.d); if (!E) return; const d = DE.d;
     const ed = (el, one, ph) => { if (!el || el.contentEditable === 'true') return; el.contentEditable = 'true'; el.spellcheck = false; el.classList.add('sp-ded'); if (ph) el.dataset.ph = 1;
       el.addEventListener('focus', () => { if (el.dataset.ph) { const r = d.createRange(); r.selectNodeContents(el); const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } });
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!one) d.execCommand('insertLineBreak'); } if (e.key === 'Escape') { e.preventDefault(); deEnd(false); } });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (one) return;
+          
+          const g = d.getSelection(), r = g.rangeCount && g.getRangeAt(0); if (r && r.collapsed && el.classList.contains('evab')) { let n = r.startContainer, o = r.startOffset; if (n.nodeType === 3 && o === 0) { o = [...n.parentNode.childNodes].indexOf(n); n = n.parentNode; } else if (n.nodeType === 3 && !n.nodeValue.slice(0, o).trim() && n.previousSibling) { o = [...n.parentNode.childNodes].indexOf(n); n = n.parentNode; }
+            const pv = n.nodeType === 1 ? n.childNodes[o - 1] : null; if (pv && pv.nodeName === 'BR') { pv.remove(); const rr = d.createRange(); rr.setStart(n, o - 1); rr.collapse(true); g.removeAllRanges(); g.addRange(rr); DE.rng = rr; deDash(true); return; } }
+          d.execCommand('insertLineBreak'); }
+        if (e.key === 'Escape') { e.preventDefault(); deEnd(false); } });
       el.addEventListener('paste', (e) => { e.preventDefault(); if (el.dataset.ph) { el.textContent = ''; delete el.dataset.ph; } const t = (e.clipboardData || window.clipboardData).getData('text/plain'); d.execCommand('insertText', false, one ? t.replace(/\s*\n\s*/g, ' ') : t); });
       el.addEventListener('beforeinput', () => { if (el.dataset.ph) { el.textContent = ''; delete el.dataset.ph; } });   
-      el.addEventListener('input', () => { delete el.dataset.ph; deSync(); }); };
+      el.addEventListener('input', () => { delete el.dataset.ph; dePx(el); deSync(); }); };
+    
+    const dePx = (el) => { el.querySelectorAll('span, font, b, i').forEach((q) => { ['font-size', 'font-family', 'line-height', 'letter-spacing', 'background-color'].forEach((k) => q.style.removeProperty(k)); if (q.tagName === 'SPAN' && !q.getAttribute('style') && !q.className) q.replaceWith(...q.childNodes); });
+      const P0 = el.querySelector(':scope > p[style]'); if (P0) el.querySelectorAll(':scope > p:not([style]), :scope > div').forEach((q) => { if (q.tagName === 'DIV') { const p = d.createElement('p'); p.className = 'evat evbub'; p.append(...q.childNodes); q.replaceWith(p); q = p; } q.setAttribute('style', P0.getAttribute('style')); if (P0.dataset.px) q.dataset.px = P0.dataset.px; }); };
     ed(E.h2, 1, !SPF.title.value.trim()); if (E.tobj) { ed(E.at, 1, !String(E.tobj.at || '').trim()); ed(E.ab, 0, !String(E.tobj.text || '').trim()); }
     ed(E.bh, 1, DE.boxPh); ed(E.bp, 0, DE.boxPh);
  E.bn.forEach((a) => { a.querySelectorAll('svg').forEach((s) => s.setAttribute('contenteditable', 'false')); ed(a, 1); }); };
-  const deBar = () => { const b = document.createElement('div'); b.className = 'sp-debar raise'; b.innerHTML = '<span>글자를 눌러 바로 고쳐요 · 저장을 눌러야 대문에 올라가요</span><button class="btn" type="button" data-k="pic">그림 넣기</button><button class="btn" type="button" data-k="save">저장</button><button class="btn" type="button" data-k="more">자세히</button><button class="btn" type="button" data-k="no">취소</button><i></i>';
-    document.body.append(b); b.addEventListener('click', (e) => { const k = e.target.closest('[data-k]'); if (!k) return; const v = k.dataset.k; v === 'save' ? deSave() : v === 'more' ? deMore() : v === 'pic' ? dePic() : deEnd(false); });
-    if (DE) { const st = DE.d.createElement('style'); st.className = 'sp-dest'; st.textContent = '.sp-ded{outline:1px dashed #5c7cff;outline-offset:2px;cursor:text !important;user-select:text !important;-webkit-user-select:text !important;pointer-events:auto !important}.sp-ded:focus{outline:2px solid #5c7cff}.sp-ded[data-ph]{opacity:.55}'; DE.d.head.append(st); } return b; };
   
-  const dePic = () => { const f = SPW.querySelector('input[type=file][data-for=poster]'); if (!f) return; deSync(); const on = () => { setTimeout(() => { try { DE && DE.w.__spPv(deItem()); } catch (_) {} }, 50); }; SPW.addEventListener('change', function h() { SPW.removeEventListener('change', h); let n = 0; const t = setInterval(() => { if (/^up:/.test(SPF.poster.value) || ++n > 100) { clearInterval(t); on(); } }, 200); }); f.click(); };
-  const deMsg = (t) => { if (DE) DE.bar.querySelector('i').textContent = t || ''; };
-  const deEnd = (keep) => { if (!DE) return; const { w, bar, mo, clk } = DE; DE = null; try { mo.disconnect(); } catch (_) {} bar.remove(); try { w.document.querySelectorAll('.sp-dest').forEach((q) => q.remove()); } catch (_) {} try { w.document.removeEventListener('click', clk, true); } catch (_) {} if (!keep) { try { w.__spPv(null); } catch (_) {} } };
+  const deBar = () => { if (DE) { const st = DE.d.createElement('style'); st.className = 'sp-dest'; st.textContent = '.sp-ded{cursor:text !important;user-select:text !important;-webkit-user-select:text !important;pointer-events:auto !important}.sp-ded:hover{outline:1px dashed #8fa3e6;outline-offset:2px}.sp-ded:focus,.sp-ded:focus-visible{outline:1px dashed #5c7cff !important;outline-offset:2px;box-shadow:none !important}.sp-ded[data-ph]{opacity:.55}'; DE.d.head.append(st); } return null; };
+  const deRe = () => { if (!DE) return; try { DE.w.__spPv(deItem()); } catch (_) {} };
+  const dePic = (k) => { const f = SPW.querySelector(`input[type=file][data-for=${k || 'poster'}]`); if (!f) return; deSync(); const was = SPF[k || 'poster'].value; SPW.addEventListener('change', function h() { SPW.removeEventListener('change', h); let n = 0; const t = setInterval(() => { if (SPF[k || 'poster'].value !== was || ++n > 100) { clearInterval(t); deRe(); } }, 200); }); f.click(); };
+  
+  const SPAK = document.createElement('div'); SPAK.className = 'sw-ctx raise sp-ask'; SPAK.hidden = true; document.body.appendChild(SPAK);
+  let spAkT = 0; const deMsg = (t) => { if (!t) return; clearTimeout(spAkT); SPAK.innerHTML = `<p>${t.replace(/[<&]/g, (c) => (c === '<' ? '&lt;' : '&amp;'))}</p>`; SPAK.hidden = false; SPAK.style.left = Math.max(4, (innerWidth - SPAK.offsetWidth) / 2) + 'px'; SPAK.style.top = Math.max(4, innerHeight - SPAK.offsetHeight - 60) + 'px'; spAkT = setTimeout(() => { SPAK.hidden = true; }, 2600); };
+  const deAsk = (lab, val, cx, cy, ok) => { clearTimeout(spAkT); SPAK.innerHTML = `<label>${lab}<input class="sunk" value=""></label><span><button class="btn" type="button" data-a="ok">확인</button><button class="btn" type="button" data-a="no">취소</button></span>`; const I = SPAK.querySelector('input'); I.value = val || '';
+    SPAK.hidden = false; SPAK.style.left = Math.max(4, Math.min(cx, innerWidth - SPAK.offsetWidth - 4)) + 'px'; SPAK.style.top = Math.max(4, Math.min(cy, innerHeight - SPAK.offsetHeight - 4)) + 'px'; I.focus(); I.select();
+    const end = (y) => { SPAK.hidden = true; if (y) ok(I.value.trim()); }; SPAK.onclick = (e) => { const b = e.target.closest('[data-a]'); if (b) end(b.dataset.a === 'ok'); }; I.onkeydown = (e) => { if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; };
+  addEventListener('pointerdown', (e) => { if (!SPAK.hidden && SPAK.querySelector('input') && !SPAK.contains(e.target)) SPAK.hidden = true; }, true);
+  const deEnd = (keep) => { if (!DE) return; const { w, mo, clk, key } = DE; DE = null; try { mo.disconnect(); } catch (_) {} try { w.document.querySelectorAll('.sp-dest').forEach((q) => q.remove()); w.document.removeEventListener('click', clk, true); w.document.removeEventListener('keydown', key, true); } catch (_) {} if (!keep) { try { w.__spPv(null); } catch (_) {} } };
   const deMore = () => { deSync(); const w = DE.w; deEnd(true); try { w.__spPv(null); } catch (_) {} spOnly(null); show(SPW); spPv(true); };
-  const deSave = async () => { deSync(); if (!SPF.title.value.trim()) { deMsg('제목을 써 주세요'); return; } if (!SPF.start.value) { deMsg(''); deMore(); spSec(SPID, ['basic'], '날짜'); spMsg('시작 날을 골라 주세요. 저장을 누르면 대문에 올라가요.'); return; }
+  const deSave = async () => { deSync(); if (!SPF.title.value.trim()) { deMsg('제목을 써 주세요'); return; } if (!SPF.start.value) { deMore(); spSec(SPID, ['basic'], '날짜'); spMsg('시작 날을 골라 주세요. 저장을 누르면 대문에 올라가요.'); return; }
     const m = SPW.querySelector('.ev-msg'); m.textContent = ''; spBtn('저장').click(); for (let i = 0; i < 40 && !m.textContent; i++) await new Promise((r) => setTimeout(r, 100));
-    if (/저장했어요/.test(m.textContent)) deEnd(false); else deMsg(m.textContent || '저장하지 못했어요'); };
-  const spDirect = (id, jx, jy) => { const w = joW(); if (!user || !w || !w.__spPv) return; if (DE) deEnd(false); spOpen(true); spWhen(() => { spOnly(null); spFill(spOk(spGid(id))); spMsg('');
+    if (/저장했어요/.test(m.textContent)) { deEnd(false); deMsg('저장했어요. 대문에 올라갔어요.'); } else deMsg(m.textContent || '저장하지 못했어요'); };
+  const spDirect = (id, jx, jy, then) => { const w = joW(); if (!user || !w || !w.__spPv) return; if (DE) deEnd(false); spOpen(true); spWhen(() => { spOnly(null); spFill(spOk(spGid(id))); spMsg('');
       if (!SPID && !TXT.length) { const b = [...SPW.querySelectorAll('button')].find((q) => /^\+ ?글 ?쪽$/.test(q.textContent.trim())); if (b) b.click(); }
-      const d = w.document; DE = { w, d, boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; DE.bar = deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
+      const d = w.document; DE = { w, d, id: SPID || '', boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
+      DE.key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); deSave(); } }; d.addEventListener('keydown', DE.key, true);
       w.__spPv(deItem()); const pg = d.querySelector('.page[data-tab="굿즈"]'); let t = 0; DE.mo = new w.MutationObserver(() => { clearTimeout(t); t = setTimeout(deAttach, 40); }); if (pg) DE.mo.observe(pg, { childList: true, subtree: true });
       setTimeout(() => { deAttach(); const E = deEls(d); let el = null; if (jx != null) { const r = d.caretRangeFromPoint && d.caretRangeFromPoint(jx, jy); const h = r && r.startContainer && (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer); el = h && h.closest && h.closest('.sp-ded'); if (el) { el.focus(); if (!el.dataset.ph) { const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } } }
-        if (!el && E && E.h2) E.h2.focus(); }, 120); }); };
+        if (!el && jx !== false && E && E.h2 && !then) E.h2.focus(); if (then) then(); }, 120); }); };
+  const deIn = (id, f) => { if (DE && DE.id === (spOk(spGid(id)) || DE.id)) f(); else spDirect(id, false, false, f); };   
+  
+  const deCmd = (c, v) => { if (!DE) return; const d = DE.d, g = d.getSelection(); if (DE.rng) { g.removeAllRanges(); g.addRange(DE.rng); } d.execCommand('styleWithCSS', false, true); d.execCommand(c, false, v); deSync(); };
+  const SPCI = document.createElement('input'); SPCI.type = 'color'; SPCI.value = '#d63a45'; SPCI.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0'; document.body.appendChild(SPCI); SPCI.addEventListener('change', () => deCmd('foreColor', SPCI.value));
+  const deDash = (keep) => { if (!DE || !DE.rng) return; const d = DE.d, r = DE.rng, p = (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer).closest('.evab p'); if (!p) return; const q = d.createElement('p'); q.className = 'evat evbub'; if (p.getAttribute('style')) q.setAttribute('style', p.getAttribute('style')); if (p.dataset.px) q.dataset.px = p.dataset.px; const t = d.createRange(); t.setStart(r.startContainer, r.startOffset); t.setEnd(p, p.childNodes.length); q.append(t.extractContents()); while (q.firstChild && q.firstChild.nodeName === 'BR') q.firstChild.remove(); while (p.lastChild && p.lastChild.nodeName === 'BR') p.lastChild.remove(); if (!q.firstChild) q.append(d.createElement('br')); p.after(q); const c = d.createRange(); c.setStart(q, 0); c.collapse(true); const g = d.getSelection(); g.removeAllRanges(); g.addRange(c); q.closest('.evab').focus(); deSync(); };
   
   const spPick = (id, k) => spGo(id, () => { spAS = 1; const f = SPW.querySelector(`input[type=file][data-for=${k}]`); if (f) f.click(); }, true);
   const spQuick = (id, f) => spGo(id, () => { f(); spBtn('저장').click(); }, true);
-  window.__adminSpMenu = (id, part, cx, cy, jx, jy) => { if (!user) return false; if (!SPBASE.length) { try { const w = joW(); SPBASE = (w && w.__evBase && w.__evBase()) || []; } catch (_) {} }
-    const x = id ? spSrc(id) : {}, own = !!id && id !== 'goods';
-    if (DE) { if (part !== 'pic') return true; const J = [DE.picPh ? ['그림 넣기', dePic] : ['그림 바꾸기', dePic]]; if (!DE.picPh) J.push(['그림 빼기', () => { SPF.poster.value = ''; try { DE.w.__spPv(deItem()); } catch (_) {} }]);   
-      SPCM.innerHTML = J.map((q, n) => `<div data-n="${n}">${q[0]}</div>`).join(''); SPCM.hidden = false; SPCM.style.left = Math.max(2, Math.min(cx, innerWidth - SPCM.offsetWidth - 4)) + 'px'; SPCM.style.top = Math.max(2, Math.min(cy, innerHeight - SPCM.offsetHeight - 4)) + 'px'; SPCM.onclick = (e) => { const d = e.target.closest('[data-n]'); if (!d) return; spmOff(); J[+d.dataset.n][1](); }; return true; }
-    if (/^(title|about|box|btn)$/.test(part) && own) { spDirect(id, jx, jy); return true; }
-    if (part === 'cal' && own) { spSec(id, ['basic', 'status'], '날짜·상태 칸'); return true; }
-    const I = [];
-    if (part === 'pic' && own) { if (x.poster) I.push(['그림 바꾸기', () => spPick(id, 'poster')], ['그림 빼기', () => spQuick(id, () => SPW.querySelector('[data-imgclr=poster]').click())], ['그림 모양 조정', () => spGo(id, () => { spFitQ = 1; const b = SPW.querySelector('[data-spfit]'); if (b) b.click(); }, true)]); else I.push(['그림 넣기', () => spPick(id, 'poster')]);
-      I.push(0, x.bg ? ['바탕 그림 빼기', () => spQuick(id, () => SPW.querySelector('[data-imgclr=bg]').click())] : ['바탕 그림 넣기', () => spPick(id, 'bg')], ['그림 설정', () => spSec(id, ['poster'], '그림')]); }
-    else { if (own) I.push(['고치기', () => spDirect(id)]); else I.push(['고치기', () => spGo(id)]);
-      I.push(0, ['새로 만들기', () => spDirect('')], ['카페 글로 만들기', () => spSec('', ['cafe', 'basic'], '카페 글로 만들기')]);
-      if (own) I.push(0, ['앞으로', () => spQuickM(id, '위로')], ['뒤로', () => spQuickM(id, '아래로')], ['숨기기', () => spGo(id, () => { const c = SPW.querySelector(`li[data-id="${CSS.escape(SPID)}"] input[type=checkbox]`); if (c && c.checked) c.click(); }, true)], ['지우기', () => spGo(id, () => spBtn('지우기').click(), true)]); }
-    SPCM.innerHTML = I.map((q, n) => (q ? `<div data-n="${n}">${q[0]}</div>` : '<hr>')).join(''); SPCM.hidden = false;
+  window.__adminSpMenu = (id, part, cx, cy, jx, jy, bi) => { if (!user) return false; if (!SPBASE.length) { try { const w = joW(); SPBASE = (w && w.__evBase && w.__evBase()) || []; } catch (_) {} }
+    const x = id ? spSrc(id) : {}, own = !!id || (DE && !DE.id), isG = id === 'goods' && !spGet().items.some((y) => y.from === 'goods'), I = [], E = DE ? deEls(DE.d) : null;
+    if (DE) { try { const g = DE.d.getSelection(); DE.rng = g.rangeCount ? g.getRangeAt(0).cloneRange() : null; } catch (_) { DE.rng = null; } }
+    const foc = (el) => () => deIn(id, () => { const Q = deEls(DE.d); const t = el(Q); if (t) { t.focus(); if (jx != null && t.contains && !t.dataset.ph) { const r = DE.d.caretRangeFromPoint(jx, jy); if (r && t.contains(r.startContainer)) { const g = DE.d.getSelection(); g.removeAllRanges(); g.addRange(r); } } } });
+    const P = () => (DE ? SPF.poster.value : x.poster), B = () => (DE ? SPF.bg.value : x.bg);
+    if (!own && part) part = '';
+    if (part === 'title') I.push(['제목 고치기', foc((Q) => Q.h2)]);
+    else if (part === 'about') { I.push(['글 고치기', foc((Q) => Q.ab)]);
+      if (DE && DE.rng && E && E.ab && E.ab.contains(DE.rng.startContainer)) I.push(['굵게', () => deCmd('bold')], ['색 입히기', () => { if (window.__colorPick) window.__colorPick(SPCI, SPCI); else SPCI.click(); }], ['꾸밈 빼기', () => deCmd('removeFormat')], ['점선 넣기', deDash]);
+      I.push(0, ['글 쪽 추가', () => deIn(id, () => { deSync(); const b = [...SPW.querySelectorAll('button')].find((q) => /^\+ ?글 ?쪽$/.test(q.textContent.trim())); if (b) b.click(); deRe(); deMsg('글 쪽을 더했어요. ◀ ▶로 넘겨 써요.'); })]);
+      if (TXT.length > 1 || (x.texts && x.texts.length)) I.push(['이 쪽 빼기', () => deIn(id, () => { deSync(); const Q = deEls(DE.d); if (!Q.tobj || TXT.length < 2) { deMsg('글 쪽이 하나뿐이라 뺄 수 없어요'); return; } TXT = TXT.filter((o) => o !== Q.tobj); ORD = ORD.filter((o) => o !== Q.tobj); CUR = tFirst(); tSave(); deRe(); })]); }
+    else if (part === 'box') { I.push(['상자 고치기', foc((Q) => Q.bp || Q.bh)]);
+      I.push((DE ? SPF.bk.value : (x.box || {}).tg) ? ['꼬리표 빼기', () => deIn(id, () => { deSync(); SPF.bk.value = ''; deRe(); })] : ['꼬리표 넣기', () => deAsk('꼬리표 (제목 오른쪽 작은 딱지)', '', cx, cy, (v) => deIn(id, () => { deSync(); DE.boxPh = 0; if (!SPF.bt.value) SPF.bt.value = '상자'; SPF.bk.value = v.slice(0, 12); deRe(); }))]);
+      I.push(['자동으로 되돌리기', () => deIn(id, () => { deSync(); DE.boxPh = 0; SPF.bt.value = SPF.bx.value = SPF.bk.value = ''; SPF.bt.dataset.auto = SPF.bx.dataset.auto = ''; spBoxAuto(); deRe(); })]); }
+    else if (part === 'btn') { const k = Math.max(0, +bi || 0), n = () => [0, 1].filter((i) => SPF['bn' + i].value.trim()).length;
+      I.push(['이름 고치기', foc((Q) => Q.bn[k])], ['링크 바꾸기', () => deIn(id, () => { deSync(); deAsk('버튼 링크 (https://…)', SPF['bu' + k].value, cx, cy, (v) => { SPF['bu' + k].value = v; deRe(); deMsg('링크를 바꿨어요. 저장을 눌러야 대문에 올라가요.'); }); })]);
+      I.push(0, ['버튼 추가', () => deIn(id, () => { deSync(); if (n() >= 2) { deMsg('버튼은 두 개까지예요'); return; } const j = SPF.bn0.value.trim() ? 1 : 0; SPF['bn' + j].value = '버튼 이름'; deAsk('새 버튼 링크 (https://…)', '', cx, cy, (v) => { SPF['bu' + j].value = v; deRe(); }); deRe(); })], ['이 버튼 빼기', () => deIn(id, () => { deSync(); if (k === 0) { SPF.bn0.value = SPF.bn1.value; SPF.bu0.value = SPF.bu1.value; } SPF.bn1.value = SPF.bu1.value = ''; deRe(); })]); }
+    else if (part === 'item') { const k = Math.max(0, +bi || 0), L = () => SPF.items.value.split('\n').filter((l) => l.trim()).map((l) => l.split('|').map((q) => q.trim())), W = (A) => { SPF.items.value = A.map((r) => r.join(' | ')).join('\n'); piDraw(); deRe(); };
+      I.push(['상품 이름 고치기', () => deIn(id, () => { deSync(); deAsk('상품 이름', (L()[k] || [])[0], cx, cy, (v) => { const A = L(); if (A[k]) { A[k][0] = v; W(A); } }); })],
+        ['상품 사진 바꾸기', () => deIn(id, () => { deSync(); spItemPick((u) => { const A = L(); if (A[k]) { A[k][1] = u; W(A); } }); })],
+        ['상품 링크 바꾸기', () => deIn(id, () => { deSync(); deAsk('상품 링크 (https://…)', (L()[k] || [])[2], cx, cy, (v) => { const A = L(); if (A[k]) { A[k][2] = v; W(A); } }); })], 0,
+        ['상품 추가', () => deIn(id, () => { deSync(); spItemPick((u) => { const A = L(); A.splice(k + 1, 0, ['상품 이름', u, '']); W(A); deMsg('상품을 더했어요. 이름·링크는 우클릭으로 고쳐요.'); }); })],
+        ['이 상품 빼기', () => deIn(id, () => { deSync(); const A = L(); A.splice(k, 1); W(A); })]); }
+    else if (part === 'pic') { if (P() && P() !== DEPIC) I.push(['그림 바꾸기', () => deIn(id, () => dePic('poster'))], ['그림 빼기', () => deIn(id, () => { deSync(); SPF.poster.value = ''; deRe(); })], ['그림 모양 조정', () => deIn(id, () => { deSync(); spFitQ = 2; const b = SPW.querySelector('[data-spfit]'); if (b) b.click(); })]); else I.push(['그림 넣기', () => deIn(id, () => dePic('poster'))]);
+      I.push(0, B() ? ['바탕 그림 빼기', () => deIn(id, () => { deSync(); SPF.bg.value = ''; deRe(); })] : ['바탕 그림 넣기', () => deIn(id, () => dePic('bg'))]); }
+    else if (part === 'cal') I.push(['날짜·상태 바꾸기', () => { if (DE) deSync(); spSec(DE ? DE.id : id, ['basic', 'status'], '날짜·상태 칸'); }]);
+    else { if (!DE) I.push(['고치기', () => spDirect(id)]);
+      I.push(...(DE ? [] : [0]), ['새로 만들기', () => spDirect('')], ['카페 글로 만들기', () => spSec('', ['cafe', 'basic'], '카페 글로 만들기')]);
+      if (own && !DE && !isG) I.push(0, ['앞으로', () => spQuickM(id, '위로')], ['뒤로', () => spQuickM(id, '아래로')], ['숨기기', () => spGo(id, () => { const c = SPW.querySelector(`li[data-id="${CSS.escape(SPID)}"] input[type=checkbox]`); if (c && c.checked) c.click(); }, true)], ['지우기', () => spGo(id, () => spBtn('지우기').click(), true)]);
+      I.push(0, ['자세히 설정', () => (DE ? deMore() : spGo(id))]); }
+    if (DE) I.push(0, ['저장', deSave], ['고친 것 버리기', () => { deEnd(false); deMsg('고친 것을 버렸어요.'); }]);
+    if (I[0] === 0) I.shift();
+    SPCM.innerHTML = I.map((q, n) => (q ? `<div data-n="${n}"${q[0] === '저장' ? ' class="sp-ctx-b"' : ''}>${q[0]}</div>` : '<hr>')).join(''); SPCM.hidden = false;
     SPCM.style.left = Math.max(2, Math.min(cx, innerWidth - SPCM.offsetWidth - 4)) + 'px'; SPCM.style.top = Math.max(2, Math.min(cy, innerHeight - SPCM.offsetHeight - 4)) + 'px';
     SPCM.onclick = (e) => { const d = e.target.closest('[data-n]'); if (!d) return; spmOff(); I[+d.dataset.n][1](); }; return true; };
+  
+  const SPIF = document.createElement('input'); SPIF.type = 'file'; SPIF.accept = 'image/*'; SPIF.hidden = true; document.body.appendChild(SPIF); let spIfCb = null;
+  SPIF.addEventListener('change', async () => { const f = SPIF.files && SPIF.files[0]; SPIF.value = ''; if (!f || !spIfCb) return; const cb = spIfCb; spIfCb = null; try { deMsg('사진 올리는 중…'); const id = await spUpload(f, 480, 480); cb('up:' + id); deMsg('사진을 넣었어요. 저장을 눌러야 대문에 올라가요.'); } catch (_) { deMsg('사진을 못 올렸어요.'); } });
+  const spItemPick = (cb) => { spIfCb = cb; SPIF.click(); };
   const spQuickM = (id, t) => spGo(id, () => spBtn(t).click(), true);
   window.__adminSp = (id) => { if (!user) return false; spOpen(); spWhen(() => { spOnly(null); SPW.querySelector(':scope > .title .tt').textContent = '스페셜'; if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) id = c.id; } spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); }); return true; };
     
