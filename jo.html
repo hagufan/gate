@@ -3608,7 +3608,7 @@ function renderEv(g, now, pg) {
   const link = (x.btns && x.btns[0] && x.btns[0][1]) || CAFE, ext = (u) => /^https?:\/\/(?!cafe\.naver\.com)/.test(u);
   
   window.evFit = window.evFit || (im => { const a = im.closest('.gposter'); if (!a) return; a.style.setProperty('--evimg', `url("${im.currentSrc || im.src}")`); if (a.dataset.lay) return; const r = im.naturalWidth / im.naturalHeight; a.dataset.lay = r >= 1.5 ? 'wide' : r <= 0.85 ? 'tall' : 'sq'; (window.__evLay = window.__evLay || {})[im.getAttribute('src')] = a.dataset.lay; if (a.dataset.lay === 'wide' && a.parentElement) a.parentElement.style.setProperty('--evwh', Math.round(540 * im.naturalHeight / im.naturalWidth) + 'px'); });
-  const poster = x.poster ? `<a class="gposter evp${x.bg ? ' evbg' : ''}${x.tall ? ' evtall' : ''}${x.sq ? ' evfull' : ''}" data-lay="${esc(x.sq ? 'sq' : x.layout || (window.__evLay || {})[x.sq || x.poster] || '')}" href="${esc(link)}" target="${ext(link) ? '_blank' : '_top'}" rel="noopener" title="${esc(x.title)}" style="--evimg:url('${esc(x.sq || x.poster)}')${x.bg ? `;background-image:url('${esc(x.bg)}') !important` : ''}"><img src="${esc(x.sq || x.poster)}" alt="${esc(x.title)}" decoding="sync" onload="evFit(this)"></a>`
+  const poster = x.poster ? `<a class="gposter evp${x.bg ? ' evbg' : ''}${x.tall ? ' evtall' : ''}${x.sq ? ' evfull' : ''}" data-lay="${esc(x.sq ? 'sq' : x.layout || (window.__evLay || {})[x.sq || x.poster] || '')}" href="${esc(link)}" target="${ext(link) ? '_blank' : '_top'}" rel="noopener" title="${esc(x.title)}" style="--evimg:url('${esc(x.sq || x.poster)}')${x.bg ? `;background-image:url('${esc(x.bg)}') !important` : ''}"><img src="${esc(x.sq || x.poster)}" alt="${esc(x.title)}" decoding="sync" onload="evFit(this)"${x.pfit ? ` style="translate:${+x.pfit.x || 0}% ${+x.pfit.y || 0}%;scale:${+x.pfit.z || 1}"` : ''}></a>`
     : `<a class="gposter evp evnp" href="${esc(link)}" target="${ext(link) ? '_blank' : '_top'}" rel="noopener"><span class="evk">${esc(x.tag || '이벤트')}</span><b>${esc(x.title)}</b><span class="evd">${esc(range)}</span></a>`;
   const timeBox = x.box ? `<div class="box gperk evt evbx"><h3>${esc(x.box.t || '')}</h3><p>${esc(x.box.text || '').replace(/\n/g, '<br>')}</p></div>` : show ? `<div class="box gperk evt"><h3>방송 시간${x.time ? `<span class="evh">${esc(x.time)}</span>` : ''}</h3><p>${(() => { const D = []; for (let d = x.start, n = 0; d <= end && n < 3; d = addDays(d, 1), n++) D.push(`<span class="evdn"><b>${esc(pd(d))}</b> <i>${esc((x.dayNote || [])[n] || '방송')}</i></span>`); return D.join(''); })()}</p></div>`   
     : `<div class="box gperk evt"><h3>운영 시간${x.hours ? `<span class="evh">${esc(x.hours)}</span>` : ''}</h3><p>${esc(pd(x.start))} ${esc(x.from || '')} 시작<br>${esc(pd(end))} ${esc(x.to || '')} 끝</p></div>`;   
@@ -3623,7 +3623,7 @@ function renderEv(g, now, pg) {
   for (const P0 of x.pages || []) EP.push({ ic: P0.ic, t: P0.t, html: `<ul class="evrows${P0.cols === 2 ? ' c2' : ''}">${P0.rows.map(([k, v], n) => `<li class="t${n}"${P0.cols === 2 ? ` style="grid-column:${n < 3 ? 1 : 2};grid-row:${n % 3 + 1}"` : ''}><em><i>✦</i><span>${esc(k)}</span><i>✦</i></em><b title="${esc(v)}">${esc(v)}</b></li>`).join('')}</ul>${P0.foot ? `<p class="evft"><i class="evic">⏰</i><b>${esc(P0.foot[0])}</b>${esc(P0.foot[1])}</p>` : ''}` });
   set($('goods'), `${poster}<div class="gside">
       <div class="box gper${cls}"><span class="gh">${esc(head)}</span><b class="gd">${badge}</b><span class="gr">${esc(range)}</span>${cal}
-        ${show || x.noBar ? '' : `<div class="gbar" style="--p:${pct.toFixed(3)}"><i></i><span class="grun">${joraeng(GOODS_RIDER)}</span></div>`}<span class="gs">${esc(sub)}</span></div>
+        ${(show ? x.noBar !== 0 : x.noBar) ? '' : `<div class="gbar" style="--p:${pct.toFixed(3)}"><i></i><span class="grun">${joraeng(GOODS_RIDER)}</span></div>`}<span class="gs">${esc(sub)}</span></div>
       ${timeBox}
     </div>
     <div class="gbtns">${(x.btns || []).slice(0, 2).map(([t, u], i) => `<a class="btn big${i ? ' soft' : ''}" href="${esc(u)}" target="${ext(u) ? '_blank' : '_top'}" rel="noopener">${esc(t)} ${I.go}</a>`).join('')}</div>
@@ -3635,7 +3635,7 @@ function renderEv(g, now, pg) {
   // 이벤트가 둘 이상이면 쪽 제목 줄 오른쪽에 전환 버튼
   
   L.forEach((e) => { const u = e.sq || e.poster; if (!u || (window.__evLay || {})[u]) return; const im = new Image(); im.onload = () => { const r = im.naturalWidth / im.naturalHeight; (window.__evLay = window.__evLay || {})[u] = e.sq ? 'sq' : e.layout || (r >= 1.5 ? 'wide' : r <= 0.85 ? 'tall' : 'sq'); }; im.src = u; });
-  evNav(pg, [...(g.goods ? [{ id: 'goods' }] : []), ...L], x.id);   
+  evNav(pg, (window.__spNav || ((a) => a))([...(g.goods ? [{ id: 'goods' }] : []), ...L]), x.id);   
   if (was && goodsWanted) { goodsWanted = false; cur = PAGES.indexOf(pg); }
   return true;
 }
@@ -3656,8 +3656,15 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
     about: x.text != null || x.at != null ? [{ ic: '', t: String(x.at || x.title).replace(/\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):([^}]*)\}/g, '$2'), tc: /\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):/.test(x.at || '') ? tc(x.at) : null, scroll: 1, text: x.text || '' }] : x.about, tall: x.tall ?? 1,
     items: (x.items || []).map((p) => ({ ...p, img: window.__spImg(p.img) })).filter((p) => p.img),
     btns: (x.btns || []).filter((b) => b && b[0] && /^https?:\/\//.test(b[1] || '')) }));
-  const own = new Set(A.map((x) => x.id)), hid = new Set(S.hide || []);
-  return { ...g, goods: S.goodsOff ? null : g.goods, evTab: [...A, ...(g.evTab || (window.__evBase ? window.__evBase() : [])).filter((e) => !own.has(e.id) && !hid.has(e.id))] }; };
+  const own = new Set(A.map((x) => x.id)), hid = new Set(S.hide || []), off = new Set([...(Array.isArray(S.off) ? S.off : []), ...(S.goodsOff ? ['goods'] : [])]), pvId = PV && PV.id;
+  
+  const O = Array.isArray(S.order) ? S.order : [], oi = (id, n) => { const k = O.indexOf(id); return k < 0 ? 1000 + n : k; };
+  window.__spNav = O.length ? (a) => a.map((e, n) => [e, oi(e.id, n)]).sort((p, q) => p[1] - q[1]).map((p) => p[0]) : null;
+  const T = [...A, ...(g.evTab || (window.__evBase ? window.__evBase() : [])).filter((e) => !own.has(e.id) && !hid.has(e.id))].filter((e) => e.id === pvId || !off.has(e.id));
+  if (O.length) T.forEach((e, n) => { e.ord = oi(e.id, n); });
+  const goods = off.has('goods') && pvId !== 'goods' ? null : g.goods;
+  if (O.length && !evSel) { const td = kDate(Date.now()), f = O.find((id) => (id === 'goods' ? !!goods : T.some((e) => e.id === id && (e.end || e.start) >= td))); if (f && f !== 'goods') evSel = f; }
+  return { ...g, goods, evTab: T }; };
 
 { const DB = 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app/' + (window.__ADMT ? 'test/' : ''), UP = {};
   window.__spImg = (v) => { v = String(v || ''); if (!v.startsWith('up:')) return v; const id = v.slice(3); if (UP[id]) return UP[id]; if (UP[id] === 0) return ''; UP[id] = 0;
