@@ -6490,7 +6490,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032823');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032912');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7287,7 +7287,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     let last = ''; setInterval(() => { if (!DE) { last = ''; return; } const k = [SPF.poster.value, SPF.bg.value, SPF.items.value, SPF.pz.value, SPF.px.value, SPF.py.value].join('|'); if (last && k !== last) deRe(); last = k; }, 400);
     new MutationObserver(() => { if (DE && /저장했어요/.test(SPW.querySelector('.ev-msg').textContent)) deEnd(false); }).observe(SPW.querySelector('.ev-msg'), { childList: true, characterData: true, subtree: true });
     SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (DE) { deSync(); if (DE.snap === JSON.stringify(spBuild(1))) deEnd(false); } }, true);   
-    SPW.addEventListener('click', (e) => { if (!e.target.closest('[data-picnone]')) return; const b = e.target.closest('[data-picnone]'); if (DE && DE.noPic && !SPF.poster.value) { DE.noPic = 0; if (DE.prevPic) { SPF.poster.value = DE.prevPic[0]; SPF.bg.value = DE.prevPic[1]; } b.textContent = '그림 칸 없애기'; deRe(); spPv(); return; } if (DE) DE.prevPic = [SPF.poster.value, SPF.bg.value]; SPF.poster.value = ''; SPF.bg.value = ''; if (DE) { DE.noPic = 1; b.textContent = '그림 칸 되살리기'; deRe(); } spPv(); }); }
+    SPW.addEventListener('click', (e) => { if (!e.target.closest('[data-picnone]')) return; const b = e.target.closest('[data-picnone]'); if (DE && DE.noPic && !SPF.poster.value) { DE.noPic = 0; if (DE.prevPic) { SPF.poster.value = DE.prevPic[0]; SPF.bg.value = DE.prevPic[1]; } b.textContent = '그림 칸 없애기'; deRe(); spPv(); return; } if (DE) DE.prevPic = [SPF.poster.value, SPF.bg.value]; SPF.poster.value = ''; SPF.bg.value = ''; if (DE) { DE.noPic = 1; b.textContent = '그림 칸 넣기'; deRe(); } spPv(); }); }
   SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { spOnly(null); SPW.querySelector(':scope > .title .tt').textContent = '스페셜'; });
   
   let DE = null;
@@ -7345,7 +7345,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (/저장했어요/.test(m.textContent)) { deEnd(false); deMsg('저장했어요. 대문에 올라갔어요.'); } else deMsg(m.textContent || '저장하지 못했어요'); };
   const spDirect = (id, jx, jy, then) => { const w = joW(); if (!user || !w || !w.__spPv) return; if (DE) deEnd(false); spOpen(true); spWhen(() => { spOnly(null); spFill(spOk(spGid(id))); spMsg('');
       if (!SPID && !TXT.length) { const b = [...SPW.querySelectorAll('button')].find((q) => /^\+ ?글 ?쪽$/.test(q.textContent.trim())); if (b) b.click(); }
-      const d = w.document; SPW.querySelector('[data-picnone]').textContent = '그림 칸 없애기'; DE = { w, d, id: SPID || '', snap: JSON.stringify(spBuild(1)), boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
+      const d = w.document; const np0 = !!SPID && !SPF.poster.value.trim(); SPW.querySelector('[data-picnone]').textContent = np0 ? '그림 칸 넣기' : '그림 칸 없애기'; DE = { w, d, id: SPID || '', noPic: np0 ? 1 : 0, snap: JSON.stringify(spBuild(1)), boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
       DE.key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); deSave(); } }; d.addEventListener('keydown', DE.key, true);
       w.__spPv(deItem()); const pg = d.querySelector('.page[data-tab="굿즈"]'); let t = 0; DE.mo = new w.MutationObserver(() => { clearTimeout(t); t = setTimeout(deAttach, 40); }); if (pg) DE.mo.observe(pg, { childList: true, subtree: true });
       setTimeout(() => { deAttach(); deSync(); DE.snap = JSON.stringify(spBuild(1)); const E = deEls(d); let el = null; if (jx != null) { const r = d.caretRangeFromPoint && d.caretRangeFromPoint(jx, jy); const h = r && r.startContainer && (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer); el = h && h.closest && h.closest('.sp-ded'); if (el) { el.focus(); if (!el.dataset.ph) { const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } } }
