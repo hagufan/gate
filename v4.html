@@ -6521,7 +6521,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221051450');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221060733');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7097,7 +7097,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     x.at = TL.length ? TL[0].at : ''; x.text = TL.length ? TL[0].text : ''; x.texts = TL.slice(1);      
     return x; };
   
-  const PVS = { poster: ['#goods > .gposter'], status: ['#goods .gper'], box: ['#goods .gperk'], about: ['#goods .gfoot'], items: ['#goods .gslide', '#goods .evpg.on .evgi'], btns: ['#goods > .gbtns > a'], all: ['.page'] };
+  const PVS = { poster: ['#goods > .gposter'], status: ['#goods .gper'], box: ['#goods .gperk'], about: ['#goods .gfoot'], items: ['#goods .gslide', '#goods .evpg.on .evrow'], btns: ['#goods > .gbtns > a'], all: ['.page'] };
   let pvSheet = null;
   const pvCss = () => { if (pvSheet) return pvSheet; try { const d = SPV.contentDocument; const t = [...d.querySelectorAll('style')].map((x) => x.textContent).join('\n').replace(/:root\b/g, ':host').replace(/(^|[},])\s*(html|body)\s*(?=[{,])/g, '$1 :host ');
       pvSheet = new CSSStyleSheet(); pvSheet.replaceSync(t.replace(/@import[^;]+;/g, '')); } catch (_) { pvSheet = null; } return pvSheet; };
