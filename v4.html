@@ -1031,6 +1031,9 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-pf .sp-img { grid-template-columns: 1fr auto; }
   #spw .sp-prow > button { height: 26px; padding: 0 8px; font: 13px var(--ui-title); }
   #spw .sp-all .sp-mini { margin: 0 auto; }
+  #spw .sp-tpl { grid-template-columns: 86px 1fr; margin-top: -2px; }
+  #spw .sp-tpls { display: flex; flex-wrap: wrap; gap: 4px; }
+  #spw .ev-list li.new b { color: #2b3a8f; }
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -1372,7 +1375,8 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <p class="ev-now sp-now" aria-live="polite"></p>
         <div class="sp-it">
         <fieldset data-pv="basic"><legend>기본</legend>
-        <label><span>종류:</span><input class="sunk" name="tag" maxlength="12" placeholder="딱지에 나오는 말 · 예) 굿즈 판매, 서버 참가, 특별 방송, 콜라보"></label>
+        <label><span>종류:</span><input class="sunk" name="tag" maxlength="12" placeholder="딱지에 나오는 말 · 아래에서 고르거나 직접 적어요"></label>
+        <div class="sp-cs sp-tpl"><span></span><span class="sp-tpls"><button class="btn sp-c" type="button" data-tpl="굿즈 판매" data-m="server">굿즈 판매</button><button class="btn sp-c" type="button" data-tpl="서버 참가" data-m="server">서버 참가</button><button class="btn sp-c" type="button" data-tpl="특별 방송" data-m="show">특별 방송</button><button class="btn sp-c" type="button" data-tpl="콜라보" data-m="show">콜라보</button><button class="btn sp-c" type="button" data-tpl="이벤트" data-m="server">이벤트</button></span></div>
         <label><span>제목:</span><input class="sunk" name="title" maxlength="40" placeholder="왼쪽 위 큰 제목"></label>
         <label><span>시작:</span><input class="sunk ev-date" name="start" readonly placeholder="날짜 고르기"></label>
         <label><span>끝:</span><input class="sunk ev-date" name="end" readonly placeholder="비우면 시작 날 하루"></label>
@@ -6369,7 +6373,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221004650');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221004905');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6741,7 +6745,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const spDraw = () => { const S = spGet(), td = evToday(), R = spAll();
     const rows = R.map((r) => { if (r.goods) return { id: 'goods', b: '굿즈 판매 칸 (자동)', i: '굿즈 판매 공지가 있을 때' }; const x = r.x, past = (x.end || x.start || '9') < td;
       return { id: r.id, b: (x.tag ? x.tag + ' · ' : '') + (x.head || x.title || '(제목 없음)'), i: (x.start ? spDay(x.start) + (x.end && x.end !== x.start ? ' ~ ' + spDay(x.end) : '') : '') + (past ? ' · 지남' : ''), past }; });
-    SPL.innerHTML = rows.map((r) => `<li data-id="${r.id}" class="${r.id === SPID ? 'on' : ''}${r.past ? ' past' : ''}${spIsOff(S, r.id) ? ' off' : ''}"><input type="checkbox" data-on title="대문에 띄우기"${spIsOff(S, r.id) ? '' : ' checked'}><b></b><i></i></li>`).join('');
+    if (!SPID) rows.push({ id: '', b: '(새 칸) ' + (SPF.title.value.trim() || '제목을 적어 주세요'), i: '저장 전', isNew: 1 });
+    SPL.innerHTML = rows.map((r) => `<li data-id="${r.id}" class="${r.id === SPID ? 'on' : ''}${r.isNew ? ' new' : ''}${r.past ? ' past' : ''}${spIsOff(S, r.id) ? ' off' : ''}"><input type="checkbox" data-on title="대문에 띄우기"${r.isNew ? ' disabled checked' : spIsOff(S, r.id) ? '' : ' checked'}><b></b><i></i></li>`).join('');
     SPL.querySelectorAll('li').forEach((li, k) => { li.querySelector('b').textContent = rows[k].b; li.querySelector('i').textContent = rows[k].i; });
     const k = R.findIndex((r) => r.id === SPID);
     SPW.querySelector('[data-pdel]').disabled = k < 0 || SPID === 'goods'; SPW.querySelector('[data-pup]').disabled = k <= 0; SPW.querySelector('[data-pdn]').disabled = k < 0 || k >= R.length - 1; };
@@ -6771,6 +6776,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SPW.querySelector('[data-padd]').addEventListener('click', () => { piSync(); SPF.items.value = (SPF.items.value.trim() ? SPF.items.value.trim() + '\n' : '') + ' |  | '; piDraw(); const r = SPPL.lastElementChild; r && r.querySelector('[data-k="0"]').focus(); });
   SPPL.addEventListener('click', (e) => { const b = e.target.closest('[data-prm]'); if (!b) return; b.closest('.sp-prow').remove(); piSync(); piDraw(); spPv(); });
   SPF.tag.addEventListener('input', piVis);
+  SPF.title.addEventListener('input', () => { if (!SPID) spDraw(); });
+  
+  SPW.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => { SPF.tag.value = b.dataset.tpl; SPF.querySelector(`[name=mode][value=${b.dataset.m}]`).checked = true; piVis(); spPv(); }));
   SPW.addEventListener('change', async (e) => { const f = e.target.closest('input[type=file][data-for]'); if (!f) return; const fs = [...(f.files || [])]; f.value = ''; if (!fs.length) return;
     try { spMsg('그림 올리는 중…');
       if (f.dataset.for === 'pitem') { const r = f.closest('.sp-prow'), id = await spUpload(fs[0], 480, 480), inp = r.querySelector('[data-k="1"]'), nm = r.querySelector('[data-k="0"]'); spImgSet(inp, 'up:' + id); if (!nm.value.trim()) nm.value = String(fs[0].name || '').replace(/\.[a-z0-9]{2,5}$/i, '').slice(0, 20); piThumb(r); piSync(); }
@@ -6825,7 +6833,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (sec === 'poster') { const im = G.querySelector(':scope > .gposter img'), ir = im && im.getBoundingClientRect(); box._pk = k; box._iw = ir ? ir.width : w; box._ih = ir ? ir.height : h; } } catch (_) {} };
   const spCrop = () => { const g = SPID === 'goods'; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); const A = SPW.querySelector('.sp-all'); if (!A.hidden) pvMini(A.querySelector('.sp-mini'), 'all'); };
   SPW.querySelector('[data-pvall]').addEventListener('click', (e) => { const A = SPW.querySelector('.sp-all'); A.hidden = !A.hidden; e.currentTarget.textContent = A.hidden ? '전체 미리보기' : '전체 미리보기 닫기'; spCrop(); });
-  let spT = 0; const spPv = () => { clearTimeout(spT); spT = setTimeout(() => { setTimeout(spCrop, 150); setTimeout(spCrop, 600); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; if (SPID === 'goods') { w.__spPv({ id: 'goods' }); w.__spPvItem = null; try { w.__gateRender(); } catch (_) {} return; } const x = spBuild(); if (!x.title || !x.start) { w.__spPv(null); return; } w.__spPv(x); } catch (_) {} }, 250); };
+  let spT = 0; const spPv = () => { clearTimeout(spT); spT = setTimeout(() => { setTimeout(spCrop, 150); setTimeout(spCrop, 600); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; if (SPID === 'goods') { w.__spPv({ id: 'goods' }); w.__spPvItem = null; try { w.__gateRender(); } catch (_) {} return; } const x = spBuild(); if (!x.title) x.title = '제목'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; } w.__spPv(x); } catch (_) {} }, 250); };
   SPF.addEventListener('input', spPv); SPF.addEventListener('change', spPv);
   const SPC = { rd: '#d63a45', hb: '#3d55d6', gr: '#1f7a57', lv: '#8a5ad6' };
   const spFill = (id) => { SPID = id; const S = spGet(), x = S.items.find((y) => y.id === id) || SPBASE.find((y) => y.id === id) || {}, g = id === 'goods';
