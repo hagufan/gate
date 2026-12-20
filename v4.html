@@ -6471,7 +6471,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221023129');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221023949');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6831,7 +6831,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const SPW = $('spw'), SPF = SPW.querySelector('form'), SPL = SPW.querySelector('.ev-list'), SPM = SPW.querySelector('.ev-msg'), SPV = SPW.querySelector('.sp-src iframe');
   let SPID = '', SPBASE = [], SPUP = {};
-  const spGet = () => { const o = evParse(GEVA._sp), A = (k) => (Array.isArray(o[k]) ? o[k] : []); return { goodsOn: o.goodsOn ? 1 : 0, goodsOff: o.goodsOff ? 1 : 0, off: A('off'), hide: A('hide'), order: A('order'), items: A('items') }; };
+  
+  const spRaw = () => { if (GEVA._sp != null) return GEVA._sp; const n = +GEVA._spn || 0; if (!n) return ''; let t = ''; for (let i = 0; i < n; i++) t += GEVA['_spc' + i] || ''; return t; };
+  const spGet = () => { const o = evParse(spRaw()), A = (k) => (Array.isArray(o[k]) ? o[k] : []); return { goodsOn: o.goodsOn ? 1 : 0, goodsOff: o.goodsOff ? 1 : 0, off: A('off'), hide: A('hide'), order: A('order'), items: A('items') }; };
   const spMsg = (t, ok) => { SPM.textContent = t || ''; SPM.classList.toggle('ok', !!ok); };
   const spDay = (s) => s ? `${+s.slice(5, 7)}.${+s.slice(8, 10)}` : '';
   
@@ -6947,9 +6949,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   
   
-  const spBoxAuto = () => { try { const st = SPF.start.value; if (!st) return; const en = SPF.end.value && SPF.end.value >= st ? SPF.end.value : st, show = (SPF.querySelector('[name=mode]:checked') || {}).value === 'show', pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
+  const spBoxAuto = () => { try { const st = SPF.start.value; if (!SPF.bar.dataset.touched) SPF.bar.checked = !!(st && SPF.end.value > st && (SPF.querySelector('[name=mode]:checked') || {}).value !== 'show');   
+    if (!st) return; const en = SPF.end.value && SPF.end.value >= st ? SPF.end.value : st, show = (SPF.querySelector('[name=mode]:checked') || {}).value === 'show', pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
     let t, x; if (show) { t = '방송 시간'; const D = []; for (let d = st, n = 0; d <= en && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} 방송`); x = D.join('\n'); } else { t = '운영 시간'; x = `${pd(st)} ${SPF.from.value.trim()} 시작\n${pd(en)} ${SPF.to.value.trim()} 끝`.replace(/ +/g, ' '); }
     for (const [n, val] of [['bt', t], ['bx', x]]) { const f = SPF[n]; if (!f.value.trim() || f.dataset.auto === f.value) { f.value = val; f.dataset.auto = val; } } } catch (_) {} };
+  SPF.bar.addEventListener('change', () => { SPF.bar.dataset.touched = 1; });
   const spAuto = () => { spBoxAuto(); try { const md = (SPF.querySelector('[name=mode]:checked') || {}).value, show = md === 'show', T = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), st = SPF.start.value, en = SPF.end.value || st, tg = SPF.tag.value.trim();
       const dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), pdw = (d) => { const x = new Date(d + 'T12:00:00Z'); return `${x.getUTCMonth() + 1}.${x.getUTCDate()}(${'일월화수목금토'[x.getUTCDay()]})`; };
       let h = '', b = '', g = ''; if (st) { const toS = dd(T, st), left = dd(T, en), bf = T < st;
@@ -7101,7 +7105,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     v('tag', x.tag); v('title', x.head || x.title); v('start', x.start); v('end', x.end); v('from', x.from || x.time); v('to', x.to);
     SPF.querySelector(`[name=mode][value=${x.kind === 'show' ? 'show' : 'server'}]`).checked = true;
     spImgSet(SPF.poster, x.poster); spImgSet(SPF.bg, x.bg); const pf = x.pfit || {}; pfSet(+pf.x || 0, +pf.y || 0, Math.round((+pf.z || 1) * 100)); { const bf = x.bfit || {}; SPF.gx.value = +bf.x || 0; SPF.gh.value = +bf.h || 0; SPF.gy.value = +bf.y || 0; SPF.gz.value = Math.round((+bf.z || 1) * 100); }
-    v('hd', x.hd); v('big', x.big); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar;   
+    v('hd', x.hd); v('big', x.big); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar; SPF.bar.dataset.touched = id ? 1 : '';   
     { let bt = (x.box || {}).t, bx = (x.box || {}).text, bk = (x.box || {}).tg || ''; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
         if (x.kind === 'show') { bt = '방송 시간'; bk = x.time || ''; const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
         else { bt = '운영 시간'; bk = x.hours || ''; bx = `${pd(x.start)} ${x.from || ''} 시작\n${pd(e)} ${x.to || ''} 끝`.replace(/ +/g, ' '); } }
@@ -7117,7 +7121,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     SPF.querySelector('[type=submit]').disabled = g; spDraw(); spPv(); };
   const spSave = async (S, okText) => { const s = JSON.stringify({ goodsOn: S.goodsOn ? 1 : 0, goodsOff: S.off.includes('goods') ? 1 : 0, off: S.off, hide: S.hide, order: S.order, items: S.items });
     if (s.length > 60000) { spMsg('글이 너무 길어요.'); return false; }
-    try { await F.set(F.ref(db, 'gev/_sp'), s); GEVA._sp = s; evSync(); spDraw(); spMsg(okText, true); return true; } catch (_) { spMsg('저장하지 못했어요. (서버 권한을 확인해 주세요)'); return false; } };
+    const U = { _sp: null }, CH = 550, n = Math.ceil(s.length / CH); for (let i = 0; i < n; i++) U['_spc' + i] = s.slice(i * CH, (i + 1) * CH); for (let i = n; i < (+GEVA._spn || 0) + 2; i++) U['_spc' + i] = null; U._spn = String(n);
+    try { await F.update(F.ref(db, 'gev'), U); } catch (e) { console.warn('spSave', e); spMsg('저장하지 못했어요. (' + String((e && (e.code || e.message)) || e).slice(0, 60) + ' · ' + s.length + '자)'); return false; }
+    for (const [k, v] of Object.entries(U)) { if (v == null) delete GEVA[k]; else GEVA[k] = v; } try { evSync(); spDraw(); } catch (e) { console.warn('spSave after', e); } spMsg(okText, true); return true; };   
   SPL.addEventListener('click', async (e) => { const li = e.target.closest('li[data-id]'); if (!li) return; const id = li.dataset.id;
     if (e.target.matches('[data-on]')) { const S = spGet(), on = e.target.checked; S.off = S.off.filter((q) => q !== id); if (!on) S.off.push(id); if (id === 'goods') { S.goodsOff = on ? 0 : 1; S.goodsOn = on ? 1 : 0; } await spSave(S, on ? '대문에 띄워요.' : '대문에서 안 띄워요. (지우지는 않았어요)'); if (SPID !== id) spFill(id); spPv(); return; }
     spFill(id); spMsg(''); });
