@@ -6471,7 +6471,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221022349');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221022737');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6946,7 +6946,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const pUp = () => { if (!pDrag) return; pDrag = null; spPv(); }; SPW.addEventListener('pointerup', pUp); SPW.addEventListener('pointercancel', pUp);
   
   
-  const spAuto = () => { try { const md = (SPF.querySelector('[name=mode]:checked') || {}).value, show = md === 'show', T = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), st = SPF.start.value, en = SPF.end.value || st, tg = SPF.tag.value.trim();
+  
+  const spBoxAuto = () => { try { const st = SPF.start.value; if (!st) return; const en = SPF.end.value && SPF.end.value >= st ? SPF.end.value : st, show = (SPF.querySelector('[name=mode]:checked') || {}).value === 'show', pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
+    let t, x; if (show) { t = '방송 시간'; const D = []; for (let d = st, n = 0; d <= en && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} 방송`); x = D.join('\n'); } else { t = '운영 시간'; x = `${pd(st)} ${SPF.from.value.trim()} 시작\n${pd(en)} ${SPF.to.value.trim()} 끝`.replace(/ +/g, ' '); }
+    for (const [n, val] of [['bt', t], ['bx', x]]) { const f = SPF[n]; if (!f.value.trim() || f.dataset.auto === f.value) { f.value = val; f.dataset.auto = val; } } } catch (_) {} };
+  const spAuto = () => { spBoxAuto(); try { const md = (SPF.querySelector('[name=mode]:checked') || {}).value, show = md === 'show', T = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), st = SPF.start.value, en = SPF.end.value || st, tg = SPF.tag.value.trim();
       const dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), pdw = (d) => { const x = new Date(d + 'T12:00:00Z'); return `${x.getUTCMonth() + 1}.${x.getUTCDate()}(${'일월화수목금토'[x.getUTCDay()]})`; };
       let h = '', b = '', g = ''; if (st) { const toS = dd(T, st), left = dd(T, en), bf = T < st;
         if (show) { g = toS === 0 ? '오늘' : `D-${toS}`; h = toS === 0 ? '오늘 방송!' : tg || '특별 방송'; b = toS === 0 ? (SPF.from.value.trim() ? `오늘 ${SPF.from.value.trim()}` : '오늘이에요') : `${toS}일 남았어요`; }
@@ -7074,7 +7078,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       el.addEventListener('focus', () => { rtLast = el; box._ed = 1; if (el.dataset.ph) { const r = document.createRange(); r.selectNodeContents(el); const g = sr.getSelection ? sr.getSelection() : getSelection(); g.removeAllRanges(); g.addRange(r); } });
       el.addEventListener('blur', () => { setTimeout(() => { if (!sr.activeElement) { box._ed = 0; spPv(); } }, 150); });
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (f === 'text') document.execCommand('insertLineBreak'); } });
-      el.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); });
+      el.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); if (/\*\*|\[\[|\(\(|\{\{|\{#|\{b:|\n\s*\n/.test(t)) setTimeout(() => { el.blur(); box._ed = 0; spPv(); }, 0); });   
       el.addEventListener('input', () => { delete el.dataset.ph; rtSet(f, pvMk(el, f === 'at')); RT[f].innerHTML = mk2html(rtGet(f)); spPv(); }); } };
   const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent && !b._ed) pvMini(b, b.dataset.mini); }); fDraw(); SFW.querySelectorAll('.sp-mini').forEach((b) => { if (b.offsetParent) pvMini(b, 'poster'); }); spAuto(); if (SPS.classList.contains('open')) spAllPos(); };
   
@@ -7101,7 +7105,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     { let bt = (x.box || {}).t, bx = (x.box || {}).text, bk = (x.box || {}).tg || ''; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
         if (x.kind === 'show') { bt = '방송 시간'; bk = x.time || ''; const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
         else { bt = '운영 시간'; bk = x.hours || ''; bx = `${pd(x.start)} ${x.from || ''} 시작\n${pd(e)} ${x.to || ''} 끝`.replace(/ +/g, ' '); } }
-      v('bt', bt); v('bk', bk); v('bx', bx); }
+      v('bt', bt); v('bk', bk); v('bx', bx); SPF.bt.dataset.auto = x.box ? '' : (bt || ''); SPF.bx.dataset.auto = x.box ? '' : (bx || ''); }
     const ABs = [].concat(x.about || []), AB = ABs[0] || {}, abMk = (o) => (o.tc ? o.tc.map(([w, c]) => (c ? `{${SPC[c] || c}:${w}}` : w)).join('') : o.t || '');
     const at = x.at != null ? x.at : abMk(AB);
     const tx = x.text != null ? x.text : AB.text || '';
