@@ -2699,17 +2699,16 @@ html body .page .ph .evnav{width:176px !important;flex:0 0 176px !important;just
 .page[data-tab="굿즈"] #goods.ev:has(> .gposter.evnp) > .gfoot .evab{align-content:start !important}
 
 
-.page[data-tab="굿즈"] #goods.ev .evvsl{position:relative;flex:1;display:flex;min-height:0;height:100%}
-.page[data-tab="굿즈"] #goods.ev .evvsl .evvods{display:flex;gap:12px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;container-type:size}
-.page[data-tab="굿즈"] #goods.ev .evvsl .evvods::-webkit-scrollbar{display:none}
-.page[data-tab="굿즈"] #goods.ev .evvsl .evv{flex:none;height:100%;scroll-snap-align:start;width:min(calc((100cqh - 22px) * 16 / 9), calc((100cqw - 24px) / 2.2))}
-.page[data-tab="굿즈"] #goods.ev .evvsl .evv i{flex:none;aspect-ratio:16/9;width:100%;height:auto}
-.page[data-tab="굿즈"] #goods.ev .evvsl .evv b{width:0;min-width:100%}
-.page[data-tab="굿즈"] #goods.ev .evvsl .gsl{display:none}
-.page[data-tab="굿즈"] #goods.ev .evvsl.more .gsl{display:grid}
-.page[data-tab="굿즈"] #goods.ev .evvsl.more[data-at="s"] .gsl[data-vs="-1"],.page[data-tab="굿즈"] #goods.ev .evvsl.more[data-at="e"] .gsl[data-vs="1"]{display:none}
-.gsl[data-vs="-1"]{left:4px}.gsl[data-vs="1"]{right:4px}
-.page[data-tab="굿즈"] #goods.ev .evvsl .gsl{top:calc(50% - 11px)}
+.page[data-tab="굿즈"] #goods.ev .evvods{align-content:center}
+.page[data-tab="굿즈"] #goods.ev .evgi{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;min-height:0}
+.page[data-tab="굿즈"] #goods.ev .evgi a{position:relative;display:block;height:100%;overflow:hidden}
+.page[data-tab="굿즈"] #goods.ev .evgi i{position:absolute;inset:0;background:#dfe6ff center/cover no-repeat;box-shadow:inset 0 0 0 1px #c9d3f5;transition:transform .3s}
+.page[data-tab="굿즈"] #goods.ev .evgi a:hover i{transform:scale(1.05)}
+.page[data-tab="굿즈"] #goods.ev .evgi span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font:400 12px/1.2 'Galmuri11';color:#fff;background:linear-gradient(transparent,rgba(29,35,80,.85));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.page[data-tab="굿즈"] #goods.ev .evv i .evpl{position:absolute;inset:0;display:grid;place-items:center;background:rgba(21,39,77,.18);color:#fff;opacity:0;transition:.15s;font-style:normal}
+.page[data-tab="굿즈"] #goods.ev .evv i .evpl svg{width:22px;height:22px;fill:currentColor}
+.page[data-tab="굿즈"] #goods.ev .evv:hover i .evpl,.page[data-tab="굿즈"] #goods.ev .evv:focus-visible i .evpl{opacity:1}
 
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
@@ -3649,9 +3648,6 @@ function renderEv(g, now, pg) {
   const link = x.plink || (x.btns && x.btns[0] && x.btns[0][1]) || CAFE, ext = (u) => /^https?:\/\/(?!cafe\.naver\.com)/.test(u);
   
   
-  if (!window.__evVs) { window.__evVs = 1; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.gsl[data-vs]'); if (!b) return; const u = b.parentElement.querySelector('.evvods'), a = u.querySelector('.evv'); u.scrollBy({ left: +b.dataset.vs * (a ? a.offsetWidth + 12 : 200), behavior: 'smooth' }); });
-    const vsFix = () => document.querySelectorAll('.evvsl').forEach((w) => { const u = w.querySelector('.evvods'); w.classList.toggle('more', u.scrollWidth > u.clientWidth + 2); w.dataset.at = u.scrollLeft < 2 ? 's' : u.scrollLeft + u.clientWidth >= u.scrollWidth - 2 ? 'e' : ''; });
-    setInterval(vsFix, 400); document.addEventListener('scroll', vsFix, true); }   
   window.evBgC = window.evBgC || {}; window.evPre = window.evPre || ((u) => { if (u && !evBgC[u]) { const i = new Image(); i.src = u; evBgC[u] = i; } return ''; });   
   window.evLd = window.evLd || ((im) => { const a = im.closest('.gposter'); if (!a || !a.classList.contains('evw')) return; const u = a.dataset.bg; evPre(u); const i = evBgC[u], done = () => a.classList.remove('evw'); if (!i || i.complete) done(); else { i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true }); } });
   if (!document.getElementById('evw-css')) { const st = document.createElement('style'); st.id = 'evw-css'; st.textContent = '.gposter.evw{background-image:none !important}.gposter.evw > *{visibility:hidden}'; document.head.appendChild(st); }
@@ -3663,11 +3659,14 @@ function renderEv(g, now, pg) {
   // 그림 아래 넘겨 보기 쪽: 서버 기간 다시보기 + 가이드북 쪽들
   const EP = [];
   for (const [ai, AB] of [].concat(x.about || []).entries()) EP.push({ k: 't' + ai, ab: ai ? 0 : 1, ic: AB.ic, t: AB.t, th: AB.tc ? AB.tc.map(([w, c]) => c ? (/^#[0-9a-f]{6}!?$/i.test(c) ? `<b style="color:${c.slice(0, 7)}"${c.endsWith('!') ? ' class="bx"' : ''}>${esc(w)}</b>` : c === 'b' ? `<b class="bx">${esc(w)}</b>` : `<b class="${c}">${esc(w)}</b>`) : esc(w)).join('') : '', html: `${AB.av ? `<div class="evmemo"><i class="evav"><img src="${esc(AB.av)}" alt=""></i>` : ''}<div class="evab${AB.scroll ? ' evscr' : ''}">${AB.deco ? `<i class="evdeco" aria-hidden="true">${AB.deco}</i>` : ''}${esc(AB.text).split('\n\n').map((q, k) => `<p class="evat${k ? ' evbub' : ''}">${q}</p>`).join('').replace(/(?<=\S)(?=[~!?])/g, '\u2060').replace(/ (?=\p{Extended_Pictographic})/gu, '\u00a0').replace(/(\p{Extended_Pictographic}\uFE0F?)(?=\p{Extended_Pictographic})/gu, '$1\u2060').replace(/\{(#[0-9a-fA-F]{6})\u2060?(!?):(.+?)\}/g, (m, c, k, w) => { const q = c.toLowerCase() + k; return q === '#cf2f3b!' ? `<b class="r">${w}</b>` : q === '#2a9a5e!' ? `<b class="g">${w}</b>` : q === '#c8323e' ? `<b class="rr">${w}</b>` : `<b style="color:${c}"${k ? ' class="bx"' : ''}>${w}</b>`; })   /* 원래 강조(빨강 밑줄·초록 밑줄·빨강 글자)는 관리 창을 거쳐도 원래 모양 그대로 */.replace(/\{b:(.+?)\}/g, '<b class="bx">$1</b>').replace(/\*\*(.+?)\*\*/g, '<b class="r">$1</b>').replace(/\[\[(.+?)\]\]/g, '<b class="g">$1</b>').replace(/\(\((.+?)\)\)/g, '<b class="rr">$1</b>').replace(/\{\{(.+?)\}\}/g, '<span class="kao">$1</span>').replace(/<span class="kao">(🌲|🎄)?/g, (m, t) => '<span class="kao">' + (t ? `<i class="kt">${t}</i>` : ''))}${AB.tiles ? `<ul class="evtl">${AB.tiles.map(([e, t]) => `<li><i>${e}</i><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}</div>${AB.av ? '</div>' : ''}` });
-  if (x.vods) { const V = (g.vods || []).filter((v) => { const t = v.start || v.publishedAt - v.duration * 1000; const d = kDate(t); return d >= x.start && d <= end; }).sort((a, b) => b.publishedAt - a.publishedAt);   
+  if (x.vods) { const V = (g.vods || []).filter((v) => { const t = v.start || v.publishedAt - v.duration * 1000; const d = kDate(t); return d >= x.start && d <= end; }).sort((a, b) => b.publishedAt - a.publishedAt);
     const dur = (s0) => { const m = Math.round(s0 / 60); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
-    EP.push({ k: 'v', ic: '📺', t: '다시보기', html: V.length ? `<div class="evvsl"><button type="button" class="gsl" data-vs="-1" aria-label="이전 다시보기">${ARW(-1)}</button><div class="evvods">${V.map((v) => { const t = v.start || v.publishedAt - v.duration * 1000, d = kDate(t); return `<a class="evv" href="https://chzzk.naver.com/video/${v.no}" target="_blank" rel="noopener" title="${esc(v.title)}"><i style="background-image:url('${esc(v.thumb || '')}')"><span>${pd(d)}(${dowOf(d)})</span><span class="r">${dur(v.duration)}</span></i><b>${esc(v.title)}</b></a>`; }).join('')}</div><button type="button" class="gsl" data-vs="1" aria-label="다음 다시보기">${ARW(1)}</button></div>` : `<p class="evempty">서버에서 한 방송이 끝나면<br>여기에 다시보기가 모여요</p>` }); }
+    const VV = (v) => { const t = v.start || v.publishedAt - v.duration * 1000, d = kDate(t); return `<a class="evv" href="https://chzzk.naver.com/video/${v.no}" target="_blank" rel="noopener" title="${esc(v.title)}"><i style="background-image:url('${esc(v.thumb || '')}')"><span>${pd(d)}(${dowOf(d)})</span><span class="r">${dur(v.duration)}</span><em class="evpl">${I.play}</em></i><b>${esc(v.title)}</b></a>`; };
+    
+    if (!V.length) EP.push({ k: 'v', ic: '📺', t: '다시보기', html: `<p class="evempty">서버에서 한 방송이 끝나면<br>여기에 다시보기가 모여요</p>` });
+    for (let q = 0, n = Math.ceil(V.length / 3); q < n; q++) EP.push({ k: 'v', ic: '📺', t: n > 1 ? `다시보기 ${q + 1}/${n}` : '다시보기', html: `<div class="evvods">${V.slice(q * 3, q * 3 + 3).map(VV).join('')}</div>` }); }
   const SLD = (x.items || []).length ? `<div class="gslide"><button type="button" class="gsl" data-gs="-1" aria-label="이전 상품">${ARW(-1)}</button><ul class="gitems">${x.items.map((p) => `<li><a href="${esc(p.url || link)}" target="_blank" rel="noopener" title="${esc(p.name)}"><i style="background-image:url('${esc(p.img)}')"></i><span>${esc(p.name)}</span></a></li>`).join('')}</ul><button type="button" class="gsl" data-gs="1" aria-label="다음 상품">${ARW(1)}</button></div>` : '';   
-  if (SLD && EP.length) EP.push({ k: 's', ic: '', t: '상품', html: SLD });
+  if (SLD && EP.length) { const IT = x.items, n = Math.ceil(IT.length / 3); for (let q = 0; q < n; q++) EP.push({ k: 's', ic: '', t: n > 1 ? `상품 ${q + 1}/${n}` : '상품', html: `<ul class="evgi">${IT.slice(q * 3, q * 3 + 3).map((p) => `<li><a href="${esc(p.url || link)}" target="_blank" rel="noopener" title="${esc(p.name)}"><i style="background-image:url('${esc(p.img)}')"></i><span>${esc(p.name)}</span></a></li>`).join('')}</ul>` }); }   
   for (const [pn, P0] of (x.pages || []).entries()) EP.push({ k: 'p' + pn, ic: P0.ic, t: P0.t, html: `<ul class="evrows${P0.cols === 2 ? ' c2' : ''}">${P0.rows.map(([k, v], n) => `<li class="t${n}"${P0.cols === 2 ? ` style="grid-column:${n < 3 ? 1 : 2};grid-row:${n % 3 + 1}"` : ''}><em${P0.bc || P0.bt ? ` style="${P0.bc ? `background:${esc(P0.bc)};box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(0,0,0,.25);` : ''}${P0.bt ? `color:${esc(P0.bt)}` : ''}"` : ''}><i>${esc(P0.deco ?? '✦')}</i><span>${esc(k)}</span><i>${esc(P0.deco ?? '✦')}</i></em><b title="${esc(v)}"${P0.vc ? ` style="color:${esc(P0.vc)};text-shadow:none"` : ''}>${esc(v)}</b></li>`).join('')}</ul>${P0.foot ? `<p class="evft"><i class="evic">${esc(P0.fic || '⏰')}</i><b>${esc(P0.foot[0])}</b>${esc(P0.foot[1])}</p>` : ''}` });
   if (Array.isArray(x.porder)) { const O = x.porder, ix = (q) => { const n = O.indexOf(q.k); return n < 0 ? 999 : n; }; EP.sort((a, b) => ix(a) - ix(b)); }   
   set($('goods'), `${poster}<div class="gside">
