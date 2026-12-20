@@ -1120,6 +1120,8 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
 
 #spw.sp-placing{visibility:hidden !important}
 
+#spw .sp-tool{position:sticky;top:-1px;z-index:5;background:var(--sp-face,#e9ecfb);padding-top:4px;padding-bottom:4px;box-shadow:0 1px 0 #c7cff0}
+
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
 </style>
@@ -1488,13 +1490,13 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <label><span>끝 시각:</span><input class="sunk" name="to" maxlength="16" placeholder="예) 밤 12시"></label>
         <div class="sp-rad"><span>D-day:</span><label><input type="radio" name="mode" value="server" checked> 끝나는 날까지 세기 (판매·서버)</label><label><input type="radio" name="mode" value="show"> 시작하는 날까지 세기 (방송)</label></div>
         </fieldset>
-        <fieldset data-pv="poster"><legend>큰 그림</legend>
+        <fieldset data-pv="poster"><legend>큰 그림</legend> <div class="sp-cs"><span>그림 칸:</span><span><button class="btn sp-c" type="button" data-picnone title="그림 칸 없이 글자만 든 칸이 돼요">그림 칸 없애기</button></span></div>
         <label><span>앞 그림:</span><span class="sp-img"><input class="sunk" name="poster" placeholder="그림 주소 https://… 또는 [내 컴퓨터]"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="poster" hidden></label><button class="btn" type="button" data-imgclr="poster">비우기</button></span></label>
-        <label><span>바탕 그림:</span><span class="sp-img"><input class="sunk" name="bg" placeholder="비우면 앞 그림을 흐리게 깔아요"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="bg" hidden></label><button class="btn" type="button" data-imgclr="bg">비우기</button></span></label>
+        <label><span>바탕 그림:</span><span class="sp-img"><input class="sunk" name="bg" placeholder="비우면 앞 그림을 흐리게 깔아요"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="bg" hidden></label><button class="btn" type="button" data-imgclr="bg">비우기</button></span></label> <label><span>누르면 갈 곳:</span><input class="sunk" name="plink" placeholder="비우면 버튼 1 주소로 가요 · https://"></label>
         <div class="sp-cs sp-fit"><span>보일 곳:</span><span class="sp-fitb"><button class="btn sp-up" type="button" data-spfit>그림 보이는 모양</button><button class="btn sp-up" type="button" data-pfit0>원래대로</button></span></div>
         <input type="hidden" name="pz" value="100"><input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0"><input type="hidden" name="gz" value="100"><input type="hidden" name="gx" value="0"><input type="hidden" name="gy" value="0"><input type="hidden" name="gh" value="0">
         <div class="sp-row"><span>그림:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
-        <div class="sp-cs"><span></span><button class="btn sp-c" type="button" data-picnone title="그림 칸 없이 글자만 든 칸이 돼요">그림 없애기</button></div>
+        
         </fieldset>
         <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend><div class="sp-two"><div class="sp-f">
         <label><span>위 글:</span><input class="sunk" name="hd" maxlength="16" placeholder="비우면 자동"></label>
@@ -6488,7 +6490,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032350');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032823');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6986,6 +6988,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SPW.querySelector('.sp-bigc').addEventListener('click', (e) => { const b = e.target.closest('[data-bigv]'); if (!b) return; SPF.big.value = b.dataset.bigv; spAuto(); spPv(); });
   SPF.addEventListener('input', (e) => { if (/^(start|end|tag|from|to|hd|big|mode)$/.test(e.target.name)) spAuto(); }); SPF.addEventListener('change', (e) => { if (/^(start|end|mode)$/.test(e.target.name)) spAuto(); });
   SPW.querySelector('.sp-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-hdv]'); if (!b) return; SPF.hd.value = b.dataset.hdv; spAuto(); spPv(); });
+  { const t = SPW.querySelector('.sp-tool'), tp = SPW.querySelector('.sp-tp-text'); tp.parentNode.insertBefore(t, tp); }   
   const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: null, i: 0 }, SPPGT = 0; const VOD = { vods: 1 }; let ORD = []; const SPPH = { at: '제목을 써 주세요', text: '여기를 눌러 글을 써요' };   
   const oKey = (o) => (o === VOD ? { k: 'vods', i: 0 } : TXT.includes(o) ? { k: 'text', i: TXT.indexOf(o) } : { k: 'table', i: TBL.indexOf(o) });
   const curO = () => (CUR.k === 'vods' ? VOD : CUR.k === 'text' ? TXT[CUR.i] : CUR.k === 'table' ? TBL[CUR.i] : null);
@@ -6999,7 +7002,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     SPTB.innerHTML = B.map(([k, i, t, kn], n) => { const on = CUR.k === k && CUR.i === i; return `<span class="sp-tabw" draggable="true" data-tn="${n}"><button type="button" class="btn sp-tab${on ? ' on' : ''}" data-tk="${k}" data-ti="${i}" title="${kn}">${pgEsc(t)}</button>${on ? '<button type="button" class="btn sp-tx" data-tdel title="이 쪽 빼기">×</button>' : ''}</span>`; }).join('')
       + `<span class="sp-tadd"><button type="button" class="btn" data-tadd="text">+ 글 쪽</button><button type="button" class="btn" data-tadd="table">+ 표 쪽</button>${SPF.vods.checked ? '' : '<button type="button" class="btn" data-tadd="vods">+ 다시보기</button>'}</span>`;
     { const K = B.find((q) => CUR.k === q[0] && CUR.i === q[1]); if (K) SPTB.insertAdjacentHTML('beforeend', `<span class="sp-hint sp-tkind">${K[3]}${B.length > 1 ? ' · 탭을 끌어서 순서 바꾸기' : ''}</span>`); }
-    if (!B.length) SPTB.insertAdjacentHTML('afterbegin', '<span class="sp-hint sp-tnone">아직 넘겨 보는 쪽이 없어요. 오른쪽 버튼으로 추가하세요</span>'); const tx = CUR.k === 'text'; SPW.querySelector('.sp-tp-text').hidden = !tx; SPW.querySelector('.sp-tp-table').hidden = CUR.k !== 'table'; SPW.querySelector('.sp-tp-vods').hidden = CUR.k !== 'vods'; 
+    if (!B.length) SPTB.insertAdjacentHTML('afterbegin', '<span class="sp-hint sp-tnone">아직 넘겨 보는 쪽이 없어요. 오른쪽 버튼으로 추가하세요</span>'); const tx = CUR.k === 'text'; SPW.querySelector('.sp-tp-text').hidden = !tx; SPW.querySelector('.sp-tool').hidden = !tx; SPW.querySelector('.sp-tp-table').hidden = CUR.k !== 'table'; SPW.querySelector('.sp-tp-vods').hidden = CUR.k !== 'vods'; 
     SPW.querySelector('.sp-tp-text .sp-ta > span').textContent = '쪽 제목:'; };
   const pgRow = (r) => `<div class="sp-rw"><input class="sunk" data-r="0" maxlength="12" placeholder="딱지 · 예) 1천원" value="${pgEsc(r[0])}"><input class="sunk" data-r="1" maxlength="30" placeholder="글 · 예) 뮤찐빵" value="${pgEsc(r[1])}"><button class="btn" type="button" data-rwrm>빼기</button></div>`;
   const pgMax = () => (SPPG.querySelector('[data-f=cols]') && SPPG.querySelector('[data-f=cols]').checked ? 6 : 3);
@@ -7052,7 +7055,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const items = !goods ? [] : SPF.items.value.split('\n').map((l) => l.split('|').map((q) => q.trim())).filter((p) => p[1] && (url(p[1]) || /^up:sp\w+$/.test(p[1]) || /^assets\/[\w.-]+$/.test(p[1]))).slice(0, 12).map(([name, img, link]) => ({ name: name || '', img, url: url(link || '') }));
     const px = +SPF.px.value || 0, py = +SPF.py.value || 0, pz = +SPF.pz.value || 100;
     const x = { ...base, id: SPID === 'goods' ? base.id : SPID || 's' + Date.now().toString(36), kind: mode, tag: SPF.tag.value.trim(), title: SPF.title.value.trim(),
-      start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster), bg: spImgVal(SPF.bg),
+      start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster), bg: spImgVal(SPF.bg), plink: SPF.plink.value.trim(),
       pfit: px || py || pz !== 100 ? { x: px, y: py, z: pz / 100 } : null, bfit: SPF.bg.value.trim() && (+SPF.gx.value || +SPF.gy.value || +SPF.gz.value !== 100) ? { h: +SPF.gh.value || 0, x: +SPF.gx.value || 0, y: +SPF.gy.value || 0, z: (+SPF.gz.value || 100) / 100 } : null,
       hd: SPF.hd.value.trim(), big: SPF.big.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
       vods: SPF.vods.checked, pages: (pv ? TBL.map((p) => ({ ...p, rows: p.rows.length ? p.rows : [['딱지', '글을 적어 주세요']] })) : TBL.filter((p) => p.rows.length)).map((p) => ({ ...p, t: p.t || '정보' })), box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), tg: SPF.bk.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
@@ -7125,7 +7128,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     v('tag', x.tag); v('title', x.head || x.title); v('start', x.start); v('end', x.end); v('from', x.from || x.time); v('to', x.to);
     SPF.querySelector(`[name=mode][value=${x.kind === 'show' ? 'show' : 'server'}]`).checked = true;
     spImgSet(SPF.poster, x.poster); spImgSet(SPF.bg, x.bg); const pf = x.pfit || {}; pfSet(+pf.x || 0, +pf.y || 0, Math.round((+pf.z || 1) * 100)); { const bf = x.bfit || {}; SPF.gx.value = +bf.x || 0; SPF.gh.value = +bf.h || 0; SPF.gy.value = +bf.y || 0; SPF.gz.value = Math.round((+bf.z || 1) * 100); }
-    v('hd', x.hd); v('big', x.big); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar; SPF.bar.dataset.touched = id ? 1 : '';   
+    v('plink', x.plink); v('hd', x.hd); v('big', x.big); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar; SPF.bar.dataset.touched = id ? 1 : '';   
     { let bt = (x.box || {}).t, bx = (x.box || {}).text, bk = (x.box || {}).tg || ''; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
         if (x.kind === 'show') { bt = '방송 시간'; bk = x.time || ''; const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
         else { bt = '운영 시간'; bk = x.hours || ''; bx = `${pd(x.start)} ${x.from || ''} 시작\n${pd(e)} ${x.to || ''} 끝`.replace(/ +/g, ' '); } }
@@ -7272,6 +7275,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const put = () => { const op = SPW.offsetParent, o = op && getComputedStyle(SPW).position !== 'fixed' ? op.getBoundingClientRect() : { left: 0, top: 0 }, w = SPW.offsetWidth, h = SPW.offsetHeight;
       SPW.style.left = -o.left + Math.max(4, Math.min(x + 12, innerWidth - w - 4)) + 'px'; SPW.style.top = -o.top + Math.max(4, Math.min(y - h / 2, innerHeight - h - 4)) + 'px'; };
     setTimeout(put, 60); setTimeout(() => { put(); SPW.classList.remove('sp-placing'); }, 200); };   
+  new ResizeObserver(() => { if (!SPW.classList.contains('sp-only') || SPW.classList.contains('sp-placing') || !SPW.offsetParent) return; const r = SPW.getBoundingClientRect(); if (r.bottom > innerHeight - 4) SPW.style.top = Math.max(parseFloat(SPW.style.top || 0) - r.top + 4, parseFloat(SPW.style.top || 0) - (r.bottom - innerHeight + 4)) + 'px'; }).observe(SPW);   
   const spSecOn = (secs, tt) => { spOnly(secs); if (secs && secs.includes('items')) SPF.querySelector('[data-pv=items]').hidden = false; spTT(tt); spPlace(); };
   SPW.addEventListener('click', (e) => { if (e.target.closest('[data-spmore]')) { spOnly(null); piVis(); spTT(''); spPv(true); } });
   
@@ -7283,7 +7287,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     let last = ''; setInterval(() => { if (!DE) { last = ''; return; } const k = [SPF.poster.value, SPF.bg.value, SPF.items.value, SPF.pz.value, SPF.px.value, SPF.py.value].join('|'); if (last && k !== last) deRe(); last = k; }, 400);
     new MutationObserver(() => { if (DE && /저장했어요/.test(SPW.querySelector('.ev-msg').textContent)) deEnd(false); }).observe(SPW.querySelector('.ev-msg'), { childList: true, characterData: true, subtree: true });
     SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (DE) { deSync(); if (DE.snap === JSON.stringify(spBuild(1))) deEnd(false); } }, true);   
-    SPW.addEventListener('click', (e) => { if (!e.target.closest('[data-picnone]')) return; SPF.poster.value = ''; SPF.bg.value = ''; if (DE) { DE.noPic = 1; deRe(); } spPv(); }); }
+    SPW.addEventListener('click', (e) => { if (!e.target.closest('[data-picnone]')) return; const b = e.target.closest('[data-picnone]'); if (DE && DE.noPic && !SPF.poster.value) { DE.noPic = 0; if (DE.prevPic) { SPF.poster.value = DE.prevPic[0]; SPF.bg.value = DE.prevPic[1]; } b.textContent = '그림 칸 없애기'; deRe(); spPv(); return; } if (DE) DE.prevPic = [SPF.poster.value, SPF.bg.value]; SPF.poster.value = ''; SPF.bg.value = ''; if (DE) { DE.noPic = 1; b.textContent = '그림 칸 되살리기'; deRe(); } spPv(); }); }
   SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { spOnly(null); SPW.querySelector(':scope > .title .tt').textContent = '스페셜'; });
   
   let DE = null;
@@ -7307,7 +7311,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const deAttach = () => { if (!DE) return; const E = deEls(DE.d); if (!E) return; const d = DE.d;
     const ed = (el, one, ph) => { if (!el || el.contentEditable === 'true') return; el.contentEditable = 'true'; el.spellcheck = false; el.classList.add('sp-ded'); if (ph) el.dataset.ph = 1;
       el.addEventListener('focus', () => { if (el.dataset.ph) { const r = d.createRange(); r.selectNodeContents(el); const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } });
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (one) return;
+      ['pointerdown', 'mousedown', 'touchstart', 'keyup'].forEach((t) => el.addEventListener(t, (e) => e.stopPropagation()));   
+      el.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); if (one) return;
           
           const g = d.getSelection(), r = g.rangeCount && g.getRangeAt(0); if (r && r.collapsed && el.classList.contains('evab')) { let n = r.startContainer, o = r.startOffset; if (n.nodeType === 3 && o === 0) { o = [...n.parentNode.childNodes].indexOf(n); n = n.parentNode; } else if (n.nodeType === 3 && !n.nodeValue.slice(0, o).trim() && n.previousSibling) { o = [...n.parentNode.childNodes].indexOf(n); n = n.parentNode; }
             const pv = n.nodeType === 1 ? n.childNodes[o - 1] : null; if (pv && pv.nodeName === 'BR') { pv.remove(); const rr = d.createRange(); rr.setStart(n, o - 1); rr.collapse(true); g.removeAllRanges(); g.addRange(rr); DE.rng = rr; deDash(true); return; } }
@@ -7340,7 +7345,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (/저장했어요/.test(m.textContent)) { deEnd(false); deMsg('저장했어요. 대문에 올라갔어요.'); } else deMsg(m.textContent || '저장하지 못했어요'); };
   const spDirect = (id, jx, jy, then) => { const w = joW(); if (!user || !w || !w.__spPv) return; if (DE) deEnd(false); spOpen(true); spWhen(() => { spOnly(null); spFill(spOk(spGid(id))); spMsg('');
       if (!SPID && !TXT.length) { const b = [...SPW.querySelectorAll('button')].find((q) => /^\+ ?글 ?쪽$/.test(q.textContent.trim())); if (b) b.click(); }
-      const d = w.document; DE = { w, d, id: SPID || '', snap: JSON.stringify(spBuild(1)), boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
+      const d = w.document; SPW.querySelector('[data-picnone]').textContent = '그림 칸 없애기'; DE = { w, d, id: SPID || '', snap: JSON.stringify(spBuild(1)), boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
       DE.key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); deSave(); } }; d.addEventListener('keydown', DE.key, true);
       w.__spPv(deItem()); const pg = d.querySelector('.page[data-tab="굿즈"]'); let t = 0; DE.mo = new w.MutationObserver(() => { clearTimeout(t); t = setTimeout(deAttach, 40); }); if (pg) DE.mo.observe(pg, { childList: true, subtree: true });
       setTimeout(() => { deAttach(); deSync(); DE.snap = JSON.stringify(spBuild(1)); const E = deEls(d); let el = null; if (jx != null) { const r = d.caretRangeFromPoint && d.caretRangeFromPoint(jx, jy); const h = r && r.startContainer && (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer); el = h && h.closest && h.closest('.sp-ded'); if (el) { el.focus(); if (!el.dataset.ph) { const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } } }
