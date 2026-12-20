@@ -1074,6 +1074,14 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-src.open iframe { pointer-events: none; }
   #spw .sp-tnone { align-self: center; padding: 0 4px 4px; }
   #spw .sp-pglim { margin: 0 6px; }
+  #spw .sp-crop[hidden] { display: none !important; }
+  #spw .sp-cw { position: relative; overflow: hidden; background: #2a2f55; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); user-select: none; touch-action: none; }
+  #spw .sp-ci { position: absolute; display: block; pointer-events: none; }
+  #spw .sp-cf { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid #2b3a8f; box-shadow: 0 0 0 9999px rgba(20, 24, 60, .55); cursor: move; }
+  #spw .sp-cf b { position: absolute; left: 0; top: 0; padding: 2px 5px; background: #2b3a8f; color: #fff; font: 400 11px/14px 'Galmuri11', sans-serif; white-space: nowrap; pointer-events: none; }
+  #spw .sp-ch { position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; background: #fff; border: 1px solid #2b3a8f; cursor: nwse-resize; }
+  #spw .sp-cw { background: repeating-conic-gradient(#d9ddf3 0 25%, #eef0fb 0 50%) 0 0 / 12px 12px; }
+  #spw .sp-fit .btn { white-space: nowrap; flex: none; }
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -1427,9 +1435,10 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <fieldset data-pv="poster"><legend>큰 그림</legend>
         <label><span>앞 그림:</span><span class="sp-img"><input class="sunk" name="poster" placeholder="그림 주소 https://… 또는 [내 컴퓨터]"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="poster" hidden></label><button class="btn" type="button" data-imgclr="poster">비우기</button></span></label>
         <label><span>바탕 그림:</span><span class="sp-img"><input class="sunk" name="bg" placeholder="비우면 앞 그림을 흐리게 깔아요"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="bg" hidden></label><button class="btn" type="button" data-imgclr="bg">비우기</button></span></label>
-        <div class="sp-cs sp-fit"><span>앞 그림 크기:</span><input type="range" name="pz" min="40" max="250" step="1" value="100"><button class="btn sp-c" type="button" data-pfit0>원래대로</button><em>아래 그림을 끌어서 옮겨요</em></div>
-        <input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0">
-        <div class="sp-row"><span>그림:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
+        <div class="sp-cs sp-fit"><span>보일 곳:</span><button class="btn sp-c" type="button" data-pfit0>원래대로</button><em>네모를 끌어 옮기고, 오른쪽 아래 모서리를 끌거나 휠을 굴려 크기를 바꿔요</em></div>
+        <input type="hidden" name="pz" value="100"><input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0">
+        <div class="sp-row sp-crop"><span>원본:</span><div class="sp-cw"><img class="sp-ci" alt=""><div class="sp-cf"><b>대문에 보일 곳</b><i class="sp-ch"></i></div></div></div>
+        <div class="sp-row"><span>대문:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
         <p class="sp-hint">앞 그림을 비우면 글자만 든 칸이 돼요.</p>
         </fieldset>
         <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend><div class="sp-two"><div class="sp-f">
@@ -6418,7 +6427,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221011929');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221012724');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6839,7 +6848,22 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SPW.addEventListener('click', (e) => { const b = e.target.closest('[data-imgclr]'); if (!b) return; spImgSet(SPF[b.dataset.imgclr], ''); spPv(); });
   
   const pfSet = (x, y, z) => { SPF.px.value = x; SPF.py.value = y; SPF.pz.value = z; };
-  SPW.querySelector('[data-pfit0]').addEventListener('click', () => { pfSet(0, 0, 100); spPv(); });
+  
+  const CW = SPW.querySelector('.sp-cw'), CI = CW.querySelector('.sp-ci'), CF = CW.querySelector('.sp-cf'); let CG = null;
+  const cGeo = () => { try { const im = SPV.contentDocument.querySelector('#goods > .gposter img'); if (!im || !im.naturalWidth || !im.offsetWidth) return null; return { src: im.currentSrc || im.src, iw: im.naturalWidth, ih: im.naturalHeight, W: im.offsetWidth, H: im.offsetHeight }; } catch (_) { return null; } };
+  const cBox = () => { const g = CG, s0 = Math.min(g.W / g.iw, g.H / g.ih), z = (+SPF.pz.value || 100) / 100, tx = (+SPF.px.value || 0) / 100 * g.W, ty = (+SPF.py.value || 0) / 100 * g.H; return { s0, z, fw: g.W / (z * s0), fh: g.H / (z * s0), cx: g.iw / 2 - tx / (z * s0), cy: g.ih / 2 - ty / (z * s0) }; };
+  const cDraw = () => { const g = cGeo(); CW.closest('.sp-crop').hidden = !g || !SPF.poster.value.trim(); if (!g) return; CG = g; if (CI.getAttribute('src') !== g.src) CI.src = g.src;
+    const P = 48, mw = Math.max(160, Math.min(440, (CW.closest('.sp-row').clientWidth || 500) - 90)) - 2 * P, d = Math.min(mw / g.iw, 300 / g.ih); CW.style.width = Math.round(g.iw * d) + 2 * P + 'px'; CW.style.height = Math.round(g.ih * d) + 2 * P + 'px'; CI.style.inset = P + 'px'; CI.style.width = Math.round(g.iw * d) + 'px'; CI.style.height = Math.round(g.ih * d) + 'px'; CW._d = d;   
+    const b = cBox(); Object.assign(CF.style, { left: P + (b.cx - b.fw / 2) * d + 'px', top: P + (b.cy - b.fh / 2) * d + 'px', width: b.fw * d + 'px', height: b.fh * d + 'px' }); };
+  const cSet = (cx, cy, z) => { const g = CG; if (!g) return; z = Math.max(0.4, Math.min(2.5, z)); const s0 = Math.min(g.W / g.iw, g.H / g.ih), rd = (v) => Math.round(v * 10) / 10;
+    pfSet(rd((g.iw / 2 - cx) * z * s0 / g.W * 100), rd((g.ih / 2 - cy) * z * s0 / g.H * 100), Math.round(z * 100)); cDraw(); spPv(); };
+  CF.addEventListener('pointerdown', (e) => { if (!CG || e.button) return; e.preventDefault(); CF.setPointerCapture(e.pointerId); const d = CW._d, b0 = cBox(), x0 = e.clientX, y0 = e.clientY, rs = e.target.classList.contains('sp-ch'), L = b0.cx - b0.fw / 2, T = b0.cy - b0.fh / 2;
+    const mv = (ev) => { const dx = (ev.clientX - x0) / d, dy = (ev.clientY - y0) / d; if (!rs) { cSet(b0.cx + dx, b0.cy + dy, b0.z); return; }
+      const fw = Math.max(10, b0.fw + Math.max(dx, dy * b0.fw / b0.fh)), z = CG.W / (fw * b0.s0), fw2 = CG.W / (Math.max(0.4, Math.min(2.5, z)) * b0.s0), fh2 = fw2 * b0.fh / b0.fw; cSet(L + fw2 / 2, T + fh2 / 2, z); };   
+    const up = () => { CF.removeEventListener('pointermove', mv); CF.removeEventListener('pointerup', up); CF.removeEventListener('pointercancel', up); };
+    CF.addEventListener('pointermove', mv); CF.addEventListener('pointerup', up); CF.addEventListener('pointercancel', up); });
+  CW.addEventListener('wheel', (e) => { if (!CG) return; e.preventDefault(); const b = cBox(); cSet(b.cx, b.cy, b.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });   
+  SPW.querySelector('[data-pfit0]').addEventListener('click', () => { pfSet(0, 0, 100); cDraw(); spPv(); });
   let pDrag = null;
   SPW.addEventListener('pointerdown', (e) => { const b = e.target.closest('.sp-drag'); if (!b || !SPF.poster.value.trim() || e.button) return; e.preventDefault(); b.setPointerCapture(e.pointerId); pDrag = { b, x: e.clientX, y: e.clientY, px: +SPF.px.value || 0, py: +SPF.py.value || 0 }; });
   SPW.addEventListener('pointermove', (e) => { if (!pDrag) return; const { b } = pDrag, k = b._pk || 1, rd = (v) => Math.round(v * 10) / 10;
@@ -6929,7 +6953,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (!sr._gs) { sr._gs = 1; sr.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); const b = e.target.closest('.gsl[data-gs]'); if (!b) return; const u = b.parentElement.querySelector('.gitems'), li = u && u.querySelector('li'); if (u) u.scrollBy({ left: +b.dataset.gs * (li ? li.offsetWidth + 8 : 180), behavior: 'smooth' }); }); }   
       sr.replaceChildren(ow); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px';
       if (sec === 'poster') { const im = G.querySelector(':scope > .gposter img'), ir = im && im.getBoundingClientRect(); box._pk = k; box._iw = ir ? ir.width : w; box._ih = ir ? ir.height : h; } } catch (_) {} };
-  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); if (SPS.classList.contains('open')) spAllPos(); };
+  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); cDraw(); if (SPS.classList.contains('open')) spAllPos(); };
   
   const SPS = SPW.querySelector('.sp-src'); let spAx = null;
   const spAllPos = () => { try { const d = SPV.contentDocument, P = d.querySelector('.page[data-tab="굿즈"]'); if (!P) return; const r = P.getBoundingClientRect(), y0 = r.top + d.scrollingElement.scrollTop - 12, h = r.height + 24;
