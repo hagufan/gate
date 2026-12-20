@@ -6471,7 +6471,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221023949');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221024149');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7099,7 +7099,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   let spT = 0; const spPv = (now) => { clearTimeout(spT); spT = setTimeout(() => { requestAnimationFrame(spCrop); setTimeout(spCrop, 500); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; w.__spPgT = SPPGT; const x = spBuild(1); if (!x.title) x.title = '제목'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; } w.__spPv(x); spCrop(); } catch (_) {} }, now === true ? 0 : 120); };   
   SPF.addEventListener('input', spPv); SPF.addEventListener('change', spPv);
   const SPC = { rd: '#d63a45', hb: '#3d55d6', gr: '#1f7a57', lv: '#8a5ad6' };
-  const spFill = (id) => { SPID = id; const S = spGet(), x = spSrc(id), g = false;
+  let cafeTk = 0;   
+  const spFill = (id) => { SPID = id; cafeTk++; SPF.cafeurl.value = ''; { const M = SPW.querySelector('.sp-cafem'); if (M) { M.textContent = ''; M.classList.remove('ok'); } const b = SPW.querySelector('[data-cafe]'); if (b) b.disabled = false; } const S = spGet(), x = spSrc(id), g = false;
     SPF.querySelectorAll('.sp-it').forEach((e) => { e.hidden = g; }); SPC2.hidden = true;
     const v = (n, s) => { SPF[n].value = s || ''; };
     v('tag', x.tag); v('title', x.head || x.title); v('start', x.start); v('end', x.end); v('from', x.from || x.time); v('to', x.to);
@@ -7184,18 +7185,18 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (img) spImgSet(SPF.poster, img); else spImgSet(SPF.poster, '');
     SPF.bn0.value = /공지/.test(j.menu || '') ? '공지 보기' : '글 보기'; SPF.bu0.value = `https://cafe.naver.com/johagu/${no}`;
     const old = TXT.slice(); TXT = [{ at: subj, text }]; ORD = [TXT[0], ...ORD.filter((o) => !old.includes(o))]; tSave(); CUR = tFirst(); tabsDraw(); pgDraw(); rtFill(); pgLim(); spAuto(); spPv(true); };
-  SPW.querySelector('[data-cafe]').addEventListener('click', async (e) => { const B = e.currentTarget, M = SPW.querySelector('.sp-cafem'), say = (t, ok) => { M.textContent = t; M.classList.toggle('ok', !!ok); }, no = cafeNo(SPF.cafeurl.value);
+  SPW.querySelector('[data-cafe]').addEventListener('click', async (e) => { const tk = ++cafeTk, B = e.currentTarget, M = SPW.querySelector('.sp-cafem'), say = (t, ok) => { if (tk !== cafeTk) return; M.textContent = t; M.classList.toggle('ok', !!ok); }, no = cafeNo(SPF.cafeurl.value);
     if (!no) { say('카페 글 주소를 넣어 주세요. 예) https://cafe.naver.com/johagu/12691'); return; }
     const k = window.__ghKey && await window.__ghKey.get(); if (!k) { say('관리자로 로그인해야 쓸 수 있어요.'); return; }
     B.disabled = true; const t0 = Date.now(), H = { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json' };
     try { say('카페 글을 읽어 오는 중이에요… (보통 30초~1분)');
       const r = await fetch('https://api.github.com/repos/hagufan/gate/actions/workflows/article-draft.yml/dispatches', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main', inputs: { id: no } }) });
       if (r.status !== 204) throw new Error(`읽기 작업을 못 시작했어요 (${r.status}).`);
-      let j = null; for (let n = 0; n < 45 && !j; n++) { await new Promise((q) => setTimeout(q, 4000)); say(`카페 글을 읽어 오는 중이에요… ${Math.round((Date.now() - t0) / 1000)}초`);
+      let j = null; for (let n = 0; n < 45 && !j && tk === cafeTk; n++) { await new Promise((q) => setTimeout(q, 4000)); say(`카페 글을 읽어 오는 중이에요… ${Math.round((Date.now() - t0) / 1000)}초`);
         try { const q = await fetch(`https://api.github.com/repos/hagufan/gate/contents/drafts/${no}.json?ref=data&t=${Date.now()}`, { headers: { ...H, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }); if (q.ok) { const o = await q.json(); if (o.fetchedAt >= t0 - 30000) j = o; } } catch (_) {} }
-      if (!j) throw new Error('너무 오래 걸려요. 잠시 뒤 다시 눌러 주세요.'); if (!j.ok) throw new Error(j.error || '글을 못 읽었어요.');
+      if (tk !== cafeTk) return; if (!j) throw new Error('너무 오래 걸려요. 잠시 뒤 다시 눌러 주세요.'); if (!j.ok) throw new Error(j.error || '글을 못 읽었어요.');
       cafeFill(j, no); say('초안을 채웠어요. 날짜·종류·그림을 확인하고 저장하세요.', true); }
-    catch (err) { say(err.message || '글을 못 읽었어요.'); } B.disabled = false; });
+    catch (err) { say(err.message || '글을 못 읽었어요.'); } finally { if (tk === cafeTk) B.disabled = false; } });
   window.__cafeFill = cafeFill;
   const rtFill = () => { for (const [f, el] of Object.entries(RT)) el.innerHTML = mk2html(rtGet(f)); };
   SPW.querySelectorAll('[data-rt]').forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
