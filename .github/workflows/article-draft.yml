@@ -1,0 +1,40 @@
+# 스페셜 관리 창에서 카페 글 주소를 넣으면 이 작업이 그 글을 읽어 data 브랜치 drafts/<글번호>.json 에 둔다 (2026-12-21)
+name: article-draft
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 카페 글 번호
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: article-draft
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: data 브랜치 꺼내기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone -q --depth 1 --branch data "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/fetch-article.mjs
+        env:
+          OUT_DIR: out
+          ARTICLE_ID: ${{ inputs.id }}
+      - name: data 브랜치에 올리기
+        run: |
+          cd out
+          git config user.name "hagu-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add drafts
+          git commit -qm "카페 글 초안 ${{ inputs.id }}" || exit 0
+          for i in 1 2 3; do git push -q origin data && break; git pull -q --rebase origin data; done

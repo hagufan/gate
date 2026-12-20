@@ -1100,6 +1100,8 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-chip { height: 23px; padding: 0 4px; border: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; color: #fff; font: 12px Galmuri11, sans-serif; font-weight: 400; }
   #spw .sp-chip:hover { filter: brightness(1.08); }
   #spw .sp-chip.on { opacity: 1; outline: 2px solid #222; outline-offset: 1px; }
+  #spw .sp-cafer { grid-template-columns: 86px 1fr auto; }
+  #spw .sp-cafem.ok { color: #1f7a57; }
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -1455,6 +1457,10 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
       <form class="ev-form sp-form" autocomplete="off">
         <p class="ev-now sp-now" aria-live="polite"></p>
         <div class="sp-it">
+        <fieldset class="sp-cafe"><legend>카페 글로 초안 채우기</legend>
+        <div class="sp-cs sp-cafer"><span>글 주소:</span><input class="sunk" name="cafeurl" placeholder="카페 글 주소 붙여넣기 · 예) https://cafe.naver.com/johagu/12691"><button class="btn sp-up" type="button" data-cafe>초안 채우기</button></div>
+        <p class="sp-hint sp-cafem">제목·본문(굵게·색)·첫 사진·날짜·글 보기 버튼을 채워요. 채운 뒤 확인하고 저장하세요.</p>
+        </fieldset>
         <fieldset data-pv="basic"><legend>기본</legend>
         <label><span>종류:</span><input class="sunk" name="tag" maxlength="12" placeholder="딱지에 나오는 말 · 아래에서 고르거나 직접 적어요"></label>
         <div class="sp-cs sp-tpl"><span></span><span class="sp-tpls"><button class="btn sp-c" type="button" data-tpl="굿즈 판매" data-m="server">굿즈 판매</button><button class="btn sp-c" type="button" data-tpl="서버 참가" data-m="server">서버 참가</button><button class="btn sp-c" type="button" data-tpl="특별 방송" data-m="show">특별 방송</button><button class="btn sp-c" type="button" data-tpl="콜라보" data-m="show">콜라보</button><button class="btn sp-c" type="button" data-tpl="이벤트" data-m="server">이벤트</button></span></div>
@@ -6462,7 +6468,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221020710');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221021231');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7146,6 +7152,36 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
           if (mk.trim()) { document.execCommand('insertHTML', false, mk2html(mk)); return; } } catch (_) {} }
       document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); }); }
   RT.at.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  
+  const cafeNo = (u) => { u = String(u || ''); const m = u.match(/articles?\/(\d+)/i) || u.match(/articleid=(\d+)/i) || u.match(/cafe\.naver\.com\/[^/?#]+\/(\d+)/i) || u.match(/^\s*(\d{3,})\s*$/); return m ? m[1] : ''; };
+  const dropDark = (mk) => mk.replace(/\{#([0-9a-f]{6})(!?):([^}]*)\}/g, (m0, hx, bb, tx) => { const [r, g, b] = [0, 2, 4].map((q) => parseInt(hx.slice(q, q + 2), 16)), L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, sat = Math.max(r, g, b) - Math.min(r, g, b); return L < 0.3 && sat < 40 || L > 0.9 ? (bb ? `{b:${tx}}` : tx) : m0; });
+  const cafeFill = (j, no) => { const doc = new DOMParser().parseFromString(j.contentHtml || '', 'text/html');
+    const P = [...doc.querySelectorAll('.se-text-paragraph, .se-quote, .se-quotation-line')].filter((p) => !p.parentElement.closest('.se-text-paragraph, .se-quote'));
+    const lines = (P.length ? P : [doc.body]).map((p) => dropDark(html2mk(p)).replace(/[\u200b\u2060\ufeff]/g, '').replace(/\s+$/, ''));
+    const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const subj = String(j.subject || '').replace(/^[\s\u{1F4E2}\u{1F4E3}\u{1F514}]+/u, '').trim();
+    const im = doc.querySelector('img.se-image-resource, .se-image img, img'), img = im ? (im.getAttribute('data-lazy-src') || im.getAttribute('src') || '').replace(/\?.*$/, '') : '';
+    SPF.title.value = subj.slice(0, 40);
+    if (!SPF.tag.value.trim()) { const sh = /방송|켠왕|합방/.test(subj + text); SPF.tag.value = sh ? '특별 방송' : '이벤트'; const r0 = SPF.querySelector(`[name=mode][value=${sh ? 'show' : 'server'}]`); if (r0) r0.checked = true; }
+    { const yr0 = new Date((j.writeDate || Date.now()) + 9 * 3600e3), Y = yr0.getUTCFullYear(), M0 = yr0.getUTCMonth() + 1, ymd = (m, d) => `${+m < M0 - 6 ? Y + 1 : Y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, T = subj + '\n' + text.replace(/\{[^:}]*:|\}/g, '');
+      const rg = T.match(/(\d{1,2})월\s*(\d{1,2})일[^\n~]{0,4}[~\-–]\s*(?:(\d{1,2})월\s*)?(\d{1,2})일/), one = T.match(/(\d{1,2})월\s*(\d{1,2})일/);
+      if (rg) { SPF.start.value = ymd(rg[1], rg[2]); SPF.end.value = ymd(rg[3] || rg[1], rg[4]); } else if (one) { SPF.start.value = ymd(one[1], one[2]); SPF.end.value = ''; } }
+    if (img) spImgSet(SPF.poster, img); else spImgSet(SPF.poster, '');
+    SPF.bn0.value = /공지/.test(j.menu || '') ? '공지 보기' : '글 보기'; SPF.bu0.value = `https://cafe.naver.com/johagu/${no}`;
+    const old = TXT.slice(); TXT = [{ at: subj, text }]; ORD = [TXT[0], ...ORD.filter((o) => !old.includes(o))]; tSave(); CUR = tFirst(); tabsDraw(); pgDraw(); rtFill(); pgLim(); spAuto(); spPv(true); };
+  SPW.querySelector('[data-cafe]').addEventListener('click', async (e) => { const B = e.currentTarget, M = SPW.querySelector('.sp-cafem'), say = (t, ok) => { M.textContent = t; M.classList.toggle('ok', !!ok); }, no = cafeNo(SPF.cafeurl.value);
+    if (!no) { say('카페 글 주소를 넣어 주세요. 예) https://cafe.naver.com/johagu/12691'); return; }
+    const k = window.__ghKey && await window.__ghKey.get(); if (!k) { say('관리자로 로그인해야 쓸 수 있어요.'); return; }
+    B.disabled = true; const t0 = Date.now(), H = { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json' };
+    try { say('카페 글을 읽어 오는 중이에요… (보통 30초~1분)');
+      const r = await fetch('https://api.github.com/repos/hagufan/gate/actions/workflows/article-draft.yml/dispatches', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main', inputs: { id: no } }) });
+      if (r.status !== 204) throw new Error(`읽기 작업을 못 시작했어요 (${r.status}).`);
+      let j = null; for (let n = 0; n < 45 && !j; n++) { await new Promise((q) => setTimeout(q, 4000)); say(`카페 글을 읽어 오는 중이에요… ${Math.round((Date.now() - t0) / 1000)}초`);
+        try { const q = await fetch(`https://api.github.com/repos/hagufan/gate/contents/drafts/${no}.json?ref=data&t=${Date.now()}`, { headers: { ...H, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }); if (q.ok) { const o = await q.json(); if (o.fetchedAt >= t0 - 30000) j = o; } } catch (_) {} }
+      if (!j) throw new Error('너무 오래 걸려요. 잠시 뒤 다시 눌러 주세요.'); if (!j.ok) throw new Error(j.error || '글을 못 읽었어요.');
+      cafeFill(j, no); say('초안을 채웠어요. 날짜·종류·그림을 확인하고 저장하세요.', true); }
+    catch (err) { say(err.message || '글을 못 읽었어요.'); } B.disabled = false; });
+  window.__cafeFill = cafeFill;
   const rtFill = () => { for (const [f, el] of Object.entries(RT)) el.innerHTML = mk2html(rtGet(f)); };
   SPW.querySelectorAll('[data-rt]').forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
   SPW.addEventListener('click', (e) => { const b = e.target.closest('[data-rt]'); if (!b) return; const rn = rtLast.getRootNode(), sel = rn.getSelection ? rn.getSelection() : getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed || !rtLast.contains(sel.anchorNode)) { spMsg('꾸밀 글자를 먼저 골라 주세요.'); return; }
