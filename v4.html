@@ -1476,6 +1476,8 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend><div class="sp-two"><div class="sp-f">
         <label><span>위 글:</span><input class="sunk" name="hd" maxlength="16" placeholder="비우면 자동"></label>
         <div class="sp-cs sp-hdt"><span></span><span class="sp-chips"></span></div>
+        <label><span>큰 글:</span><input class="sunk" name="big" maxlength="5" placeholder="비우면 자동"></label>
+        <div class="sp-cs sp-hdt"><span></span><span class="sp-bigc"></span></div>
         <label><span>아래 글:</span><input class="sunk" name="sub" maxlength="30" placeholder="비우면 자동"></label>
         <label class="ev-chk"><input type="checkbox" name="cal"> 달력 보이기 (기간이 칠해져요)</label>
         <label class="ev-chk"><input type="checkbox" name="bar"> 진행 막대 보이기</label>
@@ -6460,7 +6462,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221020047');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221020236');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6935,14 +6937,16 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const spAuto = () => { try { const md = (SPF.querySelector('[name=mode]:checked') || {}).value, show = md === 'show', T = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), st = SPF.start.value, en = SPF.end.value || st, tg = SPF.tag.value.trim();
       const dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), pdw = (d) => { const x = new Date(d + 'T12:00:00Z'); return `${x.getUTCMonth() + 1}.${x.getUTCDate()}(${'일월화수목금토'[x.getUTCDay()]})`; };
-      let h = '', b = ''; if (st) { const toS = dd(T, st), left = dd(T, en), bf = T < st;
-        if (show) { h = toS === 0 ? '오늘 방송!' : tg || '특별 방송'; b = toS === 0 ? (SPF.from.value.trim() ? `오늘 ${SPF.from.value.trim()}` : '오늘이에요') : `${toS}일 남았어요`; }
-        else { h = bf ? `${tg || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${tg || '이벤트'} 중`; b = bf ? `${pdw(st)} ${SPF.from.value.trim()} 시작` : left === 0 ? `오늘 ${SPF.to.value.trim()}까지` : `끝나기까지 ${left}일`; } }
+      let h = '', b = '', g = ''; if (st) { const toS = dd(T, st), left = dd(T, en), bf = T < st;
+        if (show) { g = toS === 0 ? '오늘' : `D-${toS}`; h = toS === 0 ? '오늘 방송!' : tg || '특별 방송'; b = toS === 0 ? (SPF.from.value.trim() ? `오늘 ${SPF.from.value.trim()}` : '오늘이에요') : `${toS}일 남았어요`; }
+        else { g = bf ? `D-${toS}` : left === 0 ? '오늘' : `D-${left}`; h = bf ? `${tg || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${tg || '이벤트'} 중`; b = bf ? `${pdw(st)} ${SPF.from.value.trim()} 시작` : left === 0 ? `오늘 ${SPF.to.value.trim()}까지` : `끝나기까지 ${left}일`; } }
+      SPF.big.placeholder = g ? `비우면 자동 → ${g}` : '비우면 자동'; { const cb = SPF.big.value.trim(); SPW.querySelector('.sp-bigc').innerHTML = `<span class="sp-chipg"><button type="button" class="btn sp-auto${cb ? '' : ' on'}" data-bigv="">자동</button>` + ['미정', '오늘', '내일', 'D-DAY', '종료'].map((c) => `<button type="button" class="btn sp-auto${cb === c ? ' on' : ''}" data-bigv="${c}">${c}</button>`).join('') + '</span>'; }
       SPF.hd.placeholder = h ? `비우면 자동 → ${h}` : '비우면 자동'; SPF.sub.placeholder = b ? `비우면 자동 → ${b.replace(/ +/g, ' ').trim()}` : '비우면 자동';
       const C = ['오늘', '내일', '예정', '합방', '켠왕', '큔앙', `${tg || '이벤트'} 중`, '오늘 마지막 날!'], cur = SPF.hd.value.trim();
       const gs = (c) => (/마지막|D-DAY/.test(c) ? 'background:linear-gradient(90deg,#ff8a4c,#ff4d6a)' : /오늘/.test(c) ? 'background:#3d55d6' : /내일/.test(c) ? 'background:#6880e8' : /예정|곧/.test(c) ? 'background:#92a2de' : /합방|켠왕|큔앙/.test(c) ? 'background:#e6e0ff;color:#4c44b9' : 'background:#5c7cff');   
       SPW.querySelector('.sp-chips').innerHTML = `<span class="sp-chipg"><button type="button" class="btn sp-auto${cur ? '' : ' on'}" data-hdv="">자동</button>` + C.map((c) => `<button type="button" class="sp-chip${cur === c ? ' on' : ''}" data-hdv="${c.replace(/"/g, '&quot;')}" style="${gs(c)}">${c.replace(/</g, '&lt;')}</button>`).join('') + '</span>'; } catch (_) {} };
-  SPF.addEventListener('input', (e) => { if (/^(start|end|tag|from|to|hd|mode)$/.test(e.target.name)) spAuto(); }); SPF.addEventListener('change', (e) => { if (/^(start|end|mode)$/.test(e.target.name)) spAuto(); });
+  SPW.querySelector('.sp-bigc').addEventListener('click', (e) => { const b = e.target.closest('[data-bigv]'); if (!b) return; SPF.big.value = b.dataset.bigv; spAuto(); spPv(); });
+  SPF.addEventListener('input', (e) => { if (/^(start|end|tag|from|to|hd|big|mode)$/.test(e.target.name)) spAuto(); }); SPF.addEventListener('change', (e) => { if (/^(start|end|mode)$/.test(e.target.name)) spAuto(); });
   SPW.querySelector('.sp-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-hdv]'); if (!b) return; SPF.hd.value = b.dataset.hdv; spAuto(); spPv(); });
   const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: null, i: 0 }, SPPGT = 0; const VOD = { vods: 1 }; let ORD = []; const SPPH = { at: '제목을 써 주세요', text: '여기를 눌러 글을 써요' };   
   const oKey = (o) => (o === VOD ? { k: 'vods', i: 0 } : TXT.includes(o) ? { k: 'text', i: TXT.indexOf(o) } : { k: 'table', i: TBL.indexOf(o) });
@@ -7012,7 +7016,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const x = { ...base, id: SPID === 'goods' ? base.id : SPID || 's' + Date.now().toString(36), kind: mode, tag: SPF.tag.value.trim(), title: SPF.title.value.trim(),
       start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster), bg: spImgVal(SPF.bg),
       pfit: px || py || pz !== 100 ? { x: px, y: py, z: pz / 100 } : null, bfit: SPF.bg.value.trim() && (+SPF.gx.value || +SPF.gy.value || +SPF.gz.value !== 100) ? { h: +SPF.gh.value || 0, x: +SPF.gx.value || 0, y: +SPF.gy.value || 0, z: (+SPF.gz.value || 100) / 100 } : null,
-      hd: SPF.hd.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
+      hd: SPF.hd.value.trim(), big: SPF.big.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
       vods: SPF.vods.checked, pages: (pv ? TBL.map((p) => ({ ...p, rows: p.rows.length ? p.rows : [['딱지', '글을 적어 주세요']] })) : TBL.filter((p) => p.rows.length)).map((p) => ({ ...p, t: p.t || '정보' })), box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
     delete x.head; delete x.ord;
     const TK = TXT.filter((p) => pv || (p.at || '').trim() || (p.text || '').trim()), PK = pv ? TBL : TBL.filter((p) => p.rows.length);
@@ -7082,7 +7086,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     v('tag', x.tag); v('title', x.head || x.title); v('start', x.start); v('end', x.end); v('from', x.from || x.time); v('to', x.to);
     SPF.querySelector(`[name=mode][value=${x.kind === 'show' ? 'show' : 'server'}]`).checked = true;
     spImgSet(SPF.poster, x.poster); spImgSet(SPF.bg, x.bg); const pf = x.pfit || {}; pfSet(+pf.x || 0, +pf.y || 0, Math.round((+pf.z || 1) * 100)); { const bf = x.bfit || {}; SPF.gx.value = +bf.x || 0; SPF.gh.value = +bf.h || 0; SPF.gy.value = +bf.y || 0; SPF.gz.value = Math.round((+bf.z || 1) * 100); }
-    v('hd', x.hd); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar;   
+    v('hd', x.hd); v('big', x.big); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar;   
     { let bt = (x.box || {}).t, bx = (x.box || {}).text; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
         if (x.kind === 'show') { bt = '방송 시간' + (x.time ? ' ' + x.time : ''); const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
         else { bt = '운영 시간' + (x.hours ? ' ' + x.hours : ''); bx = `${pd(x.start)} ${x.from || ''} 시작\n${pd(e)} ${x.to || ''} 끝`.replace(/ +/g, ' '); } }

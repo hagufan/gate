@@ -3603,7 +3603,7 @@ function renderEv(g, now, pg) {
   let head, badge, sub, cls = '';
   if (show) { head = toS === 0 ? '오늘 방송!' : x.tag || '특별 방송'; badge = toS === 0 ? '오늘' : `D-${toS}`; sub = toS === 0 ? (x.time ? `오늘 ${x.time}` : '오늘이에요') : `${toS}일 남았어요`; cls = toS === 0 ? ' last' : ' before'; }
   else { head = before ? `${x.tag || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${x.tag || '이벤트'} 중`; badge = before ? `D-${toS}` : left === 0 ? '오늘' : `D-${left}`; sub = before ? `${dd(x.start)} ${x.from || ''} 시작` : left === 0 ? `오늘 ${x.to || ''}까지` : `끝나기까지 ${left}일`; cls = before ? ' before' : left === 0 ? ' last' : ''; }
-  let hc = ''; if (x.hd) { head = x.hd; hc = /마지막|D-DAY/.test(head) ? ' hl' : /오늘/.test(head) ? ' ht' : /내일/.test(head) ? ' hm' : /예정|곧/.test(head) ? ' hp' : /합방|켠왕|큔앙/.test(head) ? ' hx' : ' hn'; } if (x.sub) sub = x.sub;      
+  let hc = ''; if (x.hd) { head = x.hd; hc = /마지막|D-DAY/.test(head) ? ' hl' : /오늘/.test(head) ? ' ht' : /내일/.test(head) ? ' hm' : /예정|곧/.test(head) ? ' hp' : /합방|켠왕|큔앙/.test(head) ? ' hx' : ' hn'; } if (x.sub) sub = x.sub; if (x.big) badge = esc(x.big);         
   const range = show && end === x.start ? `${dd(x.start)}${x.time ? ' ' + x.time : ''}` : `${dd(x.start)} ~ ${dd(end)}`;
   $('goods-range').textContent = show && end === x.start ? pd(x.start) : `${pd(x.start)} ~ ${pd(end)}`;
   // 달력: 기간 이벤트 = 기간 칠함(굿즈와 같음) / 하루 이벤트 = 오늘부터 그날까지 보이고 그날만 칠함
