@@ -906,9 +906,111 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #evw .ev-actw [hidden] { display: none; }
   #evw .ev-cd { display: inline-flex; align-items: center; gap: 4px; margin-left: 16px; cursor: pointer; }   
   #evw .ev-tag > b { display: grid !important; align-items: center !important; }   
+  
+  #spw { width: 560px; left: 157px; top: 120px; }
+  #spw .title .lgk { width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
+  #spw .ev-body { padding: 12px; font: 14px var(--ui-title); color: #222; display: flex; flex-direction: column; gap: 8px; }
+  #spw .ev-note { margin: 0; color: #6a70a0; font: 12px var(--ui-title); }
+  #spw .ev-list { list-style: none; margin: 0; padding: 4px; background: #fff; max-height: 110px; overflow-y: auto; }
+  #spw .ev-list li { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 3px 4px; cursor: pointer; }
+  #spw .ev-list li b { font-weight: 400; } #spw .ev-list li i { font-style: normal; color: #6a70a0; font-size: 12px; }
+  #spw .ev-list li.on { background: #dfe6ff; } #spw .ev-list li.past b, #spw .ev-list li.past i { color: #9aa0c0; }
+  #spw .ev-lb { display: flex; gap: 6px; }
+  #spw .ev-form { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+  #spw .ev-now { margin: 0; color: #2b3a8f; font-size: 13px; }
+  #spw .sp-it { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  #spw .sp-it[hidden], #spw [hidden] { display: none !important; }
+  #spw fieldset { margin: 0; padding: 6px 8px 8px; border: 0; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi), inset 2px 2px var(--hi), inset -2px -2px var(--sh); display: flex; flex-direction: column; gap: 5px; }
+  #spw legend { padding: 0 4px; color: #2b3a8f; font-size: 13px; }
+  #spw fieldset > label:not(.ev-chk), #spw .sp-cs { display: grid; grid-template-columns: 86px 1fr; align-items: center; }
+  #spw .sp-cs { grid-template-columns: 86px auto auto auto 1fr; gap: 4px; font-size: 13px; } #spw .sp-cs em { font-style: normal; color: #9aa0c0; font-size: 12px; }
+  #spw .sp-ta { align-items: start !important; } #spw .sp-ta > span { padding-top: 4px; }
+  #spw .ev-chk { padding-left: 86px; font-size: 13px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  #spw input.sunk, #spw select, #spw textarea { height: 26px; font: 14px var(--ui-title); min-width: 0; box-sizing: border-box; }
+  #spw textarea { height: auto; resize: vertical; padding: 3px 4px; line-height: 1.4; }
+  #spw .sp-bt { display: grid; grid-template-columns: 130px 1fr; gap: 4px; }
+  #spw button { border: 0; background: var(--face); color: #222; cursor: pointer; }
+  #spw button:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
+  #spw .ev-lb button { min-width: 0; padding: 0 10px; height: 26px; font: 13px var(--ui-title); }
+  #spw .sp-c { height: 24px; padding: 0 8px; font: 13px var(--ui-title); }
+  #spw .sp-c.rd { color: #d2283c; } #spw .sp-c.hb { color: #3d55d6; } #spw .sp-c.gr { color: #1f8a3a; } #spw .sp-c.pk { color: #e0457b; }
+  #spw .ev-b { display: flex; gap: 6px; align-items: center; } #spw .ev-msg { flex: 1; margin: 0; color: #c0304f; font-size: 13px; } #spw .ev-msg.ok { color: #2b3a8f; }
+  #spw .ev-b button { min-width: 84px; height: 30px; padding: 1px 6px; font: 14px var(--ui-title); }
+  
+  #spw { width: 600px; top: 16px; left: 140px; }
+  #spw fieldset { box-shadow: none; border: 1px solid #a9b0d6; padding: 4px 8px 8px; }
+  #spw legend { padding: 0 4px; color: #2b3a8f; font-size: 13px; line-height: 16px; }
+  #spw .sp-it { max-height: 300px; }
+  #spw .sp-img { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px; align-items: center; }
+  #spw .sp-th { width: 26px; height: 26px; object-fit: cover; box-shadow: inset 0 0 0 1px #a9b0d6; }
+  #spw .sp-th[hidden] { display: none; }
+  #spw .sp-up { display: inline-grid; place-items: center; height: 26px; padding: 0 8px; font: 13px var(--ui-title); cursor: pointer; background: var(--face); box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--sh), inset 2px 2px var(--lt); }
+  #spw .sp-up:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
+  #spw .sp-img button { height: 26px; padding: 0 8px; font: 13px var(--ui-title); }
+  #spw .sp-hint { margin: 0 0 0 86px; color: #9aa0c0; font-size: 12px; }
+  #spw .sp-cs { grid-template-columns: 86px auto auto auto 1fr; }
+  #spw .sp-cs input[type=color] { width: 30px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+  #spw .sp-cs b { font-weight: 700; }
+  #spw .sp-rad { display: grid; grid-template-columns: 86px 1fr; row-gap: 2px; font-size: 13px; } #spw .sp-rad > label { grid-column: 2; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  #spw .sp-pv { background: #2a3050; padding: 4px; } #spw .sp-pv > span { display: block; color: #fff; font-size: 12px; margin: 0 0 4px 2px; }
+  #spw .sp-pv > div { height: 280px; overflow: hidden; position: relative; }
+  #spw .sp-pv iframe { position: absolute; left: 0; top: 0; width: 1140px; height: 1120px; border: 0; transform: scale(.5); transform-origin: 0 0; pointer-events: none; background: #fff; }
+  #spw input.ev-date { cursor: pointer; }
+  #spw .ev-cal { position: absolute; z-index: 5; width: 238px; padding: 6px; background: #fff; font: 13px var(--ui-title); box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--sh), inset 2px 2px var(--lt), 3px 3px 0 rgba(0,0,0,.25); }
+  #spw .ev-cal[hidden] { display: none !important; }
+  #spw .ev-cal .ch { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; text-align: center; margin-bottom: 4px; color: #2b3a8f; }
+  #spw .ev-cal .ch button { min-width: 0; height: 26px; padding: 0; font: 13px var(--ui-title); }
+  #spw .ev-cal .cg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  #spw .ev-cal .cg i { font-style: normal; color: #8a8fb0; padding: 2px 0; } #spw .ev-cal .cg i.su { color: #c0304f; }
+  #spw .ev-cal .cg button { min-width: 0; height: 26px; padding: 0; background: none; box-shadow: none; color: #222; font: 13px var(--ui-title); }
+  #spw .ev-cal .cg button.su { color: #c0304f; } #spw .ev-cal .cg button.o { color: #b8bdd6; }
+  #spw .ev-cal .cg button.in { background: #eef2ff; } #spw .ev-cal .cg button.td { box-shadow: inset 0 0 0 1px #2b3a8f; }
+  #spw .ev-cal .cg button:hover { background: #dfe6ff; } #spw .ev-cal .cg button.on, #spw .ev-cal .cg button.on:hover { background: #5C7CFF; color: #fff; }
+  #spw .ev-cal .cf { display: flex; justify-content: space-between; margin-top: 6px; } #spw .ev-cal .cf button { min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
+  
+  #spw .sp-it { max-height: 230px; }
+  #spw .ev-list { max-height: 92px; }
+  #spw .sp-pv > div { height: 270px; width: 415px; margin: 0 auto; }
+  #spw .sp-pv iframe { width: 830px; height: 540px; }
+  
+  #spw { width: 640px; }
+  #spw .sp-it { max-height: 560px; }
+  #spw .sp-rt { min-height: 26px; padding: 3px 5px; background: #fff; font: 14px/1.5 var(--ui-title); color: #2a2f55; outline: none; overflow-wrap: anywhere; box-sizing: border-box; }
+  #spw .sp-rt1 { white-space: nowrap; overflow: hidden; font-size: 16px; }
+  #spw .sp-rt2 { min-height: 220px; max-height: 360px; overflow-y: auto; resize: vertical; }
+  #spw .sp-rt:focus { box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi), 0 0 0 1px #5C7CFF; }
+  #spw .sp-rt .kao { font-family: 'Segoe UI Symbol', 'Malgun Gothic', sans-serif; color: #555d8a; }
+  #spw .sp-tool { grid-template-columns: 86px auto auto auto auto 1fr; }
+  #spw .sp-img { grid-template-columns: 1fr auto auto; }
+  #spw .sp-img .sp-th { grid-column: 1 / -1; order: 9; width: auto; height: 150px; max-width: 100%; justify-self: start; object-fit: contain; background: #fff; box-shadow: inset 0 0 0 1px #a9b0d6; }
+  #spw .sp-pv { margin-top: 4px; } #spw .sp-pv > div { margin: 0; max-width: 100%; transition: height .2s; }
+  #spw .sp-pv iframe { transform-origin: 0 0; }
+  #spw .sp-it { max-height: 440px; }   
+  #spw .sp-pv iframe { width: 830px !important; height: 1700px !important; }   
+  
+  #spw .sp-pv { position: absolute; top: 34px; width: 352px; padding: 4px; margin: 0; background: var(--face); box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--sh), inset 2px 2px var(--lt), 3px 3px 0 rgba(0,0,0,.25); z-index: 6; box-sizing: border-box; }
+  #spw .sp-pv[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
+  #spw .sp-pvt { display: flex; align-items: center; justify-content: space-between; height: 22px; padding: 0 2px 0 6px; margin-bottom: 4px; background: linear-gradient(90deg, #2b3a8f, #5C7CFF); color: #fff; font: 13px var(--ui-title); }
+  #spw .sp-pvt button { width: 18px; height: 16px; min-width: 0; padding: 0; font: 12px/1 var(--ui-title); }
+  #spw .sp-pvc { position: relative; overflow: hidden; margin: 0 auto; background: #e9eeff; width: 340px; height: 200px; }
+  #spw .sp-pvc iframe { position: absolute; left: 0; top: 0; border: 0; pointer-events: none; transform-origin: 0 0; }
+  #spw legend { display: flex; align-items: center; gap: 6px; }
+  #spw .sp-pvb { height: 18px; min-width: 0; padding: 0 6px; font: 12px var(--ui-title); }
+  #spw .sp-it { max-height: 480px; }
+  #spw > .sp-pv { display: block; height: auto; flex: none; }
+  #spw .sp-pvt { flex: none; height: 22px !important; min-height: 0; box-sizing: border-box; }
+  
+  #spw .sp-src { position: fixed; left: -12000px; top: 0; width: 830px; height: 1700px; overflow: hidden; visibility: hidden; pointer-events: none; }
+  #spw .sp-src iframe { position: static; width: 830px !important; height: 1700px !important; border: 0; transform: none !important; }
+  #spw .sp-row { display: grid; grid-template-columns: 86px 1fr; align-items: start; margin-top: 2px; }
+  #spw .sp-row > span { color: #6a70a0; font-size: 13px; padding-top: 2px; }
+  #spw .sp-mini { display: block; position: relative; overflow: hidden; max-width: 100%; min-height: 16px; }
+  #spw .sp-all { padding: 6px; background: #e9eeff; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); }
+  #spw .sp-all[hidden] { display: none !important; }
+  #spw .sp-all .sp-mini { margin: 0 auto; }
 
 
-html, body { margin: 0 !important; padding: 0 !important; }    #desktop { margin: 0 !important; }
+html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
 </style>
 <style>#jor .pic img{width:128px!important;height:94px!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;image-rendering:pixelated}</style><style>#onairIc{display:none!important}</style></head>
 <body>
@@ -1138,7 +1240,7 @@ html, body { margin: 0 !important; padding: 0 !important; }    #desktop { margin
   </div>
   <div id="schedw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">일정 관리</span><span class="cb btn" data-s="min"></span><span class="cb btn gap" data-s="close"></span></div>
-    <div class="sw-top"><span class="sw-who"></span><span class="sw-tb"><button class="btn" type="button" data-pic>그림</button><button class="btn" type="button" data-ev>이벤트</button><button class="btn" type="button" data-art title="스팀 그림·다시보기 등 데이터를 지금 새로 받기 (1~2분)">그림 지금 받기</button><button class="btn" type="button" data-pw>암호 바꾸기</button><button class="btn" type="button" data-out>로그오프</button></span></div>
+    <div class="sw-top"><span class="sw-who"></span><span class="sw-tb"><button class="btn" type="button" data-pic>그림</button><button class="btn" type="button" data-ev>이벤트</button><button class="btn" type="button" data-sp>스페셜</button><button class="btn" type="button" data-art title="스팀 그림·다시보기 등 데이터를 지금 새로 받기 (1~2분)">그림 지금 받기</button><button class="btn" type="button" data-pw>암호 바꾸기</button><button class="btn" type="button" data-out>로그오프</button></span></div>
     <form class="sw-pw" hidden novalidate><label><span>새 암호:</span><input class="sunk" name="n1" type="password" autocomplete="new-password" minlength="6" required></label><label><span>한 번 더:</span><input class="sunk" name="n2" type="password" autocomplete="new-password" minlength="6" required></label><label class="pw-show"><input type="checkbox" data-show> 암호 보이기</label><button class="btn" type="submit">바꾸기</button><button class="btn" type="button" data-pwx>취소</button><p class="sw-pwmsg" aria-live="polite"></p></form>
     <div class="sw-main">
       <div class="sw-left"><div class="sw-wk"><button class="btn" type="button" data-wk="-1" aria-label="지난 주">◀</button><button class="btn sw-wkl" type="button" aria-label="달력 열기" title="달력에서 날짜 고르기"></button><button class="btn" type="button" data-wk="1" aria-label="다음 주">▶</button></div>
@@ -1231,8 +1333,70 @@ html, body { margin: 0 !important; padding: 0 !important; }    #desktop { margin
           <label class="ev-act"><input type="checkbox" data-a="link"> 링크 열기</label><input class="sunk" name="link" placeholder="https://">
           <label class="ev-act ev-apost"><input type="checkbox" data-a="post"> 맞는 공지 글 (자동)</label><span class="ev-apost"></span>
         </div></div>
+        <div class="sp-all" hidden><div class="sp-mini" data-mini="all"></div></div>
         <div class="ev-cal" hidden></div>
         <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-epin disabled>꼬리표에 띄우기</button><button class="btn" type="submit">저장</button></div>
+      </form>
+    </div>
+  </div>
+  
+  <div id="spw" class="win raise" style="display:none">
+    <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">스페셜</span><span class="cb btn" data-s="close"></span></div>
+    <div class="ev-body">
+      <p class="ev-note">대문 스페셜 탭에서 넘겨 보는 칸들이에요. 위에 있을수록 먼저 나와요.</p>
+      <ul class="ev-list sunk"></ul>
+      <div class="ev-lb"><button class="btn" type="button" data-pnew>새 칸</button><button class="btn" type="button" data-pdel disabled>지우기</button><button class="btn" type="button" data-pup disabled>위로</button><button class="btn" type="button" data-pdn disabled>아래로</button></div>
+      <form class="ev-form sp-form" autocomplete="off">
+        <p class="ev-now sp-now" aria-live="polite"></p>
+        <label class="ev-chk sp-gl" hidden><input type="checkbox" name="goodsOn"> 굿즈 판매 공지가 있으면 스페셜 탭에 보이기</label>
+        <div class="sp-it">
+        <fieldset data-pv="basic"><legend>기본</legend>
+        <label><span>종류:</span><input class="sunk" name="tag" maxlength="12" placeholder="딱지에 나오는 말 · 예) 굿즈 판매, 서버 참가, 특별 방송, 콜라보"></label>
+        <label><span>제목:</span><input class="sunk" name="title" maxlength="40" placeholder="왼쪽 위 큰 제목"></label>
+        <label><span>시작:</span><input class="sunk ev-date" name="start" readonly placeholder="날짜 고르기"></label>
+        <label><span>끝:</span><input class="sunk ev-date" name="end" readonly placeholder="비우면 시작 날 하루"></label>
+        <label><span>시작 시각:</span><input class="sunk" name="from" maxlength="16" placeholder="예) 오후 2시"></label>
+        <label><span>끝 시각:</span><input class="sunk" name="to" maxlength="16" placeholder="예) 밤 12시"></label>
+        <div class="sp-rad"><span>D-day:</span><label><input type="radio" name="mode" value="server" checked> 끝나는 날까지 세기 (판매·서버)</label><label><input type="radio" name="mode" value="show"> 시작하는 날까지 세기 (방송)</label></div>
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="basic"></div></div>
+        </fieldset>
+        <fieldset data-pv="poster"><legend>큰 그림</legend>
+        <label><span>그림:</span><span class="sp-img"><input class="sunk" name="poster" placeholder="그림 주소 https://… 또는 [내 컴퓨터]"><img class="sp-th" alt="" hidden><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="poster" hidden></label><button class="btn" type="button" data-imgclr="poster">비우기</button></span></label>
+        <p class="sp-hint">비우면 글자만 든 칸이 돼요.</p>
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="poster"></div></div>
+        </fieldset>
+        <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend>
+        <label><span>위 글:</span><input class="sunk" name="hd" maxlength="16" placeholder="비우면 자동 · 예) 오늘 마감!"></label>
+        <label><span>아래 글:</span><input class="sunk" name="sub" maxlength="30" placeholder="비우면 자동 · 예) 오늘까지 주문할 수 있어요"></label>
+        <label class="ev-chk"><input type="checkbox" name="cal"> 달력 보이기 (기간이 칠해져요)</label>
+        <label class="ev-chk"><input type="checkbox" name="bar"> 진행 막대 보이기</label>
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="status"></div></div>
+        </fieldset>
+        <fieldset data-pv="box"><legend>오른쪽 작은 상자</legend>
+        <label><span>상자 제목:</span><input class="sunk" name="bt" maxlength="16" placeholder="예) 구매 특전 (비우면 운영·방송 시간)"></label>
+        <label class="sp-ta"><span>상자 글:</span><textarea class="sunk" name="bx" rows="3" maxlength="200"></textarea></label>
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="box"></div></div>
+        </fieldset>
+        <fieldset data-pv="about"><legend>그림 아래 소개</legend>
+        <div class="sp-cs sp-tool"><span>꾸미기:</span><input type="color" value="#d63a45" title="색 고르기"><button class="btn sp-c" type="button" data-rt="color">색 입히기</button><button class="btn sp-c" type="button" data-rt="bold"><b>굵게</b></button><button class="btn sp-c" type="button" data-rt="plain">꾸밈 빼기</button><em>글자를 고르고 누르세요</em></div>
+        <label class="sp-ta"><span>소개 제목:</span><div class="sunk sp-rt sp-rt1" contenteditable="true" data-f="at" spellcheck="false"></div></label><input type="hidden" name="at">
+        <label class="sp-ta"><span>본문:</span><div class="sunk sp-rt sp-rt2" contenteditable="true" data-f="text" spellcheck="false"></div></label><input type="hidden" name="text">
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="about"></div></div>
+        </fieldset>
+        <fieldset data-pv="items"><legend>상품 사진 줄 (옆으로 넘어감)</legend>
+        <label class="sp-ta"><span>한 줄에 하나:</span><textarea class="sunk" name="items" rows="4" placeholder="이름 | 사진 주소 | 링크&#10;예) 아크릴 스탠드 | https://…jpg | https://smartstore…"></textarea></label>
+        <div class="sp-cs"><span></span><label class="btn sp-up">내 컴퓨터에서 사진 넣기<input type="file" accept="image/*" multiple data-for="items" hidden></label><em>여러 장 한꺼번에 · 링크는 줄 끝에 적어요</em></div>
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="items"></div></div>
+        </fieldset>
+        <fieldset data-pv="btns"><legend>버튼</legend>
+        <label><span>버튼 1:</span><span class="sp-bt"><input class="sunk" name="bn0" maxlength="12" placeholder="예) 구매하러 가기"><input class="sunk" name="bu0" placeholder="https://"></span></label>
+        <label><span>버튼 2:</span><span class="sp-bt"><input class="sunk" name="bn1" maxlength="12" placeholder="예) 공지 보기"><input class="sunk" name="bu1" placeholder="https://"></span></label>
+        <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="btns"></div></div>
+        </fieldset>
+        </div>
+        <div class="sp-src" aria-hidden="true"><iframe title="스페셜 미리보기" tabindex="-1"></iframe></div></div>
+        <div class="ev-cal" hidden></div>
+        <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-pvall>전체 미리보기</button><button class="btn" type="submit">저장</button></div>
       </form>
     </div>
   </div>
@@ -6179,7 +6343,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1220163526');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221001622');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6279,7 +6443,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   let SNAME = {}, snsub = null, UPS = [], UPX = {}, UPN = 8, upMore = false, usub = null, HIDE = {}, hsub = null;
   
   const upAll = () => UPS.concat(Object.keys(UPX).filter((id) => !UPS.some((u) => u.id === id)).sort().reverse().map((id) => ({ id, src: UPX[id] })));
-  const upSub = () => { if (usub) usub(); usub = F.onValue(F.query(F.ref(db, 'simg'), F.orderByKey(), F.limitToLast(UPN)), (s) => { const v = s.val() || {}; UPS = Object.keys(v).sort().reverse().map((id) => ({ id, src: v[id] })); upMore = UPS.length >= UPN; if (SW.style.display !== 'none') drawGrid(); }); };
+  const upSub = () => { if (usub) usub(); usub = F.onValue(F.query(F.ref(db, 'simg'), F.orderByKey(), F.limitToLast(UPN)), (s) => { const v = s.val() || {}; UPS = Object.keys(v).filter((id) => !id.startsWith('sp')).sort().reverse().map((id) => ({ id, src: v[id] })); upMore = UPS.length >= UPN; if (SW.style.display !== 'none') drawGrid(); }); };
   const upNeed = () => { SEL.filter((x) => /^up:/.test(x)).map((x) => x.slice(3)).filter((id) => !UPX[id] && !UPS.some((u) => u.id === id)).forEach((id) => { UPX[id] = ''; F.get(F.ref(db, 'simg/' + id)).then((s) => { if (s.val()) { UPX[id] = s.val(); drawGrid(); } }).catch(() => {}); }); }; const FI = SW.querySelector('.sw-file'); FI.multiple = true;
   const shrink = (file) => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
     im.onload = () => { const k = Math.min(1, 960 / im.width, 540 / im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
@@ -6536,6 +6700,155 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   EF.querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => { evGoUi(); const f = { pet: EF.pet, hagu: EF.hsay, tab: EF.gotab, win: EF.gowin, link: EF.link }[c.dataset.a]; if (c.checked && f) f.focus(); }));
   
   EF.querySelector('[data-etagend]').addEventListener('click', () => { const I = EF.tag; if (!I.value.trim()) I.value = EF.name.value.trim() || ''; if (!/\{끝\s?날?\}/.test(I.value)) I.value = I.value.replace(/\s*$/, ' {끝}'); I.focus(); evPv(); });
+  
+  const SPW = $('spw'), SPF = SPW.querySelector('form'), SPL = SPW.querySelector('.ev-list'), SPM = SPW.querySelector('.ev-msg'), SPV = SPW.querySelector('.sp-src iframe');
+  let SPID = '', SPBASE = [], SPUP = {};
+  const spGet = () => { const o = evParse(GEVA._sp); return { goodsOff: o.goodsOff ? 1 : 0, hide: Array.isArray(o.hide) ? o.hide : [], items: Array.isArray(o.items) ? o.items : [] }; };
+  const spMsg = (t, ok) => { SPM.textContent = t || ''; SPM.classList.toggle('ok', !!ok); };
+  const spDay = (s) => s ? `${+s.slice(5, 7)}.${+s.slice(8, 10)}` : '';
+  const spRows = () => { const S = spGet(), own = new Set(S.items.map((x) => x.id)), hid = new Set(S.hide);
+    return [...S.items.map((x) => ({ x })), ...SPBASE.filter((b) => !own.has(b.id) && !hid.has(b.id)).map((x) => ({ x, raw: true }))]; };
+  const spDraw = () => { const S = spGet(), td = evToday(), R = spRows();
+    const rows = [{ id: 'goods', b: '굿즈 공지 칸 (자동)', i: S.goodsOff ? '안 보임' : '굿즈 판매 공지가 있을 때' }, ...R.map(({ x, raw }) => { const past = (x.end || x.start || '9') < td; return { id: x.id, b: (x.tag ? x.tag + ' · ' : '') + (x.head || x.title || '(제목 없음)') + (raw ? ' (기본)' : ''), i: (x.start ? spDay(x.start) + (x.end && x.end !== x.start ? ' ~ ' + spDay(x.end) : '') : '') + (past ? ' · 지남' : ''), past }; })];
+    SPL.innerHTML = rows.map((r) => `<li data-id="${r.id}" class="${r.id === SPID ? 'on' : ''}${r.past ? ' past' : ''}"><b></b><i></i></li>`).join('');
+    SPL.querySelectorAll('li').forEach((li, k) => { li.querySelector('b').textContent = rows[k].b; li.querySelector('i').textContent = rows[k].i; });
+    const it = SPID && SPID !== 'goods', idx = S.items.findIndex((x) => x.id === SPID);
+    SPW.querySelector('[data-pdel]').disabled = !it || !R.some((r) => r.x.id === SPID); SPW.querySelector('[data-pup]').disabled = idx <= 0; SPW.querySelector('[data-pdn]').disabled = idx < 0 || idx >= S.items.length - 1; };
+  
+  const spThumb = (inp) => { const t = inp.parentElement.querySelector('.sp-th'); if (!t) return; const v = spImgVal(inp); const src = v.startsWith('up:') ? SPUP[v.slice(3)] || '' : /^https?:\/\//.test(v) ? v : ''; t.hidden = !src; if (src) t.src = src; };
+  const spImgVal = (inp) => (inp.dataset.up ? 'up:' + inp.dataset.up : inp.value.trim());
+  const spLoad = async (id, inp) => { if (SPUP[id]) { if (inp) spThumb(inp); return; } try { const v = (await F.get(F.ref(db, 'simg/' + id))).val(); if (typeof v === 'string') { SPUP[id] = v; if (inp) spThumb(inp); } } catch (_) {} };
+  const spImgSet = (inp, v) => { v = v || ''; if (v.startsWith('up:')) { inp.dataset.up = v.slice(3); inp.value = '올린 그림'; inp.readOnly = true; spLoad(v.slice(3), inp); } else { delete inp.dataset.up; inp.value = v; inp.readOnly = false; } spThumb(inp); };
+  SPF.poster.addEventListener('input', () => spThumb(SPF.poster));
+  const spShrink = (file, W, H) => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, W / im.width, H / im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = 0.86, d = c.toDataURL('image/webp', q); while (d.length > 220000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/webp', q); } ok(d); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')); }; im.src = u; });
+  const spUpload = async (file, W, H) => { const d = await spShrink(file, W, H), id = 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); await F.set(F.ref(db, 'simg/' + id), d); SPUP[id] = d;
+    for (const w of [joW(), SPV.contentWindow]) { try { w && w.__spImgSet && w.__spImgSet(id, d); } catch (_) {} } return id; };
+  SPW.addEventListener('change', async (e) => { const f = e.target.closest('input[type=file][data-for]'); if (!f) return; const fs = [...(f.files || [])]; f.value = ''; if (!fs.length) return;
+    try { if (f.dataset.for === 'items') { const ta = SPF.items; for (let i = 0; i < fs.length && i < 12; i++) { spMsg(`사진 올리는 중… (${i + 1}/${fs.length})`); const id = await spUpload(fs[i], 480, 480); const nm = String(fs[i].name || '').replace(/\.[a-z0-9]{2,5}$/i, '').slice(0, 20); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + `${nm} | up:${id} | `; }
+      } else { spMsg('그림 올리는 중…'); const id = await spUpload(fs[0], 1080, 1080); spImgSet(SPF[f.dataset.for], 'up:' + id); }
+      spMsg('올렸어요. 저장을 눌러야 대문에 나와요.', true); spPv(); } catch (_) { spMsg('그림을 못 올렸어요.'); } });
+  SPW.addEventListener('click', (e) => { const b = e.target.closest('[data-imgclr]'); if (!b) return; spImgSet(SPF[b.dataset.imgclr], ''); spPv(); });
+  
+  const spBuild = () => { const url = (u) => (/^https?:\/\//.test(u) ? u : ''), mode = SPF.querySelector('[name=mode]:checked').value;
+    const start = SPF.start.value, end = SPF.end.value || start, base = spGet().items.find((x) => x.id === SPID) || SPBASE.find((x) => x.id === SPID) || {};
+    const btns = [0, 1].map((k) => [SPF['bn' + k].value.trim(), url(SPF['bu' + k].value.trim())]).filter(([n, u]) => n && u);
+    const items = SPF.items.value.split('\n').map((l) => l.split('|').map((q) => q.trim())).filter((p) => p[1] && (url(p[1]) || /^up:sp\w+$/.test(p[1]))).slice(0, 12).map(([name, img, link]) => ({ name: name || '', img, url: url(link || '') }));
+    const x = { ...base, id: SPID && SPID !== 'goods' ? SPID : 's' + Date.now().toString(36), kind: mode, tag: SPF.tag.value.trim(), title: SPF.title.value.trim(),
+      start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster),
+      hd: SPF.hd.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
+      box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
+    delete x.head; delete x.ord;
+    const at = SPF.at.value.trim(), tx = SPF.text.value.replace(/\r/g, '').trim();
+    if (at !== SPF.at.dataset.orig || tx !== SPF.text.dataset.orig || !base.about) { x.at = at; x.text = tx; }   
+    return x; };
+  
+  
+  
+  const PVS = { basic: ['.ph', '#goods .gper'], poster: ['#goods > .gposter'], status: ['#goods .gper'], box: ['#goods .gperk'], about: ['#goods .gfoot'], items: ['#goods .gfoot'], btns: ['#goods > .gbtns'], all: ['.page'] };
+  let pvSheet = null;
+  const pvCss = () => { if (pvSheet) return pvSheet; try { const d = SPV.contentDocument; const t = [...d.querySelectorAll('style')].map((x) => x.textContent).join('\n').replace(/:root\b/g, ':host').replace(/(^|[},])\s*(html|body)\s*(?=[{,])/g, '$1 :host ');
+      pvSheet = new CSSStyleSheet(); pvSheet.replaceSync(t.replace(/@import[^;]+;/g, '')); } catch (_) { pvSheet = null; } return pvSheet; };
+  const pvMini = (box, sec) => { try { const d = SPV.contentDocument, P = d && d.querySelector('.page[data-tab="굿즈"]'), G = d && d.getElementById('goods'); if (!P || !G) return;
+      const els = (PVS[sec] || []).map((q) => (q === '.ph' ? P.querySelector('.ph') : q === '.page' ? P : d.querySelector(q))).filter((e) => e && e.getBoundingClientRect().width);
+      const sr = box.shadowRoot || box.attachShadow({ mode: 'open' }); const sh = pvCss(); if (sh && !sr.adoptedStyleSheets.length) sr.adoptedStyleSheets = [sh];
+      if (!els.length) { sr.innerHTML = '<p style="margin:0;font:12px Galmuri11,sans-serif;color:#9aa0c0">(이 칸은 지금 안 보여요)</p>'; box.style.height = '20px'; return; }
+      const R1 = els.map((e) => e.getBoundingClientRect()), x0 = Math.min(...R1.map((r) => r.left)), y0 = Math.min(...R1.map((r) => r.top)), w = Math.max(...R1.map((r) => r.right)) - x0, h = Math.max(...R1.map((r) => r.bottom)) - y0;
+      const W = box.clientWidth || 440, k = Math.min(1, W / w, (sec === 'all' ? 520 : 230) / h);
+      const pg = d.createElement('div'); pg.className = P.className; pg.dataset.tab = '굿즈';
+      pg.setAttribute('style', `position:relative;display:block;margin:0;padding:0;width:${w}px;height:${h}px;transform:scale(${k});transform-origin:0 0;overflow:visible;background:${sec === 'all' ? getComputedStyle(P).backgroundColor : 'transparent'};min-height:0;max-height:none`);
+      const gd = d.createElement('div'); gd.id = 'goods'; gd.className = G.className; gd.setAttribute('style', 'position:static;display:block;margin:0;padding:0;width:auto;height:auto;min-height:0');
+      if (sec === 'all') { const c = P.cloneNode(true); c.setAttribute('style', `position:absolute;left:0;top:0;width:${w}px;height:${h}px;margin:0`); pg.append(c); }
+      else els.forEach((e, n) => { const r = R1[n], c = e.cloneNode(true); c.setAttribute('style', (e.getAttribute('style') || '') + `;position:absolute;left:${r.left - x0}px;top:${r.top - y0}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;animation:none;transition:none;opacity:1;transform:none`); (e.closest('#goods') ? gd : pg).append(c); });
+      if (gd.childNodes.length) pg.prepend(gd);
+      sr.replaceChildren(pg); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px'; } catch (_) {} };
+  const spCrop = () => { const g = SPID === 'goods'; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); const A = SPW.querySelector('.sp-all'); if (!A.hidden) pvMini(A.querySelector('.sp-mini'), 'all'); };
+  SPW.querySelector('[data-pvall]').addEventListener('click', (e) => { const A = SPW.querySelector('.sp-all'); A.hidden = !A.hidden; e.currentTarget.textContent = A.hidden ? '전체 미리보기' : '전체 미리보기 닫기'; spCrop(); });
+  let spT = 0; const spPv = () => { clearTimeout(spT); spT = setTimeout(() => { setTimeout(spCrop, 150); setTimeout(spCrop, 600); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; if (SPID === 'goods') { w.__spPv({ id: 'goods' }); w.__spPvItem = null; try { w.__gateRender(); } catch (_) {} return; } const x = spBuild(); if (!x.title || !x.start) { w.__spPv(null); return; } w.__spPv(x); } catch (_) {} }, 250); };
+  SPF.addEventListener('input', spPv); SPF.addEventListener('change', spPv);
+  const SPC = { rd: '#d63a45', hb: '#3d55d6', gr: '#1f7a57', lv: '#8a5ad6' };
+  const spFill = (id) => { SPID = id; const S = spGet(), x = S.items.find((y) => y.id === id) || SPBASE.find((y) => y.id === id) || {}, g = id === 'goods';
+    SPF.querySelector('.sp-gl').hidden = !g; SPF.querySelectorAll('.sp-it').forEach((e) => { e.hidden = g; }); SPC2.hidden = true;
+    SPF.goodsOn.checked = !S.goodsOff;
+    const v = (n, s) => { SPF[n].value = s || ''; };
+    v('tag', x.tag); v('title', x.head || x.title); v('start', x.start); v('end', x.end); v('from', x.from || x.time); v('to', x.to);
+    SPF.querySelector(`[name=mode][value=${x.kind === 'show' ? 'show' : 'server'}]`).checked = true;
+    spImgSet(SPF.poster, x.poster); v('hd', x.hd); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = !x.noBar;
+    v('bt', (x.box || {}).t); v('bx', (x.box || {}).text);
+    const AB = [].concat(x.about || [])[0] || {};
+    const at = x.at != null ? x.at : AB.tc ? AB.tc.map(([w, c]) => (c ? `{${SPC[c] || c}:${w}}` : w)).join('') : AB.t || '';
+    const tx = x.text != null ? x.text : AB.text || '';
+    v('at', at); v('text', tx); SPF.at.dataset.orig = at; SPF.text.dataset.orig = tx; rtFill();
+    v('items', (x.items || []).map((p) => [p.name, p.img, p.url].join(' | ')).join('\n')); (x.items || []).forEach((p) => { if (String(p.img).startsWith('up:')) spLoad(p.img.slice(3)); });
+    const B = x.btns || []; for (let k = 0; k < 2; k++) { v('bn' + k, (B[k] || [])[0]); v('bu' + k, (B[k] || [])[1]); }
+    SPW.querySelector('.sp-now').textContent = g ? '굿즈 공지 칸 (굿즈 판매 공지에서 자동으로 만들어짐)' : id ? '고치는 중: ' + (x.head || x.title || '') : '새 칸 만들기';
+    SPW.querySelector('.sp-all').hidden = !(g); SPW.querySelector('[data-pvall]').textContent = g ? '전체 미리보기 닫기' : '전체 미리보기'; spDraw(); spPv(); };
+  const spSave = async (S, okText) => { const s = JSON.stringify({ goodsOff: S.goodsOff, hide: S.hide, items: S.items });
+    if (s.length > 60000) { spMsg('글이 너무 길어요.'); return false; }
+    try { await F.set(F.ref(db, 'gev/_sp'), s); GEVA._sp = s; evSync(); spDraw(); spMsg(okText, true); return true; } catch (_) { spMsg('저장하지 못했어요. (서버 권한을 확인해 주세요)'); return false; } };
+  SPL.addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) { spFill(li.dataset.id); spMsg(''); } });
+  SPW.querySelector('[data-pnew]').addEventListener('click', () => { spFill(''); spMsg(''); SPF.tag.focus(); });
+  SPW.querySelector('[data-pdel]').addEventListener('click', async () => { const S = spGet(), i = S.items.findIndex((x) => x.id === SPID), isB = SPBASE.some((b) => b.id === SPID); if (i < 0 && !isB) return;
+    const t = (S.items[i] || SPBASE.find((b) => b.id === SPID) || {}).title || ''; if (i >= 0) S.items.splice(i, 1); if (isB && !S.hide.includes(SPID)) S.hide.push(SPID);
+    if (await spSave(S, `'${t}' 칸을 지웠어요.`)) spFill(''); });
+  const spMove = async (d) => { const S = spGet(), i = S.items.findIndex((x) => x.id === SPID), j = i + d; if (i < 0 || j < 0 || j >= S.items.length) return; [S.items[i], S.items[j]] = [S.items[j], S.items[i]]; await spSave(S, '순서를 바꿨어요.'); };
+  SPW.querySelector('[data-pup]').addEventListener('click', () => spMove(-1));
+  SPW.querySelector('[data-pdn]').addEventListener('click', () => spMove(1));
+  
+  const RT = { at: SPF.querySelector('.sp-rt[data-f=at]'), text: SPF.querySelector('.sp-rt[data-f=text]') }; let rtLast = RT.text;
+  const rtEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const rtSpan = (t, c, b) => `<span style="${c ? 'color:' + c + ';' : ''}${b ? 'font-weight:bold;' : ''}">${rtEsc(t).replace(/\n/g, '<br>')}</span>`;
+  const mk2html = (s0) => { let h = '', i = 0; const re = /\{(#[0-9a-fA-F]{6})(!?):(.*?)\}|\{b:(.*?)\}|\*\*(.+?)\*\*|\[\[(.+?)\]\]|\(\((.+?)\)\)|\{\{(.+?)\}\}/g; let m;
+    while ((m = re.exec(s0))) { h += rtEsc(s0.slice(i, m.index)).replace(/\n/g, '<br>'); i = re.lastIndex;
+      h += m[1] ? rtSpan(m[3], m[1], !!m[2]) : m[4] != null ? rtSpan(m[4], '', true) : m[5] ? rtSpan(m[5], '#cf2f3b', true) : m[6] ? rtSpan(m[6], '#2a9a5e', true) : m[7] ? rtSpan(m[7], '#c8323e', false) : `<span class="kao" contenteditable="false" data-raw="${rtEsc(m[0])}">${rtEsc(m[8])}</span>`; }
+    return h + rtEsc(s0.slice(i)).replace(/\n/g, '<br>'); };
+  const rtHex = (c) => { if (!c) return ''; if (c[0] === '#') return c.length === 4 ? '#' + [...c.slice(1)].map((x) => x + x).join('') : c.toLowerCase(); const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join('') : ''; };
+  const html2mk = (root) => { const R0 = []; const add = (t, c, b) => { const L = R0[R0.length - 1]; if (L && L.c === c && L.b === b && !L.raw) L.t += t; else R0.push({ t, c, b }); };
+    const walk = (n, c, b) => { for (const k of n.childNodes) { if (k.nodeType === 3) { add(k.data.replace(/\u00a0/g, ' '), c, b); continue; } if (k.nodeType !== 1) continue;
+      if (k.tagName === 'BR') { add('\n', '', false); continue; } if (k.dataset && k.dataset.raw) { R0.push({ t: k.dataset.raw, raw: 1 }); continue; }
+      const blk = /^(DIV|P)$/.test(k.tagName); if (blk && R0.length && !R0[R0.length - 1].t.endsWith('\n')) add('\n', '', false);
+      const c2 = rtHex(k.style.color || k.getAttribute('color')) || c, fw = k.style.fontWeight, b2 = /^(B|STRONG)$/.test(k.tagName) || fw === 'bold' || +fw >= 600 ? true : fw === 'normal' || fw === '400' ? false : b;
+      walk(k, c2, b2); } };
+    walk(root, '', false);
+    return R0.map((r) => r.raw ? r.t : r.t.split('\n').map((q) => { q = q.replace(/[{}]/g, ''); return !q || (!r.c && !r.b) ? q : r.c ? `{${r.c}${r.b ? '!' : ''}:${q}}` : `{b:${q}}`; }).join('\n')).join('').replace(/\n+$/, ''); };
+  for (const [f, el] of Object.entries(RT)) { el.addEventListener('focus', () => { rtLast = el; }); el.addEventListener('input', () => { SPF[f].value = html2mk(el); });
+    el.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); }); }
+  RT.at.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  const rtFill = () => { for (const [f, el] of Object.entries(RT)) el.innerHTML = mk2html(SPF[f].value); };
+  SPW.querySelectorAll('[data-rt]').forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
+  SPW.addEventListener('click', (e) => { const b = e.target.closest('[data-rt]'); if (!b) return; const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed || !rtLast.contains(sel.anchorNode)) { spMsg('꾸밀 글자를 먼저 골라 주세요.'); return; }
+    document.execCommand('styleWithCSS', false, true);
+    if (b.dataset.rt === 'color') document.execCommand('foreColor', false, b.parentElement.querySelector('input[type=color]').value);
+    else if (b.dataset.rt === 'bold') document.execCommand('bold');
+    else document.execCommand('removeFormat');
+    SPF[rtLast.dataset.f].value = html2mk(rtLast); spMsg(''); spPv(); });
+  
+  const SPC2 = SPW.querySelector('.ev-cal'); let scF = null, scM = '';
+  const scDraw = () => { const [y, m] = scM.split('-').map(Number), st = ecMon(scM + '-01'), td = evToday(), v = scF.value, a = SPF.start.value, b = SPF.end.value;
+    let h = `<div class="ch"><button class="btn" type="button" data-em="-1" aria-label="지난 달">◀</button><span>${y}년 ${m}월</span><button class="btn" type="button" data-em="1" aria-label="다음 달">▶</button></div><div class="cg">` + '월화수목금토일'.split('').map((x, i) => `<i${i === 6 ? ' class="su"' : ''}>${x}</i>`).join('');
+    for (let i = 0; i < 42; i++) { const d = ecAdd(st, i); if (i >= 35 && d.slice(0, 7) !== scM) break;
+      h += `<button type="button" data-ed2="${d}" class="${d.slice(0, 7) !== scM ? 'o' : ''}${d === td ? ' td' : ''}${d === v ? ' on' : ''}${a && b && d > a && d < b ? ' in' : ''}${i % 7 === 6 ? ' su' : ''}">${+d.slice(8)}</button>`; }
+    SPC2.innerHTML = h + '</div><div class="cf"><button class="btn" type="button" data-etd>오늘</button><button class="btn" type="button" data-eclr>지우기</button></div>'; };
+  const scOpen = (inp) => { if (scF === inp && !SPC2.hidden) { SPC2.hidden = true; return; } scF = inp; scM = (inp.value || SPF.start.value || evToday()).slice(0, 7); scDraw();
+    const r = inp.getBoundingClientRect(), wr = SPW.getBoundingClientRect(); SPC2.style.left = Math.round(r.left - wr.left) + 'px'; SPC2.style.top = Math.round(r.bottom - wr.top + 2) + 'px'; SPC2.hidden = false; };
+  SPF.querySelectorAll('.ev-date').forEach((inp) => { inp.addEventListener('click', () => scOpen(inp)); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scOpen(inp); } else if (e.key === 'Escape') SPC2.hidden = true; }); });
+  SPC2.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !scF) return;
+    if (b.dataset.em) { const [y, m] = scM.split('-').map(Number); scM = new Date(Date.UTC(y, m - 1 + +b.dataset.em, 1)).toISOString().slice(0, 7); scDraw(); return; }
+    if (b.dataset.ed2 || b.hasAttribute('data-etd')) scF.value = b.dataset.ed2 || evToday(); else if (b.hasAttribute('data-eclr')) scF.value = ''; else return;
+    if (scF === SPF.start && SPF.end.value && SPF.end.value < SPF.start.value) SPF.end.value = SPF.start.value;
+    SPC2.hidden = true; scF.focus(); spPv(); });
+  SPW.querySelector('.sp-it').addEventListener('scroll', () => { SPC2.hidden = true; });
+  document.addEventListener('mousedown', (e) => { if (!SPC2.hidden && !SPC2.contains(e.target) && !e.target.closest('#spw .ev-date')) SPC2.hidden = true; });
+  const spOpen = () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SPW.style.display !== 'none') spDraw(); });
+    try { const w = joW(); SPBASE = (w && w.__evBase && w.__evBase()) || []; } catch (_) { SPBASE = []; }
+    if (!SPV.getAttribute('src')) { try { SPV.src = document.getElementById('joFrame').src; } catch (_) {} } show(SPW); };
+  SPV.addEventListener('load', () => { try { const st = SPV.contentDocument.createElement('style'); st.textContent = '#demo{display:none!important}html,body{overflow:hidden!important}'; SPV.contentDocument.head.append(st); } catch (_) {} try { const w = SPV.contentWindow; for (const [id, d] of Object.entries(SPUP)) w.__spImgSet && w.__spImgSet(id, d); } catch (_) {} setTimeout(spPv, 1500); pvSheet = null; });
+  SW.querySelector('[data-sp]').addEventListener('click', () => { spOpen(); spFill(''); spMsg(''); });
+  SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { hide(SPW); try { SPV.contentWindow.__spPv(null); } catch (_) {} });
+  
+  window.__adminSp = (id) => { if (!user) return false; spOpen(); spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); return true; };
     
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
   let PID = '';
@@ -6940,7 +7253,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     if (!snsub) snsub = F.onValue(F.ref(db, 'sname'), (s) => { SNAME = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); }); if (!nsub) nsub = F.onValue(F.ref(db, 'gnick'), (s) => { GNICK = s.val() || {}; nkShow(); nkFind(); }); if (!hsub) hsub = F.onValue(F.ref(db, 'shide'), (s) => { HIDE = s.val() || {}; if (SW.style.display !== 'none') drawGrid(); });
     if (from !== 'subs') { const go_ = () => { fill(); show(SW, from); }; if (window.__swLoaded) return go_(); window.__swLoaded = 1;   
-      Promise.race([Promise.all([F.get(F.ref(db, 'sched')).then((s) => { SOV = s.val() || {}; }), F.get(F.ref(db, 'simg')).then((s) => { const v = s.val() || {}; UPS = Object.keys(v).sort().map((id) => ({ id, src: v[id] })); }), F.get(F.ref(db, 'shide')).then((s) => { HIDE = s.val() || {}; })]).catch(() => 0), new Promise((r) => setTimeout(r, 2500))]).then(go_); } }
+      Promise.race([Promise.all([F.get(F.ref(db, 'sched')).then((s) => { SOV = s.val() || {}; }), F.get(F.ref(db, 'simg')).then((s) => { const v = s.val() || {}; UPS = Object.keys(v).filter((id) => !id.startsWith('sp')).sort().map((id) => ({ id, src: v[id] })); }), F.get(F.ref(db, 'shide')).then((s) => { HIDE = s.val() || {}; })]).catch(() => 0), new Promise((r) => setTimeout(r, 2500))]).then(go_); } }
 })();
 
 ;(function pwShow() {
