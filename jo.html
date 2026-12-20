@@ -3494,7 +3494,7 @@ function renderGoods(g, now) {
   const pg = PAGES.find((p) => p.dataset.tab === '굿즈'); if (!pg) return;
   window.__goodsSnap = window.__goodsSnap || {"id": 12241, "title": "📢 조하구 Live2D 데뷔 기념 굿즈 판매 안내 🎉", "poster": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png", "start": "2026-12-04", "end": "2026-12-20", "shop": "https://smartstore.naver.com/afterlive_official", "images": ["https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png"], "perk": "올컬렉션을 구매해 주시는 분께는 미공개 포토카드 1장을 드립니다!", "note": "이번 굿즈는 주문을 받은 후 제작하는 예약 판매 상품입니다."};
   g = window.__spMerge ? window.__spMerge(g) : g;
-  const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => (e.end || e.start) >= kDate(now)), kDate(now)) : [];
+  const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => (e.end || e.start) >= kDate(now) || e.id === (window.__spPvItem || {}).id), kDate(now)) : [];
   if (evL.length && (!g.goods || (evSel && evSel !== 'goods')) && renderEv(g, now, pg)) return;
   window.__evCur = 'goods'; evLabel(pg, '굿즈'); evNav(pg, g.goods ? [{ id: 'goods' }, ...evL] : [], 'goods'); { const ph = pg.querySelector('.ph'); ph && ph.classList.remove('evfit1', 'evfit2'); }
   const x = g.goods; const today = kDate(now);
@@ -3585,7 +3585,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 setInterval(() => { document.querySelectorAll('.evsl').forEach((sl) => { if (+sl.dataset.n < 2 || !sl.offsetParent || sl.matches(':hover') || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return; { const sc = sl.querySelector('.evpg.on:not(.cl) .evscr'); if (sc && (!sc.classList.contains('evend') || Date.now() - (sc._at || 0) < 5000)) return; }    evGo(sl, 1); }); }, 7000);   
 function renderEv(g, now, pg) {
   const today = kDate(now);
-  const L = evSort(g.evTab.filter((e) => (e.end || e.start) >= today), today);
+  const L = evSort(g.evTab.filter((e) => (e.end || e.start) >= today || e.id === (window.__spPvItem || {}).id), today);
   if (!L.length) return false;
   const was = !!pg.dataset.off; delete pg.dataset.off;
   evLabel(pg, '이벤트');
@@ -3622,7 +3622,7 @@ function renderEv(g, now, pg) {
     EP.push({ ic: '📺', t: '다시보기', html: V.length ? `<div class="evvods">${V.map((v) => { const t = v.start || v.publishedAt - v.duration * 1000, d = kDate(t); return `<a class="evv" href="https://chzzk.naver.com/video/${v.no}" target="_blank" rel="noopener" title="${esc(v.title)}"><i style="background-image:url('${esc(v.thumb || '')}')"><span>${pd(d)}(${dowOf(d)})</span><span class="r">${dur(v.duration)}</span></i><b>${esc(v.title)}</b></a>`; }).join('')}</div>` : `<p class="evempty">서버에서 한 방송이 끝나면<br>여기에 다시보기가 모여요</p>` }); }
   const SLD = (x.items || []).length ? `<div class="gslide"><button type="button" class="gsl" data-gs="-1" aria-label="이전 상품">${ARW(-1)}</button><ul class="gitems">${x.items.map((p) => `<li><a href="${esc(p.url || link)}" target="_blank" rel="noopener" title="${esc(p.name)}"><i style="background-image:url('${esc(p.img)}')"></i><span>${esc(p.name)}</span></a></li>`).join('')}</ul><button type="button" class="gsl" data-gs="1" aria-label="다음 상품">${ARW(1)}</button></div>` : '';   
   if (SLD && EP.length) EP.push({ ic: '', t: '상품', html: SLD });
-  for (const P0 of x.pages || []) EP.push({ ic: P0.ic, t: P0.t, html: `<ul class="evrows${P0.cols === 2 ? ' c2' : ''}">${P0.rows.map(([k, v], n) => `<li class="t${n}"${P0.cols === 2 ? ` style="grid-column:${n < 3 ? 1 : 2};grid-row:${n % 3 + 1}"` : ''}><em><i>✦</i><span>${esc(k)}</span><i>✦</i></em><b title="${esc(v)}">${esc(v)}</b></li>`).join('')}</ul>${P0.foot ? `<p class="evft"><i class="evic">⏰</i><b>${esc(P0.foot[0])}</b>${esc(P0.foot[1])}</p>` : ''}` });
+  for (const P0 of x.pages || []) EP.push({ ic: P0.ic, t: P0.t, html: `<ul class="evrows${P0.cols === 2 ? ' c2' : ''}">${P0.rows.map(([k, v], n) => `<li class="t${n}"${P0.cols === 2 ? ` style="grid-column:${n < 3 ? 1 : 2};grid-row:${n % 3 + 1}"` : ''}><em${P0.bc || P0.bt ? ` style="${P0.bc ? `background:${esc(P0.bc)};box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(0,0,0,.25);` : ''}${P0.bt ? `color:${esc(P0.bt)}` : ''}"` : ''}><i>${esc(P0.deco ?? '✦')}</i><span>${esc(k)}</span><i>${esc(P0.deco ?? '✦')}</i></em><b title="${esc(v)}"${P0.vc ? ` style="color:${esc(P0.vc)};text-shadow:none"` : ''}>${esc(v)}</b></li>`).join('')}</ul>${P0.foot ? `<p class="evft"><i class="evic">${esc(P0.fic || '⏰')}</i><b>${esc(P0.foot[0])}</b>${esc(P0.foot[1])}</p>` : ''}` });
   set($('goods'), `${poster}<div class="gside">
       <div class="box gper${cls}"><span class="gh">${esc(head)}</span><b class="gd">${badge}</b><span class="gr">${esc(range)}</span>${cal}
         ${(show ? x.noBar !== 0 : x.noBar) ? '' : `<div class="gbar" style="--p:${pct.toFixed(3)}"><i></i><span class="grun">${joraeng(GOODS_RIDER)}</span></div>`}<span class="gs">${esc(sub)}</span></div>
@@ -3655,7 +3655,7 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
   const tc = (t) => { const o = []; let i = 0; String(t).replace(/\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):([^}]*)\}/g, (m, c, w, k) => { if (k > i) o.push([t.slice(i, k), '']); o.push([w, c]); i = k + m.length; return m; }); if (i < t.length) o.push([t.slice(i), '']); return o; };
   const L = [...(Array.isArray(S.items) ? S.items : [])]; if (PV) { const k = L.findIndex((x) => x.id === PV.id); if (k >= 0) L[k] = PV; else L.unshift(PV); }
   const A = L.filter((x) => x && x.title && x.start).map((x, n) => ({ ...x, ord: n, head: x.title, poster: window.__spImg(x.poster), bg: x.bg && window.__spImg(x.bg),
-    about: x.text != null || x.at != null ? [{ ic: '', t: String(x.at || x.title).replace(/\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):([^}]*)\}/g, '$2'), tc: /\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):/.test(x.at || '') ? tc(x.at) : null, scroll: 1, text: x.text || '' }] : x.about, tall: x.tall ?? 1,
+    about: x.text != null || x.at != null ? [{ at: x.at || x.title, text: x.text }, ...(Array.isArray(x.texts) ? x.texts : [])].map((p, i) => { const o = [].concat(x.about || [])[i] || {}, a = String(p.at || ''); return { ...o, ic: o.ic || '', t: a.replace(/\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):([^}]*)\}/g, '$2'), tc: /\{(#[0-9a-fA-F]{6}!?|b|rd|hb|gr|lv):/.test(a) ? tc(a) : null, scroll: 1, text: p.text || '' }; }) : x.about,    tall: x.tall ?? 1,
     items: (x.items || []).map((p) => ({ ...p, img: window.__spImg(p.img) })).filter((p) => p.img),
     btns: (x.btns || []).filter((b) => b && b[0] && /^https?:\/\//.test(b[1] || '')) }));
   const own = new Set(A.map((x) => x.id)), hid = new Set(S.hide || []), off = new Set([...(Array.isArray(S.off) ? S.off : []), ...(S.goodsOff ? ['goods'] : [])]), pvId = PV && PV.id;
@@ -3677,9 +3677,8 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
 
 window.__evBase = () => { try { return JSON.parse(JSON.stringify(evSample(kDate(Date.now()), 'ev'))); } catch (_) { return []; } };
 
-window.__spPv = (it) => { window.__spPvItem = it || null; if (it) evSel = it.id === 'goods' ? 'goods' : it.id; const P = document.querySelector('.page[data-tab="굿즈"]'); const b = P && evTabBtn(P); if (b && !b.classList.contains('on')) b.click(); try { window.__gateRender && window.__gateRender(); } catch (_) {}
-  
-  const T = window.__spPgT, sl = document.querySelector('#goods .evsl'); if (sl) { const P2 = [...sl.querySelectorAll('.evpg:not(.cl)')], k = T == null ? 0 : P2.findIndex((p) => p.dataset.t === T); if (k >= 0 && k !== evPg) evGo(sl, k - evPg, true); } };   
+window.__spPv = (it) => { window.__spPvItem = it || null; if (it) evSel = it.id === 'goods' ? 'goods' : it.id; if (typeof window.__spPgT === 'number') evPg = window.__spPgT;   
+  const P = document.querySelector('.page[data-tab="굿즈"]'); const b = P && evTabBtn(P); if (b && !b.classList.contains('on')) b.click(); try { window.__gateRender && window.__gateRender(); } catch (_) {} };
 // ---------- 넘겨 보기 ----------
 // 꺼진 쪽(data-off: 판매가 끝난 굿즈)은 자리도 이름표도 없다. cur는 PAGES에서의 번호, 화면에서의 자리는 보이는 쪽들 가운데 몇 번째인지로 정한다
 const PAGES = [...document.querySelectorAll('.page')];
