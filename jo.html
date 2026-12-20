@@ -3300,8 +3300,8 @@ function renderToday(g, now) {
 let WK = 0, WSEL = null, WLAST = null, WB = 0, WLAST0 = 0;
 
 function wBase(g, now) { const S = g.schedule || {}, s0 = S.current || S.latest, today = kDate(now); if (!s0 || S.current || today <= s0.end) return 0;
-  const off = Math.floor((Date.parse(today) - Date.parse(s0.start)) / (7 * 864e5)); if (off < 1) return 0; const st = wAd(s0.start, 7 * off), sov = window.__SOV || {}, log = g.streamLog || {};
-  for (let i = 0; i < 7; i++) { const d = wAd(st, i), o = sov[d]; if ((o && (o.title || o.off)) || log[d]) return off; } return (g.live && g.live.isLive) ? off : 0; }
+  const off = Math.floor((Date.parse(today) - Date.parse(s0.start)) / (7 * 864e5)); if (off < 1) return 0;   return off; }   
+function wHas(g, st) { const sov = window.__SOV || {}, log = g.streamLog || {}; for (let i = 0; i < 7; i++) { const d = wAd(st, i), o = sov[d]; if ((o && (o.title || o.off)) || log[d]) return true; } return !!(g.live && g.live.isLive); }
 const wAd = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const wDow = (d) => '일월화수목금토'[new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay()];
 function wRange(g) { const S = g.schedule || {}, s = S.current || S.latest; if (!s) return [0, 0];
@@ -3328,7 +3328,7 @@ function renderWeek(g, now, dir) {
   renderWeek0(wWeek(g, now, WK), now);
   const h = document.querySelector('.wkbox .wh h3'); { const r = WK - WB; if (h) h.textContent = r === 0 ? '이번 주' : r === -1 ? '지난주' : r === 1 ? '다음 주' : `${-r}주 전`; }
   if (WB && WK !== WB && $('week-wait')) $('week-wait').innerHTML = '';   
-  if (WB && WK === WB && $('week-wait')) { const S = g.schedule || {}, st = wAd((S.current || S.latest).start, 7 * WB); if (![S.upcoming, S.latest, S.current].some((x) => x && x.start === st)) $('week-wait').innerHTML = '<div class="wait">이번 주 일정표가 아직 안 올라왔어요.</div>'; }   
+  if (WB && WK === WB && $('week-wait')) { const S = g.schedule || {}, st = wAd((S.current || S.latest).start, 7 * WB); $('week-wait').innerHTML = [S.upcoming, S.latest, S.current].some((x) => x && x.start === st) || wHas(g, st) ? '' : '<div class="wait">이번 주 일정표가 아직 안 올라왔어요.</div>'; }      
   const wk = $('week'), lis = [...wk.children];
   if (!lis.some((l) => l.dataset.date === WSEL)) WSEL = null;
   lis.forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today'))));
