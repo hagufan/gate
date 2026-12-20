@@ -6468,7 +6468,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221021231');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221021612');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6833,7 +6833,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const spDay = (s) => s ? `${+s.slice(5, 7)}.${+s.slice(8, 10)}` : '';
   
   const spAll = () => { const S = spGet(), own = new Set(S.items.map((x) => x.id)), del = new Set(S.hide), O = S.order;
-    const R = [...(S.items.some((x) => x.from === 'goods') ? [] : [{ id: 'goods', goods: 1 }]), ...S.items.map((x) => ({ id: x.id, x })), ...SPBASE.filter((b) => !own.has(b.id) && !del.has(b.id)).map((x) => ({ id: x.id, x, raw: 1 }))].map((r, n) => ({ ...r, n }));
+    const OW = new Map(S.items.map((x) => [x.id, x])), bid = new Set(SPBASE.map((b) => b.id));   
+    const R = [...(S.items.some((x) => x.from === 'goods') ? [] : [{ id: 'goods', goods: 1 }]), ...SPBASE.filter((b) => !del.has(b.id) || own.has(b.id)).map((b) => (OW.has(b.id) ? { id: b.id, x: OW.get(b.id) } : { id: b.id, x: b, raw: 1 })), ...S.items.filter((x) => !bid.has(x.id)).map((x) => ({ id: x.id, x }))].map((r, n) => ({ ...r, n }));
     const at = (r) => { const k = O.indexOf(r.id); return k < 0 ? 1000 + r.n : k; }; return R.sort((a, b) => at(a) - at(b)); };
   const spRows = () => spAll().filter((r) => !r.goods);
   
@@ -6843,7 +6844,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   const spSrc = (id) => { const S = spGet(); return S.items.find((y) => y.id === id) || SPBASE.find((y) => y.id === id) || (id === 'goods' ? spGoods() : {}); };
   const spGApi = () => { try { return !!joW().__goodsApi; } catch (_) { return false; } };
   const spIsOff = (S, id) => S.off.includes(id) || (id === 'goods' && (!!S.goodsOff || (!spGApi() && !S.goodsOn)));   
-  const spDraw = () => { const S = spGet(), td = evToday(), R = spAll();
+  let spReady = false, spPend = null;   
+  const spDraw = () => { if (!spReady) return; const S = spGet(), td = evToday(), R = spAll();
     const rows = R.map((r) => { if (r.goods) { let G = null; try { G = joW().__goodsSnap; } catch (_) {} const t = String((G || {}).title || '굿즈 판매').replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9)!]+$/g, '').replace(/\s*(판매\s*)?(안내|공지)$/, ''), pa = G && G.end && G.end < td;
         return { id: 'goods', b: '굿즈 판매 · ' + t, i: G && G.start ? spDay(G.start) + (G.end ? ' ~ ' + spDay(G.end) : '') + (pa ? ' · 지남' : '') : '', past: pa }; } const x = r.x, past = (x.end || x.start || '9') < td;
       return { id: r.id, b: (x.tag ? x.tag + ' · ' : '') + (x.head || x.title || '(제목 없음)'), i: (x.start ? spDay(x.start) + (x.end && x.end !== x.start ? ' ~ ' + spDay(x.end) : '') : '') + (past ? ' · 지남' : ''), past }; });
@@ -7209,12 +7211,14 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   document.addEventListener('mousedown', (e) => { if (!SPC2.hidden && !SPC2.contains(e.target) && !e.target.closest('#spw .ev-date')) SPC2.hidden = true; });
   const spOpen = () => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SPW.style.display !== 'none') spDraw(); });
     try { const w = joW(); SPBASE = (w && w.__evBase && w.__evBase()) || []; } catch (_) { SPBASE = []; }
-    if (!SPV.getAttribute('src')) { try { SPV.src = document.getElementById('joFrame').src; } catch (_) {} } show(SPW); };
+    if (!SPV.getAttribute('src')) { try { SPV.src = document.getElementById('joFrame').src; } catch (_) {} } show(SPW);
+    if (!spReady) F.get(F.ref(db, 'gev')).then((s) => { GEVA = s.val() || GEVA; }).catch(() => {}).finally(() => { spReady = true; const f = spPend; spPend = null; if (f) f(); else spDraw(); }); };
+  const spWhen = (f) => { if (spReady) f(); else { spPend = f; spMsg('불러오는 중이에요…'); } };
   SPV.addEventListener('load', () => { try { const st = SPV.contentDocument.createElement('style'); st.textContent = '#demo{display:none!important}html,body{overflow:hidden!important}'; SPV.contentDocument.head.append(st); } catch (_) {} try { const w = SPV.contentWindow; for (const [id, d] of Object.entries(SPUP)) w.__spImgSet && w.__spImgSet(id, d); } catch (_) {} setTimeout(spPv, 1500); pvSheet = null; });
-  SW.querySelector('[data-sp]').addEventListener('click', () => { spOpen(); spFill(''); spMsg(''); });
+  SW.querySelector('[data-sp]').addEventListener('click', () => { spOpen(); spWhen(() => { spFill(''); spMsg(''); }); });
   SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { hide(SPW); try { SPV.contentWindow.__spPv(null); } catch (_) {} });
   
-  window.__adminSp = (id) => { if (!user) return false; spOpen(); if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) id = c.id; } spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); return true; };
+  window.__adminSp = (id) => { if (!user) return false; spOpen(); spWhen(() => { if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) id = c.id; } spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); }); return true; };
     
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
   let PID = '';
