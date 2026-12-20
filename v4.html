@@ -6518,7 +6518,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221035146');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221035430');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7308,7 +7308,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const put = () => { const op = SPW.offsetParent, o = op && getComputedStyle(SPW).position !== 'fixed' ? op.getBoundingClientRect() : { left: 0, top: 0 }, w = SPW.offsetWidth, h = SPW.offsetHeight;
       const jf = document.getElementById('joFrame'), fr = jf ? jf.getBoundingClientRect() : { left: 0, width: innerWidth }, vr = Math.min(innerWidth, fr.left + fr.width);   
       SPW.style.left = -o.left + Math.max(4, Math.min(Math.max(fr.left, 0) + (vr - Math.max(fr.left, 0) - w) / 2, innerWidth - w - 4)) + 'px'; SPW.style.top = -o.top + Math.max(4, (innerHeight - h) / 2) + 'px'; };
-    setTimeout(put, 60); setTimeout(() => { put(); SPW.classList.remove('sp-placing'); }, 200); };   
+    setTimeout(put, 60); let ph = -1, same = 0, n = 0; const t = setInterval(() => { const h = SPW.offsetHeight + SPW.offsetWidth * 1e4; same = h === ph ? same + 1 : 0; ph = h; if (same >= 3 || ++n > 20) { clearInterval(t); put(); SPW.classList.remove('sp-placing'); } }, 80); };      
   new ResizeObserver(() => { if (!SPW.classList.contains('sp-only') || SPW.classList.contains('sp-placing') || !SPW.offsetParent) return; const r = SPW.getBoundingClientRect(); if (r.bottom > innerHeight - 4) SPW.style.top = Math.max(parseFloat(SPW.style.top || 0) - r.top + 4, parseFloat(SPW.style.top || 0) - (r.bottom - innerHeight + 4)) + 'px'; }).observe(SPW);   
   const spSecOn = (secs, tt) => { spOnly(secs); if (secs && secs.includes('items')) SPF.querySelector('[data-pv=items]').hidden = false; spTT(tt); spPlace(); };
   SPW.addEventListener('click', (e) => { if (e.target.closest('[data-spmore]')) { spOnly(null); piVis(); spTT(''); spPv(true); } });
