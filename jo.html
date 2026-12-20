@@ -2428,7 +2428,12 @@ html.jo-sb .gate{height:1516px !important}
 
 .page[data-tab="굿즈"] .ph .evnav{flex-shrink:0 !important}
 .page[data-tab="굿즈"] .ph.evfit1 h2{font-size:28px !important;letter-spacing:-.5px}
-.page[data-tab="굿즈"] .ph.evfit2 .ps{display:none !important}
+
+.page[data-tab="굿즈"] .ph{flex-wrap:nowrap !important;min-width:0}
+.page[data-tab="굿즈"] .ph h2{flex:0 1 auto !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}
+.page[data-tab="굿즈"] .ph .ps{flex-shrink:0 !important;white-space:nowrap !important}
+.page[data-tab="굿즈"] .ph.evfit2 h2{font-size:24px !important}
+.page[data-tab="굿즈"] .ph.evfit3 h2{font-size:20px !important}
 .page[data-tab="굿즈"] .ph.evfit2 h2{letter-spacing:-1px !important}
 
 .page[data-tab="굿즈"] #goods > .gbtns{margin-bottom:2px !important}
@@ -3505,7 +3510,7 @@ function renderGoods(g, now) {
   g = window.__spMerge ? window.__spMerge(g) : g;
   const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => (e.end || e.start) >= kDate(now) || e.id === (window.__spPvItem || {}).id), kDate(now)) : [];
   if (evL.length && (!g.goods || (evSel && evSel !== 'goods')) && renderEv(g, now, pg)) return;
-  window.__evCur = 'goods'; evLabel(pg, '굿즈'); evNav(pg, g.goods ? [{ id: 'goods' }, ...evL] : [], 'goods'); { const ph = pg.querySelector('.ph'); ph && ph.classList.remove('evfit1', 'evfit2'); }
+  window.__evCur = 'goods'; evLabel(pg, '굿즈'); evNav(pg, g.goods ? [{ id: 'goods' }, ...evL] : [], 'goods'); { const ph = pg.querySelector('.ph'); ph && ph.classList.remove('evfit1', 'evfit2', 'evfit3'); }
   const x = g.goods; const today = kDate(now);
   const left = x?.end ? dayDiff(today, x.end) : null;
   if (g.empty) { delete pg.dataset.off; set($('goods'), '<div class="gempty"><p>굿즈 소식을 불러오지 못했어요</p><span>잠시 뒤에 다시 열어 주세요</span><a class="btn" href="https://cafe.naver.com/johagu" target="_top">카페 가기</a></div>'); return; }   
@@ -3568,6 +3573,9 @@ const evTabBtn = (pg) => $('tabs').querySelector(`[data-i="${PAGES.indexOf(pg)}"
 function evLabel(pg, name) { const b = evTabBtn(pg); if (b) { const tn = [...b.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); const TN = '스페셜'; if (tn) { if (tn.nodeValue !== TN) tn.nodeValue = TN; } else if (b.textContent.trim() !== TN) b.insertBefore(document.createTextNode(TN), b.firstChild); }       const h = pg.querySelector('.ph h2'); if (h && h.textContent !== name) h.textContent = name; if (name === '굿즈') $('goods').classList.remove('ev'); }
 let evSel = '', evPg = 0;
 
+(() => { let k0 = ''; setInterval(() => { const ph = document.querySelector('.page[data-tab="굿즈"] .ph'), h = ph && ph.querySelector('h2'); if (!h || !ph.offsetWidth) return; const k = h.textContent + '|' + ph.clientWidth; if (k === k0) return; k0 = k;
+  ph.classList.remove('evfit1', 'evfit2', 'evfit3'); for (const c of ['evfit1', 'evfit2', 'evfit3']) { if (h.scrollWidth <= h.clientWidth + 1) break; ph.classList.add(c); } }, 300); })();
+
 const EV_KIND = { show: 0, server: 1 };
 function evSort(L, today) { return [...L].sort((a, b) => (a.ord != null && b.ord != null ? a.ord - b.ord : a.ord != null ? -1 : b.ord != null ? 1 : 0) || ((EV_KIND[a.kind] ?? 2) - (EV_KIND[b.kind] ?? 2)) || ((a.start <= today ? 0 : 1) - (b.start <= today ? 0 : 1)) || a.start.localeCompare(b.start)); }
 
@@ -3601,7 +3609,7 @@ function renderEv(g, now, pg) {
   const x = L.find((e) => e.id === evSel) || L[0];
   window.__evCur = x.id;   
   const show = x.kind === 'show', end = x.end || x.start;
-  { const h = pg.querySelector('.ph h2'), n = x.head || x.title; if (h && h.textContent !== n) h.textContent = n; const ph = h && h.parentNode; if (ph) { ph.classList.remove('evfit1', 'evfit2'); requestAnimationFrame(() => { if (ph.scrollWidth > ph.clientWidth + 1) { ph.classList.add('evfit1'); if (ph.scrollWidth > ph.clientWidth + 1) ph.classList.add('evfit2'); } }); } }   
+  { const h = pg.querySelector('.ph h2'), n = x.head || x.title; if (h && h.textContent !== n) h.textContent = n; const ph = h && h.parentNode; if (ph) { ph.classList.remove('evfit1', 'evfit2', 'evfit3'); requestAnimationFrame(() => { const ov = () => h.scrollWidth > h.clientWidth + 1; for (const c of ['evfit1', 'evfit2', 'evfit3']) { if (!ov()) break; ph.classList.add(c); } }); } }   
   const before = today < x.start, toS = dayDiff(today, x.start), left = dayDiff(today, end);
   const dd = (d) => `${pd(d)}(${dowOf(d)})`;
   let head, badge, sub, cls = '';

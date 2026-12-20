@@ -1494,7 +1494,7 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <div class="sp-cs sp-fit"><span>보일 곳:</span><span class="sp-fitb"><button class="btn sp-up" type="button" data-spfit>그림 보이는 모양</button><button class="btn sp-up" type="button" data-pfit0>원래대로</button></span></div>
         <input type="hidden" name="pz" value="100"><input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0"><input type="hidden" name="gz" value="100"><input type="hidden" name="gx" value="0"><input type="hidden" name="gy" value="0"><input type="hidden" name="gh" value="0">
         <div class="sp-row"><span>그림:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
-        <p class="sp-hint">앞 그림을 비우면 글자만 든 칸이 돼요.</p>
+        <div class="sp-cs"><span></span><button class="btn sp-c" type="button" data-picnone>그림 없애기</button><em class="sp-hint">그림 칸 없이 글자만 든 칸이 돼요</em></div>
         </fieldset>
         <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend><div class="sp-two"><div class="sp-f">
         <label><span>위 글:</span><input class="sunk" name="hd" maxlength="16" placeholder="비우면 자동"></label>
@@ -6488,7 +6488,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221031808');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221032215');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7274,14 +7274,23 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     setTimeout(put, 60); setTimeout(() => { put(); SPW.classList.remove('sp-placing'); }, 200); };   
   const spSecOn = (secs, tt) => { spOnly(secs); if (secs && secs.includes('items')) SPF.querySelector('[data-pv=items]').hidden = false; spTT(tt); spPlace(); };
   SPW.addEventListener('click', (e) => { if (e.target.closest('[data-spmore]')) { spOnly(null); piVis(); spTT(''); spPv(true); } });
-  const spSec = (id, secs, tt) => { if (!user) return; if (spAt) SPW.classList.add('sp-placing'); spOpen(); spWhen(() => { if (DE) { deSync(); deEnd(true); show(SPW); spMsg(''); spSecOn(secs, tt); return; } spFill(spOk(spGid(id))); spMsg(''); spSecOn(secs, tt); }); };
+  
+  const spSec = (id, secs, tt) => { if (!user) return; if (spAt) SPW.classList.add('sp-placing');
+    if (DE) { deSync(); show(SPW); spMsg(''); spSecOn(secs, tt); return; }
+    if (id && !/^(cafe)$/.test(secs[0])) { spDirect(id, false, false, () => { show(SPW); spMsg(''); spSecOn(secs, tt); }); return; }
+    spOpen(); spWhen(() => { spFill(spOk(spGid(id))); spMsg(''); spSecOn(secs, tt); }); };
+  { let t = 0; const go = () => { clearTimeout(t); t = setTimeout(() => { if (DE) deRe(); }, 150); }; SPF.addEventListener('input', go); SPF.addEventListener('change', go); SPW.addEventListener('click', (e) => { if (e.target.closest('button')) go(); });
+    let last = ''; setInterval(() => { if (!DE) { last = ''; return; } const k = [SPF.poster.value, SPF.bg.value, SPF.items.value, SPF.pz.value, SPF.px.value, SPF.py.value].join('|'); if (last && k !== last) deRe(); last = k; }, 400);
+    new MutationObserver(() => { if (DE && /저장했어요/.test(SPW.querySelector('.ev-msg').textContent)) deEnd(false); }).observe(SPW.querySelector('.ev-msg'), { childList: true, characterData: true, subtree: true });
+    SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { if (DE) { deSync(); if (DE.snap === JSON.stringify(spBuild(1))) deEnd(false); } }, true);   
+    SPW.addEventListener('click', (e) => { if (!e.target.closest('[data-picnone]')) return; SPF.poster.value = ''; SPF.bg.value = ''; if (DE) { DE.noPic = 1; deRe(); } spPv(); }); }
   SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { spOnly(null); SPW.querySelector(':scope > .title .tt').textContent = '스페셜'; });
   
   let DE = null;
   
   const DEPIC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><rect width="600" height="800" fill="#eef2ff"/></svg>');   
   const deItem = () => { const x = spBuild(1); if (!x.title) x.title = '제목을 써 주세요'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; }
-    if (DE && !x.poster) { x.poster = DEPIC; DE.picPh = 1; } else if (DE) DE.picPh = 0;
+    if (DE && !x.poster && !DE.noPic) { x.poster = DEPIC; DE.picPh = 1; } else if (DE) DE.picPh = 0;
     if (DE && DE.boxPh) x.box = { t: '상자 제목', text: '여기에 짧은 안내를 써요\n예) 12.31 방송 전까지' }; return x; };
   const deEls = (d) => { const pg = d.querySelector('.page[data-tab="굿즈"]'); if (!pg) return null; const on = pg.querySelector('.gfoot .evpg.on');
     const tp = [...pg.querySelectorAll('.gfoot .evpg:not(.cl)')].filter((s) => s.querySelector('.evab')), n = on ? tp.indexOf(on) : -1, TO = ORD.filter((o) => TXT.includes(o));
@@ -7324,17 +7333,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     SPAK.hidden = false; SPAK.style.left = Math.max(4, Math.min(cx, innerWidth - SPAK.offsetWidth - 4)) + 'px'; SPAK.style.top = Math.max(4, Math.min(cy, innerHeight - SPAK.offsetHeight - 4)) + 'px'; I.focus(); I.select();
     const end = (y) => { SPAK.hidden = true; if (y) ok(I.value.trim()); }; SPAK.onclick = (e) => { const b = e.target.closest('[data-a]'); if (b) end(b.dataset.a === 'ok'); }; I.onkeydown = (e) => { if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; };
   addEventListener('pointerdown', (e) => { if (!SPAK.hidden && SPAK.querySelector('input') && !SPAK.contains(e.target)) SPAK.hidden = true; }, true);
-  const deEnd = (keep) => { if (!DE) return; const { w, mo, clk, key } = DE; DE = null; try { mo.disconnect(); } catch (_) {} try { w.document.querySelectorAll('.sp-dest').forEach((q) => q.remove()); w.document.removeEventListener('click', clk, true); w.document.removeEventListener('keydown', key, true); } catch (_) {} if (!keep) { try { w.__spPv(null); } catch (_) {} } };
+  const deEnd = (keep) => { if (!DE) return; const { w, mo, clk, key } = DE; DE = null; try { mo.disconnect(); } catch (_) {} try { w.document.querySelectorAll('.sp-dest').forEach((q) => q.remove()); w.document.querySelectorAll('.sp-ded').forEach((q) => { q.removeAttribute('contenteditable'); q.classList.remove('sp-ded'); delete q.dataset.ph; }); try { w.getSelection().removeAllRanges(); } catch (_) {} w.document.removeEventListener('click', clk, true); w.document.removeEventListener('keydown', key, true); } catch (_) {} if (!keep) { try { w.__spPv(null); } catch (_) {} } };
   const deMore = () => { deSync(); const w = DE.w; deEnd(true); try { w.__spPv(null); } catch (_) {} spOnly(null); show(SPW); spPv(true); };
   const deSave = async () => { deSync(); if (!SPF.title.value.trim()) { deMsg('제목을 써 주세요'); return; } if (!SPF.start.value) { deMore(); spSec(SPID, ['basic'], '날짜'); spMsg('시작 날을 골라 주세요. 저장을 누르면 대문에 올라가요.'); return; }
     const m = SPW.querySelector('.ev-msg'); m.textContent = ''; spBtn('저장').click(); for (let i = 0; i < 40 && !m.textContent; i++) await new Promise((r) => setTimeout(r, 100));
     if (/저장했어요/.test(m.textContent)) { deEnd(false); deMsg('저장했어요. 대문에 올라갔어요.'); } else deMsg(m.textContent || '저장하지 못했어요'); };
   const spDirect = (id, jx, jy, then) => { const w = joW(); if (!user || !w || !w.__spPv) return; if (DE) deEnd(false); spOpen(true); spWhen(() => { spOnly(null); spFill(spOk(spGid(id))); spMsg('');
       if (!SPID && !TXT.length) { const b = [...SPW.querySelectorAll('button')].find((q) => /^\+ ?글 ?쪽$/.test(q.textContent.trim())); if (b) b.click(); }
-      const d = w.document; DE = { w, d, id: SPID || '', boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
+      const d = w.document; DE = { w, d, id: SPID || '', snap: JSON.stringify(spBuild(1)), boxPh: !SPF.bt.value.trim() && !SPF.bx.value.trim() }; deBar(); DE.clk = (e) => { if (DE && e.target.closest && e.target.closest('.page[data-tab="굿즈"] .gbtns a')) e.preventDefault(); }; d.addEventListener('click', DE.clk, true);
       DE.key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); deSave(); } }; d.addEventListener('keydown', DE.key, true);
       w.__spPv(deItem()); const pg = d.querySelector('.page[data-tab="굿즈"]'); let t = 0; DE.mo = new w.MutationObserver(() => { clearTimeout(t); t = setTimeout(deAttach, 40); }); if (pg) DE.mo.observe(pg, { childList: true, subtree: true });
-      setTimeout(() => { deAttach(); const E = deEls(d); let el = null; if (jx != null) { const r = d.caretRangeFromPoint && d.caretRangeFromPoint(jx, jy); const h = r && r.startContainer && (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer); el = h && h.closest && h.closest('.sp-ded'); if (el) { el.focus(); if (!el.dataset.ph) { const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } } }
+      setTimeout(() => { deAttach(); deSync(); DE.snap = JSON.stringify(spBuild(1)); const E = deEls(d); let el = null; if (jx != null) { const r = d.caretRangeFromPoint && d.caretRangeFromPoint(jx, jy); const h = r && r.startContainer && (r.startContainer.nodeType === 3 ? r.startContainer.parentElement : r.startContainer); el = h && h.closest && h.closest('.sp-ded'); if (el) { el.focus(); if (!el.dataset.ph) { const g = d.getSelection(); g.removeAllRanges(); g.addRange(r); } } }
         if (!el && jx !== false && E && E.h2 && !then) E.h2.focus(); if (then) then(); }, 120); }); };
   const deIn = (id, f) => { if (DE && DE.id === (spOk(spGid(id)) || DE.id)) f(); else spDirect(id, false, false, f); };   
   
