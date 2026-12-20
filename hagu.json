@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20T04:47:51.866Z",
+ "updatedAt": "2026-12-20T15:25:10.929Z",
  "count": 20,
  "hagu": [
   {
@@ -160,6 +160,366 @@
    "menu": "방송 일정표",
    "at": 1797159203030,
    "comments": 4,
+   "img": null
+  }
+ ],
+ "boards": {
+  "공지사항": [
+   {
+    "id": 12730,
+    "title": "10분 10분만 주시오 1시 10분에 !!!! 킬게용!!!!!!!",
+    "menu": "공지사항",
+    "at": 1797739079890,
+    "comments": 18,
+    "img": null
+   },
+   {
+    "id": 12711,
+    "title": "📢 12월 20일 방송은 오후 1시 예정",
+    "menu": "공지사항",
+    "at": 1797668395907,
+    "comments": 5,
+    "img": null
+   },
+   {
+    "id": 12708,
+    "title": "5시 10분 ? 키겟숩니당",
+    "menu": "공지사항",
+    "at": 1797666956143,
+    "comments": 10,
+    "img": null
+   },
+   {
+    "id": 12691,
+    "title": "크리스마스에는 조하구와 함께~🎄✨",
+    "menu": "공지사항",
+    "at": 1797612285987,
+    "comments": 7,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfOTkg/MDAxNzk3NjEyMjYxMDkz.YRReS2ywNa6eiL0R3TVz4L9ULX6dXirPfRwURU2Bz_sg.ptTmOy6hlxpKUZbs7rhwkYx3Z8uZoDUaB93ta1kIEZIg.JPEG/3-2--A.jpg"
+   },
+   {
+    "id": 12686,
+    "title": "지금이라도 방송 키겟숨니다 ㅠㅠ",
+    "menu": "공지사항",
+    "at": 1797605063473,
+    "comments": 16,
+    "img": null
+   },
+   {
+    "id": 12685,
+    "title": "죄송합니다..ㅠㅠ",
+    "menu": "공지사항",
+    "at": 1797604965653,
+    "comments": 28,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMjk0/MDAxNzk3NjA0OTY0NzY3.Wd3sKqGlvhPuzsKmGySKHU1xL3e1ZTbT_VrjSJ8tVjMg.r1H-wtbVn0S8u2O8DQdLQ-C3ShjaFb8Iav1BThvtmlAg.JPEG/IMG%25EF%25BC%25BF0178.jpg"
+   },
+   {
+    "id": 12614,
+    "title": "노낭두 녀서따 뎌써띠 6사!!ㅈㅅㄴ",
+    "menu": "공지사항",
+    "at": 1797580317593,
+    "comments": 23,
+    "img": null
+   },
+   {
+    "id": 12540,
+    "title": "요소띠!!!!!유늘뱅솤 요솤디!!‘ㅜㅜ6시!!!",
+    "menu": "공지사항",
+    "at": 1797321202557,
+    "comments": 17,
+    "img": null
+   },
+   {
+    "id": 12522,
+    "title": "📢 쭈한남(쭈랭이들의 한 해를 남겨줘) 컨텐츠 개시&안내",
+    "menu": "공지사항",
+    "at": 1797245866657,
+    "comments": 11,
+    "img": null
+   },
+   {
+    "id": 12519,
+    "title": "오늘ㄷㅎ 요소띠",
+    "menu": "공지사항",
+    "at": 1797234657657,
+    "comments": 17,
+    "img": null
+   },
+   {
+    "id": 12482,
+    "title": "오늘두 여서띠 입니닷",
+    "menu": "공지사항",
+    "at": 1797148272997,
+    "comments": 12,
+    "img": null
+   },
+   {
+    "id": 12459,
+    "title": "여러뷴글 미앙해.. 시간 1시간만 늦춰서 7시에 키깨욤….",
+    "menu": "공지사항",
+    "at": 1797065918410,
+    "comments": 15,
+    "img": null
+   },
+   {
+    "id": 12458,
+    "title": "오늘도 6시 입니둥~!",
+    "menu": "공지사항",
+    "at": 1797061920970,
+    "comments": 10,
+    "img": null
+   },
+   {
+    "id": 12441,
+    "title": "오늘운 여섯시 ~~~~!",
+    "menu": "공지사항",
+    "at": 1796975516767,
+    "comments": 14,
+    "img": null
+   },
+   {
+    "id": 12417,
+    "title": "오늘 방송은 7시에 키겟습니다용",
+    "menu": "공지사항",
+    "at": 1796872215687,
+    "comments": 12,
+    "img": null
+   },
+   {
+    "id": 12369,
+    "title": "오늘 방송도 6시 입니닷~",
+    "menu": "공지사항",
+    "at": 1796716338750,
+    "comments": 14,
+    "img": null
+   },
+   {
+    "id": 12336,
+    "title": "하꾸구 오늘도 6시이...",
+    "menu": "공지사항",
+    "at": 1796630217793,
+    "comments": 13,
+    "img": null
+   },
+   {
+    "id": 12293,
+    "title": "긴급공지",
+    "menu": "공지사항",
+    "at": 1796460861087,
+    "comments": 35,
+    "img": null
+   },
+   {
+    "id": 12290,
+    "title": "오늘 방송도 6시입니닷!",
+    "menu": "공지사항",
+    "at": 1796457164267,
+    "comments": 9,
+    "img": null
+   },
+   {
+    "id": 12254,
+    "title": "오늘 방송 6시 ㅇㅅㅇ......................................",
+    "menu": "공지사항",
+    "at": 1796353976630,
+    "comments": 9,
+    "img": null
+   }
+  ],
+  "일기장": [
+   {
+    "id": 12694,
+    "title": "새폰언박신",
+    "menu": "일기장",
+    "at": 1797618383877,
+    "comments": 11,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfMjE5/MDAxNzk3NjE4MzgxODg1.9Vy8cbH3g6NG0KFqQcJSiTSKljn8qCVVTeNvQw8MRJog.Tqrl7162aaCjhXxxIAi4tiGxqAvEcT9vssgwlVVnJ8Ig.JPEG/IMG%25EF%25BC%25BF0187.jpg"
+   },
+   {
+    "id": 12690,
+    "title": "실시간젤리",
+    "menu": "일기장",
+    "at": 1797611364020,
+    "comments": 7,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfMTk4/MDAxNzk3NjExMzYyNjM2.40d9cu0tbtokR3pgy_k6tg91DPhwq7L7mftHonEoCdUg.ClFEYLN5xVEjNZayuxj7A-QaBKpBaT9AP1C_JEvhly0g.JPEG/IMG%25EF%25BC%25BF0184.jpg"
+   },
+   {
+    "id": 12687,
+    "title": "걸음수",
+    "menu": "일기장",
+    "at": 1797605661040,
+    "comments": 5,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMTcy/MDAxNzk3NjA1ODIzOTY1.oItKxsJb8gHoLseszrRtbsiZX7eX-ekSq2eHhGjLWI4g.8kimjuHcl3_wIjK9nDsr0fNFy6jEmopaUcMRQtmcgzUg.JPEG/IMG%25EF%25BC%25BF0181.jpg"
+   },
+   {
+    "id": 12610,
+    "title": "녀이니 알람맞추고 쪼꼼만 잔다",
+    "menu": "일기장",
+    "at": 1797571392090,
+    "comments": 13,
+    "img": null
+   },
+   {
+    "id": 12607,
+    "title": "아침부터 요아정먹고싶은 하구...",
+    "menu": "일기장",
+    "at": 1797559524780,
+    "comments": 19,
+    "img": null
+   },
+   {
+    "id": 12605,
+    "title": "기상!!!!",
+    "menu": "일기장",
+    "at": 1797554156387,
+    "comments": 20,
+    "img": null
+   },
+   {
+    "id": 12601,
+    "title": "조하구밴 머야 이거",
+    "menu": "일기장",
+    "at": 1797531007910,
+    "comments": 11,
+    "img": null
+   },
+   {
+    "id": 12599,
+    "title": "구",
+    "menu": "일기장",
+    "at": 1797530996197,
+    "comments": 7,
+    "img": null
+   },
+   {
+    "id": 12598,
+    "title": "하",
+    "menu": "일기장",
+    "at": 1797530982360,
+    "comments": 2,
+    "img": null
+   },
+   {
+    "id": 12597,
+    "title": "조",
+    "menu": "일기장",
+    "at": 1797530969913,
+    "comments": 5,
+    "img": null
+   },
+   {
+    "id": 12596,
+    "title": "쭈래이들아",
+    "menu": "일기장",
+    "at": 1797530954657,
+    "comments": 4,
+    "img": null
+   },
+   {
+    "id": 12595,
+    "title": "몽가 먹고시픈데 마딛는게 업내..",
+    "menu": "일기장",
+    "at": 1797530449080,
+    "comments": 8,
+    "img": null
+   },
+   {
+    "id": 12594,
+    "title": "앞머리 짜르까 마까",
+    "menu": "일기장",
+    "at": 1797524606410,
+    "comments": 18,
+    "img": null
+   },
+   {
+    "id": 12593,
+    "title": "듄 재미다 ㅋㅋ",
+    "menu": "일기장",
+    "at": 1797521649957,
+    "comments": 13,
+    "img": null
+   },
+   {
+    "id": 12591,
+    "title": "둠 재밋단 ㅋㅋ",
+    "menu": "일기장",
+    "at": 1797510150930,
+    "comments": 20,
+    "img": null
+   },
+   {
+    "id": 12585,
+    "title": "여리니 업어저두 놀라지마",
+    "menu": "일기장",
+    "at": 1797501118060,
+    "comments": 15,
+    "img": null
+   },
+   {
+    "id": 12583,
+    "title": "미띤 구내염 낫다 ㄱ-",
+    "menu": "일기장",
+    "at": 1797497577463,
+    "comments": 22,
+    "img": null
+   },
+   {
+    "id": 12581,
+    "title": "크아아아ㅏㄱ 쪼하구 기상~~~!",
+    "menu": "일기장",
+    "at": 1797490657683,
+    "comments": 15,
+    "img": null
+   },
+   {
+    "id": 12572,
+    "title": "폰도사고 케이스도 삿떠 ㅇㅅㅇ",
+    "menu": "일기장",
+    "at": 1797462259323,
+    "comments": 21,
+    "img": null
+   },
+   {
+    "id": 12569,
+    "title": "결심햇서",
+    "menu": "일기장",
+    "at": 1797455441437,
+    "comments": 16,
+    "img": null
+   }
+  ]
+ },
+ "pinned": [
+  {
+   "id": 12691,
+   "title": "크리스마스에는 조하구와 함께~🎄✨",
+   "menu": "공지사항",
+   "at": 1797612285987,
+   "comments": 7,
+   "img": null
+  },
+  {
+   "id": 12522,
+   "title": "📢 쭈한남(쭈랭이들의 한 해를 남겨줘) 컨텐츠 개시&안내",
+   "menu": "공지사항",
+   "at": 1797245866657,
+   "comments": 11,
+   "img": null
+  },
+  {
+   "id": 12516,
+   "title": "쪼하쪼하 이번주 일정표 올려용",
+   "menu": "공지사항",
+   "at": 1797222283620,
+   "comments": 8,
+   "img": null
+  },
+  {
+   "id": 12241,
+   "title": "📢 조하구 Live2D 데뷔 기념 굿즈 판매 안내 🎉",
+   "menu": "공지사항",
+   "at": 1796328802440,
+   "comments": 18,
    "img": null
   }
  ],
