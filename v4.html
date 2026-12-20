@@ -1096,8 +1096,9 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-auto { height: 23px; padding: 0; font: 12px var(--ui-title); }
   #spw .sp-auto.on { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
   #spw .sp-chipg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1; }
-  #spw .sp-chip { height: 23px; padding: 0 4px; border: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; background: linear-gradient(90deg,#ff8a4c,#ff4d6a); color: #fff; opacity: .72; }
-  #spw .sp-chip:hover { opacity: 1; }
+  #spw .sp-auto { font: 12px Galmuri11, sans-serif; }
+  #spw .sp-chip { height: 23px; padding: 0 4px; border: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; color: #fff; font: 12px Galmuri11, sans-serif; font-weight: 400; }
+  #spw .sp-chip:hover { filter: brightness(1.08); }
   #spw .sp-chip.on { opacity: 1; outline: 2px solid #222; outline-offset: 1px; }
 
 
@@ -6459,7 +6460,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221015736');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221020047');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6938,9 +6939,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
         if (show) { h = toS === 0 ? '오늘 방송!' : tg || '특별 방송'; b = toS === 0 ? (SPF.from.value.trim() ? `오늘 ${SPF.from.value.trim()}` : '오늘이에요') : `${toS}일 남았어요`; }
         else { h = bf ? `${tg || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${tg || '이벤트'} 중`; b = bf ? `${pdw(st)} ${SPF.from.value.trim()} 시작` : left === 0 ? `오늘 ${SPF.to.value.trim()}까지` : `끝나기까지 ${left}일`; } }
       SPF.hd.placeholder = h ? `비우면 자동 → ${h}` : '비우면 자동'; SPF.sub.placeholder = b ? `비우면 자동 → ${b.replace(/ +/g, ' ').trim()}` : '비우면 자동';
-      const C = ['오늘 방송!', '내일 방송!', '오늘 마지막 날!', `${tg || '이벤트'} 중`, `${tg || '이벤트'} 예정`, '곧 시작!', '합방!', 'D-DAY!'], cur = SPF.hd.value.trim();
-      let V = { n: '#3d55d6', b: '#7d74d0', l: 'linear-gradient(90deg,#ff8a4c,#ff4d6a)' }; try { const cs = SPV.contentWindow.getComputedStyle(SPV.contentDocument.querySelector('.page[data-tab="굿즈"]')), g = (k) => cs.getPropertyValue(k).trim(); if (g('--blue')) V = { n: g('--blue'), b: g('--lav') || V.b, l: `linear-gradient(90deg,${g('--live-a')},${g('--live-b')})` }; } catch (_) {}
-      const gs = (c) => `background:${/오늘|D-DAY|마지막/.test(c) ? V.l : /예정|내일|곧/.test(c) ? V.b : V.n}`;   
+      const C = ['오늘', '내일', '예정', '합방', '켠왕', '큔앙', `${tg || '이벤트'} 중`, '오늘 마지막 날!'], cur = SPF.hd.value.trim();
+      const gs = (c) => (/마지막|D-DAY/.test(c) ? 'background:linear-gradient(90deg,#ff8a4c,#ff4d6a)' : /오늘/.test(c) ? 'background:#3d55d6' : /내일/.test(c) ? 'background:#6880e8' : /예정|곧/.test(c) ? 'background:#92a2de' : /합방|켠왕|큔앙/.test(c) ? 'background:#e6e0ff;color:#4c44b9' : 'background:#5c7cff');   
       SPW.querySelector('.sp-chips').innerHTML = `<span class="sp-chipg"><button type="button" class="btn sp-auto${cur ? '' : ' on'}" data-hdv="">자동</button>` + C.map((c) => `<button type="button" class="sp-chip${cur === c ? ' on' : ''}" data-hdv="${c.replace(/"/g, '&quot;')}" style="${gs(c)}">${c.replace(/</g, '&lt;')}</button>`).join('') + '</span>'; } catch (_) {} };
   SPF.addEventListener('input', (e) => { if (/^(start|end|tag|from|to|hd|mode)$/.test(e.target.name)) spAuto(); }); SPF.addEventListener('change', (e) => { if (/^(start|end|mode)$/.test(e.target.name)) spAuto(); });
   SPW.querySelector('.sp-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-hdv]'); if (!b) return; SPF.hd.value = b.dataset.hdv; spAuto(); spPv(); });
