@@ -3672,7 +3672,7 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
   return { ...g, goods, evTab: T }; };
 
 { const DB = 'https://hagu-omok-default-rtdb.asia-southeast1.firebasedatabase.app/' + (window.__ADMT ? 'test/' : ''), UP = {};
-  window.__spImg = (v) => { v = String(v || ''); if (!v.startsWith('up:')) return v; const id = v.slice(3); if (UP[id]) return UP[id]; if (UP[id] === 0) return ''; UP[id] = 0;
+  window.__spImg = (v) => { v = String(v || ''); if (/^https?:\/\/[^/]*(pstatic\.net|ytimg\.com)\//.test(v)) return (typeof API !== 'undefined' ? API : '') + '/api/img?u=' + encodeURIComponent(v); if (!v.startsWith('up:')) return v;    const id = v.slice(3); if (UP[id]) return UP[id]; if (UP[id] === 0) return ''; UP[id] = 0;
     fetch(DB + 'simg/' + encodeURIComponent(id) + '.json').then((r) => r.json()).then((d) => { if (typeof d === 'string') { UP[id] = d; try { window.__gateRender && window.__gateRender(); } catch (_) {} } }).catch(() => {}); return ''; };
   window.__spImgSet = (id, d) => { UP[id] = d; }; }
 

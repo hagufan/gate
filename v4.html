@@ -1067,9 +1067,9 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-tx { height: 26px; width: 22px; padding: 0; margin-left: -1px; font: 14px/1 var(--ui-title); color: #a8303a; }
   #spw .sp-src .sp-srct { display: none; }
   #spw .sp-src .sp-srcb { overflow: hidden; }
-  #spw .sp-src.open { left: 0; top: 8px; width: auto; height: auto; overflow: visible; visibility: visible; pointer-events: auto; z-index: 2147483000; padding: 3px; background: var(--face, #e7e9ff); box-shadow: inset 1px 1px var(--hi), inset -1px -1px var(--sh), 2px 2px 0 rgba(0,0,0,.25); }
-  #spw .sp-src.open .sp-srct { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 3px 0 8px; margin-bottom: 3px; background: linear-gradient(90deg, #4a5ad6, #8f9cf0); color: #fff; font: 13px var(--ui-title); cursor: move; user-select: none; }
-  #spw .sp-src.open .sp-srct .btn { width: 20px; height: 18px; padding: 0; font: 13px/1 var(--ui-title); }
+  #spw .sp-src.open { left: 0; top: 8px; width: auto; height: auto; overflow: visible; visibility: visible; pointer-events: auto; z-index: 2147483000; }
+  #spw .sp-src.open > .title { display: flex; align-items: center; cursor: move; user-select: none; margin-bottom: 3px; }
+  #spw .sp-src.open > .title .lgk { width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
   #spw .sp-src.open .sp-srcb { box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); }
   #spw .sp-src.open iframe { pointer-events: none; }
   #spw .sp-tnone { align-self: center; padding: 0 4px 4px; }
@@ -6418,7 +6418,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221011615');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221011929');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6789,7 +6789,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const spGoods = () => { let G = null; try { G = joW().__goodsSnap; } catch (_) {} G = G || {}; const sh = /^https?:\/\//.test(G.shop || '') ? G.shop : '';
     return { id: 'g' + (G.id || 'oods'), from: 'goods', kind: 'server', tag: '굿즈 판매', title: String(G.title || '굿즈 판매').replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9)!]+$/g, '').replace(/\s*(판매\s*)?(안내|공지)$/, ''), start: G.start || '', end: G.end || '', poster: G.poster || '',
-      box: G.perk ? { t: '구매 특전', text: String(G.perk).replace(/올\s*컬렉션/g, 'ALL 컬렉션') } : null, at: '', text: '', items: (+G.id === 12241 ? [{"name": "ALL 컬렉션", "img": "POSTER", "url": "https://smartstore.naver.com/afterlive_official/products/13922278763"}, {"name": "아크릴 스탠드", "img": "assets/goods12241_1.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922309821"}, {"name": "장패드", "img": "assets/goods12241_2.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922303666"}, {"name": "아크릴 키링 2종", "img": "assets/goods12241_3.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922321964"}, {"name": "키캡", "img": "assets/goods12241_4.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922315304"}] : []).map((q) => ({ ...q, img: q.img === 'POSTER' ? (G.poster || '') + '?type=w740' : q.img })), btns: [sh ? ['구매하러 가기', sh] : null, G.id ? ['공지 보기', 'https://cafe.naver.com/johagu/' + G.id] : null].filter(Boolean) }; };
+      box: G.perk ? { t: '구매 특전', text: String(G.perk).replace(/올\s*컬렉션/g, 'ALL 컬렉션') } : null, at: '', text: '', items: (+G.id === 12241 ? [{"name": "ALL 컬렉션", "img": "POSTER", "url": "https://smartstore.naver.com/afterlive_official/products/13922278763"}, {"name": "아크릴 스탠드", "img": "assets/goods12241_1.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922309821"}, {"name": "장패드", "img": "assets/goods12241_2.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922303666"}, {"name": "아크릴 키링 2종", "img": "assets/goods12241_3.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922321964"}, {"name": "키캡", "img": "assets/goods12241_4.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922315304"}] : []).map((q) => ({ ...q, img: q.img === 'POSTER' ? String(G.poster || '').split('?')[0] : q.img })), btns: [sh ? ['구매하러 가기', sh] : null, G.id ? ['공지 보기', 'https://cafe.naver.com/johagu/' + G.id] : null].filter(Boolean) }; };
   const spSrc = (id) => { const S = spGet(); return S.items.find((y) => y.id === id) || SPBASE.find((y) => y.id === id) || (id === 'goods' ? spGoods() : {}); };
   const spGApi = () => { try { return !!joW().__goodsApi; } catch (_) { return false; } };
   const spIsOff = (S, id) => S.off.includes(id) || (id === 'goods' && (!!S.goodsOff || (!spGApi() && !S.goodsOn)));   
@@ -6817,7 +6817,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const SPPL = SPW.querySelector('.sp-plist');
   const piThumb = (r, again) => { const inp = r.querySelector('[data-k="1"]'), t = r.querySelector('.sp-pth'), v = spImgVal(inp), id = v.startsWith('up:') ? v.slice(3) : '';
-    const src = id ? SPUP[id] || '' : /^https?:\/\//.test(v) || /^assets\/[\w.-]+$/.test(v) ? v : ''; t.style.visibility = src ? '' : 'hidden'; if (src) t.src = src;
+    const src = id ? SPUP[id] || '' : /^https?:\/\//.test(v) || /^assets\/[\w.-]+$/.test(v) ? v : ''; t.style.visibility = src ? '' : 'hidden'; if (src) t.src = /pstatic\.net|ytimg\.com/.test(src) ? 'https://johagu-gate.vercel.app/api/img?u=' + encodeURIComponent(src) : src;
     if (id && !SPUP[id] && !again) spLoad(id).then(() => piThumb(r, 1)); };
   const piDraw = () => { const L = SPF.items.value.split('\n').filter((l) => l.trim()).map((l) => l.split('|').map((q) => q.trim()));
     SPPL.innerHTML = L.map(() => `<div class="sp-prow"><img class="sp-pth" alt=""><span class="sp-pf"><input class="sunk" data-k="0" maxlength="20" placeholder="상품 이름"><span class="sp-img"><input class="sunk" data-k="1" placeholder="사진 주소 https://… 또는 [내 컴퓨터]"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="pitem" hidden></label></span><input class="sunk" data-k="2" placeholder="누르면 갈 링크 https:// (비우면 첫 버튼 링크)"></span><button class="btn" type="button" data-prm>빼기</button></div>`).join('') || '<p class="sp-hint sp-pnone">아직 상품이 없어요.</p>';
@@ -6926,6 +6926,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       if (gd.childNodes.length) pg.prepend(gd);
       let ow = pg; for (let a = P.parentElement; a && a !== d.body && a !== d.documentElement; a = a.parentElement) { const s0 = a.cloneNode(false); s0.removeAttribute('id'); s0.setAttribute('style', 'display:contents !important'); s0.append(ow); ow = s0; }
       { let a = els[0]; while (a && getComputedStyle(a).backgroundColor.replace(/\s/g, '').match(/rgba\(\d+,\d+,\d+,0\)|transparent/)) a = a.parentElement; box.style.background = a ? getComputedStyle(a).backgroundColor : ''; }   
+      if (!sr._gs) { sr._gs = 1; sr.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); const b = e.target.closest('.gsl[data-gs]'); if (!b) return; const u = b.parentElement.querySelector('.gitems'), li = u && u.querySelector('li'); if (u) u.scrollBy({ left: +b.dataset.gs * (li ? li.offsetWidth + 8 : 180), behavior: 'smooth' }); }); }   
       sr.replaceChildren(ow); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px';
       if (sec === 'poster') { const im = G.querySelector(':scope > .gposter img'), ir = im && im.getBoundingClientRect(); box._pk = k; box._iw = ir ? ir.width : w; box._ih = ir ? ir.height : h; } } catch (_) {} };
   const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); if (SPS.classList.contains('open')) spAllPos(); };
@@ -6935,10 +6936,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const k = Math.min(0.72, (innerHeight - 60) / h, (innerWidth - 24) / 830); SPV.style.setProperty('margin-top', -y0 + 'px', 'important'); SPV.style.setProperty('transform', `scale(${k})`, 'important'); SPV.style.setProperty('transform-origin', `0 ${y0}px`, 'important');
       const B = SPS.querySelector('.sp-srcb'); B.style.width = Math.round(830 * k) + 'px'; B.style.height = Math.round(h * k) + 'px';
       if (!spAx) { const wr = SPW.getBoundingClientRect(), W0 = 830 * k + 10; spAx = [wr.right + 8 + W0 < innerWidth ? wr.right + 8 : Math.max(4, innerWidth - W0 - 8), 8]; } SPS.style.left = spAx[0] + 'px'; SPS.style.top = spAx[1] + 'px'; } catch (_) {} };
-  const spAllSet = (on) => { SPS.classList.toggle('open', on); SPS.setAttribute('aria-hidden', on ? 'false' : 'true'); SPW.querySelector('[data-pvall]').textContent = on ? '전체 미리보기 닫기' : '전체 미리보기'; if (on) spAllPos(); else { SPS.style.left = ''; SPS.style.top = ''; } };
+  const spAllT = () => { const o = SPS.querySelector('.sp-srct'); if (!o) return; const T = SPW.querySelector(':scope > .title').cloneNode(true); T.querySelector('.tt').textContent = '전체 미리보기'; T.querySelectorAll('.cb').forEach((c) => { if (c.dataset.s !== 'close') c.remove(); else { c.removeAttribute('data-s'); c.setAttribute('data-pvx', ''); c.setAttribute('aria-label', '닫기'); } }); o.replaceWith(T); };   
+  const spAllSet = (on) => { if (on) spAllT(); SPS.classList.toggle('open', on); SPS.classList.toggle('win', on); SPS.classList.toggle('act', on); SPS.setAttribute('aria-hidden', on ? 'false' : 'true'); SPW.querySelector('[data-pvall]').textContent = on ? '전체 미리보기 닫기' : '전체 미리보기'; if (on) spAllPos(); else { SPS.style.left = ''; SPS.style.top = ''; } };
   SPW.querySelector('[data-pvall]').addEventListener('click', () => spAllSet(!SPS.classList.contains('open')));
-  SPS.querySelector('[data-pvx]').addEventListener('click', () => spAllSet(false));
-  SPS.querySelector('.sp-srct').addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; const sx = e.clientX - SPS.offsetLeft, sy = e.clientY - SPS.offsetTop; const mv = (ev) => { spAx = [ev.clientX - sx, Math.max(0, ev.clientY - sy)]; SPS.style.left = spAx[0] + 'px'; SPS.style.top = spAx[1] + 'px'; }; const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+  SPS.addEventListener('click', (e) => { if (e.target.closest('[data-pvx]')) spAllSet(false); });
+  SPS.addEventListener('pointerdown', (e) => { if (!e.target.closest('.title') || e.target.closest('.cb')) return; const sx = e.clientX - SPS.offsetLeft, sy = e.clientY - SPS.offsetTop; const mv = (ev) => { spAx = [ev.clientX - sx, Math.max(0, ev.clientY - sy)]; SPS.style.left = spAx[0] + 'px'; SPS.style.top = spAx[1] + 'px'; }; const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); });
   let spT = 0; const spPv = (now) => { clearTimeout(spT); spT = setTimeout(() => { requestAnimationFrame(spCrop); setTimeout(spCrop, 500); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; w.__spPgT = SPPGT; const x = spBuild(1); if (!x.title) x.title = '제목'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; } w.__spPv(x); spCrop(); } catch (_) {} }, now === true ? 0 : 120); };   
   SPF.addEventListener('input', spPv); SPF.addEventListener('change', spPv);
   const SPC = { rd: '#d63a45', hb: '#3d55d6', gr: '#1f7a57', lv: '#8a5ad6' };
