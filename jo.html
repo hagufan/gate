@@ -2932,6 +2932,8 @@ function nextStream(g, now) {
   const tn = !g.todayCall ? (g.notices || []).find((n) => kDate(n.at) === today && /\d\s*시/.test(n.title)) : null;
   const days = [];
   for (const s of [g.schedule?.current, g.schedule?.upcoming].filter(Boolean)) for (const d of s.days) days.push({ d, s });
+  for (const [d0, o] of Object.entries(window.__SOV || {})) if (d0 >= today && o && o.title && !o.off && !days.some((x) => x.d.date === d0)) days.push({ d: { date: d0, dow: dowOf(d0), title: o.title, off: false, time: o.time || null, tags: Array.isArray(o.tags) ? o.tags : [] }, s: {} });
+  days.sort((a, b) => (a.d.date < b.d.date ? -1 : a.d.date > b.d.date ? 1 : 0));
   // 일정표로는 휴방이거나 없는 날인데 오늘 시간을 올렸으면(게릴라) 오늘 칸을 만들어 넣는다
   if (tc && (tc.kind === 'time' || tc.kind === 'soon') && !days.some((x) => x.d.date === today && !x.d.off)) days.unshift({ d: { date: today, dow: dowOf(today), title: '방송', off: false, tags: [] }, s: {} });
   for (const { d, s } of days) {
