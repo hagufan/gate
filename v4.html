@@ -1137,6 +1137,11 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
 #spw.sp-one .sp-it > fieldset{border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important}
 #spw.sp-one .sp-it > fieldset > legend{display:none !important}
 
+#spw.sp-loading{visibility:hidden !important}
+
+#spw .sp-it{max-height:min(480px, calc(100vh - 330px)) !important}
+#spw.sp-only .sp-it{max-height:min(560px, calc(100vh - 140px)) !important}
+
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
 </style>
@@ -6505,7 +6510,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221034321');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221034809');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7262,9 +7267,11 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   document.addEventListener('mousedown', (e) => { if (!SPC2.hidden && !SPC2.contains(e.target) && !e.target.closest('#spw .ev-date')) SPC2.hidden = true; });
   const spOpen = (q) => { if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; if (EW.style.display !== 'none') evDraw(); if (SPW.style.display !== 'none') spDraw(); });
     try { const w = joW(); SPBASE = (w && w.__evBase && w.__evBase()) || []; } catch (_) { SPBASE = []; }
-    if (!SPV.getAttribute('src')) { try { SPV.src = document.getElementById('joFrame').src; } catch (_) {} } if (!q) show(SPW);
+    if (!SPV.getAttribute('src')) { try { SPV.src = document.getElementById('joFrame').src; } catch (_) {} } if (!q) { SPW.classList.add('sp-loading'); show(SPW); }
     if (!spReady) F.get(F.ref(db, 'gev')).then((s) => { GEVA = s.val() || GEVA; }).catch(() => {}).finally(() => { spReady = true; const f = spPend; spPend = null; if (f) f(); else spDraw(); }); };
-  const spWhen = (f) => { if (spReady) f(); else { spPend = f; spMsg('불러오는 중이에요…'); } };
+  
+  const spShow = () => setTimeout(() => ((f) => f())(() => { if (SPW.classList.contains('sp-loading')) { const r = SPW.getBoundingClientRect(), t = parseFloat(SPW.style.top || SPW.offsetTop) || SPW.offsetTop; if (r.bottom > innerHeight - 4 || r.top < 4) SPW.style.top = t + (Math.max(4, Math.min(r.top, innerHeight - r.height - 4)) - r.top) + 'px'; } SPW.classList.remove('sp-loading'); }), 60);   
+  const spWhen = (f) => { if (spReady) { f(); spShow(); } else { spPend = () => { f(); spShow(); }; } };
   SPV.addEventListener('load', () => { try { const st = SPV.contentDocument.createElement('style'); st.textContent = '#demo{display:none!important}html,body{overflow:hidden!important}'; SPV.contentDocument.head.append(st); } catch (_) {} try { const w = SPV.contentWindow; for (const [id, d] of Object.entries(SPUP)) w.__spImgSet && w.__spImgSet(id, d); } catch (_) {} setTimeout(spPv, 1500); pvSheet = null; });
   SW.querySelector('[data-sp]').addEventListener('click', () => { spOpen(); spWhen(() => { spFill(''); spMsg(''); }); });
   SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { hide(SPW); try { SPV.contentWindow.__spPv(null); } catch (_) {} });
@@ -7291,7 +7298,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   let spAt = null;   
   const spPlace = () => { if (!spAt) { SPW.classList.remove('sp-placing'); return; } const [x, y] = spAt; spAt = null;
     const put = () => { const op = SPW.offsetParent, o = op && getComputedStyle(SPW).position !== 'fixed' ? op.getBoundingClientRect() : { left: 0, top: 0 }, w = SPW.offsetWidth, h = SPW.offsetHeight;
-      SPW.style.left = -o.left + Math.max(4, Math.min(x + 12, innerWidth - w - 4)) + 'px'; SPW.style.top = -o.top + Math.max(4, Math.min(y - h / 2, innerHeight - h - 4)) + 'px'; };
+      const jf = document.getElementById('joFrame'), fr = jf ? jf.getBoundingClientRect() : { left: 0, width: innerWidth }, vr = Math.min(innerWidth, fr.left + fr.width);   
+      SPW.style.left = -o.left + Math.max(4, Math.min(Math.max(fr.left, 0) + (vr - Math.max(fr.left, 0) - w) / 2, innerWidth - w - 4)) + 'px'; SPW.style.top = -o.top + Math.max(4, (innerHeight - h) / 2) + 'px'; };
     setTimeout(put, 60); setTimeout(() => { put(); SPW.classList.remove('sp-placing'); }, 200); };   
   new ResizeObserver(() => { if (!SPW.classList.contains('sp-only') || SPW.classList.contains('sp-placing') || !SPW.offsetParent) return; const r = SPW.getBoundingClientRect(); if (r.bottom > innerHeight - 4) SPW.style.top = Math.max(parseFloat(SPW.style.top || 0) - r.top + 4, parseFloat(SPW.style.top || 0) - (r.bottom - innerHeight + 4)) + 'px'; }).observe(SPW);   
   const spSecOn = (secs, tt) => { spOnly(secs); if (secs && secs.includes('items')) SPF.querySelector('[data-pv=items]').hidden = false; spTT(tt); spPlace(); };
