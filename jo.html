@@ -3492,6 +3492,7 @@ const GOODS_RIDER = 'sled';   // 판매 기간 눈금 위를 달리는 조랭이
 let goodsWanted = QS.get('page') === '굿즈';
 function renderGoods(g, now) {
   const pg = PAGES.find((p) => p.dataset.tab === '굿즈'); if (!pg) return;
+  window.__goodsSnap = window.__goodsSnap || {"id": 12241, "title": "📢 조하구 Live2D 데뷔 기념 굿즈 판매 안내 🎉", "poster": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png", "start": "2026-12-04", "end": "2026-12-20", "shop": "https://smartstore.naver.com/afterlive_official", "images": ["https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png"], "perk": "올컬렉션을 구매해 주시는 분께는 미공개 포토카드 1장을 드립니다!", "note": "이번 굿즈는 주문을 받은 후 제작하는 예약 판매 상품입니다."};
   g = window.__spMerge ? window.__spMerge(g) : g;
   const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => (e.end || e.start) >= kDate(now)), kDate(now)) : [];
   if (evL.length && (!g.goods || (evSel && evSel !== 'goods')) && renderEv(g, now, pg)) return;
@@ -3499,12 +3500,13 @@ function renderGoods(g, now) {
   const x = g.goods; const today = kDate(now);
   const left = x?.end ? dayDiff(today, x.end) : null;
   if (g.empty) { delete pg.dataset.off; set($('goods'), '<div class="gempty"><p>굿즈 소식을 불러오지 못했어요</p><span>잠시 뒤에 다시 열어 주세요</span><a class="btn" href="https://cafe.naver.com/johagu" target="_top">카페 가기</a></div>'); return; }   
-  if (!x || (left != null && left < 0)) { pg.dataset.off = '1'; set($('goods'), ''); return; }
+  if (!x || (left != null && left < 0 && !x.keep)) { pg.dataset.off = '1'; set($('goods'), ''); return; }
   const was = !!pg.dataset.off; delete pg.dataset.off;
   const before = !!x.start && today < x.start;
-  const badge = before ? `D-${dayDiff(today, x.start)}` : left === 0 ? '오늘' : left != null ? `D-${left}` : '판매';
-  const head = before ? '판매 예정' : left === 0 ? '오늘 마감!' : '판매 중';
-  const sub = before ? `${pd(x.start)}부터 판매해요` : left === 0 ? '오늘까지 주문할 수 있어요' : left != null ? `마감까지 ${left}일` : '';
+  const ended = left != null && left < 0;
+  const badge = ended ? '끝' : before ? `D-${dayDiff(today, x.start)}` : left === 0 ? '오늘' : left != null ? `D-${left}` : '판매';
+  const head = ended ? '판매 종료' : before ? '판매 예정' : left === 0 ? '오늘 마감!' : '판매 중';
+  const sub = ended ? '판매가 끝났어요' : before ? `${pd(x.start)}부터 판매해요` : left === 0 ? '오늘까지 주문할 수 있어요' : left != null ? `마감까지 ${left}일` : '';
   const range = x.start && x.end ? `${pd(x.start)}(${dowOf(x.start)}) ~ ${pd(x.end)}(${dowOf(x.end)})` : '';
   $('goods-range').textContent = x.start && x.end ? `${pd(x.start)} ~ ${pd(x.end)}` : '';
   // 판매 기간 가운데 지금 어디쯤인지 (첫날 0, 마지막 날 1)
@@ -3662,7 +3664,9 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
   window.__spNav = O.length ? (a) => a.map((e, n) => [e, oi(e.id, n)]).sort((p, q) => p[1] - q[1]).map((p) => p[0]) : null;
   const T = [...A, ...(g.evTab || (window.__evBase ? window.__evBase() : [])).filter((e) => !own.has(e.id) && !hid.has(e.id))].filter((e) => e.id === pvId || !off.has(e.id));
   if (O.length) T.forEach((e, n) => { e.ord = oi(e.id, n); });
-  const goods = off.has('goods') && pvId !== 'goods' ? null : g.goods;
+  window.__goodsApi = !!g.goods; if (g.goods && g.goods.id) window.__goodsSnap = g.goods;
+  
+  const goods = off.has('goods') && pvId !== 'goods' ? null : g.goods || ((S.goodsOn || pvId === 'goods') && window.__goodsSnap && window.__goodsSnap.id ? { ...window.__goodsSnap, keep: 1 } : null);
   if (O.length && !evSel) { const td = kDate(Date.now()), f = O.find((id) => (id === 'goods' ? !!goods : T.some((e) => e.id === id && (e.end || e.start) >= td))); if (f && f !== 'goods') evSel = f; }
   return { ...g, goods, evTab: T }; };
 
@@ -3673,7 +3677,9 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
 
 window.__evBase = () => { try { return JSON.parse(JSON.stringify(evSample(kDate(Date.now()), 'ev'))); } catch (_) { return []; } };
 
-window.__spPv = (it) => { window.__spPvItem = it || null; if (it) evSel = it.id === 'goods' ? 'goods' : it.id; const P = document.querySelector('.page[data-tab="굿즈"]'); const b = P && evTabBtn(P); if (b && !b.classList.contains('on')) b.click(); try { window.__gateRender && window.__gateRender(); } catch (_) {} };   
+window.__spPv = (it) => { window.__spPvItem = it || null; if (it) evSel = it.id === 'goods' ? 'goods' : it.id; const P = document.querySelector('.page[data-tab="굿즈"]'); const b = P && evTabBtn(P); if (b && !b.classList.contains('on')) b.click(); try { window.__gateRender && window.__gateRender(); } catch (_) {}
+  
+  const T = window.__spPgT, sl = document.querySelector('#goods .evsl'); if (sl) { const P2 = [...sl.querySelectorAll('.evpg:not(.cl)')], k = T == null ? 0 : P2.findIndex((p) => p.dataset.t === T); if (k >= 0 && k !== evPg) evGo(sl, k - evPg, true); } };   
 // ---------- 넘겨 보기 ----------
 // 꺼진 쪽(data-off: 판매가 끝난 굿즈)은 자리도 이름표도 없다. cur는 PAGES에서의 번호, 화면에서의 자리는 보이는 쪽들 가운데 몇 번째인지로 정한다
 const PAGES = [...document.querySelectorAll('.page')];
