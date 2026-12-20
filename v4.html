@@ -1063,6 +1063,17 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-pgs2 input.sunk { width: 34px; text-align: center; }
   #spw .sp-pgft { grid-template-columns: 86px 46px 130px 1fr; color: #222; }
   #spw .sp-tp > label:not(.ev-chk) { display: grid; grid-template-columns: 86px 1fr; align-items: center; }
+  #spw .sp-tabw { display: inline-flex; align-items: end; }
+  #spw .sp-tx { height: 26px; width: 22px; padding: 0; margin-left: -1px; font: 14px/1 var(--ui-title); color: #a8303a; }
+  #spw .sp-src .sp-srct { display: none; }
+  #spw .sp-src .sp-srcb { overflow: hidden; }
+  #spw .sp-src.open { left: 0; top: 8px; width: auto; height: auto; overflow: visible; visibility: visible; pointer-events: auto; z-index: 2147483000; padding: 3px; background: var(--face, #e7e9ff); box-shadow: inset 1px 1px var(--hi), inset -1px -1px var(--sh), 2px 2px 0 rgba(0,0,0,.25); }
+  #spw .sp-src.open .sp-srct { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 3px 0 8px; margin-bottom: 3px; background: linear-gradient(90deg, #4a5ad6, #8f9cf0); color: #fff; font: 13px var(--ui-title); cursor: move; user-select: none; }
+  #spw .sp-src.open .sp-srct .btn { width: 20px; height: 18px; padding: 0; font: 13px/1 var(--ui-title); }
+  #spw .sp-src.open .sp-srcb { box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); }
+  #spw .sp-src.open iframe { pointer-events: none; }
+  #spw .sp-tnone { align-self: center; padding: 0 4px 4px; }
+  #spw .sp-pglim { margin: 0 6px; }
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -1437,13 +1448,12 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <fieldset data-pv="about"><legend>그림 아래 소개 (넘겨 보는 쪽)</legend>
         <div class="sp-tabs"></div>
         <div class="sp-tp sp-tp-text">
-        <div class="sp-cs sp-tool"><span>꾸미기:</span><input type="color" value="#d63a45" title="색 고르기"><button class="btn sp-c" type="button" data-rt="color">색 입히기</button><button class="btn sp-c" type="button" data-rt="bold"><b>굵게</b></button><button class="btn sp-c" type="button" data-rt="plain">꾸밈 빼기</button><em>글자를 고르고 누르세요</em></div>
+        <div class="sp-cs sp-tool"><span>꾸미기:</span><input type="color" value="#d63a45" title="색 고르기"><button class="btn sp-c" type="button" data-rt="color">색 입히기</button><button class="btn sp-c" type="button" data-rt="bold"><b>굵게</b></button><button class="btn sp-c" type="button" data-rt="plain">꾸밈 빼기</button><button class="btn sp-c" type="button" data-dash title="본문에서 빈 줄로 문단을 나누면 그 사이에 점선이 생겨요">점선 넣기</button><em>글자를 고르고 누르세요</em></div>
         <label class="sp-ta"><span>소개 제목:</span><div class="sunk sp-rt sp-rt1" contenteditable="true" data-f="at" spellcheck="false"></div></label><input type="hidden" name="at">
         <label class="sp-ta sp-ta2"><span>본문:</span><div class="sunk sp-rt sp-rt2" contenteditable="true" data-f="text" spellcheck="false"></div></label><input type="hidden" name="text">
         </div>
         <div class="sp-tp sp-tp-table" hidden><div class="sp-pgs"></div></div>
         <div class="sp-tp sp-tp-vods" hidden><p class="sp-hint">기간 동안 한 방송 다시보기가 자동으로 모여요. 따로 적을 건 없어요.</p></div>
-        <div class="sp-cs sp-tdel"><span></span><button class="btn sp-c" type="button" data-tdel>이 쪽 빼기</button></div>
         <input type="checkbox" name="vods" hidden><textarea name="pages" hidden></textarea><textarea name="texts" hidden></textarea>
         <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="about"></div></div>
         </fieldset>
@@ -1459,8 +1469,7 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="btns"></div></div>
         </fieldset>
         </div>
-        <div class="sp-src" aria-hidden="true"><iframe title="스페셜 미리보기" tabindex="-1"></iframe></div>
-        <div class="sp-all" hidden><div class="sp-mini" data-mini="all"></div></div>
+        <div class="sp-src" aria-hidden="true"><div class="sp-srct"><span>전체 미리보기 (실제 대문 모양)</span><button type="button" class="btn" data-pvx aria-label="닫기">×</button></div><div class="sp-srcb"><iframe title="스페셜 미리보기" tabindex="-1"></iframe></div></div>
         <div class="ev-cal" hidden></div>
         <div class="ev-b"><p class="ev-msg" aria-live="polite"></p><button class="btn" type="button" data-pvall>전체 미리보기</button><button class="btn" type="submit">저장</button></div>
       </form>
@@ -6409,7 +6418,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221010128');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221011615');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6780,7 +6789,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const spGoods = () => { let G = null; try { G = joW().__goodsSnap; } catch (_) {} G = G || {}; const sh = /^https?:\/\//.test(G.shop || '') ? G.shop : '';
     return { id: 'g' + (G.id || 'oods'), from: 'goods', kind: 'server', tag: '굿즈 판매', title: String(G.title || '굿즈 판매').replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9)!]+$/g, '').replace(/\s*(판매\s*)?(안내|공지)$/, ''), start: G.start || '', end: G.end || '', poster: G.poster || '',
-      box: G.perk ? { t: '구매 특전', text: G.perk } : null, at: '', text: G.note || '', items: (G.images || []).slice(1, 13).map((u) => ({ name: '', img: u, url: sh })), btns: [sh ? ['구매하러 가기', sh] : null, G.id ? ['공지 보기', 'https://cafe.naver.com/johagu/' + G.id] : null].filter(Boolean) }; };
+      box: G.perk ? { t: '구매 특전', text: String(G.perk).replace(/올\s*컬렉션/g, 'ALL 컬렉션') } : null, at: '', text: '', items: (+G.id === 12241 ? [{"name": "ALL 컬렉션", "img": "POSTER", "url": "https://smartstore.naver.com/afterlive_official/products/13922278763"}, {"name": "아크릴 스탠드", "img": "assets/goods12241_1.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922309821"}, {"name": "장패드", "img": "assets/goods12241_2.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922303666"}, {"name": "아크릴 키링 2종", "img": "assets/goods12241_3.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922321964"}, {"name": "키캡", "img": "assets/goods12241_4.webp", "url": "https://smartstore.naver.com/afterlive_official/products/13922315304"}] : []).map((q) => ({ ...q, img: q.img === 'POSTER' ? (G.poster || '') + '?type=w740' : q.img })), btns: [sh ? ['구매하러 가기', sh] : null, G.id ? ['공지 보기', 'https://cafe.naver.com/johagu/' + G.id] : null].filter(Boolean) }; };
   const spSrc = (id) => { const S = spGet(); return S.items.find((y) => y.id === id) || SPBASE.find((y) => y.id === id) || (id === 'goods' ? spGoods() : {}); };
   const spGApi = () => { try { return !!joW().__goodsApi; } catch (_) { return false; } };
   const spIsOff = (S, id) => S.off.includes(id) || (id === 'goods' && (!!S.goodsOff || (!spGApi() && !S.goodsOn)));   
@@ -6808,7 +6817,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const SPPL = SPW.querySelector('.sp-plist');
   const piThumb = (r, again) => { const inp = r.querySelector('[data-k="1"]'), t = r.querySelector('.sp-pth'), v = spImgVal(inp), id = v.startsWith('up:') ? v.slice(3) : '';
-    const src = id ? SPUP[id] || '' : /^https?:\/\//.test(v) ? v : ''; t.style.visibility = src ? '' : 'hidden'; if (src) t.src = src;
+    const src = id ? SPUP[id] || '' : /^https?:\/\//.test(v) || /^assets\/[\w.-]+$/.test(v) ? v : ''; t.style.visibility = src ? '' : 'hidden'; if (src) t.src = src;
     if (id && !SPUP[id] && !again) spLoad(id).then(() => piThumb(r, 1)); };
   const piDraw = () => { const L = SPF.items.value.split('\n').filter((l) => l.trim()).map((l) => l.split('|').map((q) => q.trim()));
     SPPL.innerHTML = L.map(() => `<div class="sp-prow"><img class="sp-pth" alt=""><span class="sp-pf"><input class="sunk" data-k="0" maxlength="20" placeholder="상품 이름"><span class="sp-img"><input class="sunk" data-k="1" placeholder="사진 주소 https://… 또는 [내 컴퓨터]"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="pitem" hidden></label></span><input class="sunk" data-k="2" placeholder="누르면 갈 링크 https:// (비우면 첫 버튼 링크)"></span><button class="btn" type="button" data-prm>빼기</button></div>`).join('') || '<p class="sp-hint sp-pnone">아직 상품이 없어요.</p>';
@@ -6824,7 +6833,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SPW.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => { SPF.tag.value = b.dataset.tpl; SPF.querySelector(`[name=mode][value=${b.dataset.m}]`).checked = true; piVis(); spPv(); }));
   SPW.addEventListener('change', async (e) => { const f = e.target.closest('input[type=file][data-for]'); if (!f) return; const fs = [...(f.files || [])]; f.value = ''; if (!fs.length) return;
     try { spMsg('그림 올리는 중…');
-      if (f.dataset.for === 'pitem') { const r = f.closest('.sp-prow'), id = await spUpload(fs[0], 480, 480), inp = r.querySelector('[data-k="1"]'), nm = r.querySelector('[data-k="0"]'); spImgSet(inp, 'up:' + id); if (!nm.value.trim()) nm.value = String(fs[0].name || '').replace(/\.[a-z0-9]{2,5}$/i, '').slice(0, 20); piThumb(r); piSync(); }
+      if (f.dataset.for === 'pitem') { const r = f.closest('.sp-prow'), id = await spUpload(fs[0], 480, 480), inp = r.querySelector('[data-k="1"]'), nm = r.querySelector('[data-k="0"]'); spImgSet(inp, 'up:' + id); piThumb(r); piSync(); }
       else { const id = await spUpload(fs[0], 1080, 1080); spImgSet(SPF[f.dataset.for], 'up:' + id); }
       spMsg('올렸어요. 저장을 눌러야 대문에 나와요.', true); spPv(); } catch (_) { spMsg('그림을 못 올렸어요.'); } });
   SPW.addEventListener('click', (e) => { const b = e.target.closest('[data-imgclr]'); if (!b) return; spImgSet(SPF[b.dataset.imgclr], ''); spPv(); });
@@ -6838,50 +6847,54 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const im = b.shadowRoot && b.shadowRoot.querySelector('.gposter img'); if (im) im.style.translate = `${nx}% ${ny}%`; });
   const pUp = () => { if (!pDrag) return; pDrag = null; spPv(); }; SPW.addEventListener('pointerup', pUp); SPW.addEventListener('pointercancel', pUp);
   
-  const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: 'main', i: 0 }, SPPGT = 0;
+  const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: null, i: 0 }, SPPGT = 0;   
+  const tFirst = () => (TXT.length ? { k: 'text', i: 0 } : SPF.vods.checked ? { k: 'vods', i: 0 } : TBL.length ? { k: 'table', i: 0 } : { k: null, i: 0 });
   const pgEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const tPlain = (s) => String(s || '').replace(/\{(#[0-9a-fA-F]{6}!?|b):([^}]*)\}/g, '$2');
   const tSave = () => { SPF.texts.value = JSON.stringify(TXT); SPF.pages.value = JSON.stringify(TBL); };
   const hasItems = () => /굿즈/.test(SPF.tag.value) && SPF.items.value.split('\n').some((l) => (l.split('|')[1] || '').trim());
-  const tIdx = () => (CUR.k === 'main' ? 0 : CUR.k === 'text' ? 1 + CUR.i : CUR.k === 'vods' ? 1 + TXT.length : 1 + TXT.length + (SPF.vods.checked ? 1 : 0) + (hasItems() ? 1 : 0) + CUR.i);
-  const tabsDraw = () => { const B = [['main', 0, '본문']].concat(TXT.map((p, i) => ['text', i, tPlain(p.at) || '글 쪽 ' + (i + 1)]), SPF.vods.checked ? [['vods', 0, '다시보기']] : [], TBL.map((p, i) => ['table', i, (p.ic ? p.ic + ' ' : '') + (p.t || '표 쪽 ' + (i + 1))]));
-    SPTB.innerHTML = B.map(([k, i, t]) => `<button type="button" class="btn sp-tab${CUR.k === k && CUR.i === i ? ' on' : ''}" data-tk="${k}" data-ti="${i}">${pgEsc(t)}</button>`).join('')
+  const tIdx = () => (CUR.k === 'text' ? CUR.i : CUR.k === 'vods' ? TXT.length : CUR.k === 'table' ? TXT.length + (SPF.vods.checked ? 1 : 0) + (hasItems() ? 1 : 0) + CUR.i : 0);
+  const tabsDraw = () => { const B = [].concat(TXT.map((p, i) => ['text', i, tPlain(p.at) || '글 쪽 ' + (i + 1)]), SPF.vods.checked ? [['vods', 0, '다시보기']] : [], TBL.map((p, i) => ['table', i, (p.ic ? p.ic + ' ' : '') + (p.t || '표 쪽 ' + (i + 1))]));
+    SPTB.innerHTML = B.map(([k, i, t]) => `<span class="sp-tabw"><button type="button" class="btn sp-tab${CUR.k === k && CUR.i === i ? ' on' : ''}" data-tk="${k}" data-ti="${i}">${pgEsc(t)}</button>${CUR.k === k && CUR.i === i ? '<button type="button" class="btn sp-tx" data-tdel title="이 쪽 빼기">×</button>' : ''}</span>`).join('')
       + `<span class="sp-tadd"><button type="button" class="btn" data-tadd="text">+ 글 쪽</button><button type="button" class="btn" data-tadd="table">+ 표 쪽</button>${SPF.vods.checked ? '' : '<button type="button" class="btn" data-tadd="vods">+ 다시보기</button>'}</span>`;
-    const tx = CUR.k === 'main' || CUR.k === 'text'; SPW.querySelector('.sp-tp-text').hidden = !tx; SPW.querySelector('.sp-tp-table').hidden = CUR.k !== 'table'; SPW.querySelector('.sp-tp-vods').hidden = CUR.k !== 'vods'; SPW.querySelector('.sp-tdel').hidden = CUR.k === 'main';
-    SPW.querySelector('.sp-tp-text .sp-ta > span').textContent = CUR.k === 'main' ? '소개 제목:' : '쪽 제목:'; };
+    if (!B.length) SPTB.insertAdjacentHTML('afterbegin', '<span class="sp-hint sp-tnone">아직 넘겨 보는 쪽이 없어요. 오른쪽 버튼으로 추가하세요</span>'); const tx = CUR.k === 'text'; SPW.querySelector('.sp-tp-text').hidden = !tx; SPW.querySelector('.sp-tp-table').hidden = CUR.k !== 'table'; SPW.querySelector('.sp-tp-vods').hidden = CUR.k !== 'vods'; 
+    SPW.querySelector('.sp-tp-text .sp-ta > span').textContent = '쪽 제목:'; };
   const pgRow = (r) => `<div class="sp-rw"><input class="sunk" data-r="0" maxlength="12" placeholder="딱지 · 예) 1천원" value="${pgEsc(r[0])}"><input class="sunk" data-r="1" maxlength="30" placeholder="글 · 예) 뮤찐빵" value="${pgEsc(r[1])}"><button class="btn" type="button" data-rwrm>빼기</button></div>`;
+  const pgMax = () => (SPPG.querySelector('[data-f=cols]') && SPPG.querySelector('[data-f=cols]').checked ? 6 : 3);
+  const pgLim = () => { const n = SPPG.querySelectorAll('.sp-rw').length, b = SPPG.querySelector('[data-rwadd]'), h = SPPG.querySelector('.sp-pglim'); if (!b) return; b.disabled = n >= pgMax(); if (h) h.textContent = n > pgMax() ? `한 쪽에 ${pgMax()}줄까지 보여요. 넘는 줄은 대문에 안 나와요` : `${n} / ${pgMax()}줄`; };
   const pgDraw = () => { const p = TBL[CUR.i]; if (CUR.k !== 'table' || !p) { SPPG.innerHTML = ''; return; } const col = (k, d) => pgEsc(p[k] || d);
-    SPPG.innerHTML = `<div class="sp-pg"><div class="sp-pgh"><span>쪽 제목:</span><input class="sunk sp-pic" data-f="ic" maxlength="4" placeholder="🧀" value="${pgEsc(p.ic)}" title="아이콘 (이모지 하나)"><input class="sunk" data-f="t" maxlength="20" placeholder="예) 치즈 API" value="${pgEsc(p.t)}"></div>
+    SPPG.innerHTML = `<div class="sp-pg"><div class="sp-pgh"><span>쪽 제목:</span><input class="sunk sp-pic" data-f="ic" maxlength="4" placeholder="" value="${pgEsc(p.ic)}" title="아이콘 (이모지 하나)"><input class="sunk" data-f="t" maxlength="20" placeholder="예) 치즈 API" value="${pgEsc(p.t)}"></div>
       <div class="sp-pgr">${(p.rows || []).map(pgRow).join('')}</div>
-      <div class="sp-pgf"><button class="btn sp-c" type="button" data-rwadd>줄 추가</button><label class="sp-ck"><input type="checkbox" data-f="cols"${p.cols === 2 ? ' checked' : ''}> 두 줄로 나눠 보이기</label></div>
+      <div class="sp-pgf"><button class="btn sp-c" type="button" data-rwadd>줄 추가</button><span class="sp-pglim sp-hint"></span><label class="sp-ck"><input type="checkbox" data-f="cols"${p.cols === 2 ? ' checked' : ''}> 두 줄로 나눠 보이기</label></div>
       <div class="sp-pgs2"><span>꾸미기:</span><label>딱지 <input type="color" data-f="bc" value="${col('bc', '#e5525c')}"></label><label>딱지 글자 <input type="color" data-f="bt" value="${col('bt', '#ffffff')}"></label><label>글 <input type="color" data-f="vc" value="${col('vc', '#1d8a6b')}"></label><label>장식 <input class="sunk" data-f="deco" maxlength="2" value="${pgEsc(p.deco == null ? '✦' : p.deco)}" title="딱지 양옆 글자 (비우면 없음)"></label><button class="btn sp-c" type="button" data-pgdef>원래 색</button></div>
       <div class="sp-pgft"><span>아래 한 줄:</span><input class="sunk sp-pic" data-f="fic" maxlength="4" value="${pgEsc(p.fic || '⏰')}" title="아이콘"><input class="sunk" data-f="f0" maxlength="14" placeholder="이름 · 예) 텔포 해피아워" value="${pgEsc((p.foot || [])[0])}"><input class="sunk" data-f="f1" maxlength="50" placeholder="글 (비우면 안 나와요)" value="${pgEsc((p.foot || [])[1])}"></div></div>`; };
   const pgSync = () => { const b = SPPG.querySelector('.sp-pg'); if (CUR.k !== 'table' || !b || !TBL[CUR.i]) return; const o = TBL[CUR.i], f = (k) => (b.querySelector(`[data-f=${k}]`) || {}).value || '';
     const foot = [f('f0').trim(), f('f1').trim()]; Object.assign(o, { ic: f('ic').trim(), t: f('t').trim(), cols: b.querySelector('[data-f=cols]').checked ? 2 : 1, rows: [...b.querySelectorAll('.sp-rw')].map((r) => [r.querySelector('[data-r="0"]').value.trim(), r.querySelector('[data-r="1"]').value.trim()]).filter((r) => r[0] || r[1]), foot: foot[1] ? foot : null, fic: f('fic').trim() === '⏰' ? '' : f('fic').trim(), deco: f('deco') });
     for (const [k, d] of [['bc', '#e5525c'], ['bt', '#ffffff'], ['vc', '#1d8a6b']]) { const v = f(k).toLowerCase(); if (v && v !== d) o[k] = v; else delete o[k]; } if (o.deco === '✦') delete o.deco; tSave(); };
-  SPPG.addEventListener('input', () => { pgSync(); tabsDraw(); }); SPPG.addEventListener('change', pgSync);
-  const tGo = (k, i) => { pgSync(); CUR = { k, i: +i || 0 }; tabsDraw(); pgDraw(); rtFill(); SPPGT = tIdx(); spPv(); };
-  SPTB.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+  SPPG.addEventListener('input', () => { pgSync(); tabsDraw(); pgLim(); }); SPPG.addEventListener('change', () => { pgSync(); pgLim(); spPv(); });
+  const tGo = (k, i) => { pgSync(); CUR = { k, i: +i || 0 }; tabsDraw(); pgDraw(); rtFill(); pgLim(); SPPGT = tIdx(); spPv(true); };
+  SPTB.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.hasAttribute('data-tdel')) return;
     if (b.dataset.tk) { tGo(b.dataset.tk, b.dataset.ti); return; }
     const a = b.dataset.tadd; pgSync();
     if (a === 'text') { TXT.push({ at: '', text: '' }); tSave(); tGo('text', TXT.length - 1); RT.at.focus(); }
     else if (a === 'table') { TBL.push({ ic: '', t: '', cols: 1, rows: [['', '']], foot: null }); tSave(); tGo('table', TBL.length - 1); const t = SPPG.querySelector('[data-f=t]'); t && t.focus(); }
     else if (a === 'vods') { SPF.vods.checked = true; tGo('vods', 0); } });
-  SPW.querySelector('[data-tdel]').addEventListener('click', () => { if (CUR.k === 'text') TXT.splice(CUR.i, 1); else if (CUR.k === 'table') TBL.splice(CUR.i, 1); else if (CUR.k === 'vods') SPF.vods.checked = false; else return; tSave(); CUR = { k: 'main', i: 0 }; tGo('main', 0); });
+  SPTB.addEventListener('click', (e) => { if (!e.target.closest('[data-tdel]')) return; if (CUR.k === 'text') TXT.splice(CUR.i, 1); else if (CUR.k === 'table') TBL.splice(CUR.i, 1); else if (CUR.k === 'vods') SPF.vods.checked = false; else return; tSave(); const F = tFirst(); tGo(F.k, F.i); });
   SPPG.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const pg = b.closest('.sp-pg');
     if (b.hasAttribute('data-rwadd')) { pg.querySelector('.sp-pgr').insertAdjacentHTML('beforeend', pgRow(['', ''])); pg.querySelector('.sp-pgr').lastElementChild.querySelector('input').focus(); }
     else if (b.hasAttribute('data-rwrm')) b.closest('.sp-rw').remove();
     else if (b.hasAttribute('data-pgdef')) { pgSync(); const o = TBL[CUR.i]; delete o.bc; delete o.bt; delete o.vc; delete o.deco; tSave(); pgDraw(); }
-    else return; pgSync(); spPv(); });
+    else return; pgSync(); pgLim(); spPv(); });
   
-  const rtGet = (f) => (CUR.k === 'text' ? (TXT[CUR.i] || {})[f] || '' : SPF[f].value);
-  const rtSet = (f, v) => { if (CUR.k === 'text') { if (TXT[CUR.i]) { TXT[CUR.i][f] = v; tSave(); if (f === 'at') tabsDraw(); } } else SPF[f].value = v; };
+  SPW.querySelector('[data-dash]').addEventListener('mousedown', (e) => { e.preventDefault(); const el = RT.text; if (document.activeElement !== el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } document.execCommand('insertHTML', false, '<br><br>\u200b'); });   
+  const rtGet = (f) => (CUR.k === 'text' ? (TXT[CUR.i] || {})[f] || '' : '');
+  const rtSet = (f, v) => { if (CUR.k === 'text') { if (TXT[CUR.i]) { TXT[CUR.i][f] = v; tSave(); if (f === 'at') tabsDraw(); } } };
   
   const spBuild = (pv) => {    const url = (u) => (/^https?:\/\//.test(u) ? u : ''), mode = SPF.querySelector('[name=mode]:checked').value;
     const start = SPF.start.value, end = SPF.end.value || start, base = spSrc(SPID);
     const btns = [0, 1].map((k) => [SPF['bn' + k].value.trim(), url(SPF['bu' + k].value.trim())]).filter(([n, u]) => n && u);
     const goods = /굿즈/.test(SPF.tag.value);
-    const items = !goods ? [] : SPF.items.value.split('\n').map((l) => l.split('|').map((q) => q.trim())).filter((p) => p[1] && (url(p[1]) || /^up:sp\w+$/.test(p[1]))).slice(0, 12).map(([name, img, link]) => ({ name: name || '', img, url: url(link || '') }));
+    const items = !goods ? [] : SPF.items.value.split('\n').map((l) => l.split('|').map((q) => q.trim())).filter((p) => p[1] && (url(p[1]) || /^up:sp\w+$/.test(p[1]) || /^assets\/[\w.-]+$/.test(p[1]))).slice(0, 12).map(([name, img, link]) => ({ name: name || '', img, url: url(link || '') }));
     const px = +SPF.px.value || 0, py = +SPF.py.value || 0, pz = +SPF.pz.value || 100;
     const x = { ...base, id: SPID === 'goods' ? base.id : SPID || 's' + Date.now().toString(36), kind: mode, tag: SPF.tag.value.trim(), title: SPF.title.value.trim(),
       start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster), bg: spImgVal(SPF.bg),
@@ -6889,8 +6902,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       hd: SPF.hd.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
       vods: SPF.vods.checked, pages: (pv ? TBL.map((p) => ({ ...p, rows: p.rows.length ? p.rows : [['딱지', '글을 적어 주세요']] })) : TBL.filter((p) => p.rows.length)).map((p) => ({ ...p, t: p.t || '정보' })), box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
     delete x.head; delete x.ord;
-    const at = SPF.at.value.trim(), tx = SPF.text.value.replace(/\r/g, '').trim();
-    x.at = at; x.text = tx; x.texts = TXT.filter((p) => pv || (p.at || '').trim() || (p.text || '').trim()).map((p) => ({ at: (p.at || '').trim(), text: String(p.text || '').replace(/\r/g, '').trim() }));      
+    const TL = TXT.filter((p) => pv || (p.at || '').trim() || (p.text || '').trim()).map((p) => ({ at: (p.at || '').trim(), text: String(p.text || '').replace(/\r/g, '').trim() }));
+    x.at = TL.length ? TL[0].at : ''; x.text = TL.length ? TL[0].text : ''; x.texts = TL.slice(1);      
     return x; };
   
   const PVS = { poster: ['#goods > .gposter'], status: ['#goods .gper'], box: ['#goods .gperk'], about: ['#goods .gfoot'], items: ['#goods .gslide'], btns: ['#goods > .gbtns > a'], all: ['.page'] };
@@ -6906,16 +6919,27 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const pg = d.createElement('div'); pg.className = P.className; pg.dataset.tab = '굿즈';
       pg.setAttribute('style', `position:relative !important;display:block !important;margin:0 !important;padding:0 !important;width:${w}px !important;height:${h}px !important;transform:scale(${k}) !important;transform-origin:0 0 !important;overflow:visible !important;background:${sec === 'all' ? getComputedStyle(P).backgroundColor : 'transparent'} !important;background-image:none !important;box-shadow:none !important;border:0 !important;min-height:0 !important;max-height:none !important;inset:auto !important`);   
       const gd = d.createElement('div'); gd.id = 'goods'; gd.className = G.className; gd.setAttribute('style', 'display:contents !important');
-      if (sec === 'all') { const c = P.cloneNode(true); c.setAttribute('style', `position:absolute;left:0;top:0;width:${w}px;height:${h}px;margin:0`); pg.append(c); }
-      else els.forEach((e, n) => { const r = R1[n], c = e.cloneNode(true); c.setAttribute('style', (e.getAttribute('style') || '') + `;position:absolute !important;left:${r.left - x0}px !important;top:${r.top - y0}px !important;right:auto !important;bottom:auto !important;width:${r.width}px !important;height:${r.height}px !important;margin:0 !important;box-sizing:border-box;animation:none !important;transition:none !important;opacity:1 !important;transform:none !important`);
+      if (sec === 'all') { const c = P.cloneNode(true); c.querySelectorAll('.evpg.cl, .evpg:not(.on), [data-es]').forEach((q) => q.remove());  c.setAttribute('style', `position:absolute;left:0;top:0;width:${w}px;height:${h}px;margin:0`); pg.append(c); }
+      else els.forEach((e, n) => { const r = R1[n], c = e.cloneNode(true); c.querySelectorAll('.evpg.cl, .evpg:not(.on), [data-es]' + (sec === 'about' ? ', .gfoot > .gslide' : '')).forEach((q) => q.remove()); c.setAttribute('style', (e.getAttribute('style') || '') + `;position:absolute !important;left:${r.left - x0}px !important;top:${r.top - y0}px !important;right:auto !important;bottom:auto !important;width:${r.width}px !important;height:${r.height}px !important;margin:0 !important;box-sizing:border-box;animation:none !important;transition:none !important;opacity:1 !important;transform:none !important`);
         
         const top = e.closest('#goods') ? G : P; let o = c; for (let a = e.parentElement; a && a !== top && a !== P; a = a.parentElement) { const s = a.cloneNode(false); s.removeAttribute('id'); s.setAttribute('style', 'display:contents !important'); s.append(o); o = s; } (top === G ? gd : pg).append(o); });
       if (gd.childNodes.length) pg.prepend(gd);
-      sr.replaceChildren(pg); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px';
+      let ow = pg; for (let a = P.parentElement; a && a !== d.body && a !== d.documentElement; a = a.parentElement) { const s0 = a.cloneNode(false); s0.removeAttribute('id'); s0.setAttribute('style', 'display:contents !important'); s0.append(ow); ow = s0; }
+      { let a = els[0]; while (a && getComputedStyle(a).backgroundColor.replace(/\s/g, '').match(/rgba\(\d+,\d+,\d+,0\)|transparent/)) a = a.parentElement; box.style.background = a ? getComputedStyle(a).backgroundColor : ''; }   
+      sr.replaceChildren(ow); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px';
       if (sec === 'poster') { const im = G.querySelector(':scope > .gposter img'), ir = im && im.getBoundingClientRect(); box._pk = k; box._iw = ir ? ir.width : w; box._ih = ir ? ir.height : h; } } catch (_) {} };
-  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); const A = SPW.querySelector('.sp-all'); if (!A.hidden) pvMini(A.querySelector('.sp-mini'), 'all'); };
-  SPW.querySelector('[data-pvall]').addEventListener('click', (e) => { const A = SPW.querySelector('.sp-all'); A.hidden = !A.hidden; e.currentTarget.textContent = A.hidden ? '전체 미리보기' : '전체 미리보기 닫기'; spCrop(); });
-  let spT = 0; const spPv = () => { clearTimeout(spT); spT = setTimeout(() => { setTimeout(spCrop, 150); setTimeout(spCrop, 600); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; w.__spPgT = SPPGT; const x = spBuild(1); if (!x.title) x.title = '제목'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; } w.__spPv(x); } catch (_) {} }, 250); };
+  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); if (SPS.classList.contains('open')) spAllPos(); };
+  
+  const SPS = SPW.querySelector('.sp-src'); let spAx = null;
+  const spAllPos = () => { try { const d = SPV.contentDocument, P = d.querySelector('.page[data-tab="굿즈"]'); if (!P) return; const r = P.getBoundingClientRect(), y0 = r.top + d.scrollingElement.scrollTop - 12, h = r.height + 24;
+      const k = Math.min(0.72, (innerHeight - 60) / h, (innerWidth - 24) / 830); SPV.style.setProperty('margin-top', -y0 + 'px', 'important'); SPV.style.setProperty('transform', `scale(${k})`, 'important'); SPV.style.setProperty('transform-origin', `0 ${y0}px`, 'important');
+      const B = SPS.querySelector('.sp-srcb'); B.style.width = Math.round(830 * k) + 'px'; B.style.height = Math.round(h * k) + 'px';
+      if (!spAx) { const wr = SPW.getBoundingClientRect(), W0 = 830 * k + 10; spAx = [wr.right + 8 + W0 < innerWidth ? wr.right + 8 : Math.max(4, innerWidth - W0 - 8), 8]; } SPS.style.left = spAx[0] + 'px'; SPS.style.top = spAx[1] + 'px'; } catch (_) {} };
+  const spAllSet = (on) => { SPS.classList.toggle('open', on); SPS.setAttribute('aria-hidden', on ? 'false' : 'true'); SPW.querySelector('[data-pvall]').textContent = on ? '전체 미리보기 닫기' : '전체 미리보기'; if (on) spAllPos(); else { SPS.style.left = ''; SPS.style.top = ''; } };
+  SPW.querySelector('[data-pvall]').addEventListener('click', () => spAllSet(!SPS.classList.contains('open')));
+  SPS.querySelector('[data-pvx]').addEventListener('click', () => spAllSet(false));
+  SPS.querySelector('.sp-srct').addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; const sx = e.clientX - SPS.offsetLeft, sy = e.clientY - SPS.offsetTop; const mv = (ev) => { spAx = [ev.clientX - sx, Math.max(0, ev.clientY - sy)]; SPS.style.left = spAx[0] + 'px'; SPS.style.top = spAx[1] + 'px'; }; const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+  let spT = 0; const spPv = (now) => { clearTimeout(spT); spT = setTimeout(() => { requestAnimationFrame(spCrop); setTimeout(spCrop, 500); setTimeout(spCrop, 1100); try { const w = SPV.contentWindow; if (!w || !w.__spPv) return; w.__spPgT = SPPGT; const x = spBuild(1); if (!x.title) x.title = '제목'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; } w.__spPv(x); spCrop(); } catch (_) {} }, now === true ? 0 : 120); };   
   SPF.addEventListener('input', spPv); SPF.addEventListener('change', spPv);
   const SPC = { rd: '#d63a45', hb: '#3d55d6', gr: '#1f7a57', lv: '#8a5ad6' };
   const spFill = (id) => { SPID = id; const S = spGet(), x = spSrc(id), g = false;
@@ -6932,12 +6956,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const ABs = [].concat(x.about || []), AB = ABs[0] || {}, abMk = (o) => (o.tc ? o.tc.map(([w, c]) => (c ? `{${SPC[c] || c}:${w}}` : w)).join('') : o.t || '');
     const at = x.at != null ? x.at : abMk(AB);
     const tx = x.text != null ? x.text : AB.text || '';
-    TXT = x.texts ? JSON.parse(JSON.stringify(x.texts)) : x.at != null ? [] : ABs.slice(1).map((o) => ({ at: abMk(o), text: o.text || '' })); TBL = JSON.parse(JSON.stringify(x.pages || [])); CUR = { k: 'main', i: 0 }; SPPGT = 0;
-    v('at', at); v('text', tx); SPF.vods.checked = !!x.vods; tSave(); rtFill(); tabsDraw(); pgDraw();
+    TXT = (String(at).trim() || String(tx).trim() ? [{ at, text: tx }] : []).concat(x.texts ? JSON.parse(JSON.stringify(x.texts)) : x.at != null ? [] : ABs.slice(1).map((o) => ({ at: abMk(o), text: o.text || '' }))); TBL = JSON.parse(JSON.stringify(x.pages || [])); SPPGT = 0;
+    v('at', at); v('text', tx); SPF.vods.checked = !!x.vods; CUR = tFirst(); tSave(); rtFill(); tabsDraw(); pgDraw(); pgLim();
     v('items', (x.items || []).map((p) => [p.name, p.img, p.url].join(' | ')).join('\n')); piDraw(); piVis();
     const B = x.btns || []; for (let k = 0; k < 2; k++) { v('bn' + k, (B[k] || [])[0]); v('bu' + k, (B[k] || [])[1]); }
     SPW.querySelector('.sp-now').textContent = id === 'goods' ? '고치는 중: 굿즈 판매 (판매 공지 내용을 채워 뒀어요. 저장하면 이 칸으로 대문에 나와요)' : id ? '고치는 중: ' + (x.head || x.title || '') : '새 칸 만들기';
-    SPW.querySelector('.sp-all').hidden = !g; SPW.querySelector('[data-pvall]').textContent = g ? '전체 미리보기 닫기' : '전체 미리보기'; SPF.querySelector('[type=submit]').disabled = g; spDraw(); spPv(); };
+    SPF.querySelector('[type=submit]').disabled = g; spDraw(); spPv(); };
   const spSave = async (S, okText) => { const s = JSON.stringify({ goodsOn: S.goodsOn ? 1 : 0, goodsOff: S.off.includes('goods') ? 1 : 0, off: S.off, hide: S.hide, order: S.order, items: S.items });
     if (s.length > 60000) { spMsg('글이 너무 길어요.'); return false; }
     try { await F.set(F.ref(db, 'gev/_sp'), s); GEVA._sp = s; evSync(); spDraw(); spMsg(okText, true); return true; } catch (_) { spMsg('저장하지 못했어요. (서버 권한을 확인해 주세요)'); return false; } };
@@ -6968,15 +6992,21 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     return h + rtEsc(s0.slice(i)).replace(/\n/g, '<br>'); };
   const rtHex = (c) => { if (!c) return ''; if (c[0] === '#') return c.length === 4 ? '#' + [...c.slice(1)].map((x) => x + x).join('') : c.toLowerCase(); const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join('') : ''; };
   const html2mk = (root) => { const R0 = []; const add = (t, c, b) => { const L = R0[R0.length - 1]; if (L && L.c === c && L.b === b && !L.raw) L.t += t; else R0.push({ t, c, b }); };
-    const walk = (n, c, b) => { for (const k of n.childNodes) { if (k.nodeType === 3) { add(k.data.replace(/\u00a0/g, ' '), c, b); continue; } if (k.nodeType !== 1) continue;
-      if (k.tagName === 'BR') { add('\n', '', false); continue; } if (k.dataset && k.dataset.raw) { R0.push({ t: k.dataset.raw, raw: 1 }); continue; }
+    const walk = (n, c, b) => { for (const k of n.childNodes) { if (k.nodeType === 3) { add(k.data.replace(/\u00a0/g, ' ').replace(/\u200b/g, ''), c, b); continue; } if (k.nodeType !== 1) continue;
+      if (k.tagName === 'BR') { add('\n', '', false); continue; } if (k.tagName === 'IMG') { if (k.alt && [...k.alt].length <= 3) add(k.alt, c, b); continue; } if (/^(STYLE|SCRIPT|META|TITLE)$/.test(k.tagName)) continue; if (k.dataset && k.dataset.raw) { R0.push({ t: k.dataset.raw, raw: 1 }); continue; }
       const blk = /^(DIV|P)$/.test(k.tagName); if (blk && R0.length && !R0[R0.length - 1].t.endsWith('\n')) add('\n', '', false);
       const c2 = rtHex(k.style.color || k.getAttribute('color')) || c, fw = k.style.fontWeight, b2 = /^(B|STRONG)$/.test(k.tagName) || fw === 'bold' || +fw >= 600 ? true : fw === 'normal' || fw === '400' ? false : b;
       walk(k, c2, b2); } };
     walk(root, '', false);
     return R0.map((r) => r.raw ? r.t : r.t.split('\n').map((q) => { q = q.replace(/[{}]/g, ''); return !q || (!r.c && !r.b) ? q : r.c ? `{${r.c}${r.b ? '!' : ''}:${q}}` : `{b:${q}}`; }).join('\n')).join('').replace(/\n+$/, ''); };
   for (const [f, el] of Object.entries(RT)) { el.addEventListener('focus', () => { rtLast = el; }); el.addEventListener('input', () => { rtSet(f, html2mk(el)); });
-    el.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); }); }
+    el.addEventListener('paste', (e) => { e.preventDefault(); const D = e.clipboardData || window.clipboardData, hs = D.getData('text/html'), t = D.getData('text/plain');
+      
+      if (hs) { try { const doc = new DOMParser().parseFromString(hs, 'text/html'); let mk = html2mk(doc.body).replace(/^\n+/, '');
+          mk = mk.replace(/\{#([0-9a-f]{6})(!?):([^}]*)\}/g, (m0, hx, bb, tx) => { const [r, g, b] = [0, 2, 4].map((q) => parseInt(hx.slice(q, q + 2), 16)), L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, sat = Math.max(r, g, b) - Math.min(r, g, b); return L < 0.3 && sat < 40 || L > 0.9 ? (bb ? `{b:${tx}}` : tx) : m0; });
+          if (f === 'at') mk = mk.replace(/\s*\n\s*/g, ' ');
+          if (mk.trim()) { document.execCommand('insertHTML', false, mk2html(mk)); return; } } catch (_) {} }
+      document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); }); }
   RT.at.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
   const rtFill = () => { for (const [f, el] of Object.entries(RT)) el.innerHTML = mk2html(rtGet(f)); };
   SPW.querySelectorAll('[data-rt]').forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
