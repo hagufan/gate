@@ -2791,13 +2791,13 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     P.querySelectorAll('.crow input').forEach(i => i.addEventListener('input', () => { const rgb = [...P.querySelectorAll('.crow input')].map(x => Math.max(0, Math.min(255, +x.value || 0))); hsl = toHsl(rgb); setCustom(rgb); showMore(rgb); }));
     if (!window.EyeDropper) P.querySelector('[data-b=drop]').style.display = 'none';   // 스포이드는 크롬·엣지에서만 됨 → 안 되는 브라우저에선 단추를 숨김
     const mark = c => { sel = c; P.querySelectorAll('.cgrid span').forEach(x => x.classList.toggle('on', x.dataset.c === c)); if (/^#[0-9a-f]{6}$/i.test(c)) { hsl = toHsl(fromHex(c)); if (P.querySelector('.cmore').style.display !== 'none') showMore(fromHex(c)); } };
-    const close = () => { P.style.display = 'none'; removeEventListener('keydown', key, true); $('dColorBtn').focus(); };
-    const ok = () => { if (sel) { $('dColor').value = sel; $('dColor').dispatchEvent(new Event('input')); } close(); };
+    let XI = null, XB = null; const close = () => { P.style.display = 'none'; removeEventListener('keydown', key, true); const b = XB; XI = XB = null; if (P.parentNode !== W) { P.style.position = ''; P.style.zIndex = ''; W.appendChild(P); } (b || $('dColorBtn')).focus(); };
+    const ok = () => { if (sel) { const t = XI || $('dColor'); t.value = sel; t.dispatchEvent(new Event('input', { bubbles: true })); if (XI) t.dispatchEvent(new Event('change', { bubbles: true })); } close(); };
     function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter') ok(); else return; e.preventDefault(); e.stopImmediatePropagation(); }
     $('dColorBtn').addEventListener('click', e => { e.preventDefault(); if (P.style.display !== 'none') return close();
       P.style.display = ''; P.querySelector('.cmore').style.display = 'none'; P.querySelector('.cmorebtn').style.display = ''; mark($('dColor').value.toLowerCase());
       place(); addEventListener('keydown', key, true); });
-    function place() { const b = $('dColorBtn'), wr = W.getBoundingClientRect(), br = b.getBoundingClientRect(), k = W.offsetWidth / wr.width;   // 대화상자 밖으로 안 넘치게 (카페 칸에서 잘림 방지)
+    function place() { if (XB) { const r = XB.getBoundingClientRect(); P.style.left = Math.max(4, Math.min(innerWidth - P.offsetWidth - 4, r.left)) + 'px'; P.style.top = Math.max(4, Math.min(innerHeight - P.offsetHeight - 4, r.bottom + 4)) + 'px'; return; } const b = $('dColorBtn'), wr = W.getBoundingClientRect(), br = b.getBoundingClientRect(), k = W.offsetWidth / wr.width;   // 대화상자 밖으로 안 넘치게 (카페 칸에서 잘림 방지)
       P.style.left = Math.max(4, Math.min(W.offsetWidth - P.offsetWidth - 4, (br.right - wr.left) * k - P.offsetWidth)) + 'px';
       P.style.top = Math.max(30, Math.min(W.offsetHeight - P.offsetHeight - 6, (br.bottom - wr.top) * k + 4)) + 'px'; }   // 대화상자 밖으로 안 넘치게 (카페 칸에서 잘림 방지)
     $('dColorBtn').addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); $('dColorBtn').click(); } });
@@ -2809,6 +2809,8 @@ setTimeout(() => { if (window.__liveState === 'wait') { window.__liveState = 'fa
     P.addEventListener('dblclick', e => { const c = e.target.closest('.cgrid span'); if (c) { mark(c.dataset.c); ok(); } });
     W.addEventListener('pointerdown', e => { if (P.style.display !== 'none' && !P.contains(e.target) && !e.target.closest('#dColorBtn')) close(); });
     window.dispColorClose = () => { if (P.style.display !== 'none') close(); };
+    document.addEventListener('pointerdown', e => { if (XB && P.style.display !== 'none' && !P.contains(e.target) && !XB.contains(e.target)) close(); }, true);
+    window.__colorPick = (inp, btn) => { if (P.style.display !== 'none') { const same = XB === btn; close(); if (same) return; } XI = inp; XB = btn; document.body.appendChild(P); P.style.position = 'fixed'; P.style.zIndex = '2147483000'; P.style.display = ''; P.querySelector('.cmore').style.display = 'none'; P.querySelector('.cmorebtn').style.display = ''; mark(inp.value.toLowerCase()); place(); addEventListener('keydown', key, true); };
   }
   { // '그 시절 사진 느낌' 설명 (사용자 2026-12-06): 아래 안내 줄을 바꾸지 않고, 마우스를 잠깐 올려 두면 노란 풍선 도움말로 보여 줌
     const lab = $('dRetro').closest('label'); let tip = null, tm = 0;
@@ -6469,7 +6471,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221021858');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221022349');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7048,7 +7050,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       pg.setAttribute('style', `position:relative !important;display:block !important;margin:0 !important;padding:0 !important;width:${w}px !important;height:${h}px !important;transform:scale(${k}) !important;transform-origin:0 0 !important;overflow:visible !important;background:${sec === 'all' ? getComputedStyle(P).backgroundColor : 'transparent'} !important;background-image:none !important;box-shadow:none !important;border:0 !important;min-height:0 !important;max-height:none !important;inset:auto !important`);   
       const gd = d.createElement('div'); gd.id = 'goods'; gd.className = G.className; gd.setAttribute('style', 'display:contents !important');
       if (sec === 'all') { const c = P.cloneNode(true); c.querySelectorAll('.evpg.cl, .evpg:not(.on), [data-es]').forEach((q) => q.remove());  c.setAttribute('style', `position:absolute;left:0;top:0;width:${w}px;height:${h}px;margin:0`); pg.append(c); }
-      else els.forEach((e, n) => { const r = R1[n], c = e.cloneNode(true); c.querySelectorAll('.evpg.cl, .evpg:not(.on), [data-es]' + (sec === 'about' ? ', .gfoot > .gslide' : '')).forEach((q) => q.remove()); c.setAttribute('style', (e.getAttribute('style') || '') + `;position:absolute !important;left:${r.left - x0}px !important;top:${r.top - y0}px !important;right:auto !important;bottom:auto !important;width:${r.width}px !important;height:${r.height}px !important;margin:0 !important;box-sizing:border-box;animation:none !important;transition:none !important;opacity:1 !important;transform:none !important`);
+      else els.forEach((e, n) => { const r = R1[n], c = e.cloneNode(true); c.querySelectorAll('.evpg.cl, .evpg:not(.on), [data-es]' + (sec === 'about' ? ', .gfoot > .gslide' : '')).forEach((q) => q.remove()); if (sec === 'about') { const oa = e.querySelector('.evpg.on .evab') || e.querySelector('.evab'); if (oa) c.querySelectorAll('.evab').forEach((q) => { q.style.setProperty('height', oa.clientHeight + 'px', 'important'); q.style.setProperty('max-height', oa.clientHeight + 'px', 'important'); q.style.setProperty('--evy', (oa.style.getPropertyValue('--evy') || '0px'), 'important'); if (e.closest('#goods') && e.closest('#goods').querySelector(':scope > .gposter.evnp')) q.style.setProperty('align-content', 'start', 'important'); }); }    c.setAttribute('style', (e.getAttribute('style') || '') + `;position:absolute !important;left:${r.left - x0}px !important;top:${r.top - y0}px !important;right:auto !important;bottom:auto !important;width:${r.width}px !important;height:${r.height}px !important;margin:0 !important;box-sizing:border-box;animation:none !important;transition:none !important;opacity:1 !important;transform:none !important`);
         
         const top = e.closest('#goods') ? G : P; let o = c; for (let a = e.parentElement; a && a !== top && a !== P; a = a.parentElement) { const s = a.cloneNode(false); s.removeAttribute('id'); s.setAttribute('style', 'display:contents !important'); s.append(o); o = s; } (top === G ? gd : pg).append(o); });
       if (gd.childNodes.length) pg.prepend(gd);
@@ -7219,6 +7221,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SW.querySelector('[data-sp]').addEventListener('click', () => { spOpen(); spWhen(() => { spFill(''); spMsg(''); }); });
   SPW.querySelector('.cb[data-s=close]').addEventListener('click', () => { hide(SPW); try { SPV.contentWindow.__spPv(null); } catch (_) {} });
   
+  
+  document.addEventListener('click', (e) => { const i = e.target.closest && e.target.closest('input[type=color]'); if (!i || i.id === 'dColor' || !window.__colorPick) return; e.preventDefault(); window.__colorPick(i, i); }, true);
   window.__adminSp = (id) => { if (!user) return false; spOpen(); spWhen(() => { if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) id = c.id; } spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); }); return true; };
     
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
