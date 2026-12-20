@@ -1074,14 +1074,17 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-src.open iframe { pointer-events: none; }
   #spw .sp-tnone { align-self: center; padding: 0 4px 4px; }
   #spw .sp-pglim { margin: 0 6px; }
-  #spw .sp-crop[hidden] { display: none !important; }
-  #spw .sp-cw { position: relative; overflow: hidden; background: #2a2f55; box-shadow: inset 1px 1px var(--sh), inset -1px -1px var(--hi); user-select: none; touch-action: none; }
-  #spw .sp-ci { position: absolute; display: block; pointer-events: none; }
-  #spw .sp-cf { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid #2b3a8f; box-shadow: 0 0 0 9999px rgba(20, 24, 60, .55); cursor: move; }
-  #spw .sp-cf b { position: absolute; left: 0; top: 0; padding: 2px 5px; background: #2b3a8f; color: #fff; font: 400 11px/14px 'Galmuri11', sans-serif; white-space: nowrap; pointer-events: none; }
-  #spw .sp-ch { position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; background: #fff; border: 1px solid #2b3a8f; cursor: nwse-resize; }
-  #spw .sp-cw { background: repeating-conic-gradient(#d9ddf3 0 25%, #eef0fb 0 50%) 0 0 / 12px 12px; }
   #spw .sp-fit .btn { white-space: nowrap; flex: none; }
+  #spw .sp-tab { min-width: 34px; }
+  #spw .sp-mv { font-size: 10px; }
+  #spw .sp-mv:disabled { opacity: .4; }
+  #spw .sp-tkind { align-self: center; margin-left: 6px; }
+  #spfw .sp-mini { display: block; position: relative; overflow: hidden; max-width: 100%; min-height: 16px; }
+  #spfw .spf-grid { display: flex; gap: 12px; align-items: flex-start; }
+  #spfw .spf-l { flex: 0 0 420px; min-width: 0; }
+  #spfw .spf-l .fw-lk, #spfw .spf-l .fw-z { margin-top: 6px; }
+  #spfw .spf-grid > .fw-pvs { flex: 0 0 auto; margin: 0; }
+  #spfw { width: 700px !important; }
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -1413,6 +1416,21 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
     </div>
   </div>
   
+  <div id="spfw" class="win raise" style="display:none">
+    <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">그림 보이는 모양</span><span class="cb btn" data-s="close"></span></div>
+    <div class="fw-body">
+      <div class="fw-mode"><span class="fw-tgt"><button class="btn" type="button" data-t="poster" aria-pressed="true">앞 그림</button><button class="btn" type="button" data-t="bg" aria-pressed="false">바탕 그림</button></span></div>
+      <div class="spf-grid"><div class="spf-l">
+      <div class="fw-stage sunk"><img class="fw-img" alt="" draggable="false"><div class="fw-frame" title="끌어서 옮기기"><span>대문에 보일 곳</span></div></div>
+      <div class="fw-lk"><span>움직임:</span><label><input type="checkbox" value="x" data-sp> 가로로만</label><label><input type="checkbox" value="y" data-sp> 세로로만</label></div>
+      <label class="fw-z"><span>크기:</span><input type="range" min="40" max="250" step="1" value="100"><output>100%</output></label>
+      <p class="fw-note">파란 틀(대문에 보일 곳)을 끌어서 옮기고, 밀대나 휠로 크기를 바꿔요.</p>
+      </div>
+      <div class="fw-pvs"><div><p class="fw-cap">대문 그림 칸</p><div class="sp-row" data-full="230"><div class="sp-mini" data-mini="poster"></div></div></div></div>
+      </div>
+      <div class="fw-b"><button class="btn" type="button" data-fc>처음 위치</button><button class="btn" type="button" data-fok>확인</button><button class="btn" type="button" data-fx>취소</button></div>
+    </div>
+  </div>
   <div id="spw" class="win raise" style="display:none">
     <div class="title"><span class="ico lgk"><svg viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'><path fill='#2b3a8f' d='M4 0h1v1H4zM5 0h1v1H5zM6 0h1v1H6zM7 0h1v1H7zM8 0h1v1H8zM3 1h1v1H3zM9 1h1v1H9zM2 2h1v1H2zM10 2h1v1H10zM2 3h1v1H2zM10 3h1v1H10zM2 4h1v1H2zM10 4h1v1H10zM3 5h1v1H3zM9 5h1v1H9zM4 6h1v1H4zM5 6h1v1H5zM6 6h1v1H6zM7 6h1v1H7zM8 6h1v1H8zM3 7h1v1H3zM4 7h1v1H4zM5 7h1v1H5zM6 7h1v1H6zM7 7h1v1H7zM8 7h1v1H8zM9 7h1v1H9zM2 8h1v1H2zM10 8h1v1H10zM1 9h1v1H1zM11 9h1v1H11zM1 10h1v1H1zM11 10h1v1H11zM1 11h1v1H1zM11 11h1v1H11zM1 12h1v1H1zM2 12h1v1H2zM3 12h1v1H3zM4 12h1v1H4zM5 12h1v1H5zM6 12h1v1H6zM7 12h1v1H7zM8 12h1v1H8zM9 12h1v1H9zM10 12h1v1H10zM11 12h1v1H11z'/><path fill='#5C7CFF' d='M4 1h1v1H4zM5 1h1v1H5zM6 1h1v1H6zM7 1h1v1H7zM8 1h1v1H8zM3 2h1v1H3zM6 2h1v1H6zM7 2h1v1H7zM8 2h1v1H8zM9 2h1v1H9zM3 3h1v1H3zM5 3h1v1H5zM6 3h1v1H6zM7 3h1v1H7zM8 3h1v1H8zM9 3h1v1H9zM3 4h1v1H3zM4 4h1v1H4zM5 4h1v1H5zM6 4h1v1H6zM7 4h1v1H7zM8 4h1v1H8zM9 4h1v1H9zM4 5h1v1H4zM5 5h1v1H5zM6 5h1v1H6zM7 5h1v1H7zM8 5h1v1H8zM3 8h1v1H3zM4 8h1v1H4zM5 8h1v1H5zM6 8h1v1H6zM7 8h1v1H7zM8 8h1v1H8zM9 8h1v1H9zM2 9h1v1H2zM4 9h1v1H4zM5 9h1v1H5zM6 9h1v1H6zM7 9h1v1H7zM8 9h1v1H8zM9 9h1v1H9zM10 9h1v1H10zM2 10h1v1H2zM4 10h1v1H4zM5 10h1v1H5zM6 10h1v1H6zM7 10h1v1H7zM8 10h1v1H8zM9 10h1v1H9zM10 10h1v1H10zM2 11h1v1H2zM3 11h1v1H3zM4 11h1v1H4zM5 11h1v1H5zM6 11h1v1H6zM7 11h1v1H7zM8 11h1v1H8zM9 11h1v1H9zM10 11h1v1H10z'/><path fill='#BDE3FF' d='M4 2h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 9h1v1H3zM3 10h1v1H3z'/></svg></span><span class="tt">스페셜</span><span class="cb btn" data-s="close"></span></div>
     <div class="ev-body">
@@ -1435,10 +1453,9 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         <fieldset data-pv="poster"><legend>큰 그림</legend>
         <label><span>앞 그림:</span><span class="sp-img"><input class="sunk" name="poster" placeholder="그림 주소 https://… 또는 [내 컴퓨터]"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="poster" hidden></label><button class="btn" type="button" data-imgclr="poster">비우기</button></span></label>
         <label><span>바탕 그림:</span><span class="sp-img"><input class="sunk" name="bg" placeholder="비우면 앞 그림을 흐리게 깔아요"><label class="btn sp-up">내 컴퓨터<input type="file" accept="image/*" data-for="bg" hidden></label><button class="btn" type="button" data-imgclr="bg">비우기</button></span></label>
-        <div class="sp-cs sp-fit"><span>보일 곳:</span><button class="btn sp-c" type="button" data-pfit0>원래대로</button><em>네모를 끌어 옮기고, 오른쪽 아래 모서리를 끌거나 휠을 굴려 크기를 바꿔요</em></div>
-        <input type="hidden" name="pz" value="100"><input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0">
-        <div class="sp-row sp-crop"><span>원본:</span><div class="sp-cw"><img class="sp-ci" alt=""><div class="sp-cf"><b>대문에 보일 곳</b><i class="sp-ch"></i></div></div></div>
-        <div class="sp-row"><span>대문:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
+        <div class="sp-cs sp-fit"><span></span><button class="btn" type="button" data-spfit>그림 보이는 모양</button><button class="btn sp-c" type="button" data-pfit0>원래대로</button></div>
+        <input type="hidden" name="pz" value="100"><input type="hidden" name="px" value="0"><input type="hidden" name="py" value="0"><input type="hidden" name="gz" value="100"><input type="hidden" name="gx" value="0"><input type="hidden" name="gy" value="0">
+        <div class="sp-row"><span>그림:</span><div class="sp-mini sp-drag" data-mini="poster"></div></div>
         <p class="sp-hint">앞 그림을 비우면 글자만 든 칸이 돼요.</p>
         </fieldset>
         <fieldset data-pv="status"><legend>오른쪽 상태 칸</legend><div class="sp-two"><div class="sp-f">
@@ -6427,7 +6444,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221012724');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221013755');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6849,21 +6866,42 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const pfSet = (x, y, z) => { SPF.px.value = x; SPF.py.value = y; SPF.pz.value = z; };
   
-  const CW = SPW.querySelector('.sp-cw'), CI = CW.querySelector('.sp-ci'), CF = CW.querySelector('.sp-cf'); let CG = null;
-  const cGeo = () => { try { const im = SPV.contentDocument.querySelector('#goods > .gposter img'); if (!im || !im.naturalWidth || !im.offsetWidth) return null; return { src: im.currentSrc || im.src, iw: im.naturalWidth, ih: im.naturalHeight, W: im.offsetWidth, H: im.offsetHeight }; } catch (_) { return null; } };
-  const cBox = () => { const g = CG, s0 = Math.min(g.W / g.iw, g.H / g.ih), z = (+SPF.pz.value || 100) / 100, tx = (+SPF.px.value || 0) / 100 * g.W, ty = (+SPF.py.value || 0) / 100 * g.H; return { s0, z, fw: g.W / (z * s0), fh: g.H / (z * s0), cx: g.iw / 2 - tx / (z * s0), cy: g.ih / 2 - ty / (z * s0) }; };
-  const cDraw = () => { const g = cGeo(); CW.closest('.sp-crop').hidden = !g || !SPF.poster.value.trim(); if (!g) return; CG = g; if (CI.getAttribute('src') !== g.src) CI.src = g.src;
-    const P = 48, mw = Math.max(160, Math.min(440, (CW.closest('.sp-row').clientWidth || 500) - 90)) - 2 * P, d = Math.min(mw / g.iw, 300 / g.ih); CW.style.width = Math.round(g.iw * d) + 2 * P + 'px'; CW.style.height = Math.round(g.ih * d) + 2 * P + 'px'; CI.style.inset = P + 'px'; CI.style.width = Math.round(g.iw * d) + 'px'; CI.style.height = Math.round(g.ih * d) + 'px'; CW._d = d;   
-    const b = cBox(); Object.assign(CF.style, { left: P + (b.cx - b.fw / 2) * d + 'px', top: P + (b.cy - b.fh / 2) * d + 'px', width: b.fw * d + 'px', height: b.fh * d + 'px' }); };
-  const cSet = (cx, cy, z) => { const g = CG; if (!g) return; z = Math.max(0.4, Math.min(2.5, z)); const s0 = Math.min(g.W / g.iw, g.H / g.ih), rd = (v) => Math.round(v * 10) / 10;
-    pfSet(rd((g.iw / 2 - cx) * z * s0 / g.W * 100), rd((g.ih / 2 - cy) * z * s0 / g.H * 100), Math.round(z * 100)); cDraw(); spPv(); };
-  CF.addEventListener('pointerdown', (e) => { if (!CG || e.button) return; e.preventDefault(); CF.setPointerCapture(e.pointerId); const d = CW._d, b0 = cBox(), x0 = e.clientX, y0 = e.clientY, rs = e.target.classList.contains('sp-ch'), L = b0.cx - b0.fw / 2, T = b0.cy - b0.fh / 2;
-    const mv = (ev) => { const dx = (ev.clientX - x0) / d, dy = (ev.clientY - y0) / d; if (!rs) { cSet(b0.cx + dx, b0.cy + dy, b0.z); return; }
-      const fw = Math.max(10, b0.fw + Math.max(dx, dy * b0.fw / b0.fh)), z = CG.W / (fw * b0.s0), fw2 = CG.W / (Math.max(0.4, Math.min(2.5, z)) * b0.s0), fh2 = fw2 * b0.fh / b0.fw; cSet(L + fw2 / 2, T + fh2 / 2, z); };   
-    const up = () => { CF.removeEventListener('pointermove', mv); CF.removeEventListener('pointerup', up); CF.removeEventListener('pointercancel', up); };
-    CF.addEventListener('pointermove', mv); CF.addEventListener('pointerup', up); CF.addEventListener('pointercancel', up); });
-  CW.addEventListener('wheel', (e) => { if (!CG) return; e.preventDefault(); const b = cBox(); cSet(b.cx, b.cy, b.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });   
-  SPW.querySelector('[data-pfit0]').addEventListener('click', () => { pfSet(0, 0, 100); cDraw(); spPv(); });
+  const SFW = $('spfw'), FST = SFW.querySelector('.fw-stage'), FIM = SFW.querySelector('.fw-img'), FFR = SFW.querySelector('.fw-frame'), FZR = SFW.querySelector('.fw-z input'), FZO = SFW.querySelector('.fw-z output');
+  { const css = []; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (_) { continue; } for (const r of rs) if (r.cssText.includes('#fitw')) css.push(r.cssText.replace(/#fitw/g, '#spfw')); } const st = document.createElement('style'); st.textContent = css.join('\n') + '#spfw .fw-pvs{display:block}#spfw .fw-pvs .sp-row{display:block}#spfw .fw-pvs .sp-mini{margin:0 auto}#spfw .fw-stage{cursor:default}'; document.head.append(st); }   
+  const FK = { poster: ['px', 'py', 'pz'], bg: ['gx', 'gy', 'gz'] }, FLK = { x: false, y: false }, FNAT = {}; let ft = 'poster', fKeep = null;
+  const fGeo = (t) => { try { const d = SPV.contentDocument, B = d.querySelector('#goods > .gposter'); if (!B) return null;
+      if (t === 'poster') { const im = B.querySelector(':scope > img'); return im && im.naturalWidth && im.offsetWidth ? { src: im.currentSrc || im.src, iw: im.naturalWidth, ih: im.naturalHeight, W: im.offsetWidth, H: im.offsetHeight, cover: 0 } : null; }
+      const L = B.querySelector(':scope > .evbgi') || B, m = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(L).backgroundImage); if (!m) return null; const src = m[1], n = FNAT[src];
+      if (!n) { if (n !== 0) { FNAT[src] = 0; const I = new Image(); I.onload = () => { FNAT[src] = { w: I.naturalWidth, h: I.naturalHeight }; fDraw(); }; I.src = src; } return null; }
+      return { src, iw: n.w, ih: n.h, W: B.offsetWidth, H: B.offsetHeight, cover: 1 }; } catch (_) { return null; } };
+  const fVal = (k) => +SPF[FK[ft][k]].value;
+  const fBox = (g) => { const s0 = g.cover ? Math.max(g.W / g.iw, g.H / g.ih) : Math.min(g.W / g.iw, g.H / g.ih), z = (fVal(2) || 100) / 100, tx = (fVal(0) || 0) / 100 * g.W, ty = (fVal(1) || 0) / 100 * g.H;
+    return { s0, z, fw: g.W / (z * s0), fh: g.H / (z * s0), cx: g.iw / 2 - tx / (z * s0), cy: g.ih / 2 - ty / (z * s0) }; };
+  const fSet = (g, cx, cy, z) => { const lo = g.cover ? 1 : 0.4, hi = g.cover ? 3 : 2.5; z = Math.max(lo, Math.min(hi, z)); const s0 = g.cover ? Math.max(g.W / g.iw, g.H / g.ih) : Math.min(g.W / g.iw, g.H / g.ih), rd = (v) => Math.round(v * 10) / 10, [a, b, c] = FK[ft];
+    SPF[a].value = rd((g.iw / 2 - cx) * z * s0 / g.W * 100); SPF[b].value = rd((g.ih / 2 - cy) * z * s0 / g.H * 100); SPF[c].value = Math.round(z * 100); fDraw(); spPv(); };
+  const fDraw = () => { if (SFW.style.display === 'none') return; const hasBg = !!SPF.bg.value.trim(); SFW.querySelector('[data-t=bg]').hidden = !hasBg; if (!hasBg && ft === 'bg') ft = 'poster';
+    SFW.querySelectorAll('.fw-tgt [data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === ft)); const g = fGeo(ft); FFR.hidden = !g; if (!g) return;
+    if (FIM.getAttribute('src') !== g.src) { FIM.onload = fDraw; FIM.src = g.src; return; } if (!FIM.offsetWidth) return;
+    FZR.min = g.cover ? 100 : 40; FZR.max = g.cover ? 300 : 250; FZR.value = fVal(2) || 100; FZO.textContent = FZR.value + '%';
+    const r = FIM.getBoundingClientRect(), sr = FST.getBoundingClientRect(), d = r.width / g.iw, b = fBox(g);
+    Object.assign(FFR.style, { left: r.left - sr.left - FST.clientLeft + (b.cx - b.fw / 2) * d + 'px', top: r.top - sr.top - FST.clientTop + (b.cy - b.fh / 2) * d + 'px', width: b.fw * d + 'px', height: b.fh * d + 'px' }); };
+  const fOpen = () => { if (!SPF.poster.value.trim()) { spMsg('먼저 앞 그림을 넣어 주세요.'); return; } fKeep = ['px', 'py', 'pz', 'gx', 'gy', 'gz'].map((k) => SPF[k].value); ft = 'poster';
+    const t = SFW.querySelector('.title .cb'); if (t && !t.innerHTML) { const c = SPW.querySelector(':scope > .title .cb[data-s=close]'); if (c) t.innerHTML = c.innerHTML; }
+    show(SFW); SFW.style.zIndex = 31; { const r = SFW.getBoundingClientRect(); if (r.top < 8 || r.bottom > innerHeight) SFW.style.top = Math.max(8, (innerHeight - r.height) / 2) + 'px'; } spPv(true); setTimeout(fDraw, 60); setTimeout(fDraw, 400); };
+  const fClose = (ok) => { if (!ok && fKeep) { ['px', 'py', 'pz', 'gx', 'gy', 'gz'].forEach((k, n) => { SPF[k].value = fKeep[n]; }); spPv(true); } fKeep = null; SFW.style.display = 'none'; };
+  SPW.querySelector('[data-spfit]').addEventListener('click', fOpen);
+  SFW.querySelector('.title .cb').addEventListener('click', (e) => { e.stopPropagation(); fClose(false); });
+  SFW.querySelector('[data-fx]').addEventListener('click', () => fClose(false)); SFW.querySelector('[data-fok]').addEventListener('click', () => { fClose(true); spMsg('그림 모양을 바꿨어요. 저장을 눌러야 대문에 나와요.', true); });
+  SFW.querySelector('[data-fc]').addEventListener('click', () => { const [a, b, c] = FK[ft]; SPF[a].value = 0; SPF[b].value = 0; SPF[c].value = 100; fDraw(); spPv(); });
+  SFW.querySelector('.fw-tgt').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { ft = b.dataset.t; fDraw(); } });
+  SFW.querySelectorAll('.fw-lk input').forEach((c) => c.addEventListener('change', () => { FLK[c.value] = c.checked; if (c.checked) { const o = SFW.querySelector(`.fw-lk input[value=${c.value === 'x' ? 'y' : 'x'}]`); o.checked = false; FLK[o.value] = false; } }));
+  FFR.addEventListener('pointerdown', (e) => { const g = fGeo(ft); if (!g || e.button) return; e.preventDefault(); FFR.setPointerCapture(e.pointerId); FFR.classList.add('drag'); const b0 = fBox(g), d = FIM.getBoundingClientRect().width / g.iw, x0 = e.clientX, y0 = e.clientY;
+    const mv = (ev) => fSet(g, b0.cx + (FLK.y ? 0 : (ev.clientX - x0) / d), b0.cy + (FLK.x ? 0 : (ev.clientY - y0) / d), b0.z);   
+    const up = () => { FFR.classList.remove('drag'); FFR.removeEventListener('pointermove', mv); FFR.removeEventListener('pointerup', up); FFR.removeEventListener('pointercancel', up); };
+    FFR.addEventListener('pointermove', mv); FFR.addEventListener('pointerup', up); FFR.addEventListener('pointercancel', up); });
+  FZR.addEventListener('input', () => { const g = fGeo(ft); if (!g) return; const b = fBox(g); fSet(g, b.cx, b.cy, FZR.value / 100); });   
+  FST.addEventListener('wheel', (e) => { const g = fGeo(ft); if (!g) return; e.preventDefault(); const b = fBox(g); fSet(g, b.cx, b.cy, b.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+  SPW.querySelector('[data-pfit0]').addEventListener('click', () => { pfSet(0, 0, 100); SPF.gx.value = 0; SPF.gy.value = 0; SPF.gz.value = 100; fDraw(); spPv(); });
   let pDrag = null;
   SPW.addEventListener('pointerdown', (e) => { const b = e.target.closest('.sp-drag'); if (!b || !SPF.poster.value.trim() || e.button) return; e.preventDefault(); b.setPointerCapture(e.pointerId); pDrag = { b, x: e.clientX, y: e.clientY, px: +SPF.px.value || 0, py: +SPF.py.value || 0 }; });
   SPW.addEventListener('pointermove', (e) => { if (!pDrag) return; const { b } = pDrag, k = b._pk || 1, rd = (v) => Math.round(v * 10) / 10;
@@ -6871,16 +6909,19 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const im = b.shadowRoot && b.shadowRoot.querySelector('.gposter img'); if (im) im.style.translate = `${nx}% ${ny}%`; });
   const pUp = () => { if (!pDrag) return; pDrag = null; spPv(); }; SPW.addEventListener('pointerup', pUp); SPW.addEventListener('pointercancel', pUp);
   
-  const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: null, i: 0 }, SPPGT = 0;   
-  const tFirst = () => (TXT.length ? { k: 'text', i: 0 } : SPF.vods.checked ? { k: 'vods', i: 0 } : TBL.length ? { k: 'table', i: 0 } : { k: null, i: 0 });
+  const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: null, i: 0 }, SPPGT = 0; const VOD = { vods: 1 }; let ORD = [];   
+  const oKey = (o) => (o === VOD ? { k: 'vods', i: 0 } : TXT.includes(o) ? { k: 'text', i: TXT.indexOf(o) } : { k: 'table', i: TBL.indexOf(o) });
+  const curO = () => (CUR.k === 'vods' ? VOD : CUR.k === 'text' ? TXT[CUR.i] : CUR.k === 'table' ? TBL[CUR.i] : null);
+  const tFirst = () => (ORD.length ? oKey(ORD[0]) : { k: null, i: 0 });
   const pgEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const tPlain = (s) => String(s || '').replace(/\{(#[0-9a-fA-F]{6}!?|b):([^}]*)\}/g, '$2');
   const tSave = () => { SPF.texts.value = JSON.stringify(TXT); SPF.pages.value = JSON.stringify(TBL); };
   const hasItems = () => /굿즈/.test(SPF.tag.value) && SPF.items.value.split('\n').some((l) => (l.split('|')[1] || '').trim());
-  const tIdx = () => (CUR.k === 'text' ? CUR.i : CUR.k === 'vods' ? TXT.length : CUR.k === 'table' ? TXT.length + (SPF.vods.checked ? 1 : 0) + (hasItems() ? 1 : 0) + CUR.i : 0);
-  const tabsDraw = () => { const B = [].concat(TXT.map((p, i) => ['text', i, tPlain(p.at) || '글 쪽 ' + (i + 1)]), SPF.vods.checked ? [['vods', 0, '다시보기']] : [], TBL.map((p, i) => ['table', i, (p.ic ? p.ic + ' ' : '') + (p.t || '표 쪽 ' + (i + 1))]));
-    SPTB.innerHTML = B.map(([k, i, t]) => `<span class="sp-tabw"><button type="button" class="btn sp-tab${CUR.k === k && CUR.i === i ? ' on' : ''}" data-tk="${k}" data-ti="${i}">${pgEsc(t)}</button>${CUR.k === k && CUR.i === i ? '<button type="button" class="btn sp-tx" data-tdel title="이 쪽 빼기">×</button>' : ''}</span>`).join('')
+  const tIdx = () => Math.max(0, ORD.indexOf(curO()));
+  const tabsDraw = () => { const B = ORD.map((o, n) => { const q = oKey(o); return [q.k, q.i, String(n + 1), q.k === 'text' ? '글 쪽' : q.k === 'table' ? '표 쪽' : '다시보기']; });
+    SPTB.innerHTML = B.map(([k, i, t, kn], n) => { const on = CUR.k === k && CUR.i === i; return `<span class="sp-tabw"><button type="button" class="btn sp-tab${on ? ' on' : ''}" data-tk="${k}" data-ti="${i}" title="${kn}">${pgEsc(t)}</button>${on ? `<button type="button" class="btn sp-tx sp-mv" data-tmv="-1" title="앞으로"${n ? '' : ' disabled'}>◀</button><button type="button" class="btn sp-tx sp-mv" data-tmv="1" title="뒤로"${n < B.length - 1 ? '' : ' disabled'}>▶</button><button type="button" class="btn sp-tx" data-tdel title="이 쪽 빼기">×</button>` : ''}</span>`; }).join('')
       + `<span class="sp-tadd"><button type="button" class="btn" data-tadd="text">+ 글 쪽</button><button type="button" class="btn" data-tadd="table">+ 표 쪽</button>${SPF.vods.checked ? '' : '<button type="button" class="btn" data-tadd="vods">+ 다시보기</button>'}</span>`;
+    { const K = B.find((q) => CUR.k === q[0] && CUR.i === q[1]); if (K) SPTB.insertAdjacentHTML('beforeend', `<span class="sp-hint sp-tkind">${K[3]}</span>`); }
     if (!B.length) SPTB.insertAdjacentHTML('afterbegin', '<span class="sp-hint sp-tnone">아직 넘겨 보는 쪽이 없어요. 오른쪽 버튼으로 추가하세요</span>'); const tx = CUR.k === 'text'; SPW.querySelector('.sp-tp-text').hidden = !tx; SPW.querySelector('.sp-tp-table').hidden = CUR.k !== 'table'; SPW.querySelector('.sp-tp-vods').hidden = CUR.k !== 'vods'; 
     SPW.querySelector('.sp-tp-text .sp-ta > span').textContent = '쪽 제목:'; };
   const pgRow = (r) => `<div class="sp-rw"><input class="sunk" data-r="0" maxlength="12" placeholder="딱지 · 예) 1천원" value="${pgEsc(r[0])}"><input class="sunk" data-r="1" maxlength="30" placeholder="글 · 예) 뮤찐빵" value="${pgEsc(r[1])}"><button class="btn" type="button" data-rwrm>빼기</button></div>`;
@@ -6898,12 +6939,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   SPPG.addEventListener('input', () => { pgSync(); tabsDraw(); pgLim(); }); SPPG.addEventListener('change', () => { pgSync(); pgLim(); spPv(); });
   const tGo = (k, i) => { pgSync(); CUR = { k, i: +i || 0 }; tabsDraw(); pgDraw(); rtFill(); pgLim(); SPPGT = tIdx(); spPv(true); };
   SPTB.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.hasAttribute('data-tdel')) return;
+    if (b.dataset.tmv) { pgSync(); const o = curO(), n = ORD.indexOf(o), m = n + +b.dataset.tmv; if (n < 0 || m < 0 || m >= ORD.length) return; ORD.splice(n, 1); ORD.splice(m, 0, o); tGo(CUR.k, CUR.i); return; }
     if (b.dataset.tk) { tGo(b.dataset.tk, b.dataset.ti); return; }
     const a = b.dataset.tadd; pgSync();
-    if (a === 'text') { TXT.push({ at: '', text: '' }); tSave(); tGo('text', TXT.length - 1); RT.at.focus(); }
-    else if (a === 'table') { TBL.push({ ic: '', t: '', cols: 1, rows: [['', '']], foot: null }); tSave(); tGo('table', TBL.length - 1); const t = SPPG.querySelector('[data-f=t]'); t && t.focus(); }
-    else if (a === 'vods') { SPF.vods.checked = true; tGo('vods', 0); } });
-  SPTB.addEventListener('click', (e) => { if (!e.target.closest('[data-tdel]')) return; if (CUR.k === 'text') TXT.splice(CUR.i, 1); else if (CUR.k === 'table') TBL.splice(CUR.i, 1); else if (CUR.k === 'vods') SPF.vods.checked = false; else return; tSave(); const F = tFirst(); tGo(F.k, F.i); });
+    if (a === 'text') { const o = { at: '', text: '' }; TXT.push(o); ORD.push(o); tSave(); tGo('text', TXT.length - 1); RT.at.focus(); }
+    else if (a === 'table') { const o = { ic: '', t: '', cols: 1, rows: [['', '']], foot: null }; TBL.push(o); ORD.push(o); tSave(); tGo('table', TBL.length - 1); const t = SPPG.querySelector('[data-f=t]'); t && t.focus(); }
+    else if (a === 'vods') { SPF.vods.checked = true; if (!ORD.includes(VOD)) ORD.push(VOD); tGo('vods', 0); } });
+  SPTB.addEventListener('click', (e) => { if (!e.target.closest('[data-tdel]')) return; const o = curO(); if (!o) return; ORD = ORD.filter((q) => q !== o); if (CUR.k === 'text') TXT.splice(CUR.i, 1); else if (CUR.k === 'table') TBL.splice(CUR.i, 1); else SPF.vods.checked = false; tSave(); const F = tFirst(); tGo(F.k, F.i); });
   SPPG.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const pg = b.closest('.sp-pg');
     if (b.hasAttribute('data-rwadd')) { pg.querySelector('.sp-pgr').insertAdjacentHTML('beforeend', pgRow(['', ''])); pg.querySelector('.sp-pgr').lastElementChild.querySelector('input').focus(); }
     else if (b.hasAttribute('data-rwrm')) b.closest('.sp-rw').remove();
@@ -6922,11 +6964,13 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const px = +SPF.px.value || 0, py = +SPF.py.value || 0, pz = +SPF.pz.value || 100;
     const x = { ...base, id: SPID === 'goods' ? base.id : SPID || 's' + Date.now().toString(36), kind: mode, tag: SPF.tag.value.trim(), title: SPF.title.value.trim(),
       start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster), bg: spImgVal(SPF.bg),
-      pfit: px || py || pz !== 100 ? { x: px, y: py, z: pz / 100 } : null,
+      pfit: px || py || pz !== 100 ? { x: px, y: py, z: pz / 100 } : null, bfit: SPF.bg.value.trim() && (+SPF.gx.value || +SPF.gy.value || +SPF.gz.value !== 100) ? { x: +SPF.gx.value || 0, y: +SPF.gy.value || 0, z: (+SPF.gz.value || 100) / 100 } : null,
       hd: SPF.hd.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
       vods: SPF.vods.checked, pages: (pv ? TBL.map((p) => ({ ...p, rows: p.rows.length ? p.rows : [['딱지', '글을 적어 주세요']] })) : TBL.filter((p) => p.rows.length)).map((p) => ({ ...p, t: p.t || '정보' })), box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
     delete x.head; delete x.ord;
-    const TL = TXT.filter((p) => pv || (p.at || '').trim() || (p.text || '').trim()).map((p) => ({ at: (p.at || '').trim(), text: String(p.text || '').replace(/\r/g, '').trim() }));
+    const TK = TXT.filter((p) => pv || (p.at || '').trim() || (p.text || '').trim()), PK = pv ? TBL : TBL.filter((p) => p.rows.length);
+    x.porder = ORD.filter((o) => o === VOD ? x.vods : TK.includes(o) || PK.includes(o)).map((o) => (o === VOD ? 'v' : TK.includes(o) ? 't' + TK.indexOf(o) : 'p' + PK.indexOf(o))).concat('s');
+    const TL = TK.map((p) => ({ at: (p.at || '').trim(), text: String(p.text || '').replace(/\r/g, '').trim() }));
     x.at = TL.length ? TL[0].at : ''; x.text = TL.length ? TL[0].text : ''; x.texts = TL.slice(1);      
     return x; };
   
@@ -6939,7 +6983,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       const sr = box.shadowRoot || box.attachShadow({ mode: 'open' }); const sh = pvCss(); if (sh && !sr.adoptedStyleSheets.length) sr.adoptedStyleSheets = [sh];
       if (!els.length) { sr.innerHTML = '<p style="margin:0;font:12px Galmuri11,sans-serif;color:#9aa0c0">(이 칸은 지금 안 보여요)</p>'; box.style.height = '18px'; box.style.width = ''; return; }
       const R1 = els.map((e) => e.getBoundingClientRect()), x0 = Math.min(...R1.map((r) => r.left)), y0 = Math.min(...R1.map((r) => r.top)), w = Math.max(...R1.map((r) => r.right)) - x0, h = Math.max(...R1.map((r) => r.bottom)) - y0;
-      const row = box.closest('.sp-row'), W = sec === 'all' ? box.parentElement.clientWidth - 12 : row ? row.clientWidth - 90 : w, k = box.classList.contains('sp-real') ? 1 : Math.min(1, W / w, sec === 'all' ? 620 / h : 9);
+      const row = box.closest('.sp-row'), W = sec === 'all' ? box.parentElement.clientWidth - 12 : row ? (row.dataset.full ? +row.dataset.full : row.clientWidth - 90) : w, k = box.classList.contains('sp-real') ? 1 : Math.min(1, W / w, sec === 'all' ? 620 / h : 9);
       const pg = d.createElement('div'); pg.className = P.className; pg.dataset.tab = '굿즈';
       pg.setAttribute('style', `position:relative !important;display:block !important;margin:0 !important;padding:0 !important;width:${w}px !important;height:${h}px !important;transform:scale(${k}) !important;transform-origin:0 0 !important;overflow:visible !important;background:${sec === 'all' ? getComputedStyle(P).backgroundColor : 'transparent'} !important;background-image:none !important;box-shadow:none !important;border:0 !important;min-height:0 !important;max-height:none !important;inset:auto !important`);   
       const gd = d.createElement('div'); gd.id = 'goods'; gd.className = G.className; gd.setAttribute('style', 'display:contents !important');
@@ -6949,11 +6993,12 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
         const top = e.closest('#goods') ? G : P; let o = c; for (let a = e.parentElement; a && a !== top && a !== P; a = a.parentElement) { const s = a.cloneNode(false); s.removeAttribute('id'); s.setAttribute('style', 'display:contents !important'); s.append(o); o = s; } (top === G ? gd : pg).append(o); });
       if (gd.childNodes.length) pg.prepend(gd);
       let ow = pg; for (let a = P.parentElement; a && a !== d.body && a !== d.documentElement; a = a.parentElement) { const s0 = a.cloneNode(false); s0.removeAttribute('id'); s0.setAttribute('style', 'display:contents !important'); s0.append(ow); ow = s0; }
-      { let a = els[0]; while (a && getComputedStyle(a).backgroundColor.replace(/\s/g, '').match(/rgba\(\d+,\d+,\d+,0\)|transparent/)) a = a.parentElement; box.style.background = a ? getComputedStyle(a).backgroundColor : ''; }   
+      if (sec === 'btns') box.style.background = 'transparent'; else {    let a = els[0]; while (a && getComputedStyle(a).backgroundColor.replace(/\s/g, '').match(/rgba\(\d+,\d+,\d+,0\)|transparent/)) a = a.parentElement; box.style.background = a ? getComputedStyle(a).backgroundColor : ''; }   
+      if (!sr._gw) { sr._gw = 1; sr.addEventListener('wheel', (e) => { const a = e.target.closest && e.target.closest('.evscr'); if (!a) return; const max = Math.max(0, a.scrollHeight - a.clientHeight); if (!max) return; e.preventDefault(); const y = Math.max(0, Math.min(max, (a._y || 0) + e.deltaY * 0.6)); a._y = y; a.style.setProperty('--evy', -y + 'px', 'important'); a.classList.toggle('evtop', y > 2); a.classList.toggle('evend', y >= max - 2); }, { passive: false }); }   
       if (!sr._gs) { sr._gs = 1; sr.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); const b = e.target.closest('.gsl[data-gs]'); if (!b) return; const u = b.parentElement.querySelector('.gitems'), li = u && u.querySelector('li'); if (u) u.scrollBy({ left: +b.dataset.gs * (li ? li.offsetWidth + 8 : 180), behavior: 'smooth' }); }); }   
       sr.replaceChildren(ow); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px';
       if (sec === 'poster') { const im = G.querySelector(':scope > .gposter img'), ir = im && im.getBoundingClientRect(); box._pk = k; box._iw = ir ? ir.width : w; box._ih = ir ? ir.height : h; } } catch (_) {} };
-  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); cDraw(); if (SPS.classList.contains('open')) spAllPos(); };
+  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent) pvMini(b, b.dataset.mini); }); fDraw(); SFW.querySelectorAll('.sp-mini').forEach((b) => { if (b.offsetParent) pvMini(b, 'poster'); }); if (SPS.classList.contains('open')) spAllPos(); };
   
   const SPS = SPW.querySelector('.sp-src'); let spAx = null;
   const spAllPos = () => { try { const d = SPV.contentDocument, P = d.querySelector('.page[data-tab="굿즈"]'); if (!P) return; const r = P.getBoundingClientRect(), y0 = r.top + d.scrollingElement.scrollTop - 12, h = r.height + 24;
@@ -6973,7 +7018,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const v = (n, s) => { SPF[n].value = s || ''; };
     v('tag', x.tag); v('title', x.head || x.title); v('start', x.start); v('end', x.end); v('from', x.from || x.time); v('to', x.to);
     SPF.querySelector(`[name=mode][value=${x.kind === 'show' ? 'show' : 'server'}]`).checked = true;
-    spImgSet(SPF.poster, x.poster); spImgSet(SPF.bg, x.bg); const pf = x.pfit || {}; pfSet(+pf.x || 0, +pf.y || 0, Math.round((+pf.z || 1) * 100));
+    spImgSet(SPF.poster, x.poster); spImgSet(SPF.bg, x.bg); const pf = x.pfit || {}; pfSet(+pf.x || 0, +pf.y || 0, Math.round((+pf.z || 1) * 100)); { const bf = x.bfit || {}; SPF.gx.value = +bf.x || 0; SPF.gy.value = +bf.y || 0; SPF.gz.value = Math.round((+bf.z || 1) * 100); }
     v('hd', x.hd); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar;   
     { let bt = (x.box || {}).t, bx = (x.box || {}).text; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
         if (x.kind === 'show') { bt = '방송 시간' + (x.time ? ' ' + x.time : ''); const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
@@ -6982,7 +7027,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     const ABs = [].concat(x.about || []), AB = ABs[0] || {}, abMk = (o) => (o.tc ? o.tc.map(([w, c]) => (c ? `{${SPC[c] || c}:${w}}` : w)).join('') : o.t || '');
     const at = x.at != null ? x.at : abMk(AB);
     const tx = x.text != null ? x.text : AB.text || '';
-    TXT = (String(at).trim() || String(tx).trim() ? [{ at, text: tx }] : []).concat(x.texts ? JSON.parse(JSON.stringify(x.texts)) : x.at != null ? [] : ABs.slice(1).map((o) => ({ at: abMk(o), text: o.text || '' }))); TBL = JSON.parse(JSON.stringify(x.pages || [])); SPPGT = 0;
+    TXT = (String(at).trim() || String(tx).trim() ? [{ at, text: tx }] : []).concat(x.texts ? JSON.parse(JSON.stringify(x.texts)) : x.at != null ? [] : ABs.slice(1).map((o) => ({ at: abMk(o), text: o.text || '' }))); TBL = JSON.parse(JSON.stringify(x.pages || [])); SPPGT = 0; { const V = [...TXT, ...(x.vods ? [VOD] : []), ...TBL], M = { v: x.vods ? VOD : null }; TXT.forEach((o, n) => { M['t' + n] = o; }); TBL.forEach((o, n) => { M['p' + n] = o; }); ORD = (Array.isArray(x.porder) ? x.porder.map((q) => M[q]).filter(Boolean) : []); for (const o of V) if (!ORD.includes(o)) ORD.push(o); }   
     v('at', at); v('text', tx); SPF.vods.checked = !!x.vods; CUR = tFirst(); tSave(); rtFill(); tabsDraw(); pgDraw(); pgLim();
     v('items', (x.items || []).map((p) => [p.name, p.img, p.url].join(' | ')).join('\n')); piDraw(); piVis();
     const B = x.btns || []; for (let k = 0; k < 2; k++) { v('bn' + k, (B[k] || [])[0]); v('bu' + k, (B[k] || [])[1]); }
