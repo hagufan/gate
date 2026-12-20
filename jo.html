@@ -3297,12 +3297,16 @@ function renderToday(g, now) {
 }
 
 // ---------- 쪽 2: 이번 주 일정 (판단은 지금 대문과 같다) ----------
-let WK = 0, WSEL = null, WLAST = null;
+let WK = 0, WSEL = null, WLAST = null, WB = 0, WLAST0 = 0;
+
+function wBase(g, now) { const S = g.schedule || {}, s0 = S.current || S.latest, today = kDate(now); if (!s0 || S.current || today <= s0.end) return 0;
+  const off = Math.floor((Date.parse(today) - Date.parse(s0.start)) / (7 * 864e5)); if (off < 1) return 0; const st = wAd(s0.start, 7 * off), sov = window.__SOV || {}, log = g.streamLog || {};
+  for (let i = 0; i < 7; i++) { const d = wAd(st, i), o = sov[d]; if ((o && (o.title || o.off)) || log[d]) return off; } return (g.live && g.live.isLive) ? off : 0; }
 const wAd = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const wDow = (d) => '일월화수목금토'[new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay()];
 function wRange(g) { const S = g.schedule || {}, s = S.current || S.latest; if (!s) return [0, 0];
   const ds = Object.keys(g.streamLog || {}).sort(); const min = ds.length ? Math.floor((Date.parse(ds[0]) - Date.parse(s.start)) / (7 * 864e5)) : 0;
-  return [Math.min(0, min), 1]; }
+  return [Math.min(0, min), Math.max(1, WB + 1)]; }
 function wWeek(g, now, k) {
   const S = g.schedule || {}, s0 = S.current || S.latest; if (!s0 || !k) return g;
   const start = wAd(s0.start, 7 * k), today = kDate(now), log = g.streamLog || {};
@@ -3319,9 +3323,12 @@ function renderWeek(g, now, dir) {
   WLAST = [g, now]; window.__wkLog = g.streamLog || {}; window.__wkVods = [...(g.vods || []), ...(window.__allVods || [])];
   
   if (!window.__allVodsReq) { window.__allVodsReq = 1; fetch('https://raw.githubusercontent.com/hagufan/gate/data/vods.json').then((r) => r.json()).then((j) => { window.__allVods = j.vods || []; window.__wkVods = [...(g.vods || []), ...window.__allVods]; window.__tdayDraw && window.__tdayDraw(); }).catch(() => 0); } window.__wkToday = kDate(now); { const tc = g.todayCall, kp_ = (ms) => new Date(ms + 9 * 36e5); window.__tcT = tc && tc.kind === 'time' && tc.at && kDate(tc.postedAt) === kDate(now) ? ((t) => `${t.getUTCHours() < 12 ? '오전' : '오후'} ${t.getUTCHours() % 12 || 12}시${t.getUTCMinutes() ? ' ' + t.getUTCMinutes() + '분' : ''}`)(kp_(tc.at)) : null; }   
+  { const nb = wBase(g, now); if (!WLAST0 || WK === WB) WK = nb; WB = nb; WLAST0 = 1; }
   const [lo, hi] = wRange(g); WK = Math.max(lo, Math.min(hi, WK));
   renderWeek0(wWeek(g, now, WK), now);
-  const h = document.querySelector('.wkbox .wh h3'); if (h) h.textContent = WK === 0 ? '이번 주' : WK === -1 ? '지난주' : WK === 1 ? '다음 주' : `${-WK}주 전`;   
+  const h = document.querySelector('.wkbox .wh h3'); { const r = WK - WB; if (h) h.textContent = r === 0 ? '이번 주' : r === -1 ? '지난주' : r === 1 ? '다음 주' : `${-r}주 전`; }
+  if (WB && WK !== WB && $('week-wait')) $('week-wait').innerHTML = '';   
+  if (WB && WK === WB && $('week-wait')) { const S = g.schedule || {}, st = wAd((S.current || S.latest).start, 7 * WB); if (![S.upcoming, S.latest, S.current].some((x) => x && x.start === st)) $('week-wait').innerHTML = '<div class="wait">이번 주 일정표가 아직 안 올라왔어요.</div>'; }   
   const wk = $('week'), lis = [...wk.children];
   if (!lis.some((l) => l.dataset.date === WSEL)) WSEL = null;
   lis.forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today'))));
@@ -3330,15 +3337,15 @@ function renderWeek(g, now, dir) {
     nav.innerHTML = '<button type="button" data-w="-1" title="지난주">‹</button><button type="button" data-w="1" title="다음 주">›</button><button type="button" data-w="td">오늘</button>';
     $('week-range').after(nav);
     nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const w = b.dataset.w, old = WK;
-      if (w === 'wk') WK = 0; else if (w === 'td') { WK = 0; WSEL = null; } else WK += +w;
+      if (w === 'wk') WK = WB; else if (w === 'td') { WK = WB; WSEL = null; } else WK += +w;
       if (w !== 'td' && WK !== old) WSEL = null;
       if (WK !== old || w === 'td') { const [G0, N0] = WLAST; renderWeek(G0, N0, Math.sign(WK - old));
-        if (WK !== 0) { const f = $('week').querySelector('li[data-date]'); WSEL = f ? f.dataset.date : null; [...$('week').children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = false; } window.__tdayDraw && window.__tdayDraw(); } });
+        if (WK !== WB) { const f = $('week').querySelector('li[data-date]'); WSEL = f ? f.dataset.date : null; [...$('week').children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = false; } window.__tdayDraw && window.__tdayDraw(); } });
     wk.addEventListener('click', (e) => { const li = e.target.closest('li[data-date]'); if (!li || e.target.closest('a')) return;
       WSEL = li === (li.parentNode.querySelector('li.live') || li.parentNode.querySelector('li.today')) ? null : li.dataset.date;   
-      [...wk.children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; window.__tdayDraw && window.__tdayDraw(); }); }
+      [...wk.children].forEach((l) => l.classList.toggle('sel', (WSEL ? l.dataset.date === WSEL : l.parentNode && l.parentNode.querySelector('li.live') ? l.classList.contains('live') : l.classList.contains('today')))); nav.querySelector('[data-w="td"]').disabled = WK === WB && !WSEL; window.__tdayDraw && window.__tdayDraw(); }); }
   if (nav) { const [lo2, hi2] = wRange(g); nav.querySelector('[data-w="-1"]').disabled = WK <= lo2; nav.querySelector('[data-w="1"]').disabled = WK >= hi2;
-     nav.querySelector('[data-w="td"]').disabled = WK === 0 && !WSEL; }
+     nav.querySelector('[data-w="td"]').disabled = WK === WB && !WSEL; }
   window.__wkSel = () => WSEL;
   if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) wk.animate([{ opacity: 0, transform: `translateX(${dir * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
