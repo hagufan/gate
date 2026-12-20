@@ -1104,6 +1104,9 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-cafem.ok { color: #1f7a57; }
 
 
+.sp-ctx hr{margin:3px 2px;border:0;border-top:1px solid #8fa3e6;border-bottom:1px solid #fff}
+
+
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
 </style>
 <style>#jor .pic img{width:128px!important;height:94px!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;image-rendering:pixelated}</style><style>#onairIc{display:none!important}</style></head>
@@ -6471,7 +6474,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221024149');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221024842');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7234,6 +7237,22 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   
   document.addEventListener('click', (e) => { const i = e.target.closest && e.target.closest('input[type=color]'); if (!i || i.id === 'dColor' || !window.__colorPick) return; e.preventDefault(); window.__colorPick(i, i); }, true);
+  
+  const SPCM = document.createElement('div'); SPCM.className = 'sw-ctx raise sp-ctx'; SPCM.hidden = true; document.body.appendChild(SPCM);
+  const spmOff = () => { SPCM.hidden = true; }; addEventListener('pointerdown', (e) => { if (!SPCM.contains(e.target)) spmOff(); }, true); addEventListener('keydown', (e) => { if (e.key === 'Escape') spmOff(); });
+  const spBtn = (t) => [...SPW.querySelectorAll('button')].find((b) => b.textContent.trim() === t);
+  const spGo = (id, f) => { if (!user) return; spOpen(); spWhen(() => { if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) id = c.id; } spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); if (f) setTimeout(f, 50); }); };
+  window.__adminSpMenu = (id, part, cx, cy) => { if (!user) return false; if (!SPBASE.length) { try { const w = joW(); SPBASE = (w && w.__evBase && w.__evBase()) || []; } catch (_) {} } const x = id ? spSrc(id) : {}, own = !!id && id !== 'goods', I = [];
+    I.push(['이 칸 고치기', () => spGo(id)]);
+    if (part === 'pic' && own && x.poster) I.push(['앞 그림 빼기', () => spGo(id, () => { SPW.querySelector('[data-imgclr=poster]').click(); spBtn('저장').click(); })]);
+    if (part === 'pic' && own && x.bg) I.push(['바탕 그림 빼기', () => spGo(id, () => { SPW.querySelector('[data-imgclr=bg]').click(); spBtn('저장').click(); })]);
+    if (part === 'pic' && own) I.push(['그림 보이는 모양 조정', () => spGo(id, () => { const b = SPW.querySelector('[data-spfit]'); if (b) b.click(); })]);
+    I.push(0, ['새 칸 만들기', () => spGo('')], ['카페 글로 새 칸 만들기', () => spGo('', () => { SPF.cafeurl.scrollIntoView({ block: 'center' }); SPF.cafeurl.focus(); })]);
+    if (own) I.push(0, ['앞으로', () => spGo(id, () => spBtn('위로').click())], ['뒤로', () => spGo(id, () => spBtn('아래로').click())],
+      ['대문에서 숨기기', () => spGo(id, () => { const c = SPW.querySelector(`li[data-id="${CSS.escape(SPID)}"] input[type=checkbox]`); if (c && c.checked) c.click(); })], ['이 칸 지우기', () => spGo(id, () => spBtn('지우기').click())]);
+    SPCM.innerHTML = I.map((q, n) => (q ? `<div data-n="${n}">${q[0]}</div>` : '<hr>')).join(''); SPCM.hidden = false;
+    SPCM.style.left = Math.max(2, Math.min(cx, innerWidth - SPCM.offsetWidth - 4)) + 'px'; SPCM.style.top = Math.max(2, Math.min(cy, innerHeight - SPCM.offsetHeight - 4)) + 'px';
+    SPCM.onclick = (e) => { const d = e.target.closest('[data-n]'); if (!d) return; spmOff(); I[+d.dataset.n][1](); }; return true; };
   window.__adminSp = (id) => { if (!user) return false; spOpen(); spWhen(() => { if (id === 'goods') { const c = spGet().items.find((x) => x.from === 'goods'); if (c) id = c.id; } spFill(id && (id === 'goods' || spRows().some((r) => r.x.id === id)) ? id : ''); spMsg(''); }); return true; };
     
   const PCW = $('picw'), PL = PCW.querySelector('.pc-list'), PQ = PCW.querySelector('.pc-q'), PM = PCW.querySelector('.pc-msg');
