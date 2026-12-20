@@ -1,7 +1,20 @@
 {
- "updatedAt": "2026-12-20T19:55:12.535Z",
- "count": 54,
+ "updatedAt": "2026-12-20T20:36:34.510Z",
+ "count": 55,
  "vods": [
+  {
+   "no": 16773968,
+   "title": "뮤크타 1일차(오픈런)",
+   "publishedAt": 1797796944000,
+   "duration": 55051,
+   "start": 1797739832000,
+   "thumb": "https://video-phinf.pstatic.net/20261221_150/17977958062567u6pk_JPEG/9YgmBBKI8y_07.jpg?type=o500x280_blur",
+   "adult": false,
+   "cat": "마인크래프트",
+   "catId": "Minecraft",
+   "catType": "GAME",
+   "poster": "https://nng-phinf.pstatic.net/MjAyMzEyMTFfMTM3/MDAxNzAyMjgyNjI1MDgw.Ozu1fi3gdfyooyBjO_SGXJBDqRWgDFLlmWAFZg6qYIUg.rlnppQX9tMgn2nvgjhXwqsJhfktN23Gdjj09CgJ--BYg.JPEG/104.%EB%A7%88%EC%9D%B8%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8_%EC%99%84%EC%84%B1%EB%B3%B8_%EC%9D%B4%EB%8B%AC%EB%8B%98.jpg"
+  },
   {
    "no": 16753690,
    "title": "구쭈 파라요... 구쮸...파라요...~",
