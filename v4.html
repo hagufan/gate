@@ -1492,6 +1492,7 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
         </fieldset>
         <fieldset data-pv="box"><legend>오른쪽 작은 상자</legend>
         <label><span>상자 제목:</span><input class="sunk" name="bt" maxlength="16" placeholder="예) 구매 특전 (비우면 운영·방송 시간)"></label>
+        <label><span>꼬리표:</span><input class="sunk" name="bk" maxlength="12" placeholder="제목 오른쪽 작은 딱지 · 예) 24시간 (비우면 없음)"></label>
         <label class="sp-ta"><span>상자 글:</span><textarea class="sunk" name="bx" rows="3" maxlength="200"></textarea></label>
         <div class="sp-row"><span>미리보기:</span><div class="sp-mini" data-mini="box"></div></div>
         </fieldset>
@@ -6468,7 +6469,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221021612');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221021858');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7025,7 +7026,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       start, end, from: SPF.from.value.trim(), to: SPF.to.value.trim(), time: mode === 'show' ? SPF.from.value.trim() : base.time || '', poster: spImgVal(SPF.poster), bg: spImgVal(SPF.bg),
       pfit: px || py || pz !== 100 ? { x: px, y: py, z: pz / 100 } : null, bfit: SPF.bg.value.trim() && (+SPF.gx.value || +SPF.gy.value || +SPF.gz.value !== 100) ? { h: +SPF.gh.value || 0, x: +SPF.gx.value || 0, y: +SPF.gy.value || 0, z: (+SPF.gz.value || 100) / 100 } : null,
       hd: SPF.hd.value.trim(), big: SPF.big.value.trim(), sub: SPF.sub.value.trim(), noCal: SPF.cal.checked ? 0 : 1, noBar: SPF.bar.checked ? 0 : 1,
-      vods: SPF.vods.checked, pages: (pv ? TBL.map((p) => ({ ...p, rows: p.rows.length ? p.rows : [['딱지', '글을 적어 주세요']] })) : TBL.filter((p) => p.rows.length)).map((p) => ({ ...p, t: p.t || '정보' })), box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
+      vods: SPF.vods.checked, pages: (pv ? TBL.map((p) => ({ ...p, rows: p.rows.length ? p.rows : [['딱지', '글을 적어 주세요']] })) : TBL.filter((p) => p.rows.length)).map((p) => ({ ...p, t: p.t || '정보' })), box: SPF.bt.value.trim() || SPF.bx.value.trim() ? { t: SPF.bt.value.trim(), tg: SPF.bk.value.trim(), text: SPF.bx.value.replace(/\r/g, '').trim() } : null, items, btns };
     delete x.head; delete x.ord;
     const TK = TXT.filter((p) => pv || (p.at || '').trim() || (p.text || '').trim()), PK = pv ? TBL : TBL.filter((p) => p.rows.length);
     x.porder = ORD.filter((o) => o === VOD ? x.vods : TK.includes(o) || PK.includes(o)).map((o) => (o === VOD ? 'v' : TK.includes(o) ? 't' + TK.indexOf(o) : 'p' + PK.indexOf(o))).concat('s');
@@ -7095,17 +7096,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
     SPF.querySelector(`[name=mode][value=${x.kind === 'show' ? 'show' : 'server'}]`).checked = true;
     spImgSet(SPF.poster, x.poster); spImgSet(SPF.bg, x.bg); const pf = x.pfit || {}; pfSet(+pf.x || 0, +pf.y || 0, Math.round((+pf.z || 1) * 100)); { const bf = x.bfit || {}; SPF.gx.value = +bf.x || 0; SPF.gh.value = +bf.h || 0; SPF.gy.value = +bf.y || 0; SPF.gz.value = Math.round((+bf.z || 1) * 100); }
     v('hd', x.hd); v('big', x.big); v('sub', x.sub); SPF.cal.checked = !x.noCal; SPF.bar.checked = x.kind === 'show' ? x.noBar === 0 : !x.noBar;   
-    { let bt = (x.box || {}).t, bx = (x.box || {}).text; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
-        if (x.kind === 'show') { bt = '방송 시간' + (x.time ? ' ' + x.time : ''); const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
-        else { bt = '운영 시간' + (x.hours ? ' ' + x.hours : ''); bx = `${pd(x.start)} ${x.from || ''} 시작\n${pd(e)} ${x.to || ''} 끝`.replace(/ +/g, ' '); } }
-      v('bt', bt); v('bx', bx); }
+    { let bt = (x.box || {}).t, bx = (x.box || {}).text, bk = (x.box || {}).tg || ''; if (!x.box && x.start) { const pd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`, e = x.end || x.start;
+        if (x.kind === 'show') { bt = '방송 시간'; bk = x.time || ''; const D = []; for (let d = x.start, n = 0; d <= e && n < 3; d = ecAdd(d, 1), n++) D.push(`${pd(d)} ${(x.dayNote || [])[n] || '방송'}`); bx = D.join('\n'); }
+        else { bt = '운영 시간'; bk = x.hours || ''; bx = `${pd(x.start)} ${x.from || ''} 시작\n${pd(e)} ${x.to || ''} 끝`.replace(/ +/g, ' '); } }
+      v('bt', bt); v('bk', bk); v('bx', bx); }
     const ABs = [].concat(x.about || []), AB = ABs[0] || {}, abMk = (o) => (o.tc ? o.tc.map(([w, c]) => (c ? `{${SPC[c] || c}:${w}}` : w)).join('') : o.t || '');
     const at = x.at != null ? x.at : abMk(AB);
     const tx = x.text != null ? x.text : AB.text || '';
     TXT = (String(at).trim() || String(tx).trim() ? [{ at, text: tx }] : []).concat(x.texts ? JSON.parse(JSON.stringify(x.texts)) : x.at != null ? [] : ABs.slice(1).map((o) => ({ at: abMk(o), text: o.text || '' }))); TBL = JSON.parse(JSON.stringify(x.pages || [])); SPPGT = 0; { const V = [...TXT, ...(x.vods ? [VOD] : []), ...TBL], M = { v: x.vods ? VOD : null }; TXT.forEach((o, n) => { M['t' + n] = o; }); TBL.forEach((o, n) => { M['p' + n] = o; }); ORD = (Array.isArray(x.porder) ? x.porder.map((q) => M[q]).filter(Boolean) : []); for (const o of V) if (!ORD.includes(o)) ORD.push(o); }   
     v('at', at); v('text', tx); SPF.vods.checked = !!x.vods; CUR = tFirst(); tSave(); rtFill(); spAuto(); tabsDraw(); pgDraw(); pgLim();
     v('items', (x.items || []).map((p) => [p.name, p.img, p.url].join(' | ')).join('\n')); piDraw(); piVis();
-    const B = x.btns || []; for (let k = 0; k < 2; k++) { v('bn' + k, (B[k] || [])[0]); v('bu' + k, (B[k] || [])[1]); }
+    const B = x.btns || (id ? [] : [['공지 보기', 'https://cafe.naver.com/f-e/cafes/31662361/menus/4'], ['하구 방송 보기', 'https://chzzk.naver.com/c9e23f9b2d858601ac5f20f46634cce2']]); for (let k = 0; k < 2; k++)    { v('bn' + k, (B[k] || [])[0]); v('bu' + k, (B[k] || [])[1]); }
     SPW.querySelector('.sp-now').textContent = id === 'goods' ? '고치는 중: 굿즈 판매 (판매 공지 내용을 채워 뒀어요. 저장하면 이 칸으로 대문에 나와요)' : id ? '고치는 중: ' + (x.head || x.title || '') : '새 칸 만들기';
     SPF.querySelector('[type=submit]').disabled = g; spDraw(); spPv(); };
   const spSave = async (S, okText) => { const s = JSON.stringify({ goodsOn: S.goodsOn ? 1 : 0, goodsOff: S.off.includes('goods') ? 1 : 0, off: S.off, hide: S.hide, order: S.order, items: S.items });
