@@ -1120,15 +1120,22 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
 
 #spw.sp-placing{visibility:hidden !important}
 
-#spw .sp-stick{position:sticky;top:-6px;z-index:5;background:#f3f5ff;padding-top:4px;padding-bottom:4px;box-shadow:0 1px 0 #c7cff0}
+#spw .sp-stick{position:sticky;top:-12px;z-index:5;background:#f3f5ff;padding-top:6px;padding-bottom:6px;margin-bottom:8px;box-shadow:0 1px 0 #c7cff0}
 #spw .sp-stick .sp-tool{margin-top:4px}
 
 
 #spw .sp-moreb{display:none !important}
 
-#spw .sp-it{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--sh),inset -2px -2px var(--lt),inset 2px 2px var(--dk);padding:6px 8px 6px 8px !important;background:#f3f5ff}
+
+#spw .sp-itw{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--sh),inset -2px -2px var(--lt),inset 2px 2px var(--dk);padding:2px;background:#f3f5ff}
+#spw .sp-itw > .sp-it{padding:10px 8px 8px 10px !important;background:#f3f5ff}
+#spw .sp-it > fieldset:first-of-type{margin-top:2px}
 
 #spw .sp-stick.sp-out{position:static;background:none;box-shadow:none;padding:0 2px}
+#spw .sp-itw:has(> .sp-it[hidden]){display:none}
+
+#spw.sp-one .sp-it > fieldset{border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important}
+#spw.sp-one .sp-it > fieldset > legend{display:none !important}
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -6498,7 +6505,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221033857');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221034321');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7274,8 +7281,9 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const spBasicRow = (el) => (el.classList.contains('sp-tpl') || el.querySelector('[name=tag],[name=title]') ? 'name' : el.tagName === 'LEGEND' ? '' : 'date');
   
-  const spStickPut = (out) => { const k = SPW.querySelector('.sp-stick'), it = SPW.querySelector('.sp-it'), fs = SPW.querySelector('[data-pv=about]'); if (!k || !it || !fs) return; if (out) { if (k.parentNode !== it.parentNode) it.parentNode.insertBefore(k, it); } else if (k.parentNode !== fs) fs.querySelector('legend').after(k); k.classList.toggle('sp-out', !!out); };
-  const spOnly = (secs) => { const on = !!secs; SPW.classList.toggle('sp-only', on); spStickPut(on && secs.length === 1 && secs[0] === 'about'); const bs = on ? (secs.includes('basic') ? null : secs.includes('name') ? 'name' : secs.includes('date') ? 'date' : null) : null;
+  { const it = SPW.querySelector('.sp-it'), w = document.createElement('div'); w.className = 'sp-itw'; it.parentNode.insertBefore(w, it); w.append(it); }
+  const spStickPut = (out) => { const k = SPW.querySelector('.sp-stick'), it = SPW.querySelector('.sp-it'), fs = SPW.querySelector('[data-pv=about]'); if (!k || !it || !fs) return; if (out) { const w = it.parentNode.classList.contains('sp-itw') ? it.parentNode : it; if (k.nextSibling !== w) w.parentNode.insertBefore(k, w); } else if (k.parentNode !== fs) fs.querySelector('legend').after(k); k.classList.toggle('sp-out', !!out); };
+  const spOnly = (secs) => { const on = !!secs; SPW.classList.toggle('sp-only', on); SPW.classList.toggle('sp-one', on && secs.length === 1); spStickPut(on && secs.length === 1 && secs[0] === 'about'); const bs = on ? (secs.includes('basic') ? null : secs.includes('name') ? 'name' : secs.includes('date') ? 'date' : null) : null;
     SPW.querySelectorAll('.sp-form fieldset').forEach((f) => { const pv = f.dataset.pv || (f.classList.contains('sp-cafe') ? 'cafe' : ''); f.style.display = on && !secs.includes(pv) && !(pv === 'basic' && bs) ? 'none' : '';
       if (pv === 'basic') { [...f.children].forEach((c) => { if (c.tagName !== 'LEGEND') c.style.display = bs && spBasicRow(c) !== bs ? 'none' : ''; }); f.querySelector('legend').textContent = bs === 'name' ? '종류·제목' : bs === 'date' ? '날짜' : '기본'; } }); spCrop(); };
   const spGo = (id, f, q) => { if (!user) return; spOpen(q); spWhen(() => { spOnly(null); spFill(spOk(spGid(id))); spMsg(''); if (f) setTimeout(f, 50); }); };
@@ -7302,7 +7310,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   let DE = null;
   
-  const DEPIC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><rect width="600" height="800" fill="#eef2ff"/></svg>');   
+  const DEPIC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#eef2ff"/></svg>');   
   const deItem = () => { const x = spBuild(1); if (!x.title) x.title = '제목을 써 주세요'; if (!x.start) { x.start = evToday(); x.end = x.end && x.end >= x.start ? x.end : x.start; }
     if (DE && !x.poster && !DE.noPic) { x.poster = DEPIC; DE.picPh = 1; } else if (DE) DE.picPh = 0;
     if (DE && DE.boxPh) x.box = { t: '상자 제목', text: '여기에 짧은 안내를 써요\n예) 12.31 방송 전까지' }; return x; };
