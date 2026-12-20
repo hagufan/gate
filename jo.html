@@ -2686,6 +2686,8 @@ html body .page .ph .evnav{width:176px !important;flex:0 0 176px !important;just
 .page[data-tab="굿즈"] #goods.ev .gperk.evt.evbx p{display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:5 !important;overflow:hidden !important;white-space:normal !important;word-break:keep-all;overflow-wrap:anywhere;height:auto !important;max-height:none !important}   
 .page[data-tab="굿즈"] #goods.ev .gposter > .evbgi{position:absolute;inset:0;background-repeat:no-repeat;pointer-events:none;z-index:0}.page[data-tab="굿즈"] #goods.ev .gposter > .evbgi ~ img{position:relative;z-index:1}   
 
+.gper .gh.hn{background:var(--blue) !important}.gper .gh.hb{background:var(--lav) !important}.gper .gh.hl{background:linear-gradient(90deg,var(--live-a),var(--live-b)) !important}   
+
 .links .snow-chzzk{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TWw6DIBCFYcYXl9JFuH3cg91J+zRGo03ECyPSYtL/S3jgNpxMgnM3JtaDqqqfSyLme1eINdBuAfleUEkNdSZkatezhUsRCyolQllDVqWDHb0tW5vt87041Dzq1VqKsM4wj3ZQJ757jWNr32Xgg9rze7PDYNaiue0GjAX7FT8FXCyW/AihVZPu0DUAAAAAAADgT/VD3oe1+fJOnAAAAABJRU5ErkJggg==)}
 .links .snow-yt{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAnUlEQVR4nO3TSw7CIBSF4Xud1J3oHnT5dA+6Ex0dQ2KTPgxSSlMG/zcF7jlpwQxl3HYgSZMQ96Ic/xeQGqxZiVXBGYW9dmjNgn5EqdySp6OLpbL912L/fNsWt0uXNSPuS33BSblh4P163vSKJSnnwofHS/OSi3Nx2LCxBq28IjF7bLFYq1jpvHFBa1H4FrRWhcp/EQAAAAAAALB2fQAeoG3mI6F0FwAAAABJRU5ErkJggg==)}
 .links .snow-x{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAsCAYAAADmZKH2AAAAmklEQVR4nO3TzQ2DMAyGYZsLo3QI1k93gE3g5IpIqXoINuWnIPV9JBQJ4viTAZF/YGZ29Jl6ViBV1ajO2zNrouZLASyY1Na6T/qrV7TEm55eFWpNwObqYF5vrT18DpN0jzavnm7Fnqg+nGD58FM/5mu+V1aP7Zx26en9eO9N3x6eNtTU6t2Ae5scoQSUu0o3GBIAAAAAAAAAyV5tF4wSrkqalwAAAABJRU5ErkJggg==)}
@@ -3600,7 +3602,7 @@ function renderEv(g, now, pg) {
   let head, badge, sub, cls = '';
   if (show) { head = toS === 0 ? '오늘 방송!' : x.tag || '특별 방송'; badge = toS === 0 ? '오늘' : `D-${toS}`; sub = toS === 0 ? (x.time ? `오늘 ${x.time}` : '오늘이에요') : `${toS}일 남았어요`; cls = toS === 0 ? ' last' : ' before'; }
   else { head = before ? `${x.tag || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${x.tag || '이벤트'} 중`; badge = before ? `D-${toS}` : left === 0 ? '오늘' : `D-${left}`; sub = before ? `${dd(x.start)} ${x.from || ''} 시작` : left === 0 ? `오늘 ${x.to || ''}까지` : `끝나기까지 ${left}일`; cls = before ? ' before' : left === 0 ? ' last' : ''; }
-  if (x.hd) head = x.hd; if (x.sub) sub = x.sub;   
+  let hc = ''; if (x.hd) { head = x.hd; hc = /오늘|D-DAY|마지막/.test(head) ? ' hl' : /예정|내일|곧/.test(head) ? ' hb' : ' hn'; } if (x.sub) sub = x.sub;      
   const range = show && end === x.start ? `${dd(x.start)}${x.time ? ' ' + x.time : ''}` : `${dd(x.start)} ~ ${dd(end)}`;
   $('goods-range').textContent = show && end === x.start ? pd(x.start) : `${pd(x.start)} ~ ${pd(end)}`;
   // 달력: 기간 이벤트 = 기간 칠함(굿즈와 같음) / 하루 이벤트 = 오늘부터 그날까지 보이고 그날만 칠함
@@ -3627,7 +3629,7 @@ function renderEv(g, now, pg) {
   for (const [pn, P0] of (x.pages || []).entries()) EP.push({ k: 'p' + pn, ic: P0.ic, t: P0.t, html: `<ul class="evrows${P0.cols === 2 ? ' c2' : ''}">${P0.rows.map(([k, v], n) => `<li class="t${n}"${P0.cols === 2 ? ` style="grid-column:${n < 3 ? 1 : 2};grid-row:${n % 3 + 1}"` : ''}><em${P0.bc || P0.bt ? ` style="${P0.bc ? `background:${esc(P0.bc)};box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(0,0,0,.25);` : ''}${P0.bt ? `color:${esc(P0.bt)}` : ''}"` : ''}><i>${esc(P0.deco ?? '✦')}</i><span>${esc(k)}</span><i>${esc(P0.deco ?? '✦')}</i></em><b title="${esc(v)}"${P0.vc ? ` style="color:${esc(P0.vc)};text-shadow:none"` : ''}>${esc(v)}</b></li>`).join('')}</ul>${P0.foot ? `<p class="evft"><i class="evic">${esc(P0.fic || '⏰')}</i><b>${esc(P0.foot[0])}</b>${esc(P0.foot[1])}</p>` : ''}` });
   if (Array.isArray(x.porder)) { const O = x.porder, ix = (q) => { const n = O.indexOf(q.k); return n < 0 ? 999 : n; }; EP.sort((a, b) => ix(a) - ix(b)); }   
   set($('goods'), `${poster}<div class="gside">
-      <div class="box gper${cls}"><span class="gh">${esc(head)}</span><b class="gd">${badge}</b><span class="gr">${esc(range)}</span>${cal}
+      <div class="box gper${cls}"><span class="gh${hc}">${esc(head)}</span><b class="gd">${badge}</b><span class="gr">${esc(range)}</span>${cal}
         ${(show ? x.noBar !== 0 : x.noBar) ? '' : `<div class="gbar" style="--p:${pct.toFixed(3)}"><i></i><span class="grun">${joraeng(GOODS_RIDER)}</span></div>`}<span class="gs">${esc(sub)}</span></div>
       ${timeBox}
     </div>

@@ -1092,9 +1092,13 @@ html #fitw.capauto .fw-z input, html #fitw.capauto .fw-z output { opacity: .45; 
   #spw .sp-tab { min-width: 30px; }
   #spw .sp-mini.sp-edit { outline: 1px dashed #8f9bd6; outline-offset: 2px; cursor: text; }
   #spw .sp-hdt { grid-template-columns: 86px 1fr; margin-top: -2px; }
-  #spw .sp-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-  #spw .sp-chip { height: 22px; padding: 0 6px; font: 12px var(--ui-title); }
-  #spw .sp-chip.on { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); background: #dfe3fb; }
+  #spw .sp-chips { display: flex; gap: 6px; align-items: flex-start; }
+  #spw .sp-auto { height: 23px; padding: 0; font: 12px var(--ui-title); }
+  #spw .sp-auto.on { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
+  #spw .sp-chipg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1; }
+  #spw .sp-chip { height: 23px; padding: 0 4px; border: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; background: linear-gradient(90deg,#ff8a4c,#ff4d6a); color: #fff; opacity: .72; }
+  #spw .sp-chip:hover { opacity: 1; }
+  #spw .sp-chip.on { opacity: 1; outline: 2px solid #222; outline-offset: 1px; }
 
 
 html, body { margin: 0 !important; padding: 0 !important; } body { position: relative !important; }       #desktop { margin: 0 !important; }
@@ -6455,7 +6459,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221015205');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221015736');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -6934,8 +6938,10 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
         if (show) { h = toS === 0 ? '오늘 방송!' : tg || '특별 방송'; b = toS === 0 ? (SPF.from.value.trim() ? `오늘 ${SPF.from.value.trim()}` : '오늘이에요') : `${toS}일 남았어요`; }
         else { h = bf ? `${tg || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${tg || '이벤트'} 중`; b = bf ? `${pdw(st)} ${SPF.from.value.trim()} 시작` : left === 0 ? `오늘 ${SPF.to.value.trim()}까지` : `끝나기까지 ${left}일`; } }
       SPF.hd.placeholder = h ? `비우면 자동 → ${h}` : '비우면 자동'; SPF.sub.placeholder = b ? `비우면 자동 → ${b.replace(/ +/g, ' ').trim()}` : '비우면 자동';
-      const C = ['', '오늘 방송!', '오늘 마지막 날!', `${tg || '이벤트'} 중`, '곧 시작!', 'D-DAY!'], cur = SPF.hd.value.trim();
-      SPW.querySelector('.sp-chips').innerHTML = C.map((c) => `<button type="button" class="btn sp-chip${cur === c ? ' on' : ''}" data-hdv="${c.replace(/"/g, '&quot;')}">${c ? c.replace(/</g, '&lt;') : '자동'}</button>`).join(''); } catch (_) {} };
+      const C = ['오늘 방송!', '내일 방송!', '오늘 마지막 날!', `${tg || '이벤트'} 중`, `${tg || '이벤트'} 예정`, '곧 시작!', '합방!', 'D-DAY!'], cur = SPF.hd.value.trim();
+      let V = { n: '#3d55d6', b: '#7d74d0', l: 'linear-gradient(90deg,#ff8a4c,#ff4d6a)' }; try { const cs = SPV.contentWindow.getComputedStyle(SPV.contentDocument.querySelector('.page[data-tab="굿즈"]')), g = (k) => cs.getPropertyValue(k).trim(); if (g('--blue')) V = { n: g('--blue'), b: g('--lav') || V.b, l: `linear-gradient(90deg,${g('--live-a')},${g('--live-b')})` }; } catch (_) {}
+      const gs = (c) => `background:${/오늘|D-DAY|마지막/.test(c) ? V.l : /예정|내일|곧/.test(c) ? V.b : V.n}`;   
+      SPW.querySelector('.sp-chips').innerHTML = `<span class="sp-chipg"><button type="button" class="btn sp-auto${cur ? '' : ' on'}" data-hdv="">자동</button>` + C.map((c) => `<button type="button" class="sp-chip${cur === c ? ' on' : ''}" data-hdv="${c.replace(/"/g, '&quot;')}" style="${gs(c)}">${c.replace(/</g, '&lt;')}</button>`).join('') + '</span>'; } catch (_) {} };
   SPF.addEventListener('input', (e) => { if (/^(start|end|tag|from|to|hd|mode)$/.test(e.target.name)) spAuto(); }); SPF.addEventListener('change', (e) => { if (/^(start|end|mode)$/.test(e.target.name)) spAuto(); });
   SPW.querySelector('.sp-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-hdv]'); if (!b) return; SPF.hd.value = b.dataset.hdv; spAuto(); spPv(); });
   const SPTB = SPW.querySelector('.sp-tabs'), SPPG = SPW.querySelector('.sp-pgs'); let TXT = [], TBL = [], CUR = { k: null, i: 0 }, SPPGT = 0; const VOD = { vods: 1 }; let ORD = []; const SPPH = { at: '제목을 써 주세요', text: '여기를 눌러 글을 써요' };   
@@ -7040,7 +7046,8 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       sr.replaceChildren(ow); box.style.height = Math.round(h * k) + 'px'; box.style.width = Math.round(w * k) + 'px'; if (sec === 'about') pvEdit(box, sr);
       if (sec === 'poster') { const im = G.querySelector(':scope > .gposter img'), ir = im && im.getBoundingClientRect(); box._pk = k; box._iw = ir ? ir.width : w; box._ih = ir ? ir.height : h; } } catch (_) {} };
   
-  const pvMk = (el, one) => { const c = el.cloneNode(true); c.querySelectorAll('.evic').forEach((q) => q.remove());
+  const pvMk = (el, one) => { const DC = new Set([el, ...el.querySelectorAll('p')].map((q) => rtHex(getComputedStyle(q).color))); const c = el.cloneNode(true);
+    c.querySelectorAll('[style]').forEach((q) => { if (q.tagName !== 'B' && DC.has(rtHex(q.style.color))) q.style.color = ''; if (q.tagName !== 'B' && /^(400|normal)$/.test(q.style.fontWeight)) q.style.fontWeight = ''; });    c.querySelectorAll('.evic').forEach((q) => q.remove());
     c.querySelectorAll('.kao').forEach((q) => { q.dataset.raw = '{{' + q.textContent + '}}'; });
     c.querySelectorAll('b').forEach((q) => { const sp = document.createElement('span'), cl = q.classList, col = cl.contains('r') ? '#cf2f3b' : cl.contains('g') ? '#2a9a5e' : cl.contains('rr') ? '#c8323e' : q.style.color, bd = cl.contains('r') || cl.contains('g') || cl.contains('bx'); if (col) sp.style.color = col; sp.style.fontWeight = bd ? 'bold' : 'normal'; sp.append(...q.childNodes); q.replaceWith(sp); });
     if (one) return html2mk(c).replace(/\s*\n\s*/g, ' ').replace(/\u2060/g, '').trim();
@@ -7054,7 +7061,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (f === 'text') document.execCommand('insertLineBreak'); } });
       el.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, f === 'at' ? t.replace(/\s*\n\s*/g, ' ') : t); });
       el.addEventListener('input', () => { delete el.dataset.ph; rtSet(f, pvMk(el, f === 'at')); RT[f].innerHTML = mk2html(rtGet(f)); spPv(); }); } };
-  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent && !b._ed) pvMini(b, b.dataset.mini); }); fDraw(); SFW.querySelectorAll('.sp-mini').forEach((b) => { if (b.offsetParent) pvMini(b, 'poster'); }); if (SPS.classList.contains('open')) spAllPos(); };
+  const spCrop = () => { const g = false; SPW.querySelectorAll('.sp-it .sp-mini').forEach((b) => { if (!g && b.offsetParent && !b._ed) pvMini(b, b.dataset.mini); }); fDraw(); SFW.querySelectorAll('.sp-mini').forEach((b) => { if (b.offsetParent) pvMini(b, 'poster'); }); spAuto(); if (SPS.classList.contains('open')) spAllPos(); };
   
   const SPS = SPW.querySelector('.sp-src'); let spAx = null;
   const spAllPos = () => { try { const d = SPV.contentDocument, P = d.querySelector('.page[data-tab="굿즈"]'); if (!P) return; const r = P.getBoundingClientRect(), y0 = r.top + d.scrollingElement.scrollTop - 12, h = r.height + 24;
