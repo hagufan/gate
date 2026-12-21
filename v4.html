@@ -1430,49 +1430,49 @@ html, body { margin: 0 !important; padding: 0 !important; } body { position: rel
     <style>
       
       #adsw .title .lgk { width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
-      #adsw .as-body { padding: 12px; font: 14px var(--ui-title); color: #222; display: grid; grid-template-columns: 200px 1fr; column-gap: 14px; row-gap: 10px; }
+      #adsw .as-body { padding: 12px; font: 14px var(--ui-title); color: #222; display: grid; grid-template-columns: 200px 1fr; column-gap: 14px; row-gap: 8px; }
+      #adsw .as-top { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 40px 150px; column-gap: 6px; align-items: center; }
+      #adsw .ev-chk { display: flex; align-items: center; gap: 6px; height: 26px; font-size: 13px; }
+      #adsw .as-top select { height: 26px; font: 14px var(--ui-title); width: 100%; box-sizing: border-box; }
+      #adsw .as-lw { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+      #adsw .as-list { list-style: none; margin: 0; padding: 4px; background: #fff; height: 108px; overflow-y: auto; box-sizing: border-box; }
+      #adsw .as-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; height: 25px; padding: 0 4px; cursor: pointer; }
+      #adsw .as-list li b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #adsw .as-list li i { font-style: normal; color: #6a70a0; font-size: 12px; }
+      #adsw .as-list li.on { background: #dfe6ff; } #adsw .as-list li.off b { color: #9aa0c0; } #adsw .as-list li.none { display: block; color: #9aa0c0; cursor: default; line-height: 25px; }
+      #adsw .as-lb { display: flex; gap: 6px; } #adsw .as-lb button { min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
       #adsw .as-l { display: flex; flex-direction: column; gap: 6px; align-items: center; }
-      #adsw .as-pv { width: 200px; min-height: 26px; display: flex; justify-content: center; align-items: flex-start;    overflow: hidden; color: #6a70a0; font: 12px var(--ui-title); text-align: center; }
+      #adsw .as-pv { width: 200px; height: 200px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; color: #6a70a0; font: 12px var(--ui-title); text-align: center; }
       #adsw .as-fn { margin: 0; width: 200px; text-align: center; color: #6a70a0; font: 12px/17px var(--ui-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #adsw .ev-form { display: grid; grid-template-columns: 64px 1fr 26px; column-gap: 6px; row-gap: 8px; align-content: start; margin: 0; min-width: 0; }
-      #adsw .ev-form > .as-w { grid-column: 1 / -1; }
       #adsw .ev-form > .as-k { line-height: 26px; white-space: nowrap; }
       #adsw .ev-form > .as-v { grid-column: 2 / -1; min-width: 0; }
-      #adsw .ev-chk { display: flex; align-items: center; gap: 6px; height: 26px; font-size: 13px; }
-      #adsw .ev-form input.sunk, #adsw .ev-form select { height: 26px; font: 14px var(--ui-title); min-width: 0; width: 100%; box-sizing: border-box; }
-      #adsw .ev-note, #adsw .ev-msg { word-break: keep-all; overflow-wrap: anywhere; }
-      #adsw .ev-note { margin: 0; color: #6a70a0; font: 12px/17px var(--ui-title); }
-      #adsw .ev-msg { grid-column: 1 / -1; height: 34px; margin: 0; overflow: hidden; color: #c0304f; font: 13px/17px var(--ui-title); } #adsw .ev-msg.ok { color: #2b3a8f; }
-      #adsw .as-kk { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-      #adsw .as-kk span { line-height: 26px; }
+      #adsw .ev-form input.sunk { height: 26px; font: 14px var(--ui-title); min-width: 0; width: 100%; box-sizing: border-box; }
       #adsw .as-kt { align-self: start; }
-      #adsw .as-rows { grid-column: 2 / -1; height: 146px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 26px; column-gap: 6px; row-gap: 4px; align-content: start; }   
+      #adsw .as-rows { grid-column: 2 / -1; height: 146px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 26px; column-gap: 6px; row-gap: 4px; align-content: start; }
       #adsw .as-rows li { display: contents; }
-      #adsw .as-rows .sy-x { width: 26px; height: 26px; min-width: 0; padding: 0; font: 14px var(--ui-title); }
-      #adsw .as-rows .as-add { grid-column: 1; justify-self: start; min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
-      #adsw .as-rows li { display: contents; }
-      #adsw .as-rows input { height: 26px; padding: 0 6px; font: 14px var(--ui-title); color: #222; min-width: 0; width: 100%; box-sizing: border-box; }
+      #adsw .as-rows input { padding: 0 6px; }
+      #adsw .ev-msg { grid-column: 1 / -1; height: 34px; margin: 0; overflow: hidden; color: #c0304f; font: 13px/17px var(--ui-title); word-break: keep-all; overflow-wrap: anywhere; } #adsw .ev-msg.ok { color: #2b3a8f; }
       #adsw button { border: 0; background: var(--face); color: #222; cursor: pointer; }
       #adsw button:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--lt), inset 2px 2px var(--sh); }
-      #adsw button:disabled { color: #9aa0c0; cursor: default; }
+      #adsw button:disabled, #adsw input:disabled { color: #9aa0c0; cursor: default; }
       #adsw .as-rows .sy-x { width: 26px; height: 26px; min-width: 0; padding: 0; font: 14px var(--ui-title); }
-      #adsw .as-kk .btn { min-width: 0; width: 64px; height: 26px; padding: 0; font: 13px var(--ui-title); }
+      #adsw .as-rows .as-add { grid-column: 1; justify-self: start; min-width: 0; height: 26px; padding: 0 10px; font: 13px var(--ui-title); }
+      #adsw.as-none .as-rows .as-add { visibility: hidden; }
       #adsw .as-bar { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
       #adsw .as-bar button { min-width: 84px; height: 30px; padding: 1px 8px; font: 14px var(--ui-title); white-space: nowrap; }
       #adsw .as-bar .as-sp { flex: 1; }
     </style>
     <div class="as-body">
+      <div class="as-top"><label class="ev-chk"><input type="checkbox" name="adon"> 쭈랭이가 광고 가져오기</label><span>자주:</span><select class="sunk" name="adh"><option value="1">1시간마다</option><option value="3">3시간마다</option><option value="6">6시간마다</option><option value="12">12시간마다</option><option value="24">하루에 한 번</option></select></div>
+      <div class="as-lw"><ul class="as-list sunk"></ul><div class="as-lb"><button class="btn" type="button" data-asnew>새 광고</button><button class="btn" type="button" data-asdel disabled>지우기</button></div></div>
       <div class="as-l"><div class="as-pv"></div><p class="as-fn"></p>
         <input type="file" class="as-file" hidden accept="image/*,video/mp4,video/webm,.html,.htm,text/html"></div>
       <div class="ev-form">
-        <label class="ev-chk as-w"><input type="checkbox" name="adon"> 쭈랭이가 광고 가져오기</label>
-        <p class="ev-note as-w">그림, GIF, 영상(mp4), HTML 광고를 넣을 수 있어요.<br>안 넣으면 스페셜 탭 맨 앞 칸 그림이 떠요.</p>
         <span class="as-k">창 제목:</span><input class="sunk as-v" type="text" name="adt" maxlength="40" placeholder="비우면 자동">
-        <span class="as-k">자주:</span><select class="sunk as-v" name="adh"><option value="1">1시간마다</option><option value="3">3시간마다</option><option value="6">6시간마다</option><option value="12">12시간마다</option><option value="24">하루에 한 번</option></select>
         <span class="as-k as-kt">대사:</span><ol class="as-rows"></ol>
       </div>
       <p class="ev-msg as-msg" aria-live="polite"></p>
-      <div class="as-bar"><button class="btn" type="button" data-asf title="내 컴퓨터에서 파일 넣기">파일 넣기</button><button class="btn" type="button" data-asx>파일 빼기</button><span class="as-sp"></span><button class="btn" type="button" data-astry>지금 띄워 보기</button><button class="btn" type="button" data-assave>저장</button></div>
+      <div class="as-bar"><button class="btn" type="button" data-asf title="내 컴퓨터에서 파일 넣기 (그림·GIF·영상·HTML)">파일 넣기</button><button class="btn" type="button" data-asx>파일 빼기</button><span class="as-sp"></span><button class="btn" type="button" data-astry>지금 띄워 보기</button><button class="btn" type="button" data-assave>저장</button></div>
     </div>
   </div>
   
@@ -3810,13 +3810,17 @@ let noT; $('donCancel').addEventListener('click', e => {
   const adCfg = () => { try { return document.getElementById('joFrame').contentWindow.__GEV()._ad || {}; } catch (e) { return {}; } };
   function adPick() { const C = adOver ? adOver.c : adCfg(); if (!adOver && C.on === 0) return null;
     if (!adOver && !/[?&]ad=1/.test(location.search)) { let t0 = 0, v0 = ''; try { t0 = +localStorage.getItem('haguAdT') || 0; v0 = localStorage.getItem('haguAdV') || ''; } catch (e) {} if ((!C.v || String(C.v) === v0) && Date.now() - t0 < (+C.h || 6) * 36e5) return null; }   
-    const own = C.l && C.l.length ? C.l.slice(0, 5) : null;
-    if (C.f && C.f.id) { const d = adOver && adOver.d || (AF[C.f.id] && AF[C.f.id].d); if (!d) { if (!adOver) window.__adLoad(C.f); return null; }
-      return (adP = { y: C.f.y, d, w: C.f.w, h: C.f.h, t: C.t || '놓치면후회', lines: own || ['많관부!!!', '이거 놓치면 후회해!!', '꼭 봐야겠지?!'] }); }
+    
+    let I = C; if (!adOver) { let G = {}; try { G = document.getElementById('joFrame').contentWindow.__GEV() || {}; } catch (e) {}
+      const A = (C.o || []).map(id => G['_ad_' + id] && { ...G['_ad_' + id], id }).filter(x => x && x.on !== 0); if (!C.o && (C.f || C.t || C.l)) A.push({ ...C, id: 'one' });
+      if (A.length) { let last = ''; try { last = localStorage.getItem('haguAdI') || ''; } catch (e) {} I = A[(A.findIndex(x => x.id === last) + 1) % A.length]; } else I = {}; }
+    const own = I.l && I.l.length ? I.l.slice(0, 5) : null;
+    if (I.f && I.f.id) { const d = adOver && adOver.d || (AF[I.f.id] && AF[I.f.id].d); if (!d) { if (!adOver) window.__adLoad(I.f); return null; }
+      return (adP = { id: I.id, y: I.f.y, d, w: I.f.w, h: I.f.h, t: I.t || '놓치면후회', lines: own || ['많관부!!!', '이거 놓치면 후회해!!', '꼭 봐야겠지?!'] }); }
     let L; try { L = document.getElementById('joFrame').contentWindow.__evAd; } catch (e) {} if (!L || !L.length) return null;
     const x = L.find(e => e && e.title && (e.poster || e.sq)); if (!x) return null; const u = x.poster || x.sq;
     if (!adIm || adIm.__u !== u) { adIm = new Image(); adIm.__u = u; adIm.src = u; }
-    return adIm.complete && adIm.naturalWidth ? (adP = { y: 'img', d: u, w: adIm.naturalWidth, h: adIm.naturalHeight, t: C.t || x.head || x.title, lines: own || adLines(x), fit: 1 }) : null; }
+    return adIm.complete && adIm.naturalWidth ? (adP = { id: I.id, y: 'img', d: u, w: adIm.naturalWidth, h: adIm.naturalHeight, t: I.t || x.head || x.title, lines: own || adLines(x), fit: 1 }) : null; }
   
   window.__adTry = (c, d) => { adOver = { c: c || {}, d: d || '' }; adDue = true; if (!pet && window.__petEnter) window.__petEnter(); };
   function adLines(x) { const k = (d) => { const t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return d || t; }, today = k(), st = x.start || '', t = String(x.title || '');
@@ -3835,7 +3839,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     return w;
   }
   function fetchAd() {
-    adDue = false; try { localStorage.setItem('haguAdT', Date.now()); const v_ = adCfg().v; if (v_) localStorage.setItem('haguAdV', String(v_)); } catch (e) {}
+    adDue = false; try { localStorage.setItem('haguAdT', Date.now()); const v_ = adCfg().v; if (v_) localStorage.setItem('haguAdV', String(v_)); if (adP && adP.id) localStorage.setItem('haguAdI', adP.id); } catch (e) {}
     const old = document.getElementById('adWin'); if (old) old.remove();
     const w = adWin(), DW = D.clientWidth, dir = pet.x < DW / 2 ? -1 : 1;
     w.dataset.job = 1; w.__slid = true; w.style.left = (dir < 0 ? -w.offsetWidth - 6 : DW + 6) + 'px';
@@ -6602,7 +6606,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221181436');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221181911');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
@@ -7504,11 +7508,17 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   
   const ASW = $('adsw');
   if (ASW) {
-    const AQ = (q) => ASW.querySelector(q), AM = AQ('.as-msg'), APV = AQ('.as-pv'), AFI = AQ('.as-file'), CH = 249000, MAXC = 6;
-    let ADF = null, ADX = false;   
+    const AQ = (q) => ASW.querySelector(q), AM = AQ('.as-msg'), APV = AQ('.as-pv'), AFI = AQ('.as-file'), ASL = AQ('.as-list'), CH = 249000, MAXC = 6, MAXA = 10;
+    let AL = [], SEL = -1, DEL = [];   
     const asMsg = (t, ok) => { AM.textContent = t || ''; AM.classList.toggle('ok', !!ok); };
-    const asCfg = () => { try { const v = GEVA._ad; return v ? (typeof v === 'string' ? JSON.parse(v) : v) : {}; } catch (_) { return {}; } };
+    const js = (v) => { try { return v ? (typeof v === 'string' ? JSON.parse(v) : v) : null; } catch (_) { return null; } };
+    const asCfg = () => js(GEVA._ad) || {};
+    const asLoadList = () => { const C = asCfg(); DEL = [];
+      AL = (C.o || []).map((id) => { const x = js(GEVA['_ad_' + id]); return x ? { ...x, id } : null; }).filter(Boolean);
+      if (!C.o && (C.f || C.t || C.l)) AL.push({ id: 'one', on: 1, t: C.t, l: C.l, f: C.f });   
+      SEL = AL.length ? 0 : -1; };
     const kindOf = (f) => (/^image\/gif$/i.test(f.type) ? 'gif' : /^image\//i.test(f.type) ? 'img' : /^video\//i.test(f.type) ? 'video' : /\.html?$/i.test(f.name) || /html/i.test(f.type) ? 'html' : '');
+    const KN = { gif: 'GIF', img: '그림', video: '영상', html: 'HTML' };
     const asURL = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
     
     const asDim = (y, d) => new Promise((ok) => {
@@ -7519,47 +7529,71 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
           for (const c of b.children) { const q = c.getBoundingClientRect(); if (!q.width || !q.height) continue; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); bt = Math.max(bt, q.bottom); }
           if (r > l && bt > t) { w = Math.round(r - l); h = Math.round(bt - t); } } catch (_) {} fr.remove(); ok([Math.max(100, Math.min(1600, w)), Math.max(100, Math.min(1600, h))]); };
       fr.srcdoc = d; document.body.append(fr); });
-    const asPv = async () => { APV.innerHTML = ''; const C = asCfg(); let y, d, w, h, nm;
-      if (ADF) ({ y, d, w, h, n: nm } = ADF); else if (C.f && !ADX) { y = C.f.y; w = C.f.w; h = C.f.h; nm = C.f.n; APV.textContent = '불러오는 중…'; d = await window.__adLoad(C.f); APV.textContent = ''; }
-      AQ('.as-fn').textContent = nm ? nm : '넣은 파일 없음'; AQ('[data-asx]').disabled = !nm;
-      if (!d) { { let L; try { L = joW().__evAd; } catch (_) {} const x = (L || []).find((e) => e && e.title && (e.poster || e.sq)); if (x) { const im = new Image(); im.onload = () => { if (!APV.textContent && !APV.children.length) APV.append(window.__adBox('img', x.poster || x.sq, im.naturalWidth, im.naturalHeight, 196, 263).box); }; im.src = x.poster || x.sq; } else APV.textContent = '띄울 스페셜 칸이 없어요'; } return; }    APV.append(window.__adBox(y, d, w, h, 196, 263).box); };
     const ASR = AQ('.as-rows'), esc_ = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    const asRows = (l) => { l = l.length ? l.slice(0, 5) : [''];
+    const asRows = (l) => { l = l && l.length ? l.slice(0, 5) : [''];
       ASR.innerHTML = l.map((t) => `<li><input class="sunk" maxlength="40" placeholder="비우면 자동" value="${esc_(t)}"><button class="btn sy-x" type="button" title="이 대사 빼기">×</button></li>`).join('') + (l.length < 5 ? '<li><button class="btn as-add" type="button" data-asadd>+ 추가</button></li>' : ''); };
     const asSay = () => [...ASR.querySelectorAll('input')].map((x) => x.value);
     ASR.addEventListener('click', (e) => { const l = asSay();
-      if (e.target.closest('[data-asadd]')) { l.push(''); asRows(l); const I = ASR.querySelectorAll('input'); I[I.length - 1].focus(); return; }
-      const x = e.target.closest('.sy-x'); if (x) { l.splice([...ASR.querySelectorAll('.sy-x')].indexOf(x), 1); asRows(l); } });   
+      if (e.target.closest('[data-asadd]')) { l.push(''); asRows(l); const I = ASR.querySelectorAll('input'); I[I.length - 1].focus(); asTake(); return; }
+      const x = e.target.closest('.sy-x'); if (x) { l.splice([...ASR.querySelectorAll('.sy-x')].indexOf(x), 1); asRows(l); asTake(); } });   
     ASR.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !e.target.matches('input') || e.isComposing) return; e.preventDefault(); const I = [...ASR.querySelectorAll('input')], i = I.indexOf(e.target); if (I[i + 1]) I[i + 1].focus(); else { const b = ASR.querySelector('[data-asadd]'); if (b) b.click(); } });
-    const asFill = () => { const C = asCfg(); AQ('[name=adon]').checked = C.on !== 0; AQ('[name=adt]').value = C.t || ''; asRows(C.l || []); AQ('[name=adh]').value = String(C.h || 6); ADF = null; ADX = false; asPv(); };
-    const asNow = () => { const n = { on: AQ('[name=adon]').checked ? 1 : 0, t: AQ('[name=adt]').value.trim().slice(0, 40), l: asSay().map((x) => x.trim().slice(0, 40)).filter(Boolean).slice(0, 5), h: +AQ('[name=adh]').value || 6 };
-      if (!n.t) delete n.t; if (!n.l.length) delete n.l; return n; };
+    
+    const asName = (a) => a.t || (a.nf ? a.nf.n : a.f && !a.xf ? a.f.n : '') || '(스페셜 칸 그림)';
+    const asKind = (a) => { const f = a.nf || (!a.xf && a.f); return f ? KN[f.y] || '파일' : '자동'; };
+    const asList = () => { ASL.innerHTML = AL.length ? AL.map((a, i) => `<li data-i="${i}" class="${i === SEL ? 'on' : ''}${a.on === 0 ? ' off' : ''}"><input type="checkbox" data-on title="켜기"${a.on === 0 ? '' : ' checked'}><b></b><i></i></li>`).join('') : '<li class="none">광고가 없어요. 스페셜 탭 맨 앞 칸 그림이 떠요.</li>';
+      ASL.querySelectorAll('li[data-i]').forEach((li) => { const a = AL[+li.dataset.i]; li.querySelector('b').textContent = asName(a); li.querySelector('i').textContent = asKind(a); });
+      AQ('[data-asdel]').disabled = SEL < 0; AQ('[data-asnew]').disabled = AL.length >= MAXA; };
+    
+    const asEd = () => { const a = AL[SEL]; const off = !a; ASW.classList.toggle('as-none', off);
+      AQ('[name=adt]').value = a ? a.t || '' : ''; asRows(a ? a.l : []); AQ('[name=adt]').disabled = off; ASR.querySelectorAll('input, button').forEach((b) => { b.disabled = off; });
+      AQ('[data-asf]').disabled = off; asPv(); };
+    const asTake = () => { const a = AL[SEL]; if (!a) return; const t = AQ('[name=adt]').value.trim().slice(0, 40), l = asSay().map((x) => x.trim().slice(0, 40)).filter(Boolean).slice(0, 5);
+      if (t) a.t = t; else delete a.t; if (l.length) a.l = l; else delete a.l; asList(); };
+    AQ('[name=adt]').addEventListener('input', asTake); ASR.addEventListener('input', asTake);
+    const asPv = async () => { APV.innerHTML = ''; const a = AL[SEL]; let y, d, w, h, nm; const f = a && (a.nf || (!a.xf && a.f));
+      if (f) { ({ y, w, h, n: nm } = f); if (a.nf) d = a.nf.d; else { APV.textContent = '불러오는 중…'; d = await window.__adLoad(f); if (AL[SEL] !== a) return; APV.textContent = ''; } }
+      AQ('.as-fn').textContent = nm || (a ? '넣은 파일 없음 · 스페셜 칸 그림' : ''); AQ('[data-asx]').disabled = !nm;
+      if (!d) { let L; try { L = joW().__evAd; } catch (_) {} const x = (L || []).find((e) => e && e.title && (e.poster || e.sq));   
+        if (x) { const im = new Image(); im.onload = () => { if (AL[SEL] === a && !APV.textContent && !APV.children.length) APV.append(window.__adBox('img', x.poster || x.sq, im.naturalWidth, im.naturalHeight, 196, 196).box); }; im.src = x.poster || x.sq; } else APV.textContent = '띄울 스페셜 칸이 없어요'; return; }
+      APV.append(window.__adBox(y, d, w, h, 196, 196).box); };
+    ASL.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (!li) return; const i = +li.dataset.i;
+      if (e.target.matches('[data-on]')) { AL[i].on = e.target.checked ? 1 : 0; asList(); asMsg('[저장]을 눌러야 대문에 들어가요.', true); return; }
+      if (i === SEL) return; asTake(); SEL = i; asList(); asEd(); });
+    AQ('[data-asnew]').addEventListener('click', () => { if (AL.length >= MAXA) return; asTake(); AL.push({ id: Date.now().toString(36), on: 1 }); SEL = AL.length - 1; asList(); asEd(); AQ('[name=adt]').focus(); asMsg('[파일 넣기]로 그림·GIF·영상·HTML을 넣고 [저장]해 주세요.', true); });
+    AQ('[data-asdel]').addEventListener('click', () => { const a = AL[SEL]; if (!a) return; DEL.push(a); AL.splice(SEL, 1); SEL = Math.min(SEL, AL.length - 1); asList(); asEd(); asMsg('[저장]하면 지워져요.', true); });
     AQ('[data-asf]').addEventListener('click', () => AFI.click());
-    AFI.addEventListener('change', async () => { const f = AFI.files[0]; AFI.value = ''; if (!f) return; const y = kindOf(f);
+    AFI.addEventListener('change', async () => { const fl = AFI.files[0]; AFI.value = ''; const a = AL[SEL]; if (!fl || !a) return; const y = kindOf(fl);
       if (!y) return asMsg('그림, GIF, 영상(mp4·webm), HTML 파일만 넣을 수 있어요.');
       asMsg('파일 읽는 중…'); let d;
-      try { d = y === 'html' ? await f.text() : y === 'img' && f.size > CH * 0.7 ? await spShrink(f, 960, 1120) : await asURL(f); } catch (_) { return asMsg('파일을 읽지 못했어요.'); }
-      if (Math.ceil(d.length / CH) > MAXC) return asMsg('파일이 너무 커요. ' + (y === 'html' ? '' : '1MB 안쪽으로 줄여 주세요.') + ' (지금 ' + (f.size / 1048576).toFixed(1) + 'MB)');
-      const [w, h] = await asDim(y, d); ADF = { y, d, w, h, n: f.name.slice(0, 40) }; ADX = false; asPv();
+      try { d = y === 'html' ? await fl.text() : y === 'img' && fl.size > CH * 0.7 ? await spShrink(fl, 960, 1120) : await asURL(fl); } catch (_) { return asMsg('파일을 읽지 못했어요.'); }
+      if (Math.ceil(d.length / CH) > MAXC) return asMsg('파일이 너무 커요. ' + (y === 'html' ? '' : '1MB 안쪽으로 줄여 주세요.') + ' (지금 ' + (fl.size / 1048576).toFixed(1) + 'MB)');
+      const [w, h] = await asDim(y, d); a.nf = { y, d, w, h, n: fl.name.slice(0, 40) }; a.xf = false; asList(); asPv();
       asMsg(y === 'html' ? 'HTML 광고는 파일 하나에 다 들어 있어야 해요 (따로 둔 그림은 안 보여요). [지금 띄워 보기]로 확인해 보세요.' : '[저장]을 눌러야 대문에 들어가요.', true); });
-    AQ('[data-asx]').addEventListener('click', () => { ADF = null; ADX = true; asPv(); asMsg('[저장]하면 파일을 빼고 스페셜 칸 그림으로 돌아가요.', true); });
-    AQ('[data-astry]').addEventListener('click', () => { const n = asNow(), C = asCfg(); n.on = 1;
-      if (ADF) n.f = { id: 'try', y: ADF.y, w: ADF.w, h: ADF.h }; else if (C.f && !ADX) n.f = C.f;
-      if (n.f && n.f.id !== 'try') return window.__adLoad(n.f).then((d) => window.__adTry(n, d));
-      window.__adTry(n, ADF ? ADF.d : ''); asMsg('쭈랭이가 가져와요. 대문 화면을 봐 주세요.', true); });
-    AQ('[data-assave]').addEventListener('click', async () => { if (!user) return; const n = asNow(), C = asCfg(); let f = C.f || null, old = null;
-      if (ADF) { const id = 'spad' + Date.now().toString(36), k = Math.ceil(ADF.d.length / CH); asMsg('올리는 중… (' + k + '조각)');
-        try { for (let i = 0; i < k; i++) await F.set(F.ref(db, 'simg/' + id + '_' + i), ADF.d.slice(i * CH, (i + 1) * CH)); }
-        catch (e) { for (let i = 0; i < k; i++) F.remove(F.ref(db, 'simg/' + id + '_' + i)).catch(() => {}); return asMsg(/permission/i.test((e && (e.code || e.message)) || '') ? '저장 권한이 없어요.' : '파일을 올리지 못했어요.'); }
-        old = f; f = { id, k, y: ADF.y, n: ADF.n, w: ADF.w, h: ADF.h }; }
-      else if (ADX) { old = f; f = null; }
-      if (f) n.f = f; n.v = Date.now().toString(36);    const s = JSON.stringify(n); if (s.length > 590) return asMsg('제목이나 대사가 너무 길어요.');
-      try { await F.set(F.ref(db, 'gev/_ad'), s); GEVA._ad = s; } catch (e) { return asMsg(/permission/i.test((e && (e.code || e.message)) || '') ? '저장 권한이 없어요.' : '저장하지 못했어요.'); }
-      if (old && old.id && (!f || old.id !== f.id)) for (let i = 0; i < (old.k || 1); i++) F.remove(F.ref(db, 'simg/' + old.id + '_' + i)).catch(() => {});
+    AQ('[data-asx]').addEventListener('click', () => { const a = AL[SEL]; if (!a) return; a.nf = null; a.xf = true; asList(); asPv(); asMsg('[저장]하면 파일을 빼고 스페셜 칸 그림으로 떠요.', true); });
+    AQ('[data-astry]').addEventListener('click', () => { asTake(); const a = AL[SEL] || {}, n = { on: 1 }; if (a.t) n.t = a.t; if (a.l) n.l = a.l;
+      if (a.nf) { n.f = { id: 'try', y: a.nf.y, w: a.nf.w, h: a.nf.h }; window.__adTry(n, a.nf.d); }
+      else if (a.f && !a.xf) { n.f = a.f; window.__adLoad(a.f).then((d) => window.__adTry(n, d)); }
+      else window.__adTry(n, ''); asMsg('쭈랭이가 가져와요. 대문 화면을 봐 주세요.', true); });
+    const perm = (e) => /permission/i.test((e && (e.code || e.message)) || '');
+    AQ('[data-assave]').addEventListener('click', async () => { if (!user) return; asTake(); const U = {}, gone = [];
+      for (const a of AL) { const s = { on: a.on === 0 ? 0 : 1 }; if (a.t) s.t = a.t; if (a.l) s.l = a.l; let f = a.xf ? null : a.f || null;
+        if (a.nf) { const id = 'spad' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k = Math.ceil(a.nf.d.length / CH); asMsg('파일 올리는 중… (' + asName(a) + ')');
+          try { for (let i = 0; i < k; i++) await F.set(F.ref(db, 'simg/' + id + '_' + i), a.nf.d.slice(i * CH, (i + 1) * CH)); }
+          catch (e) { for (let i = 0; i < k; i++) F.remove(F.ref(db, 'simg/' + id + '_' + i)).catch(() => {}); return asMsg(perm(e) ? '저장 권한이 없어요.' : '파일을 올리지 못했어요.'); }
+          window.__adLoad && (window.__adLoadSet ? window.__adLoadSet(id, a.nf.d) : 0); if (f) gone.push(f); f = { id, k, y: a.nf.y, n: a.nf.n, w: a.nf.w, h: a.nf.h }; }
+        else if (a.xf && a.f) gone.push(a.f);
+        if (f) s.f = f; const j = JSON.stringify(s); if (j.length > 590) return asMsg('“' + asName(a) + '” 제목이나 대사가 너무 길어요.');
+        if (a.id === 'one') a.id = Date.now().toString(36); U['_ad_' + a.id] = j; a.f = f; a.nf = null; a.xf = false; }
+      for (const a of DEL) { if (a.id !== 'one') U['_ad_' + a.id] = null; if (a.f) gone.push(a.f); }
+      const C = { on: AQ('[name=adon]').checked ? 1 : 0, h: +AQ('[name=adh]').value || 6, v: Date.now().toString(36), o: AL.map((a) => a.id) };   
+      U._ad = JSON.stringify(C); asMsg('저장하는 중…');
+      try { await F.update(F.ref(db, 'gev'), U); } catch (e) { return asMsg(perm(e) ? '저장 권한이 없어요.' : '저장하지 못했어요.'); }
+      for (const [k, v] of Object.entries(U)) { if (v == null) delete GEVA[k]; else GEVA[k] = v; } DEL = [];
+      for (const f of gone) for (let i = 0; i < (f.k || 1); i++) F.remove(F.ref(db, 'simg/' + f.id + '_' + i)).catch(() => {});
       try { const w = joW(); w && w.__gevSet && w.__gevSet(GEVA); } catch (_) {}
-      asFill(); asMsg('저장했어요. 대문을 새로 연 사람에게 바로 한 번 떠요.', true); });
+      asList(); asEd(); asMsg('저장했어요. 대문을 새로 연 사람에게 바로 한 번 떠요.', true); });
     window.__adAdmOpen = () => { if (!user) return; if (!esub) esub = F.onValue(F.ref(db, 'gev'), (s) => { GEVA = s.val() || {}; });
-      F.get(F.ref(db, 'gev')).then((s) => { GEVA = s.val() || GEVA; }).catch(() => {}).finally(() => { asFill(); asMsg(''); }); show(ASW); };
+      F.get(F.ref(db, 'gev')).then((s) => { GEVA = s.val() || GEVA; }).catch(() => {}).finally(() => { const C = asCfg(); AQ('[name=adon]').checked = C.on !== 0; AQ('[name=adh]').value = String(C.h || 6); asLoadList(); asList(); asEd(); asMsg(''); }); show(ASW); };
     ASW.querySelector('.cb[data-s=close]').addEventListener('click', () => hide(ASW));
   }
     
