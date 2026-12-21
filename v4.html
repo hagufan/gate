@@ -3740,11 +3740,21 @@ let noT; $('donCancel').addEventListener('click', e => {
     if (!adDue) try { adDue = Date.now() - (+localStorage.getItem('haguAdT') || 0) > 216e5; } catch (e) {}
     if (!adDue || locked || userHome || document.hidden || performance.now() < 25000 || !J.offsetParent || J.classList.contains('binned')) return;   
     spawn(); if (pet) pet.adWake = true; }, 10000);
-  let adDue = (() => { try { return /[?&]ad=1/.test(location.search) || Date.now() < Date.parse('2026-12-26T00:00:00+09:00') && Date.now() - (+localStorage.getItem('haguAdT') || 0) > 216e5; } catch (e) { return false; } })();   
-  function adWin() {
-    const w = document.createElement('div'); w.className = 'win raise adw'; w.id = 'adWin'; w.style.width = '394px';
-    w.innerHTML = '<div class="title"><img class="ic" src="assets/w9x/mega-s.png?v=1212e" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">크리스마스 산타걸 쿡방</span></div>'
-      + '<div class="sunk" style="width:384px;height:512px;overflow:hidden;margin:2px"><img src="assets/ev_santa.webp" alt="크리스마스 산타걸 쿡방 12월 24일" draggable="false" style="display:block;width:384px;height:512px"></div>';   
+  let adDue = (() => { try { return /[?&]ad=1/.test(location.search) || Date.now() - (+localStorage.getItem('haguAdT') || 0) > 216e5; } catch (e) { return false; } })();   
+  
+  let adIm = null;
+  function adPick() { let L; try { L = document.getElementById('joFrame').contentWindow.__evAd; } catch (e) {} if (!L || !L.length) return null;
+    const x = L.find(e => e && e.title && (e.poster || e.sq)); if (!x) return null; const u = x.poster || x.sq;
+    if (!adIm || adIm.__u !== u) { adIm = new Image(); adIm.__u = u; adIm.src = u; }
+    return adIm.complete && adIm.naturalWidth ? { x, u, r: adIm.naturalWidth / adIm.naturalHeight } : null; }
+  function adLines(x) { const k = (d) => { const t = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return d || t; }, today = k(), st = x.start || '', t = String(x.title || '');
+    const m = /^\d{4}-(\d\d)-(\d\d)/.exec(st), when = st > today && m ? (+m[1]) + '월 ' + (+m[2]) + '일 본방 사수!!' : '지금 하는 중이야!!';
+    return [t.length <= 12 ? t + '!!' : '이거 꼭 봐야 돼!!', when, '이거 놓치면 후회해!!']; }
+  function adWin() { const P = adPick() || { x: { title: '스페셜' }, u: '', r: .75 };
+    const bw = P.r >= 1 ? 480 : 384, bh = Math.min(560, Math.round(bw / P.r)), esc = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const w = document.createElement('div'); w.className = 'win raise adw'; w.id = 'adWin'; w.style.width = (bw + 10) + 'px'; w.__lines = adLines(P.x);
+    w.innerHTML = '<div class="title"><img class="ic" src="assets/w9x/mega-s.png?v=1212e" width="18" height="18" alt="" style="image-rendering:pixelated"><span class="tt">' + esc(P.x.head || P.x.title) + '</span></div>'
+      + '<div class="sunk" style="width:' + bw + 'px;height:' + bh + 'px;overflow:hidden;margin:2px"><img src="' + esc(P.u) + '" alt="' + esc(P.x.title) + '" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover"></div>';   
     const cb = document.querySelector('#note .cb[data-s=close]').cloneNode(true); w.querySelector('.title').append(cb);
     cb.addEventListener('click', () => w.remove());
     w.style.left = '-2000px'; w.style.top = '0px'; D.insertBefore(w, TB);
@@ -3760,7 +3770,7 @@ let noT; $('donCancel').addEventListener('click', e => {
     w.dataset.job = 1; w.__slid = true; w.style.left = (dir < 0 ? -w.offsetWidth - 6 : DW + 6) + 'px';
     const mode = pick(['side', 'top']);      // 어디서 끌고 올지 랜덤 (사용자 2026-12-12 '랜덤에서 아무 곳에서') — 사진 끌고 오기와 같은 옆·위·밑
     photoBand = mode === 'top' ? pick([0, 1]) : mode === 'bottom' ? pick([1, 2]) : nextBand(); lastPhoto = now(); lastBonk = now(); hidePop(); pet.dir = dir; pet.fetchWin = w;
-    const lines = () => { ['24일 산타걸 쿡방!!', '본방 사수 알지?!', '이거 놓치면 후회해!!'].map((t) => [Math.random(), t]).sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, t], i) => setTimeout(() => pet && say(t), 700 + i * 2900));   // 끌고 나오며 하는 말 (사용자 2026-12-12) — 셋 중 둘만, 순서도 랜덤 (사용자 2026-12-13)
+    const lines = () => { (w.__lines || ['이거 놓치면 후회해!!']).map((t) => [Math.random(), t]).sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, t], i) => setTimeout(() => pet && say(t), 700 + i * 2900));   // 끌고 나오며 하는 말 (사용자 2026-12-12) — 셋 중 둘만, 순서도 랜덤 (사용자 2026-12-13)
       if (pet.adWake) { pet.adWake = false; setTimeout(adBack, 700 + 2900 + 2800); } };   // 광고 때문에 깨어난 거면 말 다 하고 집으로
     if (mode === 'side') { pet.photoJob = () => { sideJob(dir, null); lines(); }; return hop(dir < 0 ? -90 : DW + 90, pet.y, 60, 0, null, () => gone(0, 0)); }
     pet.photoJob = () => { (mode === 'top' ? topJob : bottomJob)(); lines(); };
@@ -4051,7 +4061,7 @@ let noT; $('donCancel').addEventListener('click', e => {
   const adminBusy = () => ['schedw', 'fitw', 'logon'].some((id) => { const w = document.getElementById(id); return w && w.style.display !== 'none' && !w.dataset.min; });
   function decide() {
     const cur = surfById(pet.surf); if (!cur) return fall();
-    if (adDue && !pet.homing && !pet.party && pet.mode !== 'idle' && pet.mode !== 'still') return fetchAd();   // 굿즈 광고 (6시간에 한 번)
+    if (adDue && !pet.homing && !pet.party && pet.mode !== 'idle' && pet.mode !== 'still' && adPick()) return fetchAd();      // 굿즈 광고 (6시간에 한 번)
     if (pet.homing) return homeStep(cur);
     if (pet.mode === 'idle') return idle(decide);                       // 우클릭 '제자리에서 꼼지락': 그 자리에서 대기 동작만 반복
     if (pet.mode === 'still') { pet.act = { type: 'wait', until: Infinity }; pet.f = REST; pet.cancelLift = false; return; }   // '가만히 있기': 완전히 멈춤
@@ -6521,7 +6531,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221171536');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1221173855');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };

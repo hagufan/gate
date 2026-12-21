@@ -3593,6 +3593,7 @@ function renderGoods(g, now) {
   window.__goodsSnap = window.__goodsSnap || {"id": 12241, "title": "📢 조하구 Live2D 데뷔 기념 굿즈 판매 안내 🎉", "poster": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png", "start": "2026-12-04", "end": "2026-12-20", "shop": "https://smartstore.naver.com/afterlive_official", "images": ["https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png"], "perk": "올컬렉션을 구매해 주시는 분께는 미공개 포토카드 1장을 드립니다!", "note": "이번 굿즈는 주문을 받은 후 제작하는 예약 판매 상품입니다."};
   g = window.__spMerge ? window.__spMerge(g) : g;
   const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => (e.end || e.start) >= kDate(now) || e.id === (window.__spPvItem || {}).id), kDate(now)) : [];
+  window.__evAd = evL;   
   if (evL.length && (!g.goods || (evSel && evSel !== 'goods')) && renderEv(g, now, pg)) return;
   window.__evCur = 'goods'; evLabel(pg, '굿즈'); evNav(pg, g.goods ? [{ id: 'goods' }, ...evL] : [], 'goods'); { const ph = pg.querySelector('.ph'); ph && ph.classList.remove('evfit1', 'evfit2', 'evfit3'); }
   const x = g.goods; const today = kDate(now);
