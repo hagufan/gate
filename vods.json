@@ -1,7 +1,20 @@
 {
- "updatedAt": "2026-12-21T22:27:37.583Z",
- "count": 56,
+ "updatedAt": "2026-12-22T18:16:24.450Z",
+ "count": 57,
  "vods": [
+  {
+   "no": 16803505,
+   "title": "뮤크타 3일차",
+   "publishedAt": 1797962360000,
+   "duration": 34627,
+   "start": 1797927284000,
+   "thumb": "https://video-phinf.pstatic.net/20261223_65/1797962516831cJ1Rx_JPEG/rstPI2MpZE_01.jpg",
+   "adult": false,
+   "cat": "마인크래프트",
+   "catId": "Minecraft",
+   "catType": "GAME",
+   "poster": "https://nng-phinf.pstatic.net/MjAyMzEyMTFfMTM3/MDAxNzAyMjgyNjI1MDgw.Ozu1fi3gdfyooyBjO_SGXJBDqRWgDFLlmWAFZg6qYIUg.rlnppQX9tMgn2nvgjhXwqsJhfktN23Gdjj09CgJ--BYg.JPEG/104.%EB%A7%88%EC%9D%B8%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8_%EC%99%84%EC%84%B1%EB%B3%B8_%EC%9D%B4%EB%8B%AC%EB%8B%98.jpg"
+  },
   {
    "no": 16789629,
    "title": "뮤크타 2일차",
