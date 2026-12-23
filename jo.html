@@ -4480,13 +4480,14 @@ window.__vst = window.__vst || ((no) => { const V = window.__wkVods || [], s0 = 
         const nx = lis.slice(i + 1).find((l) => !l.classList.contains('off') && !l.dataset.und);
         const nd = nx ? nx.querySelector('.dd').textContent.replace(/\s+/g, ' ').trim().replace(/^(\S)\s*/, '$1 ') : '';
         big = '휴방'; sub = past ? '이 날은 쉬었어요' : nx ? ['다음 방송 · ' + nd, nx.querySelector('.ti').textContent] : '이번 주 남은 방송이 없어요'; img = pic('', true);      
-      } else if (past && v) { const m = Math.round(window.__vlen(v.no, v.hours) * 60); big = ti; const st0_ = window.__vst(v.no), st = st0_ ? new Date(st0_ + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0; sub = (st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '') + `${Math.floor(m / 60)}시간` + (m % 60 ? ` ${m % 60}분` : '') + ' 방송했어요';    img = pic(ti, false); }   
+      } else if (li.classList.contains('live') && past) { big = ti; sub = '지금 방송 중이에요'; img = pic(ti, false);   
+      } else if (past && v) { const m = Math.round(window.__vlen(v.no, v.hours) * 60); big = ti; const st0_ = window.__vst(v.no), st = st0_ ? new Date(st0_ + 9 * 36e5) : null, sh = st ? st.getUTCHours() : 0, smn = st ? st.getUTCMinutes() : 0; sub = (st ? `${sh < 12 ? '오전' : '오후'} ${sh % 12 || 12}시${smn ? ' ' + smn + '분' : ''}부터 ` : '') + (m >= 60 ? `${Math.floor(m / 60)}시간` + (m % 60 ? ` ${m % 60}분` : '') : `${m}분`) + ' 방송했어요';    img = pic(ti, false); }   
       else { big = ti || '방송 있어요'; sub = (((li.querySelector('.tm') || {}).textContent || '') || time || '미정'); img = pic(ti, false);
         if (img && !(window.__gNoImg && window.__gNoImg())) { const s_ = ti.toLowerCase(); let m_ = (window.__GLIB || []).filter((g) => g.keys.some((k_) => s_.includes(k_))); if (m_.some((g) => g.id === 'mcsv')) m_ = m_.filter((g) => g.id !== 'mc'); { const S_ = s_; const P_ = (g) => Math.min(...g.keys.map((k_) => { const i_ = S_.indexOf(k_); return i_ < 0 ? 1e9 : i_; })); m_ = m_.map((g, i) => [g, P_(g), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]); }    if (m_.length > 1) { img = m_[0]; XA_ = m_.slice(1); } } }   
     }
     
     if (li && li.dataset.date && !li.classList.contains('off') && !li.dataset.und && !errA) { const full = String((((window.__CAL && window.__CAL.data && window.__CAL.data.g) || {}).dayPlan || {})[li.dataset.date] || '').trim(); if (full) big = window.__demoLong || full; }
-    const vno = li && li.dataset.date && li.dataset.date < (window.__wkToday || '') && ((window.__wkLog || {})[li.dataset.date] || {}).no;
+    const vno = li && li.dataset.date && !li.classList.contains('live') && li.dataset.date < (window.__wkToday || '') && ((window.__wkLog || {})[li.dataset.date] || {}).no;
     
     if (!img && li && li.dataset.date && !(window.__gNoImg && window.__gNoImg())) {
       const v = (window.__wkLog || {})[li.dataset.date], vs = v ? (window.__wkVods || []).filter((x) => x.no === v.no) : [], va = (vs.find((x) => x.art) || {}).art, vt = (vs.find((x) => x.thumb) || {}).thumb;
