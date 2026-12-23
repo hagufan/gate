@@ -6593,11 +6593,15 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
   layout();
 })();
 </script>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="petDim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".78 0 0 0 .0259  0 .78 0 0 .0345  0 0 .78 0 .0949  0 0 0 1 0"/></filter></svg>
+<style>.win.jodim { filter: url(#petDim); }</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="petDim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".78 0 0 0 .0259  0 .78 0 0 .0345  0 0 .78 0 .0949  0 0 0 1 0"/></filter></svg>
 <script>
 
 (() => { const F = document.getElementById('joFrame'); let was = false;
-  setInterval(() => { const j = window.__joraeng && window.__joraeng(), el = j && j.pet && j.pet.el; if (!el) { was = false; return; }
+  
+  const V = document.getElementById('video'); let wOn = false;
+  const wins = () => { let on = false; try { on = !!(F && F.offsetWidth && F.contentDocument && F.contentDocument.querySelector('.cp-dim.open')); } catch (e) {} if (!on && !wOn) return; wOn = on; const a = on && F.getBoundingClientRect(), vz = +V.style.zIndex || 0;
+    document.querySelectorAll('#desktop > .win').forEach(w => { if (w === V) return; let d = false; if (on && w.offsetWidth && (+w.style.zIndex || 0) >= vz) { const b = w.getBoundingClientRect(), cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2; d = cx > a.left && cx < a.right && cy > a.top && cy < a.bottom; } if (d !== w.classList.contains('jodim')) w.classList.toggle('jodim', d); }); };
+  setInterval(() => { wins(); const j = window.__joraeng && window.__joraeng(), el = j && j.pet && j.pet.el; if (!el) { was = false; return; }
     let on = false; try { on = !!(F && F.contentDocument && F.contentDocument.querySelector('.cp-dim.open')); } catch (e) {}
     if (on) { const a = F.getBoundingClientRect(), b = el.getBoundingClientRect(), cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2; on = cx > a.left && cx < a.right && cy > a.top && cy < a.bottom; }
     if (on !== was) { was = on; el.style.filter = on ? 'url(#petDim)' : ''; } }, 80); })();
@@ -6607,7 +6611,7 @@ setLive(false); if (new URLSearchParams(location.search).get('live') === '1') se
 
 (function jo() {
   const w = document.getElementById('video'), D = document.getElementById('desktop'), TB = document.getElementById('taskbar'), f = document.getElementById('joFrame');
-  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1223235458');      
+  { const q = new URLSearchParams(location.search); if (window.top === window && !q.has('preview')) q.set('preview', '1'); q.set('b', '1224001331');      
     const s = q.toString(); f.src = 'jo.html' + (s ? '?' + s : ''); }
   const tbh = () => D.style.setProperty('--tbh', TB.offsetHeight + 'px'); tbh(); addEventListener('resize', tbh);
   window.joMax = () => { w.classList.toggle('maxed'); if (!w.classList.contains('maxed')) { w.style.left = '0px'; w.style.top = '160px'; } };
