@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-23T16:46:44.967Z",
+ "updatedAt": "2026-12-23T17:31:04.781Z",
  "count": 61,
  "vods": [
   {
    "no": 16816962,
    "title": "피버타임이 모에요?",
    "publishedAt": 1798041406000,
-   "duration": 7241,
+   "duration": 7240,
    "start": 1798034026000,
    "thumb": "https://video-phinf.pstatic.net/20261224_257/1798041404935Ach8E_JPEG/MRpqW8Tcxm_03.jpg",
    "adult": false,
