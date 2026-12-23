@@ -3599,8 +3599,8 @@ function renderGoods(g, now) {
   const pg = PAGES.find((p) => p.dataset.tab === '굿즈'); if (!pg) return;
   window.__goodsSnap = window.__goodsSnap || {"id": 12241, "title": "📢 조하구 Live2D 데뷔 기념 굿즈 판매 안내 🎉", "poster": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png", "start": "2026-12-04", "end": "2026-12-20", "shop": "https://smartstore.naver.com/afterlive_official", "images": ["https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMDRfODYg/MDAxNzk2MzI4ODcxODEw.MNRRoZYjoxsVyfciV33_uvbxmedtA2tLdFnjwAq0_MUg.hQPm-SBjqFE2Li0UGuBmj7fAEwa7yoUtBbl9FGjHx_4g.PNG/%EC%8D%A8%EB%A9%98%EC%9D%BC.png"], "perk": "올컬렉션을 구매해 주시는 분께는 미공개 포토카드 1장을 드립니다!", "note": "이번 굿즈는 주문을 받은 후 제작하는 예약 판매 상품입니다."};
   g = window.__spMerge ? window.__spMerge(g) : g;
-  const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => (e.end || e.start) >= kDate(now) || e.id === (window.__spPvItem || {}).id), kDate(now)) : [];
-  window.__evAd = evL;   
+  const evL = g.evTab && g.evTab.length ? evSort(g.evTab.filter((e) => evAlive(e, kDate(now)) || e.id === (window.__spPvItem || {}).id), kDate(now)) : [];
+  window.__evAd = evL.filter((e) => (e.end || e.start) >= kDate(now));   
   if (evL.length && (!g.goods || (evSel && evSel !== 'goods')) && renderEv(g, now, pg)) return;
   window.__evCur = 'goods'; evLabel(pg, '굿즈'); evNav(pg, g.goods ? [{ id: 'goods' }, ...evL] : [], 'goods'); { const ph = pg.querySelector('.ph'); ph && ph.classList.remove('evfit1', 'evfit2', 'evfit3'); }
   const x = g.goods; const today = kDate(now);
@@ -3669,7 +3669,9 @@ let evSel = '', evPg = 0;
   ph.classList.remove('evfit1', 'evfit2', 'evfit3'); for (const c of ['evfit1', 'evfit2', 'evfit3']) { if (h.scrollWidth <= h.clientWidth + 1) break; ph.classList.add(c); } }, 300); })();
 
 const EV_KIND = { show: 0, server: 1 };
-function evSort(L, today) { return [...L].sort((a, b) => (a.ord != null && b.ord != null ? a.ord - b.ord : a.ord != null ? -1 : b.ord != null ? 1 : 0) || ((EV_KIND[a.kind] ?? 2) - (EV_KIND[b.kind] ?? 2)) || ((a.start <= today ? 0 : 1) - (b.start <= today ? 0 : 1)) || a.start.localeCompare(b.start)); }
+function evAlive(e, t) { return addDays(e.end || e.start, 2) >= t; }   
+function evOver(e, t) { return ((e.end || e.start) || '9') < t ? 1 : 0; }
+function evSort(L, today) { return [...L].sort((a, b) => (evOver(a, today) - evOver(b, today)) || (a.ord != null && b.ord != null ? a.ord - b.ord : a.ord != null ? -1 : b.ord != null ? 1 : 0) || ((EV_KIND[a.kind] ?? 2) - (EV_KIND[b.kind] ?? 2)) || ((a.start <= today ? 0 : 1) - (b.start <= today ? 0 : 1)) || a.start.localeCompare(b.start)); }
 
 function evNav(pg, R, id) { const ph = pg.querySelector('.ph'); if (!ph) return; let nav = ph.querySelector('.evnav'); if (R.length < 2) { if (nav) nav.remove(); return; }
   if (!nav) { nav = document.createElement('nav'); nav.className = 'evnav'; ph.appendChild(nav); }
@@ -3709,7 +3711,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 setInterval(() => { document.querySelectorAll('.evsl').forEach((sl) => { if (+sl.dataset.n < 2 || window.__spPvItem || !sl.offsetParent || sl.matches(':hover') || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return; { const sc = sl.querySelector('.evpg.on:not(.cl) .evscr'); if (sc && (!sc.classList.contains('evend') || Date.now() - (sc._at || 0) < 5000)) return; }    evGo(sl, 1); }); }, 7000);   
 function renderEv(g, now, pg) {
   const today = kDate(now);
-  const L = evSort(g.evTab.filter((e) => (e.end || e.start) >= today || e.id === (window.__spPvItem || {}).id), today);
+  const L = evSort(g.evTab.filter((e) => evAlive(e, today) || e.id === (window.__spPvItem || {}).id), today);
   if (!L.length) return false;
   const was = !!pg.dataset.off; delete pg.dataset.off;
   evLabel(pg, '이벤트');
@@ -3722,7 +3724,7 @@ function renderEv(g, now, pg) {
   let head, badge, sub, cls = '';
   if (show) { head = toS === 0 ? '오늘 방송!' : x.tag || '특별 방송'; badge = toS === 0 ? '오늘' : `D-${toS}`; sub = toS === 0 ? (x.time ? `오늘 ${x.time}` : '오늘이에요') : `${toS}일 남았어요`; cls = toS === 0 ? ' last' : ' before'; }
   else { head = before ? `${x.tag || '이벤트'} 예정` : left === 0 ? '오늘 마지막 날!' : `${x.tag || '이벤트'} 중`; badge = before ? `D-${toS}` : left === 0 ? '오늘' : `D-${left}`; sub = before ? `${dd(x.start)} ${x.from || ''} 시작` : left === 0 ? `오늘 ${x.to || ''}까지` : `끝나기까지 ${left}일`; cls = before ? ' before' : left === 0 ? ' last' : ''; }
-  let hc = ''; if (x.hd) { head = x.hd; hc = /마지막|D-DAY/.test(head) ? ' hl' : /오늘/.test(head) ? ' ht' : /내일/.test(head) ? ' hm' : /예정|곧/.test(head) ? ' hp' : /합방|켠왕|큔앙/.test(head) ? ' hx' : ' hn'; } if (x.sub) sub = x.sub; if (x.big) badge = esc(x.big);         
+  let hc = ''; if (x.hd) { head = x.hd; hc = /마지막|D-DAY/.test(head) ? ' hl' : /오늘/.test(head) ? ' ht' : /내일/.test(head) ? ' hm' : /예정|곧/.test(head) ? ' hp' : /합방|켠왕|큔앙/.test(head) ? ' hx' : ' hn'; } if (x.sub) sub = x.sub; if (x.big) badge = esc(x.big); if (today > end) { head = show ? '방송 종료' : '종료'; hc = ''; badge = '끝'; sub = x.vods ? '다시보기에서 볼 수 있어요' : '끝났어요'; cls = ' before'; }         
   const range = show && end === x.start ? `${dd(x.start)}${x.time ? ' ' + x.time : ''}` : `${dd(x.start)} ~ ${dd(end)}`;
   $('goods-range').textContent = show && end === x.start ? pd(x.start) : `${pd(x.start)} ~ ${pd(end)}`;
   // 달력: 기간 이벤트 = 기간 칠함(굿즈와 같음) / 하루 이벤트 = 오늘부터 그날까지 보이고 그날만 칠함
@@ -3809,7 +3811,7 @@ window.__spMerge = (g) => { let S = null; try { S = ((window.__GEV && window.__G
   const own = new Set(A.map((x) => x.id)), hid = new Set(S.hide || []), off = new Set([...(Array.isArray(S.off) ? S.off : []), ...(S.goodsOff ? ['goods'] : [])]), pvId = PV && PV.id;
   
   const O = Array.isArray(S.order) ? S.order : [], oi = (id, n) => { const k = O.indexOf(id); return k < 0 ? 1000 + n : k; };
-  window.__spNav = O.length ? (a) => a.map((e, n) => [e, oi(e.id, n)]).sort((p, q) => p[1] - q[1]).map((p) => p[0]) : null;
+  window.__spNav = O.length ? (a) => a.map((e, n) => [e, oi(e.id, n) + evOver(e, kDate(Date.now())) * 9999]).sort((p, q) => p[1] - q[1]).map((p) => p[0]) : null;
   const T = [...A, ...(g.evTab || (window.__evBase ? window.__evBase() : [])).filter((e) => !own.has(e.id) && !hid.has(e.id))].filter((e) => e.id === pvId || !off.has(e.id));
   if (O.length) T.forEach((e, n) => { e.ord = oi(e.id, n); });
   window.__goodsApi = !!g.goods; if (g.goods && g.goods.id) window.__goodsSnap = g.goods;
