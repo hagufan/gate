@@ -1,7 +1,33 @@
 {
- "updatedAt": "2026-12-22T23:44:52.788Z",
- "count": 58,
+ "updatedAt": "2026-12-23T14:06:42.602Z",
+ "count": 60,
  "vods": [
+  {
+   "no": 16813556,
+   "title": "뮤크타 마지막 날..",
+   "publishedAt": 1798033880000,
+   "duration": 1265,
+   "start": 1798032567000,
+   "thumb": "https://video-phinf.pstatic.net/20261223_71/1798033875590hdg87_JPEG/QP0i0VPVma_03.jpg",
+   "adult": false,
+   "cat": "마인크래프트",
+   "catId": "Minecraft",
+   "catType": "GAME",
+   "poster": "https://nng-phinf.pstatic.net/MjAyMzEyMTFfMTM3/MDAxNzAyMjgyNjI1MDgw.Ozu1fi3gdfyooyBjO_SGXJBDqRWgDFLlmWAFZg6qYIUg.rlnppQX9tMgn2nvgjhXwqsJhfktN23Gdjj09CgJ--BYg.JPEG/104.%EB%A7%88%EC%9D%B8%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8_%EC%99%84%EC%84%B1%EB%B3%B8_%EC%9D%B4%EB%8B%AC%EB%8B%98.jpg"
+  },
+  {
+   "no": 16813008,
+   "title": "뮤크타 마지막 날..",
+   "publishedAt": 1798032764000,
+   "duration": 21395,
+   "start": 1798010981000,
+   "thumb": "https://video-phinf.pstatic.net/20261223_41/17980327539405tOvc_JPEG/kMF54hMHma_01.jpg",
+   "adult": false,
+   "cat": "마인크래프트",
+   "catId": "Minecraft",
+   "catType": "GAME",
+   "poster": "https://nng-phinf.pstatic.net/MjAyMzEyMTFfMTM3/MDAxNzAyMjgyNjI1MDgw.Ozu1fi3gdfyooyBjO_SGXJBDqRWgDFLlmWAFZg6qYIUg.rlnppQX9tMgn2nvgjhXwqsJhfktN23Gdjj09CgJ--BYg.JPEG/104.%EB%A7%88%EC%9D%B8%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8_%EC%99%84%EC%84%B1%EB%B3%B8_%EC%9D%B4%EB%8B%AC%EB%8B%98.jpg"
+  },
   {
    "no": 16805315,
    "title": "뮤크타 3일차",
