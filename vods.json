@@ -1,7 +1,20 @@
 {
- "updatedAt": "2026-12-23T17:31:04.781Z",
- "count": 61,
+ "updatedAt": "2026-12-24T21:11:31.551Z",
+ "count": 62,
  "vods": [
+  {
+   "no": 16838892,
+   "title": "치지직에 산타걸 떳냐?+술 먹방",
+   "publishedAt": 1798146232000,
+   "duration": 42565,
+   "start": 1798102927000,
+   "thumb": null,
+   "adult": true,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
+  },
   {
    "no": 16816962,
    "title": "피버타임이 모에요?",
