@@ -1,7 +1,20 @@
 {
- "updatedAt": "2026-12-24T21:11:31.551Z",
- "count": 62,
+ "updatedAt": "2026-12-25T21:47:02.586Z",
+ "count": 63,
  "vods": [
+  {
+   "no": 16857853,
+   "title": "다해주는 아줌마와 크리스마스 100부작 방송 켠왕",
+   "publishedAt": 1798233591000,
+   "duration": 36487,
+   "start": 1798196485000,
+   "thumb": "https://nng-phinf.pstatic.net/MjAyNjEyMjZfMTQg/MDAxNzk4MjM0ODk0OTg5.8ZYwKSd7AVj02nH5iJgZbDOpkUjc-bRBOdSvq2Gxihgg.0pRXfastdxuzKHgnCVLh_hhHLSTZvjvmyS3P7A5NcPgg.PNG/image.png?type=o500x280_blur",
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
+  },
   {
    "no": 16838892,
    "title": "치지직에 산타걸 떳냐?+술 먹방",
