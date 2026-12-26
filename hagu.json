@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-26T09:16:15.044Z",
+ "updatedAt": "2026-12-26T09:44:28.693Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12895,
+   "title": "최고 닙술상태",
+   "menu": "일기장",
+   "at": 1798277120650,
+   "comments": 8,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMjZfMTk5/MDAxNzk4Mjc3MTIwMDI1.Ejc6VKCaz1zOL_i0DYUGk2JQuw9diveAfUV7NZ6rh9kg.SgmUhbTpt5icCVrV4ZmikQnymk42M9dGu4SCQ2C9q0kg.JPEG/IMG%25EF%25BC%25BF0258.jpg"
+  },
   {
    "id": 12894,
    "title": "오늘 방송은 6시~!",
@@ -153,14 +161,6 @@
    "at": 1797605063473,
    "comments": 16,
    "img": null
-  },
-  {
-   "id": 12685,
-   "title": "죄송합니다..ㅠㅠ",
-   "menu": "공지사항",
-   "at": 1797604965653,
-   "comments": 28,
-   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMjk0/MDAxNzk3NjA0OTY0NzY3.Wd3sKqGlvhPuzsKmGySKHU1xL3e1ZTbT_VrjSJ8tVjMg.r1H-wtbVn0S8u2O8DQdLQ-C3ShjaFb8Iav1BThvtmlAg.JPEG/IMG%25EF%25BC%25BF0178.jpg"
   }
  ],
  "boards": {
@@ -328,6 +328,14 @@
   ],
   "일기장": [
    {
+    "id": 12895,
+    "title": "최고 닙술상태",
+    "menu": "일기장",
+    "at": 1798277120650,
+    "comments": 8,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMjZfMTk5/MDAxNzk4Mjc3MTIwMDI1.Ejc6VKCaz1zOL_i0DYUGk2JQuw9diveAfUV7NZ6rh9kg.SgmUhbTpt5icCVrV4ZmikQnymk42M9dGu4SCQ2C9q0kg.JPEG/IMG%25EF%25BC%25BF0258.jpg"
+   },
+   {
     "id": 12844,
     "title": "줄",
     "menu": "일기장",
@@ -477,14 +485,6 @@
     "menu": "일기장",
     "at": 1797497577463,
     "comments": 22,
-    "img": null
-   },
-   {
-    "id": 12581,
-    "title": "크아아아ㅏㄱ 쪼하구 기상~~~!",
-    "menu": "일기장",
-    "at": 1797490657683,
-    "comments": 15,
     "img": null
    }
   ]
