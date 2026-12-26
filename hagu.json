@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-25T23:06:17.198Z",
+ "updatedAt": "2026-12-26T08:17:52.497Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12894,
+   "title": "오늘 방송은 6시~!",
+   "menu": "공지사항",
+   "at": 1798271467850,
+   "comments": 11,
+   "img": null
+  },
   {
    "id": 12870,
    "title": "인너떠요 8시에 키께용?",
@@ -153,18 +161,18 @@
    "at": 1797604965653,
    "comments": 28,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMjk0/MDAxNzk3NjA0OTY0NzY3.Wd3sKqGlvhPuzsKmGySKHU1xL3e1ZTbT_VrjSJ8tVjMg.r1H-wtbVn0S8u2O8DQdLQ-C3ShjaFb8Iav1BThvtmlAg.JPEG/IMG%25EF%25BC%25BF0178.jpg"
-  },
-  {
-   "id": 12614,
-   "title": "노낭두 녀서따 뎌써띠 6사!!ㅈㅅㄴ",
-   "menu": "공지사항",
-   "at": 1797580317593,
-   "comments": 23,
-   "img": null
   }
  ],
  "boards": {
   "공지사항": [
+   {
+    "id": 12894,
+    "title": "오늘 방송은 6시~!",
+    "menu": "공지사항",
+    "at": 1798271467850,
+    "comments": 11,
+    "img": null
+   },
    {
     "id": 12870,
     "title": "인너떠요 8시에 키께용?",
@@ -315,14 +323,6 @@
     "menu": "공지사항",
     "at": 1797065918410,
     "comments": 15,
-    "img": null
-   },
-   {
-    "id": 12458,
-    "title": "오늘도 6시 입니둥~!",
-    "menu": "공지사항",
-    "at": 1797061920970,
-    "comments": 10,
     "img": null
    }
   ],
