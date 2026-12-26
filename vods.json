@@ -1,7 +1,20 @@
 {
- "updatedAt": "2026-12-26T01:36:00.830Z",
- "count": 63,
+ "updatedAt": "2026-12-26T21:54:31.185Z",
+ "count": 64,
  "vods": [
+  {
+   "no": 16874167,
+   "title": "27연패 기록 보유 반응 테스트 40세 골드런 큔앙",
+   "publishedAt": 1798320647000,
+   "duration": 44175,
+   "start": 1798275682000,
+   "thumb": "https://video-phinf.pstatic.net/20261227_104/1798320594665NcSSc_JPEG/gqHcKSlSAy_02.jpg",
+   "adult": false,
+   "cat": "talk",
+   "catId": "talk",
+   "catType": "ETC",
+   "poster": "https://ssl.pstatic.net/static/nng/glive/icon/category_poster_talk.png"
+  },
   {
    "no": 16857853,
    "title": "다해주는 아줌마와 크리스마스 100부작 방송 켠왕",
