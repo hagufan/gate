@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-26T11:32:20.681Z",
+ "updatedAt": "2026-12-27T08:16:33.099Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12911,
+   "title": "오날두 여섯디입니닷",
+   "menu": "공지사항",
+   "at": 1798357854953,
+   "comments": 11,
+   "img": null
+  },
   {
    "id": 12895,
    "title": "최고 닙술상태",
@@ -153,18 +161,18 @@
    "at": 1797605661040,
    "comments": 5,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMTcy/MDAxNzk3NjA1ODIzOTY1.oItKxsJb8gHoLseszrRtbsiZX7eX-ekSq2eHhGjLWI4g.8kimjuHcl3_wIjK9nDsr0fNFy6jEmopaUcMRQtmcgzUg.JPEG/IMG%25EF%25BC%25BF0181.jpg"
-  },
-  {
-   "id": 12686,
-   "title": "지금이라도 방송 키겟숨니다 ㅠㅠ",
-   "menu": "공지사항",
-   "at": 1797605063473,
-   "comments": 16,
-   "img": null
   }
  ],
  "boards": {
   "공지사항": [
+   {
+    "id": 12911,
+    "title": "오날두 여섯디입니닷",
+    "menu": "공지사항",
+    "at": 1798357854953,
+    "comments": 11,
+    "img": null
+   },
    {
     "id": 12894,
     "title": "오늘 방송은 6시~!",
@@ -315,14 +323,6 @@
     "menu": "공지사항",
     "at": 1797148272997,
     "comments": 12,
-    "img": null
-   },
-   {
-    "id": 12459,
-    "title": "여러뷴글 미앙해.. 시간 1시간만 늦춰서 7시에 키깨욤….",
-    "menu": "공지사항",
-    "at": 1797065918410,
-    "comments": 15,
     "img": null
    }
   ],
