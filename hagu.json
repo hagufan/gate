@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-27T09:03:22.022Z",
+ "updatedAt": "2026-12-28T08:48:58.554Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12948,
+   "title": "오늘은 휴방..",
+   "menu": "공지사항",
+   "at": 1798444511177,
+   "comments": 30,
+   "img": null
+  },
   {
    "id": 12911,
    "title": "오날두 여섯디입니닷",
@@ -153,18 +161,18 @@
    "at": 1797611364020,
    "comments": 7,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfMTk4/MDAxNzk3NjExMzYyNjM2.40d9cu0tbtokR3pgy_k6tg91DPhwq7L7mftHonEoCdUg.ClFEYLN5xVEjNZayuxj7A-QaBKpBaT9AP1C_JEvhly0g.JPEG/IMG%25EF%25BC%25BF0184.jpg"
-  },
-  {
-   "id": 12687,
-   "title": "걸음수",
-   "menu": "일기장",
-   "at": 1797605661040,
-   "comments": 5,
-   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMTcy/MDAxNzk3NjA1ODIzOTY1.oItKxsJb8gHoLseszrRtbsiZX7eX-ekSq2eHhGjLWI4g.8kimjuHcl3_wIjK9nDsr0fNFy6jEmopaUcMRQtmcgzUg.JPEG/IMG%25EF%25BC%25BF0181.jpg"
   }
  ],
  "boards": {
   "공지사항": [
+   {
+    "id": 12948,
+    "title": "오늘은 휴방..",
+    "menu": "공지사항",
+    "at": 1798444511177,
+    "comments": 30,
+    "img": null
+   },
    {
     "id": 12911,
     "title": "오날두 여섯디입니닷",
@@ -315,14 +323,6 @@
     "menu": "공지사항",
     "at": 1797234657657,
     "comments": 17,
-    "img": null
-   },
-   {
-    "id": 12482,
-    "title": "오늘두 여서띠 입니닷",
-    "menu": "공지사항",
-    "at": 1797148272997,
-    "comments": 12,
     "img": null
    }
   ],

@@ -1,6 +1,15 @@
 {
- "updatedAt": "2026-12-27T15:22:39.128Z",
+ "updatedAt": "2026-12-28T08:49:03.336Z",
  "today": "2026-12-28",
- "notices": [],
+ "notices": [
+  {
+   "date": "2026-12-28",
+   "kind": "off",
+   "title": "오늘은 휴방..",
+   "articleId": 12948,
+   "menu": "공지사항",
+   "postedAt": 1798444511177
+  }
+ ],
  "overrides": {}
 }
