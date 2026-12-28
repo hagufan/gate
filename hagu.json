@@ -1,7 +1,15 @@
 {
- "updatedAt": "2026-12-28T12:29:45.010Z",
+ "updatedAt": "2026-12-28T14:39:23.741Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 12952,
+   "title": "12월 30일까지 휴방하겠습니다..",
+   "menu": "공지사항",
+   "at": 1798466765307,
+   "comments": 0,
+   "img": null
+  },
   {
    "id": 12948,
    "title": "오늘은 휴방..",
@@ -153,18 +161,18 @@
    "at": 1797612285987,
    "comments": 7,
    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfOTkg/MDAxNzk3NjEyMjYxMDkz.YRReS2ywNa6eiL0R3TVz4L9ULX6dXirPfRwURU2Bz_sg.ptTmOy6hlxpKUZbs7rhwkYx3Z8uZoDUaB93ta1kIEZIg.JPEG/3-2--A.jpg"
-  },
-  {
-   "id": 12690,
-   "title": "실시간젤리",
-   "menu": "일기장",
-   "at": 1797611364020,
-   "comments": 7,
-   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMTlfMTk4/MDAxNzk3NjExMzYyNjM2.40d9cu0tbtokR3pgy_k6tg91DPhwq7L7mftHonEoCdUg.ClFEYLN5xVEjNZayuxj7A-QaBKpBaT9AP1C_JEvhly0g.JPEG/IMG%25EF%25BC%25BF0184.jpg"
   }
  ],
  "boards": {
   "공지사항": [
+   {
+    "id": 12952,
+    "title": "12월 30일까지 휴방하겠습니다..",
+    "menu": "공지사항",
+    "at": 1798466765307,
+    "comments": 0,
+    "img": null
+   },
    {
     "id": 12948,
     "title": "오늘은 휴방..",
@@ -315,14 +323,6 @@
     "menu": "공지사항",
     "at": 1797245866657,
     "comments": 11,
-    "img": null
-   },
-   {
-    "id": 12519,
-    "title": "오늘ㄷㅎ 요소띠",
-    "menu": "공지사항",
-    "at": 1797234657657,
-    "comments": 17,
     "img": null
    }
   ],
@@ -489,24 +489,7 @@
    }
   ]
  },
- "pinned": [
-  {
-   "id": 12743,
-   "title": "쪼하쪼하 이번주 일정표 올려용",
-   "menu": "공지사항",
-   "at": 1797837723733,
-   "comments": 5,
-   "img": null
-  },
-  {
-   "id": 12522,
-   "title": "📢 쭈한남(쭈랭이들의 한 해를 남겨줘) 컨텐츠 개시&안내",
-   "menu": "공지사항",
-   "at": 1797245866657,
-   "comments": 11,
-   "img": null
-  }
- ],
+ "pinned": [],
  "schedText": {
   "12491": [
    "방송시간 : 오후 5시 언저리",
