@@ -42,6 +42,10 @@ jobs:
         continue-on-error: true   # 하나가 실패해도 다른 파일은 갱신
         env:
           OUT_DIR: out
+      - run: node scripts/build-schedule.mjs   # hagu.json 의 일정표 본문 → schedule.json (인터넷 접속 없음)
+        continue-on-error: true
+        env:
+          OUT_DIR: out
       - run: node scripts/build-vods.mjs
         continue-on-error: true
         env:
