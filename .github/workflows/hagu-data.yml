@@ -1,5 +1,6 @@
 # 하구 글 목록(hagu.json), 치지직 다시보기(vods.json), 일정 바로잡기(schedule-fix.json), 유튜브 영상(youtube.json),
 # 일정 제목별 스팀 그림(scheduleArt.json)을 10분마다 data 브랜치에 새로 만든다.
+# 방송 기록은 hagu-live(Cloudflare)가 1분마다 적은 것을 먼저 쓰고, 이 자동 실행이 여기로 옮겨 보관한다.
 # 방송 기록(log.json)만은 새로 만들지 않고 계속 쌓는다. 연말 돌아보기에 쓴다. 지우면 다시 구할 수 없다.
 # 사람이 고치는 파일: main 브랜치의 overrides.json
 # 대문 파일이 있는 main 브랜치에는 커밋하지 않는다 (대문 작업과 부딪히지 않게, GitHub Pages가 매번 다시 빌드되지 않게).

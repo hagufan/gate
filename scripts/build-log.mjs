@@ -8,15 +8,18 @@
 //   d 한국 날짜(새벽 6시 전에 켠 방송은 전날) / open·close 켜고 끈 시각(ms) / dur 방송 길이(초) / no 다시보기 번호
 //   seg 카테고리나 방제가 바뀐 때마다 한 줄 / peak 본 것 중 가장 많은 시청자, sum÷n 평균. 자동 실행이 돌 때만 보므로(50분쯤마다) 정확한 최고는 아니다
 //   fans 그날 마지막으로 본 팔로워 수
+// 2027-01-01부터 우리 서버(hagu-live, 1분마다 치지직을 읽음)의 기록을 먼저 쓴다. 켠 직후부터 지켜본 방송은 그 기록이 정확하다.
+//   seg 에 name(카테고리 한국어 이름)이 더 붙는다. 그 서버가 멈추면 전처럼 /api/gate 로 적는다
 // 한 번 적은 방송은 지우지 않는다. 값이 비어 있을 때만 채운다
 import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
 const API = 'https://johagu-gate.vercel.app/api/gate';
+const OURS = 'https://hagu-live.hagu-cafe.workers.dev/log';
 const OUT_DIR = process.env.OUT_DIR ? pathToFileURL(resolve(process.env.OUT_DIR) + '/') : new URL('../data/', import.meta.url);
 const OUT = new URL('log.json', OUT_DIR), VODS = new URL('vods.json', OUT_DIR);
-const NOW = +process.env.NOW || Date.now(); // 시험할 때만 넣는다. GATE_FILE 도 같다
+const NOW = +process.env.NOW || Date.now(); // 시험할 때만 넣는다. GATE_FILE, OURS_FILE 도 같다
 const read = (u, d) => { if (!existsSync(u)) return d; try { return JSON.parse(readFileSync(u, 'utf8')); } catch (e) { throw new Error('읽을 수 없는 파일 ' + u + ' (덮어쓰지 않고 멈춤): ' + e.message); } };
 const kst = (ms, back = 0) => new Date(ms + (9 - back) * 3600e3).toISOString().slice(0, 10);
 const dayOf = (ms) => kst(ms, 6);
@@ -26,13 +29,27 @@ const old = read(OUT, {}), S = (old.streams || []).map((s) => ({ ...s, seg: s.se
 const find = (open, no) => S.find((s) => no && s.no === no) || S.find((s) => Math.abs(s.open - open) < NEAR);
 const add = (open) => { const s = { d: dayOf(open), open, close: 0, dur: 0, no: 0, title: '', seg: [], peak: 0, peakAt: 0, sum: 0, n: 0 }; S.push(s); return s; };
 
+// 0. 우리 서버의 기록
+let w = null;
+try {
+  w = process.env.OURS_FILE ? JSON.parse(readFileSync(process.env.OURS_FILE, 'utf8')) : await (async () => { const r = await fetch(OURS, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(r.status); return r.json(); })();
+} catch (e) { console.error('우리 서버 기록을 못 읽음, 전처럼 적는다:', e.message); }
+const fresh = w && NOW - w.at < 10 * 60e3, done = new Set();   // done: 우리 기록으로 적은 방송. 아래 1번이 또 더하지 않게
+for (const x of (w && w.streams) || []) {
+  if (x.from - x.open > 5 * 60e3 || !(x.close || fresh)) continue;   // 중간부터 본 방송, 보다가 멈춘 방송은 전 방식대로
+  const s = find(x.open) || add(x.open);
+  if (x.n >= s.n) Object.assign(s, { seg: x.seg, peak: x.peak, peakAt: x.peakAt, sum: x.sum, n: x.n });
+  if (x.title) s.title = x.title;
+  s.close = x.close; if (!s.no) s.dur = x.dur;
+  done.add(s);
+}
 // 1. 지금 방송(또는 마지막 방송)
 let g = null;
 try {
   g = process.env.GATE_FILE ? JSON.parse(readFileSync(process.env.GATE_FILE, 'utf8')) : await (async () => { const r = await fetch(API, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(r.status); return r.json(); })();
 } catch (e) { console.error('방송 상태를 못 읽음, 다시보기만 적는다:', e.message); }
 const l = g && g.live;
-if (l && l.openedAt) {
+if (l && l.openedAt && !done.has(find(l.openedAt))) {
   const s = find(l.openedAt) || add(l.openedAt);
   if (l.on) {
     const cat = l.category || '', title = (l.title || '').trim(), p = s.seg[s.seg.length - 1];
@@ -59,8 +76,9 @@ for (const v of (read(VODS, {}).vods || [])) {
   if (!s.seg.length && v.cat) s.seg.push({ t: open, cat: v.cat, title: v.title });
 }
 // 3. 팔로워
+Object.assign(fans, (w && w.fans) || {});
 const f = g && g.channel && g.channel.followers;
-if (f > 0) fans[kst(NOW)] = f;
+if (f > 0 && !(fresh && fans[kst(NOW)])) fans[kst(NOW)] = f;
 
 S.sort((a, b) => b.open - a.open);
 const next = { streams: S, fans };
