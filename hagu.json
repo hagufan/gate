@@ -1,13 +1,21 @@
 {
- "updatedAt": "2026-12-31T14:11:29.609Z",
+ "updatedAt": "2026-12-31T15:19:18.722Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 13034,
+   "title": "족발",
+   "menu": "일기장",
+   "at": 1798727980920,
+   "comments": 10,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMzFfMTc4/MDAxNzk4NzI3OTc5MTk3.XWIMTudciiDpT5HB13JsU6nYz3m0oLKg2YkRDEN2npMg.abOzAc5gczA2JiLh9crb35yanXJ7oXrCtRQnYMK1zYQg.JPEG/IMG%25EF%25BC%25BF0296.jpg"
+  },
   {
    "id": 13031,
    "title": "26년 12월 28일 ~ 1월 3일 일정표",
    "menu": "방송 일정표",
    "at": 1798726172363,
-   "comments": 4,
+   "comments": 5,
    "img": null
   },
   {
@@ -152,14 +160,6 @@
    "menu": "공지사항",
    "at": 1797839734730,
    "comments": 15,
-   "img": null
-  },
-  {
-   "id": 12730,
-   "title": "10분 10분만 주시오 1시 10분에 !!!! 킬게용!!!!!!!",
-   "menu": "공지사항",
-   "at": 1797739079890,
-   "comments": 18,
    "img": null
   }
  ],
@@ -328,6 +328,14 @@
   ],
   "일기장": [
    {
+    "id": 13034,
+    "title": "족발",
+    "menu": "일기장",
+    "at": 1798727980920,
+    "comments": 10,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMzFfMTc4/MDAxNzk4NzI3OTc5MTk3.XWIMTudciiDpT5HB13JsU6nYz3m0oLKg2YkRDEN2npMg.abOzAc5gczA2JiLh9crb35yanXJ7oXrCtRQnYMK1zYQg.JPEG/IMG%25EF%25BC%25BF0296.jpg"
+   },
+   {
     "id": 13002,
     "title": "너무 추워",
     "menu": "일기장",
@@ -477,14 +485,6 @@
     "menu": "일기장",
     "at": 1797521649957,
     "comments": 13,
-    "img": null
-   },
-   {
-    "id": 12591,
-    "title": "둠 재밋단 ㅋㅋ",
-    "menu": "일기장",
-    "at": 1797510150930,
-    "comments": 20,
     "img": null
    }
   ]
