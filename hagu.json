@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T21:23:00.016Z",
+ "updatedAt": "2027-01-01T22:06:00.584Z",
  "count": 20,
  "hagu": [
   {
@@ -7,7 +7,7 @@
    "title": "미띤 눈온다!",
    "menu": "일기장",
    "at": 1798838216667,
-   "comments": 4,
+   "comments": 9,
    "img": null
   },
   {
@@ -15,7 +15,7 @@
    "title": "아앙..큰일나또..ㅠ",
    "menu": "일기장",
    "at": 1798836353403,
-   "comments": 10,
+   "comments": 13,
    "img": null
   },
   {
@@ -332,7 +332,7 @@
     "title": "미띤 눈온다!",
     "menu": "일기장",
     "at": 1798838216667,
-    "comments": 4,
+    "comments": 9,
     "img": null
    },
    {
@@ -340,7 +340,7 @@
     "title": "아앙..큰일나또..ㅠ",
     "menu": "일기장",
     "at": 1798836353403,
-    "comments": 10,
+    "comments": 13,
     "img": null
    },
    {
