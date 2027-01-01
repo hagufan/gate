@@ -1,12 +1,12 @@
 {
- "updatedAt": "2027-01-01T15:19:04.526Z",
+ "updatedAt": "2027-01-01T17:42:55.451Z",
  "count": 66,
  "vods": [
   {
    "no": 16965916,
    "title": "새 해 복 많",
    "publishedAt": 1798813942000,
-   "duration": 19074,
+   "duration": 19073,
    "start": 1798794520000,
    "thumb": "https://video-phinf.pstatic.net/20270101_1/1798813974429Y82SY_JPEG/6ieqLGkudY_06.jpg?type=o500x280_blur",
    "adult": false,
