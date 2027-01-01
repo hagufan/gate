@@ -1,7 +1,15 @@
 {
- "updatedAt": "2027-01-01T08:52:02.397Z",
+ "updatedAt": "2027-01-01T14:23:02.180Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 13073,
+   "title": "2027년 새해 목표 만다라트",
+   "menu": "일기장",
+   "at": 1798812344297,
+   "comments": 3,
+   "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNzAxMDFfOTQg/MDAxNzk4ODEyMzMzMTYy.ifvB-rQcpJN3QeSI4uLMu92xjYLtzl5_GqMlrXZ2Qzkg.rLfixmNgWu7Eo9h9mb7oZfPOKL5cOBaAdxd4zJNZIgIg.JPEG/%25ED%2595%2598%25EA%25B5%25AC%25EC%259D%2598_%25EB%25A7%258C%25EB%258B%25A4%25EB%259D%25BC%25ED%258A%25B8.jpg"
+  },
   {
    "id": 13067,
    "title": "오늘 방송 6시!!!!",
@@ -152,14 +160,6 @@
    "menu": "공지사항",
    "at": 1798098774550,
    "comments": 9,
-   "img": null
-  },
-  {
-   "id": 12768,
-   "title": "오늘 방송 4시 30분~!",
-   "menu": "공지사항",
-   "at": 1798009468157,
-   "comments": 10,
    "img": null
   }
  ],
@@ -328,6 +328,14 @@
   ],
   "일기장": [
    {
+    "id": 13073,
+    "title": "2027년 새해 목표 만다라트",
+    "menu": "일기장",
+    "at": 1798812344297,
+    "comments": 3,
+    "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNzAxMDFfOTQg/MDAxNzk4ODEyMzMzMTYy.ifvB-rQcpJN3QeSI4uLMu92xjYLtzl5_GqMlrXZ2Qzkg.rLfixmNgWu7Eo9h9mb7oZfPOKL5cOBaAdxd4zJNZIgIg.JPEG/%25ED%2595%2598%25EA%25B5%25AC%25EC%259D%2598_%25EB%25A7%258C%25EB%258B%25A4%25EB%259D%25BC%25ED%258A%25B8.jpg"
+   },
+   {
     "id": 13064,
     "title": "일단 최대한 정규 방송 시간에 맞춰와보도록 할게용",
     "menu": "일기장",
@@ -478,18 +486,19 @@
     "at": 1797530969913,
     "comments": 5,
     "img": null
-   },
-   {
-    "id": 12596,
-    "title": "쭈래이들아",
-    "menu": "일기장",
-    "at": 1797530954657,
-    "comments": 4,
-    "img": null
    }
   ]
  },
- "pinned": [],
+ "pinned": [
+  {
+   "id": 13072,
+   "title": "쪼하쪼하 이번주 일정표 올려용",
+   "menu": "공지사항",
+   "at": 1798811355960,
+   "comments": 1,
+   "img": null
+  }
+ ],
  "schedText": {
   "12746": [
    "방송시간 : 오후 5시 언저리",
