@@ -1,7 +1,15 @@
 {
- "updatedAt": "2027-01-02T07:54:41.200Z",
+ "updatedAt": "2027-01-02T08:41:43.302Z",
  "count": 20,
  "hagu": [
+  {
+   "id": 13088,
+   "title": "오늘두 6시 잊니닷",
+   "menu": "공지사항",
+   "at": 1798876805587,
+   "comments": 16,
+   "img": null
+  },
   {
    "id": 13084,
    "title": "아 개웃긴 영상 발견 ㅋㅋ",
@@ -153,18 +161,18 @@
    "at": 1798195102920,
    "comments": 15,
    "img": null
-  },
-  {
-   "id": 12860,
-   "title": "오늘은  좀 늦게 켜야될 것같아유",
-   "menu": "공지사항",
-   "at": 1798173400210,
-   "comments": 26,
-   "img": null
   }
  ],
  "boards": {
   "공지사항": [
+   {
+    "id": 13088,
+    "title": "오늘두 6시 잊니닷",
+    "menu": "공지사항",
+    "at": 1798876805587,
+    "comments": 16,
+    "img": null
+   },
    {
     "id": 13067,
     "title": "오늘 방송 6시!!!!",
@@ -316,14 +324,6 @@
     "at": 1797604965653,
     "comments": 28,
     "img": "https://cafeptthumb-phinf.pstatic.net/MjAyNjEyMThfMjk0/MDAxNzk3NjA0OTY0NzY3.Wd3sKqGlvhPuzsKmGySKHU1xL3e1ZTbT_VrjSJ8tVjMg.r1H-wtbVn0S8u2O8DQdLQ-C3ShjaFb8Iav1BThvtmlAg.JPEG/IMG%25EF%25BC%25BF0178.jpg"
-   },
-   {
-    "id": 12614,
-    "title": "노낭두 녀서따 뎌써띠 6사!!ㅈㅅㄴ",
-    "menu": "공지사항",
-    "at": 1797580317593,
-    "comments": 23,
-    "img": null
    }
   ],
   "일기장": [
